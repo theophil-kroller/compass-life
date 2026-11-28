@@ -1,0 +1,39 @@
+{
+  "version": "0.5.91.74",
+  "patch_base": "0.5.91.73",
+  "source": "Compass_Life_0.5.91.73_FULL_SOURCE.zip",
+  "feature": "V-Taper lifetime progress, measurement-date range, always-visible trend and comparison overlay",
+  "changed_paths": [
+    "BUILD_BASE_0.5.91.74.json",
+    "PATCH_INSTALL_0.5.91.74.md",
+    "RELEASE_0.5.91.74.md",
+    "TESTRESULTS_0.5.91.74.txt",
+    "client/package.json",
+    "client/src/compass-release-v57759402519.js",
+    "client/src/main-full-v57759402510.js",
+    "client/src/vtaper-overview-v059141.css",
+    "client/src/vtaper-overview-v059141.js",
+    "package.json",
+    "tests/compass-059141-vtaper-first-dashboard.test.mjs",
+    "tests/compass-059174-vtaper-lifetime-range.test.mjs"
+  ],
+  "removed_paths": [],
+  "vault_migration": false,
+  "d1_migration": false,
+  "worker_deploy_required": false,
+  "validation": {
+    "targeted_pass": 13,
+    "targeted_fail": 0,
+    "full_tests": 2507,
+    "full_pass": 2440,
+    "full_fail": 67,
+    "baseline_tests": 2500,
+    "baseline_pass": 2433,
+    "baseline_fail": 67,
+    "new_failures": 0,
+    "import_graph_modules": 320,
+    "ci_tests_pass": 33,
+    "vite_build_executed": false,
+    "actual_vault_tested": false
+  }
+}

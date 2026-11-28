@@ -1,0 +1,10 @@
+Release 0.5.91.74 test summary
+V-Taper focused tests: 13 passed, 0 failed (7 new + 6 prior).
+Full test suite: 2507 total, 2440 passed, 67 failed; baseline 0.5.91.73 2500 total, 2433 passed, 67 failed.
+New failure names relative to baseline: 0.
+Import graph: 320 modules, no unresolved imports.
+CI release tests: 33 passed / 0 failed.
+JavaScript syntax checks: passed.
+Local Vite build: blocked (vite: not found; dependencies not installed).
+Worker deployment required for this release: no.
+Vault migration required: no.
