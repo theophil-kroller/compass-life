@@ -1,0 +1,9 @@
+Targeted: 15 tests / 15 pass / 0 fail
+Full: 2500 tests / 2433 pass / 67 fail
+Baseline .72: 2493 tests / 2426 pass / 67 fail
+67 failure names identical; no new failures.
+Import graph: 320 modules OK
+Worker check: PASS
+npm run check:deploy: 33 pass, 0 fail
+Vite production build: not locally executed
+Real Cloudflare-D1 migration/deployment: not executed

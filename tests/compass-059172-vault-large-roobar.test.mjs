@@ -14,20 +14,20 @@ function makeDb(){
  const db=new DatabaseSync(':memory:');db.exec('PRAGMA foreign_keys = ON;');
  return {db,env:{DB:{prepare(sql){let args=[];return {bind(...values){args=values;return this;},first(){return db.prepare(sql).get(...args)||null;},all(){return {results:db.prepare(sql).all(...args)};},run(){const result=db.prepare(sql).run(...args);return {meta:{changes:result.changes}};}}}}}};
 }
-test('RooBar tentative preset is findable, accurately flags its estimates, accepts bar and gram units',()=>{
+test('RooBar verified Hazelnuts remains findable and accepts 40g bar and gram units',()=>{
  assert.ok(FOODS_148.some(f=>f.id===ROOBAR_ID_172));
  assert.equal(foodCategory148(ROOBAR_FOOD_172),'sweets');
- assert.equal(ROOBAR_PROFILE_172.estimatedNutrients.length,8);
- assert.equal(PROFILES_148[ROOBAR_ID_172].reference.amount,100);
- assert.equal(foodPortion148(ROOBAR_ID_172,'1 Riegel').grams,30);
- assert.equal(foodPortion148(ROOBAR_ID_172,'2 Riegel').grams,60);
+ assert.equal(ROOBAR_PROFILE_172.estimatedNutrients.length,0);
+ assert.equal(PROFILES_148[ROOBAR_ID_172].reference.amount,40);
+ assert.equal(foodPortion148(ROOBAR_ID_172,'1 Riegel').grams,40);
+ assert.equal(foodPortion148(ROOBAR_ID_172,'2 Riegel').grams,80);
  assert.equal(foodPortion148(ROOBAR_ID_172,'15 g').grams,15);
- assert.equal(roobarPortion172('½ Riegel').grams,15);
+ assert.equal(roobarPortion172('½ Riegel').grams,20);
 });
-test('uncertain RooBar does not fabricate plant servings',()=>{
+test('verified RooBar credits only confirmed hazelnut fraction, no unverified fruit servings',()=>{
  const state={nutritionJournal:{entries:[{id:'x',at:'2026-11-28T12:00:00',foodId:ROOBAR_ID_172,amount:'1 Riegel'}]}};
  const result=dailyDozenIngredientEvidence404(state,'2026-11-28');
- assert.equal(result.totals.nuts,0);assert.equal(result.totals.fruit,0);
+ assert.ok(Math.abs(result.totals.nuts-0.16)<1e-9);assert.equal(result.totals.fruit,0);
 });
 test('large backup can be chunked well above legacy 18 MB limit',()=>{
  const bundle={application:'Compass',vaultVersion:1,meta:{salt:'salty'},payload:{data:'A'.repeat(19300000)}};

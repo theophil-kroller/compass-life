@@ -1,22 +1,21 @@
-/** Compass 0.5.91.72 · provisional RooBar entry.
- * Exact flavour/label of the uploaded Roobar bar was not recoverable for
- * this release; all macros are clearly marked as approximate category values.
- * Replace with exact package profile when the label can be confirmed.
+/** Compass .73: Verified RooBar Plant Protein Hazelnuts label (40g).
+ * Keep the original internal ID for backward compatibility with any earlier logs;
+ * its 30g-suffixed key does NOT define portion weight. All new portions use 40g.
  */
 export const ROOBAR_ID_172='roobar-organic-raw-bar-generic-30g-20261128';
-export const ROOBAR_GRAMS_172=30;
+export const ROOBAR_GRAMS_172=40;
 export const ROOBAR_FOOD_172=Object.freeze({
- id:ROOBAR_ID_172,emoji:'🍫',title:'RooBar Bio Rohkostriegel · Sorte noch offen',group:'Snacks',
- defaultAmount:'1 Riegel (30 g, vorläufig)',kcalLow:110,kcalHigh:110,
- aliases:['RooBar','Roobar Bio Riegel','Roo Bar','Roo Bar Rohkostriegel'],
- recipeNote:'VORLÄUFIGE KATEGORIESCHÄTZUNG, nicht von einem bestätigten RooBar-Sortenetikett! Die bekannten RooBar-Sorten unterscheiden sich in Zutaten und Gewicht (Rohkost-Riegel häufig 30 g, Protein-Varianten auch 40 g). Bis Sorte und Packungsnährwerte eindeutig bestätigt sind, nur grob geschätzt: ca. 110 kcal je 30 g, 1,7 g Protein, 15,6 g KH (11,1 g Zucker), 3,9 g Fett (0,9 g gesättigt), 2,1 g Ballaststoffe. Keine automatisch gutgeschriebenen Daily-Dozen-Beeren-, Obst-, Nuss- oder Samenportionen. Mikronährstoffe unbekannt, nicht Null.'
+ id:ROOBAR_ID_172,emoji:'🍫',title:'RooBar Bio Plant Protein Hazelnuts · Schokoriegel',group:'Snacks',
+ defaultAmount:'1 Riegel (40 g)',kcalLow:202,kcalHigh:202,
+ aliases:['RooBar','RooBar Hazelnuts','Roobar Protein Haselnuss','Roobar Bio Riegel','Roo Bar','Roo Bar Rohkostriegel','RooBar Plant Protein'],
+ recipeNote:'ORIGINALETIKETT · Nutzerfoto 28.11.2026: 1 Riegel = 40 g, 202 kcal, 8 g Eiweiß, 13 g Kohlenhydrate (12 g Zucker), 13 g Fett, 2 g Ballaststoffe, 0,10 g Salz. Rückseite pro 100 g: 504 kcal, 20 g Protein, 32 g KH (29 g Zucker), 32 g Fett, 5,1 g Ballaststoffe, 0,24 g Salz. Die Angabe für gesättigte Fettsäuren ist durch eine Packungsfalte verdeckt und bleibt deshalb unbekannt. Bestätigte Zutat: 12 % geröstete Haselnüsse = 4,8 g/Riegel, dazu Datteln, Kakao und Reisprotein; Dattelanteil/übrige Anteile nicht sicher lesbar. Daily Dozen: nur anteilige Haselnussmenge, keine volle Portion. Nicht deklarierte Mikronährstoffe unbekannt, nicht null; keine Health-Claims.'
 });
-const n={kcal:366.7,protein:5.7,carbs:52,sugar:37,fat:13,saturated:3,fiber:7,salt:0.1};
 export const ROOBAR_PROFILE_172=Object.freeze({
- name:ROOBAR_FOOD_172.title,reference:{amount:100,unit:'g'},nutrients:n,
- source:'Grobe Sorten-übergreifende Rohkostriegel-Schätzung; NICHT vom konkreten Produktetikett bestätigt',
- note:ROOBAR_FOOD_172.recipeNote,extra:{dailyDozen:[],antiAgingEight:{credited:[]}},
- estimatedNutrients:Object.keys(n)
+ name:ROOBAR_FOOD_172.title,reference:{amount:40,unit:'g'},
+ nutrients:{kcal:202,protein:8,carbs:13,sugar:12,fat:13,fiber:2,salt:.10},
+ source:'RooBar Bio Plant Protein Hazelnuts, Originaletikett je 40g · Nutzerfotos 28.11.2026',
+ note:ROOBAR_FOOD_172.recipeNote,extra:{dailyDozen:['nuts (12% hazelnuts)'],antiAgingEight:{credited:[]}},
+ estimatedNutrients:[]
 });
 export function roobarPortion172(amount='',defaultAmount=ROOBAR_FOOD_172.defaultAmount){
  const text=String(amount||defaultAmount||'').toLocaleLowerCase('de-AT').trim().replace(/,/g,'.');

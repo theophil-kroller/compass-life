@@ -39,7 +39,16 @@ async function call(apiUrl,path,options={}){
  if(!/^https:\/\//.test(apiUrl))throw Error('Sichere Cloud-Verbindung ist nicht konfiguriert.');
  const response=await fetch(apiUrl.replace(/\/$/,'')+path,{cache:'no-store',...options});
  let data={};try{data=await response.json();}catch{}
- if(!response.ok){const error=new Error(response.status===404?'Noch keine verschlüsselte Cloud-Tresorsicherung gefunden.':response.status===401?'Cloud-Anmeldung für die Sicherung abgelaufen.':`Cloud-Tresor: ${data.error||'Verbindungsfehler'} (${response.status})`);error.status=response.status;throw error;}
+ if(!response.ok){
+  const stage=path.endsWith('/begin')?'Start des Uploads':path.endsWith('/part')?'Hochladen eines Tresor-Teils':path.endsWith('/commit')?'Abschluss des Uploads':'Abruf';
+  const code=String(data.error||'server-error');
+  const help=response.status>=500
+   ?`${stage}: Cloud-Datenbank nicht bereit oder Kapazität erreicht (${code}, HTTP ${response.status}). Bitte Cloudflare-Worker und D1-Migration prüfen; deinen lokalen Tresor NICHT löschen.`
+   :response.status===404?'Noch keine verschlüsselte Cloud-Tresorsicherung gefunden.'
+   :response.status===401?'Cloud-Anmeldung für die Sicherung abgelaufen.'
+   :`Cloud-Tresor: ${code} (${response.status}) beim ${stage}`;
+  const error=new Error(help);error.status=response.status;error.phase=stage;throw error;
+ }
  return data;
 }
 export async function cloudBackupVault(apiUrl,sessionToken,locator,bundle,onProgress){

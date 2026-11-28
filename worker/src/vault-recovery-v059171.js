@@ -11,7 +11,42 @@ const MAX_RECOVERY_BYTES=90000000;
 const MAX_RECOVERY_PARTS=Math.ceil(MAX_RECOVERY_BYTES/160000);
 const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
 async function parseBody(req,max){const raw=await req.text();if(raw.length>max)throw Error('too-large');return JSON.parse(raw);}
-export async function vaultRecoveryPublic(req,env){
+/** The remote D1 migration may not have been applied although Pages/Worker deployed.
+ * Bootstrap only on an authenticated /begin, never on anonymous recovery GETs.
+ * CREATE IF NOT EXISTS is compatible with later applying migration 0021.
+ */
+const VAULT_SCHEMA_DDL=[
+ `CREATE TABLE IF NOT EXISTS vault_recovery_snapshots (
+   id TEXT PRIMARY KEY, locator TEXT NOT NULL, owner_sub TEXT NOT NULL,
+   parts INTEGER NOT NULL, byte_length INTEGER NOT NULL, sha256 TEXT NOT NULL,
+   status TEXT NOT NULL DEFAULT 'staging', created_at TEXT NOT NULL, completed_at TEXT)`,
+ 'CREATE INDEX IF NOT EXISTS idx_vault_recovery_locator ON vault_recovery_snapshots(locator,status,completed_at)',
+ `CREATE TABLE IF NOT EXISTS vault_recovery_parts (
+   snapshot_id TEXT NOT NULL REFERENCES vault_recovery_snapshots(id) ON DELETE CASCADE,
+   part_index INTEGER NOT NULL, part TEXT NOT NULL, PRIMARY KEY(snapshot_id,part_index))`
+];
+async function ensureVaultRecoverySchema(db){
+ // SQLite's catalog is readable even when migration 0021 is not installed.
+ // The bound lookup avoids accidentally relying on an inaccessible table.
+ const snapshot=await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name=?").bind('vault_recovery_snapshots').first();
+ const chunks=await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name=?").bind('vault_recovery_parts').first();
+ if(snapshot&&chunks)return;
+ for(const ddl of VAULT_SCHEMA_DDL)await db.prepare(ddl).run();
+ // Verify both tables before accepting any ciphertext.
+ const ready=await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name=?").bind('vault_recovery_snapshots').first();
+ const readyParts=await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name=?").bind('vault_recovery_parts').first();
+ if(!ready||!readyParts)throw Error('vault schema was not installed');
+}
+function vaultStorageError(error,phase){
+ const message=String(error?.message||'');
+ const code=/no such table/i.test(message)?'vault-schema-unavailable'
+  :/quota|limit exceeded|database or disk is full|SQLITE_FULL|maximum database size/i.test(message)?'vault-storage-capacity-reached'
+  :'vault-storage-unavailable';
+ // Log only a safe classification, NOT passwords, ciphertext, locators, SQL bound args.
+ console.error('Compass vault storage',code,phase,String(error?.name||'Error').slice(0,60));
+ return json({error:code,phase},503);
+}
+async function vaultRecoveryPublicInner(req,env){
  if(req.method!=='GET')return json({error:'method-not-allowed'},405);
  const parts=new URL(req.url).pathname.split('/').filter(Boolean),locator=parts[2];
  if(!locatorOK(locator))return json({error:'not-found'},404);
@@ -25,12 +60,13 @@ export async function vaultRecoveryPublic(req,env){
  const row=await env.DB.prepare("SELECT part FROM vault_recovery_parts WHERE snapshot_id=? AND part_index=? AND EXISTS(SELECT 1 FROM vault_recovery_snapshots WHERE id=? AND locator=? AND status='ready')").bind(parts[3],index,parts[3],locator).first();
  return row?json({part:row.part}):json({error:'not-found'},404);
 }
-export async function vaultRecoveryPrivate(req,env,identity){
+async function vaultRecoveryPrivateInner(req,env,identity){
  if(req.method!=='POST')return json({error:'method-not-allowed'},405);
  let body;try{body=await parseBody(req,350000);}catch{return json({error:'invalid-json-or-too-large'},400);}
  if(!locatorOK(body?.locator)||!idOK(body?.id))return json({error:'invalid-id'},400);
  const owner=identity.sub, path=new URL(req.url).pathname;
  if(path.endsWith('/begin')){
+   await ensureVaultRecoverySchema(env.DB);
    if(!Number.isInteger(body.parts)||body.parts<1||body.parts>MAX_RECOVERY_PARTS||!Number.isInteger(body.length)||body.length<1||body.length>MAX_RECOVERY_BYTES||!hashOK(body.hash))return json({error:'invalid-manifest'},400);
    const now=new Date().toISOString();
    const expired=new Date(Date.now()-86400000).toISOString();
@@ -68,4 +104,19 @@ export async function vaultRecoveryPrivate(req,env,identity){
    return json({ok:true,at});
  }
  return json({error:'not-found'},404);
+}
+
+/** Return actionable, non-sensitive errors instead of generic HTTP 500. */
+export async function vaultRecoveryPublic(req,env){
+ if(!env?.DB?.prepare)return json({error:'vault-database-not-configured',phase:'read'},503);
+ try{return await vaultRecoveryPublicInner(req,env);}
+ catch(err){return vaultStorageError(err,'read');}
+}
+export async function vaultRecoveryPrivate(req,env,identity){
+ if(!env?.DB?.prepare)return json({error:'vault-database-not-configured',phase:'write'},503);
+ try{return await vaultRecoveryPrivateInner(req,env,identity);}
+ catch(err){
+  const phase=new URL(req.url).pathname.split('/').at(-1);
+  return vaultStorageError(err,['begin','part','commit'].includes(phase)?phase:'write');
+ }
 }

@@ -1,4 +1,5 @@
 import {FOOD_INDEX_170,foodPortion170} from './food-proteins-nectar-v059170.js';
+import {roobarPortion172} from './food-roobar-v059172.js';
 import {FOOD_INDEX_169,foodPortion169} from './food-package-collection-v059169.js';
 import {BILLA_SAHNE_PUDDING_ID_168,NOEM_PRO20_VANILLA_ID_168,RAPUNZEL_CRANBERRY_ID_168,packagedPortion168} from './food-desserts-cranberries-v059168.js';
 import {TAKEAWAY_NOODLE_BOX_ID_167,TAKEAWAY_NOODLE_BOX_ASSUMPTIONS_167,noodleBoxPortion167} from './takeaway-noodlebox-v059167.js';
@@ -104,8 +105,9 @@ export function dailyDozenIngredientEvidence404(state,day){
    continue;
   }
   if(id==='roobar-organic-raw-bar-generic-30g-20261128'){
-   notes.nuts.push('RooBar: Sorte/Zutaten nicht bestätigt; keine Nuss- oder Samenportion ohne Mengenbeleg.');
-   notes.fruit.push('RooBar: keine automatische Obstportion aus einem unbestätigten Rohkostriegel.');
+   const portion=roobarPortion172(a);
+   if(portion){const gramsNuts=portion.grams*.12;nutGrams+=gramsNuts;notes.nuts.push(`RooBar Hazelnuts · 12 % geröstete Haselnüsse (≈ ${round(gramsNuts)} g), anteilige Nussportion`);sources.push({id:sourceId,category:'nuts',grams:round(gramsNuts),source:'RooBar Hazelnuts · etikettierter Haselnussanteil'});}
+   notes.fruit.push('RooBar Hazelnuts: Datteln enthalten; Anteil nicht lesbar, deshalb keine automatisch behauptete Obstportion.');
    continue;
   }
   if(Object.hasOwn(FOOD_INDEX_170,id)){

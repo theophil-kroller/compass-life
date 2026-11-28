@@ -1,0 +1,43 @@
+{
+  "version": "0.5.91.73",
+  "patch_base": "0.5.91.72",
+  "source": "Compass_Life_0.5.91.72_FULL_SOURCE.zip",
+  "feature": "Authenticated lazy D1 vault-recovery schema provision + classified HTTP 503 errors; exact RooBar Hazelnuts 40g",
+  "changed_paths": [
+    "BUILD_BASE_0.5.91.73.json",
+    "PATCH_INSTALL_0.5.91.73.md",
+    "RELEASE_0.5.91.73.md",
+    "TESTRESULTS_0.5.91.73.txt",
+    "client/package.json",
+    "client/src/compass-release-v57759402519.js",
+    "client/src/daily-dozen-evidence-v57759404.js",
+    "client/src/food-roobar-v059172.js",
+    "client/src/main-full-v57759402510.js",
+    "client/src/vault-recovery-v059171.js",
+    "package.json",
+    "tests/compass-059172-vault-large-roobar.test.mjs",
+    "tests/compass-059173-cloud-vault-500-roobar40.test.mjs",
+    "worker/src/vault-recovery-v059171.js"
+  ],
+  "removed_paths": [],
+  "vault_migration": false,
+  "d1_migration": false,
+  "worker_deploy_required": true,
+  "recommended_remote_migrations_apply": true,
+  "validation": {
+    "targeted_pass": 15,
+    "targeted_fail": 0,
+    "full_tests": 2500,
+    "full_pass": 2433,
+    "full_fail": 67,
+    "baseline_tests": 2493,
+    "baseline_pass": 2426,
+    "baseline_fail": 67,
+    "new_failures": 0,
+    "import_graph_modules": 320,
+    "worker_syntax_pass": true,
+    "ci_tests_pass": 33,
+    "vite_build_executed": false,
+    "remote_cloudflare_tested": false
+  }
+}
