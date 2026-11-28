@@ -1,0 +1,8 @@
+Targeted: 8 pass / 0 fail
+Full: 2493 tests / 2426 pass / 67 fail
+Baseline .71: 2489 tests / 2422 pass / 67 fail
+67 failure names identical; no regression.
+Import graph: 320 modules OK
+Worker npm run check: PASS
+Real Vite production build: not executed
+Remote Cloudflare deployment: not executed

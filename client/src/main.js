@@ -206,7 +206,7 @@ let recoveryIdeaMinutes=180,recoveryIdeaEnergy='medium',recoveryIdeaRange='trip'
 let syncResyncRequested=false;
 let syncTimer=null, lastSyncAt=0;
 // A password-derived capability lives ONLY in volatile memory while the vault is unlocked.
-let recoveryLocatorValue='',vaultRecoveryMode=true,recoveryBackupTimer=null,recoveryBackupActive=false,recoveryLastSavedAt='',recoveryLastError='';
+let recoveryLocatorValue='',vaultRecoveryMode=true,recoveryBackupTimer=null,recoveryBackupActive=false,recoveryLastSavedAt='',recoveryLastError='',recoveryBackupProgress='';
 function forgetCloudRecovery(){recoveryLocatorValue='';clearTimeout(recoveryBackupTimer);recoveryBackupTimer=null;}
 function scheduleCloudRecoveryBackup(delay=45000){
  if(!state||!authToken||!recoveryLocatorValue||!navigator.onLine)return;
@@ -215,15 +215,18 @@ function scheduleCloudRecoveryBackup(delay=45000){
 }
 async function cloudRecoveryBackup(force=false){
  if(!state||!authToken||!recoveryLocatorValue||!navigator.onLine||recoveryBackupActive)return;
- if(!force&&recoveryLastSavedAt&&Date.now()-Date.parse(recoveryLastSavedAt)<5*60*1000)return;
+ if(!force&&recoveryLastSavedAt&&Date.now()-Date.parse(recoveryLastSavedAt)<4*60*60*1000)return;
  recoveryBackupActive=true;
  try{
    await saveQueue;await vault.flushCoreWrites();
    const backup=await vault.exportEncrypted();
-   const result=await cloudBackupVault(config.apiUrl,authToken,recoveryLocatorValue,backup);
+   const result=await cloudBackupVault(config.apiUrl,authToken,recoveryLocatorValue,backup,(done,total)=>{
+     recoveryBackupProgress=`Cloud-Tresor: ${done} von ${total} Teilen übertragen`;
+     const indicator=document.getElementById('vault-cloud-backup-progress');if(indicator)indicator.textContent=recoveryBackupProgress;
+   });
    recoveryLastSavedAt=result.at||new Date().toISOString();recoveryLastError='';
  }catch(ex){recoveryLastError=ex.message;console.warn('Cloud-Tresorsicherung ausstehend:',ex.message);throw ex;}
- finally{recoveryBackupActive=false;if(state&&tab==='system')render();}
+ finally{recoveryBackupActive=false;recoveryBackupProgress='';if(state&&tab==='system')render();}
 }
 
 const SYNC_INTERVAL_MS=15*60*1000;
@@ -1886,7 +1889,7 @@ function systemScreen(){
  <div class="mini-stats"><div><span>Wartende Änderungen</span><strong>${state.pending.length}</strong></div><div><span>Konflikte</span><strong>${state.conflicts.length}</strong></div><div><span>Sync-Cursor</span><strong>${state.cursor}</strong></div></div></section>
  <section class="module-card module-active"><div class="module-head"><div class="module-title">${ico('shield',22)}<h2>Lokaler Tresor</h2></div></div><p class="module-subtitle">Verschlüsselt und offline nutzbar.</p>
  <div class="security-line">${ico('check',17)} AES-256-GCM verschlüsselte Speicherung</div><div class="security-line">${ico('check',17)} Passphrase bleibt auf deinem Gerät</div><div class="security-line">${ico('check',17)} Keine privaten Aufgaben in GitHub</div>
- <p class="small-muted">${recoveryLastSavedAt?'Letzte vollständige Cloud-Tresorsicherung: '+h(date(recoveryLastSavedAt)):recoveryLastError?'Cloud-Backup noch nicht erfolgreich: '+h(recoveryLastError):'Noch keine vollständige Cloud-Tresorsicherung auf diesem Gerät bestätigt.'}</p><button class="secondary-btn full" data-action="vault-backup-now" ${!authToken||!recoveryLocatorValue?'disabled':''}>Jetzt verschlüsselt in Cloud sichern</button><p class="small-muted">Bei aktiver Compass-Cloud-Sitzung wird der Tresor automatisch gesichert. Wiederherstellung auf neuem Gerät mit derselben Tresor-Passphrase; Google wird für das Abrufen nicht benötigt.</p><button class="secondary-btn full" data-action="export-encrypted">Verschlüsseltes Backup herunterladen</button><button class="secondary-btn full" data-action="export-json">Klartext-JSON exportieren</button><p class="small-muted">Klartext-Exporte enthalten unverschlüsselte private Inhalte.</p></section></div>
+ <p class="small-muted">${recoveryLastSavedAt?'Letzte vollständige Cloud-Tresorsicherung: '+h(date(recoveryLastSavedAt)):recoveryLastError?'Cloud-Backup noch nicht erfolgreich: '+h(recoveryLastError):'Noch keine vollständige Cloud-Tresorsicherung auf diesem Gerät bestätigt.'}</p><button class="secondary-btn full" data-action="vault-backup-now" ${!authToken||!recoveryLocatorValue?'disabled':''}>Jetzt verschlüsselt in Cloud sichern</button><p class="small-muted">Bei aktiver Compass-Cloud-Sitzung wird der Tresor automatisch gesichert. Wiederherstellung auf neuem Gerät mit derselben Tresor-Passphrase; Google wird für das Abrufen nicht benötigt.</p><p id="vault-cloud-backup-progress" class="small-muted" role="status" aria-live="polite">${h(recoveryBackupProgress)}</p><button class="secondary-btn full" data-action="export-encrypted">Verschlüsseltes Backup herunterladen</button><button class="secondary-btn full" data-action="export-json">Klartext-JSON exportieren</button><p class="small-muted">Klartext-Exporte enthalten unverschlüsselte private Inhalte.</p></section></div>
  ${privateMirrorSettings()}
  <section class="work-card people-sync719"><div class="work-heading"><span>${ico('people',18)} Kontaktprofile geräteübergreifend</span><span class="quiet-tag">E2EE · ausdrücklich aktivieren</span></div>
  <p class="muted-line">Bisher wurden Kontakte einschließlich Beziehungslandkarte nur im lokalen Tresor gespeichert. Die normale Projekt-/Inbox-Synchronisierung überträgt keine Kontakte. Mit diesem Schalter werden Kontakte und persönliche Notizen über den bereits eingerichteten, Ende-zu-Ende-verschlüsselten Journalabgleich zusammengeführt. Bitte auf <strong>beiden Geräten</strong> aktivieren. Eine leere Liste überschreibt keine vorhandenen Kontakte.</p>

@@ -1,3 +1,4 @@
+import {ROOBAR_ID_172,ROOBAR_FOOD_172,ROOBAR_PROFILE_172,roobarPortion172} from './food-roobar-v059172.js';
 import {FOODS_170,PROFILES_170,FOOD_GRAMS_170,foodPortion170} from './food-proteins-nectar-v059170.js';
 import {FOODS_169,PROFILES_169,FOOD_GRAMS_169,foodPortion169} from './food-package-collection-v059169.js';
 import {PACKAGED_FOODS_168,PACKAGED_PROFILES_168,PACKAGED_GRAMS_168,packagedPortion168} from './food-desserts-cranberries-v059168.js';
@@ -15,6 +16,7 @@ export const FOODS_148=Object.freeze([
   ...PACKAGED_FOODS_168,
   ...FOODS_169,
   ...FOODS_170,
+  ROOBAR_FOOD_172,
   BEET_SALAD_FOOD_164,
   ...ROESTI_COCOA_FOODS_165,
   ...MILLET_BAKE_FOODS_166,
@@ -83,6 +85,7 @@ export const PROFILES_148=Object.freeze({
   ...PACKAGED_PROFILES_168,
   ...PROFILES_169,
   ...PROFILES_170,
+  [ROOBAR_ID_172]:ROOBAR_PROFILE_172,
   [BEET_SALAD_ID_164]:BEET_SALAD_PROFILE_164,
   ...ROESTI_COCOA_PROFILES_165,
   ...MILLET_BAKE_PROFILES_166,
@@ -577,6 +580,7 @@ export const RECIPE_EVIDENCE_148=Object.freeze({
 export const HOMEMADE_148=new Set([BEET_SALAD_ID_164,RAW_CACAO_OAT_ID_165,MILLET_BAKE_ID_166,MILLET_BAKE_PEAR_ID_166,TAKEAWAY_NOODLE_BOX_ID_167,'homemade_indian_lemon_red_cabbage_20261114','homemade_red_cabbage_beet_kimchi_20261114']);
 export const HOMEMADE_BAKING_148=new Set(['homemade-muffin-low-sugar-20261114','homemade-cake-slice-low-sugar-20261114']);
 export function foodPortion148(id,amount='',defaultAmount=''){
+ if(id===ROOBAR_ID_172)return roobarPortion172(amount,defaultAmount);
  if(Object.hasOwn(FOOD_GRAMS_170,id))return foodPortion170(id,amount,defaultAmount);
  if(Object.hasOwn(FOOD_GRAMS_169,id))return foodPortion169(id,amount,defaultAmount);
  if(Object.hasOwn(PACKAGED_GRAMS_168,id))return packagedPortion168(id,amount,defaultAmount);

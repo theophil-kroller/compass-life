@@ -301,7 +301,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.91.71';
+const COMPASS_CLIENT_VERSION='0.5.91.72';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -413,7 +413,7 @@ let recoveryIdeaMinutes=180,recoveryIdeaEnergy='medium',recoveryIdeaRange='trip'
 let syncResyncRequested=false;
 let syncTimer=null, lastSyncAt=0;
 // A password-derived capability lives ONLY in volatile memory while the vault is unlocked.
-let recoveryLocatorValue='',vaultRecoveryMode=true,recoveryBackupTimer=null,recoveryBackupActive=false,recoveryLastSavedAt='',recoveryLastError='';
+let recoveryLocatorValue='',vaultRecoveryMode=true,recoveryBackupTimer=null,recoveryBackupActive=false,recoveryLastSavedAt='',recoveryLastError='',recoveryBackupProgress='';
 function forgetCloudRecovery(){recoveryLocatorValue='';clearTimeout(recoveryBackupTimer);recoveryBackupTimer=null;}
 function scheduleCloudRecoveryBackup(delay=45000){
  if(!state||!authToken||!recoveryLocatorValue||!navigator.onLine)return;
@@ -422,15 +422,18 @@ function scheduleCloudRecoveryBackup(delay=45000){
 }
 async function cloudRecoveryBackup(force=false){
  if(!state||!authToken||!recoveryLocatorValue||!navigator.onLine||recoveryBackupActive)return;
- if(!force&&recoveryLastSavedAt&&Date.now()-Date.parse(recoveryLastSavedAt)<5*60*1000)return;
+ if(!force&&recoveryLastSavedAt&&Date.now()-Date.parse(recoveryLastSavedAt)<4*60*60*1000)return;
  recoveryBackupActive=true;
  try{
    await saveQueue;await vault.flushCoreWrites();
    const backup=await vault.exportEncrypted();
-   const result=await cloudBackupVault(config.apiUrl,authToken,recoveryLocatorValue,backup);
+   const result=await cloudBackupVault(config.apiUrl,authToken,recoveryLocatorValue,backup,(done,total)=>{
+     recoveryBackupProgress=`Cloud-Tresor: ${done} von ${total} Teilen übertragen`;
+     const indicator=document.getElementById('vault-cloud-backup-progress');if(indicator)indicator.textContent=recoveryBackupProgress;
+   });
    recoveryLastSavedAt=result.at||new Date().toISOString();recoveryLastError='';
  }catch(ex){recoveryLastError=ex.message;console.warn('Cloud-Tresorsicherung ausstehend:',ex.message);throw ex;}
- finally{recoveryBackupActive=false;if(state&&tab==='system')render();}
+ finally{recoveryBackupActive=false;recoveryBackupProgress='';if(state&&tab==='system')render();}
 }
 
 const SYNC_INTERVAL_MS=15*60*1000;
@@ -2579,7 +2582,7 @@ function systemScreen(){
  <section class="module-card module-active"><div class="module-head"><div class="module-title">${ico('shield',22)}<h2>Lokaler Tresor</h2></div></div><p class="module-subtitle">Verschlüsselt und offline nutzbar.</p>
  <label style="display:grid;gap:5px;margin:10px 0">Automatische Sperre bei Inaktivität · dieses Gerät <select id="vault58-idle">${VAULT_IDLE_MINUTES_163.map(n=>`<option value="${n}" ${vaultIdleMinutes163===n?'selected':''}>${n<60?n+' Minuten':n===60?'1 Stunde':n===120?'2 Stunden':'4 Stunden'}</option>`).join('')}</select></label><p class="small-muted">Standard: 1 Stunde. Diese Einstellung gilt nur in diesem Browser auf diesem Gerät; am Handy kannst du eine andere wählen. Nur auf vertrauenswürdigen Geräten verlängern. Manuell sperren bleibt jederzeit möglich. Bei einem gesperrten Gerät bleibt Compass zusätzlich durch die Gerätesperre geschützt.</p>
  <div class="security-line">${ico('check',17)} AES-256-GCM verschlüsselte Speicherung</div><div class="security-line">${ico('check',17)} Passphrase bleibt auf deinem Gerät</div><div class="security-line">${ico('check',17)} Keine privaten Aufgaben in GitHub</div>
- <p class="small-muted">${recoveryLastSavedAt?'Letzte vollständige Cloud-Tresorsicherung: '+h(date(recoveryLastSavedAt)):recoveryLastError?'Cloud-Sicherung noch nicht erfolgreich: '+h(recoveryLastError):'Noch keine vollständige Cloud-Tresorsicherung auf diesem Gerät bestätigt.'}</p><button class="secondary-btn full" data-action="vault-backup-now" ${!authToken||!recoveryLocatorValue?'disabled':''}>Jetzt verschlüsselt in Cloud sichern</button><p class="small-muted">Bei bestehender Compass-Sitzung regelmäßige verschlüsselte Backups. Auf einem anderen Gerät nur Tresor-Passphrase zum Wiederherstellen nötig; keine Google-Anmeldung für den Download.</p><button class="secondary-btn full" data-action="export-encrypted">Verschlüsseltes Backup herunterladen</button><button class="secondary-btn full" data-action="export-json">Klartext-JSON exportieren</button><p class="small-muted">Klartext-Exporte enthalten unverschlüsselte private Inhalte.</p></section></div>
+ <p class="small-muted">${recoveryLastSavedAt?'Letzte vollständige Cloud-Tresorsicherung: '+h(date(recoveryLastSavedAt)):recoveryLastError?'Cloud-Sicherung noch nicht erfolgreich: '+h(recoveryLastError):'Noch keine vollständige Cloud-Tresorsicherung auf diesem Gerät bestätigt.'}</p><button class="secondary-btn full" data-action="vault-backup-now" ${!authToken||!recoveryLocatorValue?'disabled':''}>Jetzt verschlüsselt in Cloud sichern</button><p class="small-muted">Bei bestehender Compass-Sitzung regelmäßige verschlüsselte Backups. Auf einem anderen Gerät nur Tresor-Passphrase zum Wiederherstellen nötig; keine Google-Anmeldung für den Download.</p><p id="vault-cloud-backup-progress" class="small-muted" role="status" aria-live="polite">${h(recoveryBackupProgress)}</p><button class="secondary-btn full" data-action="export-encrypted">Verschlüsseltes Backup herunterladen</button><button class="secondary-btn full" data-action="export-json">Klartext-JSON exportieren</button><p class="small-muted">Klartext-Exporte enthalten unverschlüsselte private Inhalte.</p></section></div>
  ${privateMirrorSettings()}
  ${outlookCalendarPanel61(state?.outlookCalendar61,{connected:outlook61Connected,port:outlook724Port,token:outlook724Token,back:outlook61Back,forward:outlook61Forward,descriptions:outlook61Descriptions,message:outlook61Message})}
  <section class="work-card people-sync719"><div class="work-heading"><span>${ico('people',18)} Kontaktprofile geräteübergreifend</span><span class="quiet-tag">E2EE · ausdrücklich aktivieren</span></div>

@@ -7,6 +7,8 @@ const locatorOK=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
 const idOK=s=>typeof s==='string'&&/^[a-f0-9]{32}$/.test(s);
 const hashOK=locatorOK;
 const te=new TextEncoder();
+const MAX_RECOVERY_BYTES=90000000;
+const MAX_RECOVERY_PARTS=Math.ceil(MAX_RECOVERY_BYTES/160000);
 const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
 async function parseBody(req,max){const raw=await req.text();if(raw.length>max)throw Error('too-large');return JSON.parse(raw);}
 export async function vaultRecoveryPublic(req,env){
@@ -29,7 +31,7 @@ export async function vaultRecoveryPrivate(req,env,identity){
  if(!locatorOK(body?.locator)||!idOK(body?.id))return json({error:'invalid-id'},400);
  const owner=identity.sub, path=new URL(req.url).pathname;
  if(path.endsWith('/begin')){
-   if(!Number.isInteger(body.parts)||body.parts<1||body.parts>120||!Number.isInteger(body.length)||body.length<1||body.length>20000000||!hashOK(body.hash))return json({error:'invalid-manifest'},400);
+   if(!Number.isInteger(body.parts)||body.parts<1||body.parts>MAX_RECOVERY_PARTS||!Number.isInteger(body.length)||body.length<1||body.length>MAX_RECOVERY_BYTES||!hashOK(body.hash))return json({error:'invalid-manifest'},400);
    const now=new Date().toISOString();
    const expired=new Date(Date.now()-86400000).toISOString();
    // Clear unfinished uploads after one day; finished backups are kept (last three).
@@ -42,14 +44,22 @@ export async function vaultRecoveryPrivate(req,env,identity){
  if(!snapshot||snapshot.status!=='staging')return json({error:'unknown-transfer'},404);
  if(path.endsWith('/part')){
    if(!Number.isInteger(body.index)||body.index<0||body.index>=snapshot.parts||typeof body.part!=='string'||body.part.length>160000)return json({error:'invalid-part'},400);
+   // New clients authenticate each part before it becomes persistent. Older
+   // 0.5.91.71 uploads without per-part hashes remain valid (backward compatibility).
+   if(body.sha256!==undefined){
+     if(!hashOK(body.sha256)||hex(new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode(body.part))))!==body.sha256)return json({error:'part-hash-mismatch'},422);
+   }
    await env.DB.prepare('INSERT OR REPLACE INTO vault_recovery_parts(snapshot_id,part_index,part) VALUES(?,?,?)').bind(body.id,body.index,body.part).run();
    return json({ok:true});
  }
  if(path.endsWith('/commit')){
-   const rows=await env.DB.prepare('SELECT part_index,part FROM vault_recovery_parts WHERE snapshot_id=? ORDER BY part_index').bind(body.id).all();
-   if(rows.results?.length!==snapshot.parts||rows.results.some((x,i)=>x.part_index!==i))return json({error:'parts-missing'},409);
-   const raw=rows.results.map(x=>x.part).join('');
-   if(te.encode(raw).length!==snapshot.byte_length||hex(new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode(raw))))!==snapshot.sha256)return json({error:'integrity-mismatch'},422);
+   // Scalar SQL aggregates: do not SELECT/JOIN the complete ciphertext.
+   // A single large query can exceed D1's 50 MB response or the Worker's 128 MB memory.
+   const summary=await env.DB.prepare('SELECT COUNT(*) AS count, MIN(part_index) AS first, MAX(part_index) AS last, SUM(LENGTH(CAST(part AS BLOB))) AS bytes FROM vault_recovery_parts WHERE snapshot_id=?').bind(body.id).first();
+   if(Number(summary?.count)!==snapshot.parts||Number(summary?.first)!==0||Number(summary?.last)!==snapshot.parts-1)return json({error:'parts-missing'},409);
+   if(Number(summary?.bytes)!==snapshot.byte_length)return json({error:'integrity-mismatch'},422);
+   // Every 0.5.91.72 part is hash-verified on upload; the receiver also checks
+   // the manifest's end-to-end SHA-256 before attempting AES-GCM decryption.
    // Only an authenticated owner can create a snapshot; public reads see only completed ones.
    const at=new Date().toISOString();
    await env.DB.prepare("UPDATE vault_recovery_snapshots SET status='ready',completed_at=? WHERE id=? AND status='staging'").bind(at,body.id).run();

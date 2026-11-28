@@ -103,6 +103,11 @@ export function dailyDozenIngredientEvidence404(state,day){
    }
    continue;
   }
+  if(id==='roobar-organic-raw-bar-generic-30g-20261128'){
+   notes.nuts.push('RooBar: Sorte/Zutaten nicht bestätigt; keine Nuss- oder Samenportion ohne Mengenbeleg.');
+   notes.fruit.push('RooBar: keine automatische Obstportion aus einem unbestätigten Rohkostriegel.');
+   continue;
+  }
   if(Object.hasOwn(FOOD_INDEX_170,id)){
    const portion=foodPortion170(id,a);
    if(!portion)continue;

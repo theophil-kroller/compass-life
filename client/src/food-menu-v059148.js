@@ -13,6 +13,7 @@ const explicit=Object.freeze({
  'profuel-alphaminos-bcaa':'sport','supplement-bluebonnet-one-men':'sport','supplement-fuerstenmed':'sport',
  'matcha-powder':'ingredients', // Matcha is a culinary ingredient, not a protein supplement
  'realmix-ube-latte-stick-16g':'drinks',
+ 'roobar-organic-raw-bar-generic-30g-20261128':'sweets',
  'homemade-beet-potato-sheep-cheese-salad-20261121':'meals',
  'all-seasons-roesti-toast-camembert-lingonberry-200g':'meals',
  'homemade-raw-cacao-oat-milk-20261122':'drinks',

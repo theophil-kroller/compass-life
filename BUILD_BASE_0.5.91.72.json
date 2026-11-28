@@ -1,0 +1,42 @@
+{
+  "version": "0.5.91.72",
+  "patch_base": "0.5.91.71",
+  "source": "Compass_Life_0.5.91.71_FULL_SOURCE.zip",
+  "feature": "Encrypted vault backup >18 MB to 90 MB with streaming-sized D1 scalar finalization + progress; RooBar tentative food entry",
+  "changed_paths": [
+    "BUILD_BASE_0.5.91.72.json",
+    "PATCH_INSTALL_0.5.91.72.md",
+    "RELEASE_0.5.91.72.md",
+    "TESTRESULTS_0.5.91.72.txt",
+    "client/package.json",
+    "client/src/compass-release-v57759402519.js",
+    "client/src/daily-dozen-evidence-v57759404.js",
+    "client/src/food-additions-v059148.js",
+    "client/src/food-menu-v059148.js",
+    "client/src/food-roobar-v059172.js",
+    "client/src/main-full-v57759402510.js",
+    "client/src/main.js",
+    "client/src/vault-recovery-v059171.js",
+    "package.json",
+    "tests/compass-059172-vault-large-roobar.test.mjs",
+    "worker/src/vault-recovery-v059171.js"
+  ],
+  "removed_paths": [],
+  "vault_migration": false,
+  "d1_migration": false,
+  "worker_deploy_required": true,
+  "validation": {
+    "targeted_pass": 8,
+    "targeted_fail": 0,
+    "full_tests": 2493,
+    "full_pass": 2426,
+    "full_fail": 67,
+    "baseline_tests": 2489,
+    "baseline_pass": 2422,
+    "baseline_fail": 67,
+    "new_failures": 0,
+    "import_graph_modules": 320,
+    "worker_syntax_pass": true,
+    "vite_build_executed": false
+  }
+}
