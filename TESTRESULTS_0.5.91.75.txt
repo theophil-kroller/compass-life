@@ -1,0 +1,9 @@
+Release 0.5.91.75
+Focused V-Taper/sync tests: 17 passed, 0 failed (13 prior targeted + 4 new scale tests).
+Full suite: 2517 total, 2450 passed, 67 failed; 0 new failures vs 0.5.91.74 (2507 total, 2440 passed, 67 failed).
+Import graph: 321 modules, no missing relative imports.
+CI release tests: 33 passed / 0 failed.
+JS syntax checks (modified entrypoint and V-taper module): passed.
+Vite production build not available (local Vite dependency not installed).
+No user vault/live-cloud testing performed; do not claim production sync verified.
+Worker deployment required: no. Vault/data migration required: no.

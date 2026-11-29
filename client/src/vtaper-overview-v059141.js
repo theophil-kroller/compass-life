@@ -29,6 +29,24 @@ export function vtaperTapeCheckins141(tapeModel){
  return [...sessions.values()].filter(s=>finite(s.values.shoulder)&&finite(s.values.waist)&&s.values.waist>0)
   .sort((a,b)=>a.at.localeCompare(b.at));
 }
+/** Days imported into the encrypted measurement journal but excluded from
+ * the V-ratio, with a precise, non-speculative reason. No invented pairings. */
+export function vtaperUnpairedDays75(tapeModel,completeSessions=[]){
+ const good=new Set(completeSessions.map(s=>s.day)),byDay=new Map();
+ for(const region of tapeModel?.series||[])for(const p of region.points||[]){
+  if(!validDate(p?.day)||!finite(p?.valueCm)||p.valueCm<=0)continue;
+  const day=byDay.get(p.day)||{day:p.day,regions:new Set(),rejected:new Set()};
+  if(p.qualityStatus==='questionable')day.rejected.add(region.id);
+  else day.regions.add(region.id);
+  byDay.set(p.day,day);
+ }
+ return [...byDay.values()].filter(x=>!good.has(x.day)).sort((a,b)=>b.day.localeCompare(a.day)).map(x=>({
+  day:x.day,
+  reason:!x.regions.has('shoulder')||!x.regions.has('waist')
+   ?`${!x.regions.has('shoulder')?'Schultern fehlen oder sind als fraglich markiert':null}${!x.regions.has('shoulder')&&!x.regions.has('waist')?' · ':''}${!x.regions.has('waist')?'Taille fehlt oder ist als fraglich markiert':''}`
+   :'Schulter und Taille wurden nicht als derselbe Messzeitpunkt/gleiche Messmethode erkannt'
+ }));
+}
 const rounded=(v,d=3)=>Math.round(v*10**d)/10**d;
 const delta=(previous,latest)=>finite(previous)&&finite(latest)?rounded(latest-previous,2):null;
 const pct=(previous,latest)=>finite(previous)&&finite(latest)&&previous>0?rounded(100*(latest/previous-1),2):null;
@@ -46,6 +64,7 @@ export function vtaperDayOptions174(sessions=[]){
 export function vtaperOverviewModel141(tapeModel,transformation=null,{heightCm=null,comparisonMode='recent',fromDay='',toDay=''}={}){
  const sessions=vtaperTapeCheckins141(tapeModel);
  const daySessions=vtaperDayOptions174(sessions);
+ const unpairedDays=vtaperUnpairedDays75(tapeModel,sessions);
  const todaySession=daySessions.at(-1)||null;
  const oldestSession=daySessions[0]||null;
  const mode=['recent','total','custom'].includes(comparisonMode)?comparisonMode:'recent';
@@ -87,12 +106,61 @@ export function vtaperOverviewModel141(tapeModel,transformation=null,{heightCm=n
   {id:'arms',label:'Oberarme Ø',goal:'up',change:comparable?delta(avg(v0,['leftUpperArm','rightUpperArm']),avg(v1,['leftUpperArm','rightUpperArm'])):null,first:avg(v0,['leftUpperArm','rightUpperArm']),last:avg(v1,['leftUpperArm','rightUpperArm']),pumpPossible:unknownPump||pump&&Boolean((lastFlag?.possiblePumpRegions||[]).some(id=>id.endsWith('UpperArm'))||(baseFlag?.possiblePumpRegions||[]).some(id=>id.endsWith('UpperArm')))}
  ];
  const weight=transformation?.weight||null,fat=transformation?.fat||null,c=transformation?.sourceCounts||{};
- return {sessions,daySessions,comparisonMode:mode,comparisonError,selectedFromDay:selectedFrom?.day||oldestSession?.day||'',selectedToDay:selectedTo?.day||todaySession?.day||'',total,
+ return {sessions,daySessions,unpairedDays,comparisonMode:mode,comparisonError,selectedFromDay:selectedFrom?.day||oldestSession?.day||'',selectedToDay:selectedTo?.day||todaySession?.day||'',total,
   first:comparable?first:null,latest,heightCm,comparable,ratioFirst:ratio0,ratioLatest:ratio1,ratioDelta,ratioPct,
   direction,lowConfidence,pump,relatedPump,measures,weight:{last:weight?.last?.value??null,delta:weight?.delta??null,days:weight?.count??0},
   fat:{last:fat?.last?.value??null,delta:fat?.delta??null,days:fat?.count??0},
   trainingDays:c.strength??0,sets:c.sets??0,proteinDays:c.protein??0,kcalDays:c.kcal??0,
   proteinPartial:c.proteinPartial??0,period:transformation?.range??'90',source:'read-only-observed-measurements'};
+}
+/** Compass-only descriptive orientation for the circumference-based tape ratio.
+ * These are intentionally transparent editorial bands, NOT empirically
+ * validated clinical thresholds, attractiveness rankings or a target plan.
+ * Do not confuse shoulder circumference / waist circumference with widths.
+ */
+export const VTAPER_ORIENTATION_BANDS75=Object.freeze([
+ {min:-Infinity,max:1.15,label:'Wenig ausgeprägt',short:'Gering',range:'unter 1,15'},
+ {min:1.15,max:1.25,label:'Leichter V-Taper',short:'Leicht',range:'1,15–1,24'},
+ {min:1.25,max:1.35,label:'Moderater V-Taper',short:'Moderat',range:'1,25–1,34'},
+ {min:1.35,max:1.45,label:'Deutlich ausgeprägt',short:'Deutlich',range:'1,35–1,44'},
+ {min:1.45,max:Infinity,label:'Stark ausgeprägt',short:'Stark',range:'ab 1,45'}
+]);
+export function vtaperOrientation75(ratio){
+ if(!finite(ratio)||ratio<=0)return {ratio:null,band:null,index:-1,nextThreshold:null};
+ const index=VTAPER_ORIENTATION_BANDS75.findIndex(b=>ratio<b.max);
+ const i=index<0?VTAPER_ORIENTATION_BANDS75.length-1:index;
+ return {ratio,band:VTAPER_ORIENTATION_BANDS75[i],index:i,
+  nextThreshold:VTAPER_ORIENTATION_BANDS75[i+1]?.min??null};
+}
+function orientationScale75(m){
+ // Always reference the newest complete day, independent of the comparison mode.
+ const actual=m.total?.ratioLast,orientation=vtaperOrientation75(actual);
+ const bands=VTAPER_ORIENTATION_BANDS75;
+ const domainMin=1.00,domainMax=1.65;
+ const ratio=orientation.ratio;
+ const currentDate=m.total?.last?.day||m.latest?.day||'';
+ const currentPct=ratio===null?null:Math.max(0,Math.min(100,(ratio-domainMin)/(domainMax-domainMin)*100));
+ const segments=bands.map((band,i)=>{
+  const lower=Math.max(domainMin,band.min),upper=Math.min(domainMax,band.max);
+  const portion=Math.max(0,100*(upper-lower)/(domainMax-domainMin));
+  return `<span class="vt175-band ${i===orientation.index?'active':''}" style="width:${portion.toFixed(3)}%" title="${esc(band.label)}: ${esc(band.range)}"><small>${esc(band.short)}</small></span>`;
+ }).join('');
+ const next=orientation.nextThreshold;
+ const beyond=ratio!==null&&ratio>domainMax;
+ const brief=ratio===null?'Sobald Schultern und Taille im selben Check-in vorliegen, erscheint deine Einordnung.'
+  :`Dein letzter vollständiger Check-in (${esc(fmtDay(currentDate))}): <strong>${esc(display(ratio,3))}</strong> · <strong>${esc(orientation.band.label)}</strong>.${finite(next)?` Nächste Orientierung ab ${esc(display(next,2))}.`:''}`;
+ return `<section class="vt175-orientation" aria-label="V-Taper-Proportion einordnen; frei definierte ästhetische Orientierung, keine wissenschaftliche Norm">
+  <div class="vt175-scale-header"><div><strong>Wie ausgeprägt ist dein V-Taper?</strong><small>Aktuelle Schulter-/Taillen-Umfänge · ästhetische Orientierung</small></div>
+    ${ratio!==null?`<span class="vt175-scale-value">${esc(display(ratio,3))} · ${esc(orientation.band.short)}</span>`:''}</div>
+  <div class="vt175-bar-wrap"><div class="vt175-bars" role="img" aria-label="Fünfteilige freiwillige V-Taper-Skala von wenig bis stark ausgeprägt. ${ratio===null?'Noch keine vollständige Messung.':`Aktuell ${esc(display(ratio,3))}, ${esc(orientation.band.label)}.`}">${segments}${currentPct!==null?`<span class="vt175-marker" style="left:${currentPct.toFixed(3)}%" title="${esc(display(ratio,3))}${beyond?' (oberhalb des dargestellten Skalenbereichs)':''}"><i></i></span>`:''}</div>
+  <div class="vt175-ticks"><span>1,00</span><span>1,15</span><span>1,25</span><span>1,35</span><span>1,45</span><span>1,65+</span></div></div>
+  <p class="vt175-orientation-caption">${brief}</p>
+  <details class="vt175-scale-info"><summary>Wie sind diese Bereiche zu verstehen?</summary>
+   <p>Die fünf Stufen sind bewusst definierte Compass-Orientierungsbereiche, keine wissenschaftlich validierten Normwerte, keine medizinische Einordnung und keine Aussage über Attraktivität. Ein vielzitiertes 1,618 gilt nicht als wissenschaftlich belegtes Ideal.</p>
+   <p>Die Ratio basiert auf dem <strong>Umfang</strong> der Schultern geteilt durch den <strong>Umfang</strong> der Taille – nicht auf Körperbreiten. Für Fortschritte sind konstante Messstellen und längere Trends wichtiger als einzelne Grenzwerte oder Workout-Pump.</p>
+   <p>Anthropometrischer Kontext: In den <a href="https://vtapermax.app/guides/average-shoulder-to-waist-ratio" target="_blank" rel="noopener noreferrer">ANSUR-II-Auswertungen</a> liegen unterschiedliche Gruppenmediane im Bereich etwa 1,18–1,37; die Stichprobe umfasst US-Militärpersonal und ist keine allgemeingültige Norm.</p>
+  </details>
+ </section>`;
 }
 function evidenceTone141(row){
  if(!finite(row?.change))return {cls:'missing',label:'Noch kein Vergleich'};
@@ -140,6 +208,15 @@ function comparisonControls174(m){
  const selectors=m.comparisonMode==='custom'?`<div class="vt174-dates"><label>Von <select aria-label="V-Taper-Vergleich ab Messtag" data-vtaper-bound="from">${options({selected:m.selectedFromDay})}</select></label><label>Bis <select aria-label="V-Taper-Vergleich bis Messtag" data-vtaper-bound="to">${options({selected:m.selectedToDay})}</select></label></div>`:'';
  return `<div class="vt174-comparison" aria-label="V-Taper-Vergleichszeitraum"><div class="vt174-switch" role="group" aria-label="Vergleich wählen">${tabs}</div>${selectors}${m.comparisonError?`<p class="vt174-warning" role="status">${esc(m.comparisonError)}</p>`:''}</div>`;
 }
+function missingDays75(m){
+ const rows=m.unpairedDays||[];
+ if(!rows.length)return '';
+ return `<details class="vt175-missing-days"><summary>${rows.length} importierte(r) Messtag(e) ohne vollständigen V-Taper-Vergleich · anzeigen</summary>
+  <p>Diese Messwerte bleiben im Tresor und in den Einzelkurven erhalten. Für die Ratio müssen Schultern und Taille zum selben Check-in gehören.</p>
+  <ul>${rows.slice(0,15).map(x=>`<li><strong>${esc(fmtDay(x.day))}</strong> · ${esc(x.reason)}</li>`).join('')}</ul>
+  ${rows.length>15?`<small>${rows.length-15} weitere Messtage; alle Rohwerte in den Messstellen-Verläufen prüfen.</small>`:''}
+ </details>`;
+}
 function lifetimeSummary174(m){
  const t=m.total,valid=finite(t?.ratioPct),start=t?.first?.day,last=t?.last?.day;
  return `<section class="vt174-lifetime" aria-label="V-Taper-Gesamtentwicklung seit erster Messung">
@@ -181,7 +258,9 @@ export function vtaperOverviewHtml141(m,{nutrition=null}={}){
     ${vtaperOverlayPanel143(first,last,{heightCm:m.heightCm,pump:m.pump})}
       </div>
   </div>
+  ${orientationScale75(m)}
   ${lifetimeSummary174(m)}
+  ${missingDays75(m)}
   <div class="vt141-lower"><div class="vt141-changes"><div class="vt141-section-title"><strong>Was hat sich verändert?</strong><small>${esc(selectedLabel)}</small></div><div class="vt141-changes-grid">${m.measures.map(metric141).join('')}</div></div>
    <div class="vt141-effort"><div class="vt141-section-title"><strong>Deine Beständigkeit</strong><small>Insights-Zeitraum oben · kein Ziel-Score</small></div><div class="vt141-effort-grid">${cards.map(c=>`<div><small>${esc(c.label)}</small><strong>${esc(c.value)}</strong><span>${esc(c.detail)}</span></div>`).join('')}</div></div></div>
   ${nutrition?vtaperNutritionHtml144(nutrition):''}

@@ -479,6 +479,7 @@ import {mergeHabitTimeSessions} from './habit-time-v57759402525.js';
 import {mergeFinanceMobileDecisions} from './finance-mobile-decisions-v0579.js';
 import {mergeLifeWeekEvents} from './life-weeks-v0582.js';
 import {mergeGiftPlanner} from './gift-planner-v059158.js';
+import {mergeGuidedSessions75} from './strength-guided-merge-v059175.js';
 export function mergeJournalData(local,remote){
  // Versioned per-ID merge; a remote device must never erase a newer local entry.
  const lc=local&&typeof local==='object'?local:{},rc=remote&&typeof remote==='object'?remote:{};
@@ -503,7 +504,7 @@ export function mergeJournalData(local,remote){
   financeMobileDecisions:mergeFinanceMobileDecisions(lc.financeMobileDecisions,rc.financeMobileDecisions),
   lifeWeekEvents:mergeLifeWeekEvents(lc.lifeWeekEvents,rc.lifeWeekEvents),
   makkoHoSessions:byId(lc.makkoHoSessions,rc.makkoHoSessions),
-  strengthGuidedSessions:byId(lc.strengthGuidedSessions,rc.strengthGuidedSessions),
+  strengthGuidedSessions:mergeGuidedSessions75(lc.strengthGuidedSessions,rc.strengthGuidedSessions),
   ...(lc.strengthCycle||rc.strengthCycle?{strengthCycle:mergeStrengthCycles35(lc.strengthCycle,rc.strengthCycle)}:{}),
   ...(lc.habitsQuick||rc.habitsQuick?{habitsQuick:mergeHabitQuick(lc.habitsQuick,rc.habitsQuick)}:{}),
   ...(lc.calendarArchive||rc.calendarArchive?{calendarArchive:mergeCalendarArchives(lc.calendarArchive,rc.calendarArchive)}:{}),

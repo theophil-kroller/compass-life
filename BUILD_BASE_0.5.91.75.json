@@ -1,0 +1,41 @@
+{
+  "version": "0.5.91.75",
+  "patch_base": "0.5.91.74",
+  "source": "Compass_Life_0.5.91.74_FULL_SOURCE.zip",
+  "feature": "Loss-resistant cross-device journal sync, visible sync diagnostics, V-Taper descriptive scale and excluded-checkin explanation",
+  "changed_paths": [
+    "BUILD_BASE_0.5.91.75.json",
+    "PATCH_INSTALL_0.5.91.75.md",
+    "RELEASE_0.5.91.75.md",
+    "TESTRESULTS_0.5.91.75.txt",
+    "client/package.json",
+    "client/src/compass-release-v57759402519.js",
+    "client/src/main-full-v57759402510.js",
+    "client/src/personal-journal-v5692.js",
+    "client/src/strength-guided-merge-v059175.js",
+    "client/src/vtaper-overview-v059141.css",
+    "client/src/vtaper-overview-v059141.js",
+    "package.json",
+    "tests/compass-059175-device-strength-body-sync.test.mjs",
+    "tests/compass-059175-vtaper-orientation.test.mjs"
+  ],
+  "removed_paths": [],
+  "vault_migration": false,
+  "d1_migration": false,
+  "worker_deploy_required": false,
+  "validation": {
+    "focused_pass": 17,
+    "focused_fail": 0,
+    "full_tests": 2517,
+    "full_pass": 2450,
+    "full_fail": 67,
+    "baseline_tests": 2507,
+    "baseline_pass": 2440,
+    "baseline_fail": 67,
+    "new_failures": 0,
+    "import_graph_modules": 321,
+    "ci_tests_pass": 33,
+    "vite_build_executed": false,
+    "actual_vault_tested": false
+  }
+}
