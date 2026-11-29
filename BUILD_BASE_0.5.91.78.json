@@ -1,0 +1,34 @@
+{
+  "version": "0.5.91.78",
+  "patch_base": "0.5.91.77",
+  "changed_paths": [
+    "BUILD_BASE_0.5.91.78.json",
+    "PATCH_INSTALL_0.5.91.78.md",
+    "RELEASE_0.5.91.78.md",
+    "TESTRESULTS_0.5.91.78.txt",
+    "client/package.json",
+    "client/src/compass-release-v57759402519.js",
+    "client/src/daily-dozen-evidence-v57759404.js",
+    "client/src/daily-dozen-v57733.js",
+    "client/src/food-additions-v059148.js",
+    "client/src/food-frozen-berries-v059178.js",
+    "client/src/food-menu-v059148.js",
+    "client/src/main-full-v57759402510.js",
+    "package.json",
+    "tests/compass-059178-hofer-frozen-berries.test.mjs"
+  ],
+  "removed_paths": [],
+  "vault_migration": false,
+  "d1_migration": false,
+  "worker_deploy_required": false,
+  "description": "Individuelle Hofer TK-Heidelbeeren und TK-Erdbeeren à geschätzte 75 g/Handvoll, USDA-Nährwerte und Daily-Dozen-Beeren-Anrechnung",
+  "validation": {
+    "new_test_pass": 6,
+    "full_total": 2540,
+    "full_pass": 2473,
+    "full_fail": 67,
+    "deploy_checks_pass": 33,
+    "vite_build_run": false,
+    "live_cloud_tested": false
+  }
+}

@@ -14,6 +14,8 @@ const explicit=Object.freeze({
  'matcha-powder':'ingredients', // Matcha is a culinary ingredient, not a protein supplement
  'realmix-ube-latte-stick-16g':'drinks',
  'roobar-organic-raw-bar-generic-30g-20261128':'sweets',
+ 'hofer-frozen-blueberries-handful-20261129':'fruitnuts',
+ 'hofer-frozen-strawberries-handful-20261129':'fruitnuts',
  'homemade-beet-potato-sheep-cheese-salad-20261121':'meals',
  'all-seasons-roesti-toast-camembert-lingonberry-200g':'meals',
  'homemade-raw-cacao-oat-milk-20261122':'drinks',

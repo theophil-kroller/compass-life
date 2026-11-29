@@ -1,0 +1,8 @@
+Release 0.5.91.78
+New frozen-berries tests: 6 passed, 0 failed.
+Full suite: 2540 total, 2473 passed, 67 failed (same count as prior 0.5.91.77).
+Deploy checks: 33 passed, 0 failed.
+Import graph: no missing relative imports.
+Vite production build: not run (dependencies not installed in this environment).
+Live Samsung/desktop and Cloudflare sync tests: not performed.
+Worker deploy: no. Database migration: no. Vault migration: no.

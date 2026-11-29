@@ -1,3 +1,4 @@
+import {FROZEN_BERRY_INDEX_178,frozenBerryPortion178} from './food-frozen-berries-v059178.js';
 import {FOOD_INDEX_170,foodPortion170} from './food-proteins-nectar-v059170.js';
 import {roobarPortion172} from './food-roobar-v059172.js';
 import {FOOD_INDEX_169,foodPortion169} from './food-package-collection-v059169.js';
@@ -103,6 +104,11 @@ export function dailyDozenIngredientEvidence404(state,day){
     else if(id==='calpis-kyohou-grape-diluted-20261115')notes.beverages.push('Calpis als gezuckertes Mischgetränk: erfasst, aber nicht als Wasser-/ungesüßte Getränkemenge gutgeschrieben.');
    }
    continue;
+  }
+  if(Object.hasOwn(FROZEN_BERRY_INDEX_178,id)){
+   const portion=frozenBerryPortion178(id,a);
+   if(portion)add('berries',portion.grams/75,`${FROZEN_BERRY_INDEX_178[id].title} · ${round(portion.grams)} g (Handvoll ggf. geschätzt)`,sourceId);
+   continue; // berries, not a second generic fruit portion
   }
   if(id==='roobar-organic-raw-bar-generic-30g-20261128'){
    const portion=roobarPortion172(a);
