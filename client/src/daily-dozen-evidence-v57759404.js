@@ -1,3 +1,4 @@
+import {RAPUNZEL_DRIED_MANGO_ID_179,rapunzelDriedMangoPortion179} from './food-rapunzel-dried-mango-v059179.js';
 import {FROZEN_BERRY_INDEX_178,frozenBerryPortion178} from './food-frozen-berries-v059178.js';
 import {FOOD_INDEX_170,foodPortion170} from './food-proteins-nectar-v059170.js';
 import {roobarPortion172} from './food-roobar-v059172.js';
@@ -103,6 +104,11 @@ export function dailyDozenIngredientEvidence404(state,day){
     else if(id==='spelt-spaghetti-dry-20261115')notes.wholegrains.push('Dinkel-Spaghetti ohne Vollkornangabe: keine automatische Vollkorn-Gutschrift.');
     else if(id==='calpis-kyohou-grape-diluted-20261115')notes.beverages.push('Calpis als gezuckertes Mischgetränk: erfasst, aber nicht als Wasser-/ungesüßte Getränkemenge gutgeschrieben.');
    }
+   continue;
+  }
+  if(id===RAPUNZEL_DRIED_MANGO_ID_179){
+   const portion=rapunzelDriedMangoPortion179(a);
+   if(portion)add('fruit',portion.grams/40,`Rapunzel Brooks-Trockenmango · ${round(portion.grams)} g, 40 g Trockenobst als Orientierungsportion`,sourceId);
    continue;
   }
   if(Object.hasOwn(FROZEN_BERRY_INDEX_178,id)){

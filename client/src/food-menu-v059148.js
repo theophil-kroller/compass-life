@@ -23,6 +23,7 @@ const explicit=Object.freeze({
  'billa-sahnepudding-vanille-500g-20261125':'sweets',
  'noem-pro20-topfencreme-vanille-235g-20261125':'dairy',
  'rapunzel-cranberries-apple-concentrate-100g-20261125':'fruitnuts',
+ 'rapunzel-bio-dried-mango-hih-brooks-piece-20261129':'fruitnuts',
  'nestelberg-dried-figs-10g-20261128':'fruitnuts',
  'mango-turmeric-latte-chia-pudding-dry-50g-20261128':'meals',
  'bio-amaranth-berries-muesli-50g-20261128':'meals',

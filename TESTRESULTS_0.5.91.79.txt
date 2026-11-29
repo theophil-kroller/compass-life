@@ -1,0 +1,8 @@
+Release 0.5.91.79
+New dried-mango tests: 7 passed, 0 failed.
+Full suite: 2547 total, 2480 passed, 67 failed (same fail count as 0.5.91.78).
+Deploy checks: 33 passed, 0 failed.
+Import graph: 325 modules, no missing imports.
+Vite build: not run (dependencies unavailable).
+Live devices / Cloudflare sync: not tested.
+Worker deploy / database or vault migration: not required.

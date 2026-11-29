@@ -1,0 +1,36 @@
+{
+  "version": "0.5.91.79",
+  "patch_base": "0.5.91.78",
+  "changed_paths": [
+    "BUILD_BASE_0.5.91.79.json",
+    "PATCH_INSTALL_0.5.91.79.md",
+    "RELEASE_0.5.91.79.md",
+    "TESTRESULTS_0.5.91.79.txt",
+    "client/package.json",
+    "client/src/anti-aging-eight-v57734.js",
+    "client/src/compass-release-v57759402519.js",
+    "client/src/daily-dozen-evidence-v57759404.js",
+    "client/src/daily-dozen-v57733.js",
+    "client/src/food-additions-v059148.js",
+    "client/src/food-menu-v059148.js",
+    "client/src/food-rapunzel-dried-mango-v059179.js",
+    "client/src/main-full-v57759402510.js",
+    "package.json",
+    "tests/compass-059179-rapunzel-dried-mango.test.mjs"
+  ],
+  "removed_paths": [],
+  "vault_migration": false,
+  "d1_migration": false,
+  "worker_deploy_required": false,
+  "description": "Rapunzel Bio-Mangos Brooks: 20 Stück = 124 g, 6.2 g/Stück; Originaletikett je 100 g; proportionale Makros, Daily Dozen Trockenobst",
+  "validation": {
+    "new_test_pass": 7,
+    "full_total": 2547,
+    "full_pass": 2480,
+    "full_fail": 67,
+    "deploy_checks_pass": 33,
+    "import_graph_pass": true,
+    "vite_build_run": false,
+    "live_cloud_tested": false
+  }
+}
