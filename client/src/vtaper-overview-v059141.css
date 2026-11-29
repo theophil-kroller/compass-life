@@ -46,3 +46,16 @@
 .vt175-orientation-caption{font-size:12px;color:#dfebef;line-height:1.55;margin:12px 0 6px}.vt175-orientation-caption strong{color:#e6c98d}
 .vt175-scale-info{font-size:11px;color:#b9ccdc;line-height:1.55}.vt175-scale-info summary{cursor:pointer;color:#a9ced5}.vt175-scale-info p{margin:7px 0 4px}.vt175-scale-info a{color:#f1d29b}
 @media(max-width:650px){.vt175-orientation{padding:13px 12px}.vt175-band small{font-size:9px}.vt175-bars{height:34px}.vt175-ticks{font-size:9px}}
+
+/* 0.5.91.76 · chronological measurement pins at their real circumference ratios. */
+.vt175-bar-wrap{margin-top:27px}
+.vt176-start-star{position:absolute;left:0;top:-26px;transform:translateX(-50%);z-index:5;color:#ffe4a2;font-size:20px;line-height:1;text-shadow:0 1px 5px #071a2b;pointer-events:auto;cursor:help}
+.vt176-history-dot{position:absolute;left:0;top:8px;transform:translateX(-50%);z-index:4;font-size:17px;line-height:1;color:#f0eee9;text-shadow:0 1px 4px #11263a;pointer-events:auto;cursor:help}
+.vt175-marker{z-index:3}
+.vt176-history-recap{display:flex;gap:8px 18px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;margin:10px 0 0;font-size:11px;color:#d6e6eb}
+.vt176-history-recap>span:first-child{color:#ffdd93}
+.vt176-history-recap>span:last-child{color:#a6ead1}
+.vt176-history-recap strong{font-variant-numeric:tabular-nums}.vt176-history-recap small{color:#b5cadd;margin-left:3px}
+.vt176-stage{margin:13px 0 6px;color:#deeaed;line-height:1.55;font-size:13px}.vt176-stage strong{color:#f7dca3}
+.vt176-scale-foot{font-size:10px;color:#b2c4d2;line-height:1.45;margin:8px 0 0}
+@media(max-width:650px){.vt176-history-recap{gap:5px 9px;font-size:10px}.vt176-start-star{font-size:18px}.vt176-stage{font-size:12px}}

@@ -1,4 +1,4 @@
-/** Compass 0.5.91.41 · Visual V-taper overview before all existing Body Insights.
+/** Compass 0.5.91.76 · Visual V-taper overview before all existing Body Insights.
  * Read-only: real matched Smart Tape sessions + observed Fitdays/training/nutrition.
  * No synthetic percent target, growth claim or automatic exercise prescription.
  */
@@ -119,11 +119,11 @@ export function vtaperOverviewModel141(tapeModel,transformation=null,{heightCm=n
  * Do not confuse shoulder circumference / waist circumference with widths.
  */
 export const VTAPER_ORIENTATION_BANDS75=Object.freeze([
- {min:-Infinity,max:1.15,label:'Wenig ausgeprägt',short:'Gering',range:'unter 1,15'},
- {min:1.15,max:1.25,label:'Leichter V-Taper',short:'Leicht',range:'1,15–1,24'},
- {min:1.25,max:1.35,label:'Moderater V-Taper',short:'Moderat',range:'1,25–1,34'},
- {min:1.35,max:1.45,label:'Deutlich ausgeprägt',short:'Deutlich',range:'1,35–1,44'},
- {min:1.45,max:Infinity,label:'Stark ausgeprägt',short:'Stark',range:'ab 1,45'}
+ {min:-Infinity,max:1.15,label:'Wenig ausgeprägt',short:'Gering',range:'unter 1,15',stage:'Deine Ausgangsform',message:'Schultern und Taille liegen im Umfang noch näher beieinander. Gerade hier ist deine erste Messung wertvoll: Von ihr aus wird jede Veränderung sichtbar.'},
+ {min:1.15,max:1.25,label:'Leichter V-Taper',short:'Leicht',range:'1,15–1,24',stage:'Die erste V-Kontur entsteht',message:'Ein sanfter Übergang von breiteren Schultern zu einer schmaleren Taille zeichnet sich ab. Auf vergleichbaren Silhouetten kann dieser Unterschied bereits auffallen.'},
+ {min:1.25,max:1.35,label:'Moderater V-Taper',short:'Moderat',range:'1,25–1,34',stage:'Deine V-Form wird erkennbarer',message:'Der Schulter-Taille-Kontrast nimmt zu. Besonders im direkten Vorher-nachher-Vergleich kann die V-Linie deutlicher hervortreten.'},
+ {min:1.35,max:1.45,label:'Deutlich ausgeprägt',short:'Deutlich',range:'1,35–1,44',stage:'Eine markante Oberkörperkontur',message:'Das Verhältnis spricht für eine ausgeprägtere Verjüngung zur Taille. Die Silhouette kann dadurch athletischer wirken.'},
+ {min:1.45,max:Infinity,label:'Stark ausgeprägt',short:'Stark',range:'ab 1,45',stage:'Ein sehr ausgeprägter V-Taper',message:'Der Schulter-Taille-Kontrast ist im Umfang deutlich ausgeprägt. Je nach Körperbau, Haltung und Kleidung kann die V-Kontur auch ohne direkten Vergleich auffallen.'}
 ]);
 export function vtaperOrientation75(ratio){
  if(!finite(ratio)||ratio<=0)return {ratio:null,band:null,index:-1,nextThreshold:null};
@@ -132,12 +132,22 @@ export function vtaperOrientation75(ratio){
  return {ratio,band:VTAPER_ORIENTATION_BANDS75[i],index:i,
   nextThreshold:VTAPER_ORIENTATION_BANDS75[i+1]?.min??null};
 }
+/** All actual dated check-ins, never inferred values; ratios are shown on an
+ * orientation scale (ratio X axis), not as equally spaced chronological points.
+ */
+export function vtaperOrientationHistory76(daySessions=[],domainMin=1,domainMax=1.65){
+ return (Array.isArray(daySessions)?daySessions:[]).filter(x=>x?.day&&finite(x.values?.shoulder)&&finite(x.values?.waist)&&x.values.waist>0)
+  .map(x=>({day:x.day,ratio:x.values.shoulder/x.values.waist}))
+  .sort((a,b)=>a.day.localeCompare(b.day))
+  .map((x,i,rows)=>({...x,kind:i===0?'start':i===rows.length-1?'current':'intermediate',pct:Math.max(0,Math.min(100,100*(x.ratio-domainMin)/(domainMax-domainMin)))}));
+}
 function orientationScale75(m){
  // Always reference the newest complete day, independent of the comparison mode.
  const actual=m.total?.ratioLast,orientation=vtaperOrientation75(actual);
  const bands=VTAPER_ORIENTATION_BANDS75;
  const domainMin=1.00,domainMax=1.65;
  const ratio=orientation.ratio;
+ const history=vtaperOrientationHistory76(m.daySessions,domainMin,domainMax);
  const currentDate=m.total?.last?.day||m.latest?.day||'';
  const currentPct=ratio===null?null:Math.max(0,Math.min(100,(ratio-domainMin)/(domainMax-domainMin)*100));
  const segments=bands.map((band,i)=>{
@@ -146,20 +156,26 @@ function orientationScale75(m){
   return `<span class="vt175-band ${i===orientation.index?'active':''}" style="width:${portion.toFixed(3)}%" title="${esc(band.label)}: ${esc(band.range)}"><small>${esc(band.short)}</small></span>`;
  }).join('');
  const next=orientation.nextThreshold;
- const beyond=ratio!==null&&ratio>domainMax;
  const brief=ratio===null?'Sobald Schultern und Taille im selben Check-in vorliegen, erscheint deine Einordnung.'
   :`Dein letzter vollständiger Check-in (${esc(fmtDay(currentDate))}): <strong>${esc(display(ratio,3))}</strong> · <strong>${esc(orientation.band.label)}</strong>.${finite(next)?` Nächste Orientierung ab ${esc(display(next,2))}.`:''}`;
+ const markerNames=history.map((x,i)=>{
+  const last=i===history.length-1,first=i===0;
+  // First star gets its own lane; earlier points and the current pointer never hide it.
+  if(first)return `<span class="vt176-start-star" style="left:${x.pct.toFixed(3)}%" title="Beginn ${esc(fmtDay(x.day))}: ${esc(display(x.ratio,3))}" aria-label="Beginn ${esc(fmtDay(x.day))}: ${esc(display(x.ratio,3))}">★</span>`;
+  if(last)return ''; // current is drawn by the tall marker below
+  return `<span class="vt176-history-dot" style="left:${x.pct.toFixed(3)}%" title="Messtag ${esc(fmtDay(x.day))}: ${esc(display(x.ratio,3))}" aria-label="${esc(fmtDay(x.day))}: ${esc(display(x.ratio,3))}">●</span>`;
+ }).join('');
+ const first=history[0],last=history.at(-1);
+ const milestone=first?`<div class="vt176-history-recap"><span>★ Start · <strong>${esc(display(first.ratio,3))}</strong> <small>${esc(fmtDay(first.day))}</small></span>${history.length>1?`<span>${history.length-2} Zwischenmessung${history.length-2===1?'':'en'}</span><span>◆ Aktuell · <strong>${esc(display(last.ratio,3))}</strong> <small>${esc(fmtDay(last.day))}</small></span>`:'<span>Weitere Messungen ergänzen den Verlauf automatisch.</span>'}</div>`:'';
  return `<section class="vt175-orientation" aria-label="V-Taper-Proportion einordnen; frei definierte ästhetische Orientierung, keine wissenschaftliche Norm">
-  <div class="vt175-scale-header"><div><strong>Wie ausgeprägt ist dein V-Taper?</strong><small>Aktuelle Schulter-/Taillen-Umfänge · ästhetische Orientierung</small></div>
+  <div class="vt175-scale-header"><div><strong>Wie ausgeprägt ist dein V-Taper?</strong><small>Schulter-/Taillen-Umfänge · persönliche Entwicklung</small></div>
     ${ratio!==null?`<span class="vt175-scale-value">${esc(display(ratio,3))} · ${esc(orientation.band.short)}</span>`:''}</div>
-  <div class="vt175-bar-wrap"><div class="vt175-bars" role="img" aria-label="Fünfteilige freiwillige V-Taper-Skala von wenig bis stark ausgeprägt. ${ratio===null?'Noch keine vollständige Messung.':`Aktuell ${esc(display(ratio,3))}, ${esc(orientation.band.label)}.`}">${segments}${currentPct!==null?`<span class="vt175-marker" style="left:${currentPct.toFixed(3)}%" title="${esc(display(ratio,3))}${beyond?' (oberhalb des dargestellten Skalenbereichs)':''}"><i></i></span>`:''}</div>
+  <div class="vt175-bar-wrap"><div class="vt175-bars" role="group" aria-label="V-Taper-Skala mit tatsächlichen Messungen vom Start bis heute">${segments}${markerNames}${currentPct!==null?`<span class="vt175-marker" style="left:${currentPct.toFixed(3)}%" title="Aktuell ${esc(fmtDay(currentDate))}: ${esc(display(ratio,3))}"><i></i></span>`:''}</div>
   <div class="vt175-ticks"><span>1,00</span><span>1,15</span><span>1,25</span><span>1,35</span><span>1,45</span><span>1,65+</span></div></div>
+  ${milestone}
+  ${orientation.band?`<p class="vt176-stage"><strong>${esc(orientation.band.stage)}</strong> · ${esc(orientation.band.message)}</p>`:''}
   <p class="vt175-orientation-caption">${brief}</p>
-  <details class="vt175-scale-info"><summary>Wie sind diese Bereiche zu verstehen?</summary>
-   <p>Die fünf Stufen sind bewusst definierte Compass-Orientierungsbereiche, keine wissenschaftlich validierten Normwerte, keine medizinische Einordnung und keine Aussage über Attraktivität. Ein vielzitiertes 1,618 gilt nicht als wissenschaftlich belegtes Ideal.</p>
-   <p>Die Ratio basiert auf dem <strong>Umfang</strong> der Schultern geteilt durch den <strong>Umfang</strong> der Taille – nicht auf Körperbreiten. Für Fortschritte sind konstante Messstellen und längere Trends wichtiger als einzelne Grenzwerte oder Workout-Pump.</p>
-   <p>Anthropometrischer Kontext: In den <a href="https://vtapermax.app/guides/average-shoulder-to-waist-ratio" target="_blank" rel="noopener noreferrer">ANSUR-II-Auswertungen</a> liegen unterschiedliche Gruppenmediane im Bereich etwa 1,18–1,37; die Stichprobe umfasst US-Militärpersonal und ist keine allgemeingültige Norm.</p>
-  </details>
+  <p class="vt176-scale-foot">★ Erste Messung · ● weitere Messungen · ◆ aktueller Stand. Die Skala zeigt Messwerte nach Verhältnis, die Verlaufsgrafik darunter den zeitlichen Trend. Optische Wirkung hängt auch von Körperfett, Haltung und Kleidung ab. Die Bereiche sind Compass-Orientierungen, keine wissenschaftlich validierten Normwerte; 1,618 gilt nicht als wissenschaftlich belegtes Ideal.</p>
  </section>`;
 }
 function evidenceTone141(row){

@@ -1,0 +1,38 @@
+{
+  "version": "0.5.91.76",
+  "patch_base": "0.5.91.75",
+  "changed_paths": [
+    "BUILD_BASE_0.5.91.76.json",
+    "PATCH_INSTALL_0.5.91.76.md",
+    "RELEASE_0.5.91.76.md",
+    "TESTRESULTS_0.5.91.76.txt",
+    "client/package.json",
+    "client/src/body-tape-sync-v059176.js",
+    "client/src/compass-release-v57759402519.js",
+    "client/src/main-full-v57759402510.js",
+    "client/src/personal-journal-v5692.js",
+    "client/src/vtaper-overview-v059141.css",
+    "client/src/vtaper-overview-v059141.js",
+    "package.json",
+    "tests/compass-059141-vtaper-first-dashboard.test.mjs",
+    "tests/compass-059176-vtaper-milestones-and-sync.test.mjs",
+    "tests/compass-40-25-18-body-first-height.test.mjs"
+  ],
+  "removed_paths": [],
+  "vault_migration": false,
+  "d1_migration": false,
+  "worker_deploy_required": false,
+  "feature": "V-Taper milestone scale, motivational stage text and explicit device-level sync visibility, stable fingerprint-aware Smart Tape journal merge",
+  "validation": {
+    "new_tests_pass": 7,
+    "full_tests": 2524,
+    "full_pass": 2457,
+    "full_fail": 67,
+    "baseline_fail": 67,
+    "new_failures": 0,
+    "ci_tests_pass": 33,
+    "import_graph_modules": 322,
+    "vite_build_executed": false,
+    "production_cloud_tested": false
+  }
+}

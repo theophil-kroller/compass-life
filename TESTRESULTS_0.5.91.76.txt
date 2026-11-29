@@ -1,0 +1,8 @@
+Release 0.5.91.76
+New targeted tests: 7 passed, 0 failed.
+Full suite: 2524 total, 2457 passed, 67 failed (unchanged baseline 67 from 0.5.91.75).
+Import graph: 322 modules, no missing relative imports.
+Deployment CI tests: 33 passed, 0 failed.
+Actual PWA production build: not run (Vite unavailable locally).
+Live cloud and Samsung testing: not performed.
+Worker deploy: no. Vault migration: no.
