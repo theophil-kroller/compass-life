@@ -1,0 +1,33 @@
+{
+  "version": "0.5.91.77",
+  "patch_base": "0.5.91.76",
+  "changed_paths": [
+    "BUILD_BASE_0.5.91.77.json",
+    "PATCH_INSTALL_0.5.91.77.md",
+    "RELEASE_0.5.91.77.md",
+    "TESTRESULTS_0.5.91.77.txt",
+    "client/package.json",
+    "client/src/compass-release-v57759402519.js",
+    "client/src/device-sync-guidance-v059177.js",
+    "client/src/main-full-v57759402510.js",
+    "package.json",
+    "tests/compass-059177-two-channel-sync-guidance.test.mjs"
+  ],
+  "removed_paths": [],
+  "vault_migration": false,
+  "d1_migration": false,
+  "worker_deploy_required": false,
+  "description": "Dual health-import and encrypted training journal sync, one-click diagnostics and explicit partial status",
+  "validation": {
+    "new_test_pass": 10,
+    "targeted_pass": 23,
+    "full_total": 2534,
+    "full_pass": 2467,
+    "full_fail": 67,
+    "new_failures": 0,
+    "deploy_checks_pass": 33,
+    "import_modules": 323,
+    "vite_build_run": false,
+    "live_cloud_tested": false
+  }
+}

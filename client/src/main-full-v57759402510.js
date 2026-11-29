@@ -164,6 +164,7 @@ import {putBudgetEntry,putSavingsGoal,validateSavingsGoal,flexBudgetModel} from 
 import {PRIVATE_KINDS,privateSection,privateChanged,applyPrivateSection,newSalt,syncKeyFromPhrase,encryptSection,decryptSection} from './private-device-sync-v30.js';
 import {applyCalendarWindow,visibleCachedCalendar,calendarFetchWindows,shiftCalendarDay,normalizeCalendarArchive} from './calendar-cache-v574.js';
 import {privateMirrorNeedsChunks,privateMirrorParts,joinMirrorParts} from './private-device-chunks-v552.js';
+import {privateSyncReadiness177,reconcilePrivateStreams177} from './device-sync-guidance-v059177.js';
 import {queueFinanceMobileDecision,applyQueuedFinanceDecisions} from './finance-mobile-decisions-v0579.js';
 import {financeQuickNavView} from './finance-mobile-nav-v0579.js';
 import {mobileFinanceReviewView,mobileFinanceReviewRows} from './finance-mobile-review-v0579.js';
@@ -301,7 +302,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.91.76';
+const COMPASS_CLIENT_VERSION='0.5.91.77';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -1515,17 +1516,24 @@ function touchQuickOverlay(){
  return `<div class="quick-panel-backdrop t577-overlay-backdrop" data-action="t577-capture-cancel"><section class="quick-panel t577-capture-panel" role="dialog" aria-modal="true" aria-labelledby="t577-capture-title"><div class="quick-panel-head"><div><p class="capture-eyebrow">BERÜHRUNG & NÄHE</p><h2 id="t577-capture-title">Was gab es?</h2></div><button type="button" class="capture-modal-close" data-action="t577-capture-cancel" aria-label="Schließen">${ico('x',18)}</button></div>${touchQuickView(state,{personId:touchDefaultPersonId})}<button type="button" class="secondary-btn" data-action="t577-show-history">Chronik öffnen →</button></section></div>`;
 }
 function journalSyncPanel(){
- const ready=Boolean(state?.privateDeviceMirror?.key&&authToken);
+ const readiness=privateSyncReadiness177({unlocked:!!state,online:navigator.onLine,configured:configured(),authenticated:!!authToken,hasKey:!!state?.privateDeviceMirror?.key,mode:state?.privateDeviceMirror?.mode});
+ const mirror=state?.privateDeviceMirror;
  const guided=(state?.strengthGuidedSessions||[]).filter(s=>!s.deleted&&s.exercises?.some(e=>e.confirmedSets?.some(x=>x.confirmed===true))).length;
  const localTapeDates=[...new Set((state?.nutritionJournal?.bodyMeasures88||[]).filter(x=>!x.deleted&&x.regionId).map(x=>x.day||String(x.at||'').slice(0,10)).filter(Boolean))].sort();
- const tapeDays=localTapeDates.length;
  const lastTapeDay=localTapeDates.at(-1)||null;
- const label=ready?journalSyncStatus==='ok'?'verschlüsselt abgeglichen ✓':journalSyncStatus==='abgleich'?'Abgleich läuft …':journalSyncStatus==='fehler'?'Abgleich fehlgeschlagen – erneut versuchen':'lokal gespeichert · Abgleich ausstehend':'nur lokal – Geräteabgleich und Anmeldung prüfen';
- return `<section class="work-card pj92-sync-status" aria-label="Verschlüsselter Datenabgleich" role="status"><span>${ico('sync',16)} <strong>Training & Smart Tape:</strong> ${label}</span>
- <small>${guided} lokale Workout(s) mit bestätigten Sätzen · ${tapeDays} lokale Smart-Tape-Messtage · <strong>Neuester Messtag auf diesem Gerät: ${lastTapeDay?h(lastTapeDay.split('-').reverse().join('.')):'keiner'}</strong> · ${ready&&journalLastConfirmedAt?`Cloud zuletzt bestätigt: ${h(new Date(journalLastConfirmedAt).toLocaleString('de-AT'))}`:'Kein bestätigter aktueller Cloud-Journalabgleich auf diesem Gerät'}.</small>
- ${journalLastError&&journalSyncStatus==='fehler'?`<small class="error">${h(journalLastError)}</small>`:''}<small>Gleiche App-Version ≠ gleicher Datenstand. Auf beiden Geräten muss die Cloud-Sicherung dieses Journals bestätigt sein.</small>
- ${ready?'<button type="button" class="secondary-btn" data-action="str742-sync-now">Training & Messungen jetzt abgleichen</button>':'<button type="button" class="secondary-btn" data-tab="system">Geräteabgleich einrichten / Anmeldung prüfen</button>'}</section>`;
+ const formatDay=day=>day?day.split('-').reverse().join('.'):'keiner';
+ const journalLabel=readiness.ready?(journalSyncStatus==='ok'?'Cloud bestätigt ✓':journalSyncStatus==='abgleich'?'Abgleich läuft …':journalSyncStatus==='fehler'?'Abgleich fehlgeschlagen':'Lokal · noch nicht bestätigt'):'Noch nicht verbunden';
+ const healthLabel=readiness.ready?(mirror?.lastAt?'Letzter Geräteabgleich: '+h(date(mirror.lastAt)):'Noch kein bestätigter Geräteabgleich'):'Nicht verbunden';
+ return `<section class="work-card pj92-sync-status" aria-label="Verschlüsselter Datenabgleich" role="status"><span>${ico('sync',16)} <strong>Training & Smart Tape:</strong> ${journalLabel}</span>
+ <small>${guided} lokale Workout(s) mit bestätigten Sätzen · ${localTapeDates.length} lokale Smart-Tape-Messtage · <strong>Neuester Messtag auf diesem Gerät: ${formatDay(lastTapeDay)}</strong>.</small>
+ <small><strong>Trainings- und Körperjournal:</strong> ${journalLabel} · Cloud zuletzt bestätigt: ${readiness.ready&&journalLastConfirmedAt?h(new Date(journalLastConfirmedAt).toLocaleString('de-AT')):'noch nicht bestätigt'}.</small>
+ <small><strong>Gesundheitsimporte:</strong> ${healthLabel}${mirror?.versions?.health?' · Cloud-Version '+h(String(mirror.versions.health)):''}.</small>
+ ${!readiness.ready?`<small class="journal-diagnostics-error">${h(readiness.help)}</small>`:''}
+ ${journalLastError&&journalSyncStatus==='fehler'?`<small class="journal-diagnostics-error">Journal: ${h(journalLastError)}</small>`:''}
+ <small>Die App-Version sagt nichts über den Cloud-Datenstand. Beide Datenbereiche müssen auf Laptop und Handy abgeglichen sein. Ein Ausfall eines Bereichs darf den anderen nicht blockieren.</small>
+ <button type="button" class="secondary-btn" data-action="str742-sync-now">${readiness.ready?'Training, Smart Tape & Gesundheitsimporte abgleichen':'Verbindung prüfen und Abgleich ermöglichen'}</button></section>`;
 }
+
 function quickWorktimeInsights(){
  const source=worktimeSource(state),sessions=(state?timeEntries(state):worktimeSessionsForDay(null)).filter(isProfessionalWork).filter(item=>localDateString(new Date(item.start))===localDate()).sort((a,b)=>String(a.start).localeCompare(String(b.start)));
  const summary=professionalSummaryForDay(state),total=summary.work;
@@ -2445,6 +2453,38 @@ function reviewScreen(){
 // Source device is authoritative. Receiver is an offline-capable read-only mirror.
 function journalSyncPayload(st){const copy=ensureJournal(st);return {quickWorktime:copy.quickWorktime||{},timeJournal:copy.timeJournal,nutritionJournal:copy.nutritionJournal,touchJournal:copy.touchJournal||{entries:[]},giftPlanner58:st.giftPlanner58||{entries:[]},outlookCalendar61:st.outlookCalendar61||null,strengthJournal:st.strengthJournal||{annotations:[]},dreamJournal:st.dreamJournal||{entries:[]},receiptJournal:st.receiptJournal||{entries:[]},mensaCatalog:st.mensaCatalog||{schemaVersion:1,entries:[]},miracleMorning:ensureMorning(st),feelingCheckins:Array.isArray(st?.feelingCheckins)?st.feelingCheckins:[],habitsQuick:ensureHabitState(st),calendarArchive:st.calendarArchive||null,taskInspiration:st.taskInspiration||[],habitTimeSessions:st.habitTimeSessions||[],makkoHoSessions:st.makkoHoSessions||[],strengthGuidedSessions:st.strengthGuidedSessions||[],...(st.strengthCycle?{strengthCycle:st.strengthCycle}:{}),financeMobileDecisions:st.financeMobileDecisions||[],lifeWeekEvents:st.lifeWeekEvents||[],...(st.familyRadar?{familyRadar:st.familyRadar}:{}),...(st.teachingRadar?{teachingRadar:st.teachingRadar}:{}),...(st.peopleSyncEnabled===true?{people:st.people||{},peopleDeleted:st.peopleDeleted||{}}:{})};}
 function applyJournalPayload(st,payload){const m=mergeJournalData(journalSyncPayload(st),payload);st.quickWorktime=m.quickWorktime;st.timeJournal=m.timeJournal;st.nutritionJournal=m.nutritionJournal;st.touchJournal=m.touchJournal;st.giftPlanner58=m.giftPlanner58||{entries:[]};if(m.outlookCalendar61){st.outlookCalendar61=m.outlookCalendar61;restoreCalendarFromVault(st);}st.strengthJournal=m.strengthJournal;st.dreamJournal=m.dreamJournal;st.receiptJournal=m.receiptJournal;st.mensaCatalog=m.mensaCatalog;st.feelingCheckins=m.feelingCheckins;st.taskInspiration=m.taskInspiration||[];st.habitTimeSessions=m.habitTimeSessions||[];st.makkoHoSessions=m.makkoHoSessions||[];st.strengthGuidedSessions=m.strengthGuidedSessions||[];if(m.strengthCycle)st.strengthCycle=m.strengthCycle;st.financeMobileDecisions=m.financeMobileDecisions||[];st.lifeWeekEvents=m.lifeWeekEvents||[];if(st.peopleSyncEnabled===true&&m.people){st.people=m.people;st.peopleDeleted=m.peopleDeleted||{};}if(m.habitsQuick)st.habitsQuick=m.habitsQuick;if(m.calendarArchive){st.calendarArchive=m.calendarArchive;restoreCalendarFromVault(st);}if(m.familyRadar)st.familyRadar=m.familyRadar;if(m.teachingRadar)st.teachingRadar=m.teachingRadar;if(m.miracleMorning){st.miracleMorning=m.miracleMorning;for(const session of m.miracleMorning.sessions||[]){if(!session.finishedAt||!session.steps?.some(x=>!x.skipped))continue;const habits=ensureHabitState(st);if(!habits.items.some(h=>h.id==='miracle-morning'))habits.items.push({id:'miracle-morning',title:'Miracle Morning',slot:'Morgen',active:true});const day=session.day||session.finishedAt.slice(0,10);if(!habits.completions.some(c=>c.habitId==='miracle-morning'&&c.day===day))setHabitDoneState(st,'miracle-morning',day,true,session.finishedAt);}}}
+// A single explicit user action checks both independent E2EE transports. Never
+// report success for the health mirror merely because the journal was uploaded.
+// If one path fails, still attempt the other, without replacing local vault data.
+async function syncTrainingAndHealth177(){
+ const readiness=privateSyncReadiness177({unlocked:!!state,online:navigator.onLine,configured:configured(),authenticated:!!authToken,hasKey:!!state?.privateDeviceMirror?.key,mode:state?.privateDeviceMirror?.mode});
+ if(!readiness.ready)throw Error(readiness.help);
+ const result=await reconcilePrivateStreams177({
+   mode:state.privateDeviceMirror.mode,
+   publishHealth:async()=>{
+     state.privateDeviceMirror.dirty=true;
+     await persist();
+     await publishPrivateMirror();
+     // The server must expose the saved version; otherwise do not claim the
+     // health import is available to another device.
+     const remote=await mirrorGet('health');
+     if(!remote||remote.salt!==state.privateDeviceMirror.salt||Number(remote.version)<Number(state.privateDeviceMirror.versions?.health||0))
+       throw Error('Gesundheitsimport noch nicht in der Cloud bestätigt.');
+   },
+   receiveHealth:async()=>{await receivePrivateMirror(false);},
+   syncJournal:()=>syncPersonalJournal()
+ });
+ render();
+ return result;
+}
+function openSyncSetup177(reason){
+ tab='system';calmNavGroup='';render();
+ // Guide to the actual, reachable sign-in or device pairing controls.
+ if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{
+   const selector=reason==='login'?'#google-button':'.private-device-sync';
+   app.querySelector(selector)?.scrollIntoView?.({block:'center',behavior:'smooth'});
+ });
+}
 async function syncPersonalJournal(){
  // One E2EE journal flight per device. Mutations during flight queue an immediate
  // follow-up instead of being hidden by a generic "synced" status.
@@ -2588,7 +2628,7 @@ function privateMirrorSettings(){
  const loaded=state.healthImports?.garminSessions?.length||0,finance=state.financeTransactions?.length||0;
  return `<section class="work-card private-device-sync" aria-label="Privater Geräteabgleich"><div class="work-heading"><span>${ico('sync',18)} Geräteabgleich · Finanzen, Garmin, Habits, Zeit & Ernährung</span><span class="quiet-tag">Ende-zu-Ende verschlüsselt · freiwillig</span></div>
  <p class="muted-line">Aktuell in diesem Tresor: ${finance.toLocaleString('de-AT')} Bankbuchungen und ${loaded.toLocaleString('de-AT')} importierte Garmin-Einheiten. Planung/Inbox synchronisieren bereits separat; importierte Daten erst mit diesem optionalen Geräteabgleich.</p>
- ${mirror?`<div class="ux-settings-row"><div><strong>${mirror.mode==='source'?'Hauptgerät · sendet verschlüsselte Daten':'Empfangsgerät · lokaler Offline-Spiegel'}</strong><small>${mirror.lastAt?'Letzter erfolgreicher Abgleich: '+h(date(mirror.lastAt)):'Noch kein erfolgreicher Abgleich'} · Cloudflare speichert nur Ciphertext</small></div><button type="button" class="secondary-btn" data-action="private-mirror-refresh" ${!authToken||busy?'disabled':''}>Jetzt abgleichen</button></div><button type="button" class="secondary-btn" data-action="private-mirror-disconnect">Auf diesem Gerät deaktivieren</button>${mirror.mode==='source'?'<button type="button" class="secondary-btn" data-action="private-mirror-cloud-delete">Verschlüsselte Cloud-Kopien löschen</button>':''}`:
+ ${mirror?`<div class="ux-settings-row"><div><strong>${mirror.mode==='source'?'Hauptgerät · sendet verschlüsselte Daten':'Empfangsgerät · lokaler Offline-Spiegel'}</strong><small>${mirror.lastAt?'Letzter Geräte-Abgleich: '+h(date(mirror.lastAt)):'Noch kein erfolgreicher Geräte-Abgleich'} · Trainingsjournal separat geprüft · Cloudflare speichert nur Ciphertext</small></div><button type="button" class="secondary-btn" data-action="private-mirror-refresh" ${busy?'disabled':''}>Training & Gesundheitsdaten abgleichen</button></div><button type="button" class="secondary-btn" data-action="private-mirror-disconnect">Auf diesem Gerät deaktivieren</button>${mirror.mode==='source'?'<button type="button" class="secondary-btn" data-action="private-mirror-cloud-delete">Verschlüsselte Cloud-Kopien löschen</button>':''}`:
  `<form id="private-device-sync-setup" class="private-device-form"><label>Gerätetyp <select name="mode"><option value="source">Hauptgerät (Computer) · Daten senden</option><option value="receiver">Handy / Zweitgerät · Daten empfangen</option></select></label><label>Eigene Synchronisierungs-Passphrase (mind. 16 Zeichen) <input type="password" name="phrase" minlength="16" maxlength="200" required autocomplete="new-password" placeholder="Auf beiden Geräten dieselbe Passphrase"/></label><button class="primary-btn" type="submit" ${!authToken?'disabled':''}>Verschlüsselten Geräteabgleich aktivieren</button></form>`}
  <details><summary>Datenschutz und Funktionsumfang</summary><p class="small-muted">Nur Bankdaten einschließlich Korrekturen, finanzielle Ziele und lokale Garmin/Fitdays-Importe sowie manuelle Aktivitäten. Cloudflare sieht verschlüsselten Inhalt, Zeitpunkte und die Datenpaketgröße; keine Klartexte und keine Passphrase. Der Schlüssel liegt nur im verschlüsselten lokalen Tresor. Änderungen an diesen Bereichen erfolgen am Hauptgerät; andere Geräte erhalten eine schreibgeschützte Kopie. Beim Abgleich bleibt eine lokale Offline-Kopie erhalten. Verlierst du die Sync-Passphrase auf beiden Geräten und die eingerichteten Tresore, kann niemand Cloud-Daten entschlüsseln. Kein automatisches Zusammenführen widersprüchlicher Finanzkorrekturen.</p></details></section>`;
 }
@@ -2596,7 +2636,7 @@ function systemScreen(){
  return chrome(`${smartImportHubView({state,entries:smartHubEntries,history:state?.smartImportHistory||[],folderStatus:smartHubFolderStatus,notice:smartHubNotice,busy:smartHubBusy,source:smartHubScanSource,storedCoverage:healthDataCoverage(state?.healthImports||{},localDate()),healthPreview:smartHubStage?.kind==='health'?healthFilePreview:null,healthJob:healthImportJob})}<div class="system-grid"><section class="module-card module-active"><div class="module-head"><div class="module-title">${ico('cloud',22)}<h2>Cloud-Verbindung</h2></div></div><p class="module-subtitle">GitHub Pages · Cloudflare Worker · D1</p>
  <div class="connection-detail"><span class="connection-dot ${configured()?'green':'amber'}"></span><span>${configured()?'Konfiguration hinterlegt':'Google-Anmeldung noch nicht konfiguriert'}</span></div>
  <p class="small-muted">${configured()?'API: '+h(config.apiUrl):'In client/public/runtime-config.json sind noch Konfigurationswerte zu ergänzen.'}</p><p class="small-muted">Frontend: Compass ${COMPASS_VISIBLE_RELEASE} · benötigt Worker-API 11 oder neuer.</p>
- <div id="google-button" class="google-button"></div><p class="small-muted">${authToken?'Compass-Sitzung aktiv: '+h(currentUser)+' · bleibt nach erneutem Tresor-Entsperren erhalten.':'Google-Anmeldung einmalig verknüpfen; danach wird die Compass-Sitzung verschlüsselt im Tresor gespeichert.'}</p><p class="small-muted">Planung automatisch: nach Änderungen und bei geöffneter App regelmäßig. Bank- und Garmin-Importe werden erst mit aktiviertem privaten Geräteabgleich übertragen.</p>
+ <div id="google-button" class="google-button"></div>${!authToken?'<p class="journal-diagnostics-error">Die Cloud-Sitzung fehlt oder ist abgelaufen. Deshalb kann weder das Trainingsjournal noch der Gesundheitsimport synchronisiert werden. Bitte hier zuerst die Compass-Cloud-Anmeldung wiederherstellen; dein Tresor bleibt lokal unangetastet.</p>':''}<p class="small-muted">${authToken?'Compass-Sitzung aktiv: '+h(currentUser)+' · bleibt nach erneutem Tresor-Entsperren erhalten.':'Google-Anmeldung einmalig verknüpfen; danach wird die Compass-Sitzung verschlüsselt im Tresor gespeichert.'}</p><p class="small-muted">Planung automatisch: nach Änderungen und bei geöffneter App regelmäßig. Bank- und Garmin-Importe werden erst mit aktiviertem privaten Geräteabgleich übertragen.</p>
  <div class="system-actions"><button class="primary-btn" data-action="sync" ${!authToken||busy?'disabled':''}>${busy?'Synchronisiere …':'Jetzt synchronisieren'} ${ico('sync',16)}</button><button class="secondary-btn" data-action="logout" ${!authToken?'disabled':''}>Google trennen</button></div>
  <div class="mini-stats"><div><span>Wartende Änderungen</span><strong>${state.pending.length}</strong></div><div><span>Konflikte</span><strong>${state.conflicts.length}</strong></div><div><span>Sync-Cursor</span><strong>${state.cursor}</strong></div></div></section>
  <section class="module-card module-active"><div class="module-head"><div class="module-title">${ico('shield',22)}<h2>Lokaler Tresor</h2></div></div><p class="module-subtitle">Verschlüsselt und offline nutzbar.</p>
@@ -5042,9 +5082,13 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
  if(action==='pj92-food-edit-cancel'){nutritionEditId='';render();return;}
  if(action==='pj92-food-delete'){if(!state||!confirm('Ernährungseintrag entfernen?'))return;try{journalSyncStatus='lokal';await mutate(s=>{ensureJournal(s);const item=s.nutritionJournal.entries.find(e=>e.id===id);if(item){item.deleted=true;item.updatedAt=stamp();}});nutritionEditId='';toast('Eintrag entfernt.');}catch(ex){toast(ex.message,true);}return;}
  if(action==='str742-sync-now'){
-  if(!state?.privateDeviceMirror?.key||!authToken){toast('Trainingsabgleich benötigt einen verbundenen verschlüsselten Geräteabgleich und eine Anmeldung.',true);return;}
-  try{const ok=await syncPersonalJournal();toast(ok?'Krafttraining und Journale verschlüsselt abgeglichen.':'Trainingsabgleich noch nicht möglich.',!ok);}
-  catch(ex){toast('Trainingsabgleich: '+ex.message,true);}
+  const check=privateSyncReadiness177({unlocked:!!state,online:navigator.onLine,configured:configured(),authenticated:!!authToken,hasKey:!!state?.privateDeviceMirror?.key,mode:state?.privateDeviceMirror?.mode});
+  if(!check.ready){toast(check.help,true);if(check.reason==='login'||check.reason==='key'||check.reason==='configured')openSyncSetup177(check.reason);return;}
+  try{
+    const result=await syncTrainingAndHealth177();
+    if(result.allOk)toast('Training, Smart Tape und Gesundheitsimporte sind in beiden Cloud-Kanälen abgeglichen.');
+    else toast('Teilabgleich: '+[result.healthOk?'Gesundheitsimporte ✓':'Gesundheitsimporte: '+result.healthError,result.journalOk?'Training & Smart Tape ✓':'Training & Smart Tape: '+result.journalError].join(' · '),true);
+  }catch(ex){toast('Geräteabgleich: '+ex.message,true);}
   return;
  }
  if(action==='cap748-calendar-refresh'){
@@ -5413,7 +5457,7 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
       const next=inboxNudge(state?.uiPreferences?.inboxManualOrder||[],rows(),id,action==='inbox-move-up'?-1:1);
       if(next)await mutate(s=>{s.uiPreferences??={};s.uiPreferences.inboxManualOrder=next;});return;
     }
-    if(action==='private-mirror-refresh'){if(!authToken)throw Error('Bitte zuerst anmelden.');if(state?.privateDeviceMirror?.mode==='source'){state.privateDeviceMirror.dirty=true;await persist();await publishPrivateMirror();}else if(state?.privateDeviceMirror?.mode==='receiver')await receivePrivateMirror(true);toast('Verschlüsselter Geräteabgleich abgeschlossen.');return;}
+    if(action==='private-mirror-refresh'){const result=await syncTrainingAndHealth177();toast(result.allOk?'Gesundheitsimporte und Trainingsjournal getrennt geprüft und abgeglichen.':'Teilabgleich: '+[result.healthOk?'Gesundheit ✓':'Gesundheit: '+result.healthError,result.journalOk?'Training ✓':'Training: '+result.journalError].join(' · '),!result.allOk);return;}
     if(action==='private-mirror-cloud-delete'){
       if(state?.privateDeviceMirror?.mode!=='source'||!authToken)throw Error('Cloud-Kopien nur vom Hauptgerät löschen.');
       if(!confirm('Wirklich alle verschlüsselten Finanz- und Garmin-Kopien aus der Compass-Cloud löschen? Lokale Daten auf bereits verbundenen Geräten bleiben erhalten.'))return;
