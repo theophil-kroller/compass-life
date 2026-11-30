@@ -1,4 +1,7 @@
 import {wireFoodMenu148} from './food-menu-v059148.js';
+import {proteinBudgetAlert180} from './protein-budget-alert-v059180.js';
+import {quantityFood180,quantityAmount180,quantityPicker180} from './nutrition-quantity-picker-v059180.js';
+import './protein-budget-alert-v059180.css';
 import './strength-set-corrections-v059122.css';
 import './worktime-manual-v059117.css';
 import {quickHabitSnapshot117,quickHabitDone117} from './habit-daily-guard-v059117.js';
@@ -302,7 +305,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.91.79';
+const COMPASS_CLIENT_VERSION='0.5.91.80';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -510,7 +513,7 @@ let mensaApi=null,mensaLoadPending=null,mensaLoadError='',mensaImportDraft=null,
 // Nutrition Intelligence: code-split. Never imported for Today, Inbox or Planen.
 let nutritionCoachApi52=null,nutritionCoachPending52=null,nutritionCoachError52='',nutritionCoachDays52=14,nutritionCoachMetric52='protein',nutritionCoachAnchor52=localDateString(new Date()),nutritionCoachReport52=null;
 let coachHorizon88=6,coachDeficitOpen57=false,coachDeficitLevel57=null;
-let nutritionQuickOpen=false, timeJournalPeriod=7,timeJournalEditId='',timeJournalShowForm=false,nutritionPeriod=30,nutritionEditId='',nutritionView712='overview',nutritionTimingMode725='week',nutritionTimingAnchor725=localDateString(new Date()),nutritionTimingSelected725='',nutritionTrendsMode726='week',nutritionTrendsAnchor726=localDateString(new Date()),nutritionTrendsMetric726='protein',nutritionDay712=localDateString(new Date()),nutritionProduct712='matcha-powder',foodQueuedCount=0,journalSyncStatus='lokal',journalSyncBusy=false;
+let proteinSolutionsOpen180=false,nutritionQuickQuantityId180='',nutritionQuickOpen=false, timeJournalPeriod=7,timeJournalEditId='',timeJournalShowForm=false,nutritionPeriod=30,nutritionEditId='',nutritionView712='overview',nutritionTimingMode725='week',nutritionTimingAnchor725=localDateString(new Date()),nutritionTimingSelected725='',nutritionTrendsMode726='week',nutritionTrendsAnchor726=localDateString(new Date()),nutritionTrendsMetric726='protein',nutritionDay712=localDateString(new Date()),nutritionProduct712='matcha-powder',foodQueuedCount=0,journalSyncStatus='lokal',journalSyncBusy=false;
 let nutritionConnInput727='lastMeal',nutritionConnOutcome727='sleep',nutritionConnRange727='90';
 let strengthRange728='28',strengthSide728='front',strengthActivity737='combined';
 let nutritionFatDays731='30',nutritionFatMetric731='saturated',strengthEditId732='',dailyDozenDay733=localDateString(new Date()),antiAgingDay734=localDateString(new Date()),phytoPeriod736=30;
@@ -1509,7 +1512,7 @@ function habitQuickOverlay(){
  return `<div class="quick-panel-backdrop" data-action="habit-quick-close-backdrop"><section class="quick-panel" role="dialog" aria-modal="true" aria-labelledby="habit-quick-title"><div class="quick-panel-head"><div><p class="capture-eyebrow">HABITS · HEUTE ERLEDIGT</p><h2 id="habit-quick-title">Gewohnheiten abhaken</h2></div><button type="button" class="capture-modal-close" data-action="habit-quick-close" aria-label="Habits schließen">${ico('x',18)}</button></div><div class="habit569-summary"><strong>${doneSet.size}/${items.length}</strong><span>heute erledigt</span></div><div class="habit569-list">${items.map(item=>{const done=doneSet.has(item.id);const lockedDone=!state&&done;return item.id==='wim-hof'?'<button type="button" class="habit569-item wh621-trigger '+(done?'is-done':'')+'" data-action="wim-hof-start" aria-label="Wim-Hof-Player öffnen"><span><strong>▶ Wim-Hof · Atemroutine</strong><small>Morgen oder Abend · Audio-Player</small></span><span class="habit569-check">'+(done?'✓':'▶')+'</span></button>':item.id==='hakka-5'?'<button type="button" class="habit569-item makko610-trigger '+(done?'is-done':'')+'" data-action="makko-guide-start" aria-label="Makko-Ho Übungsfolge starten"><span><strong>▶ Makko-Ho · Meridian-Stretches</strong><small>6 geführte Übungen mit Timer</small></span><span class="habit569-check">'+(done?'✓':'▶')+'</span></button>':'<button type="button" class="habit569-item '+(done?'is-done':'')+'" data-action="habit-toggle" data-id="'+h(item.id)+'" '+(lockedDone?'disabled':'')+'><span><strong>'+h(item.title)+'</strong>'+(item.slot?'<small>'+h(item.slot)+'</small>':'')+'</span><span class="habit569-check">'+(done?'✓':'')+'</span></button>';}).join('')}</div><div class="quick-panel-row" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px"><button type="button" class="primary-btn" data-action="mm570-open" style="min-width:0">🌅 Miracle Morning</button><button type="button" class="primary-btn" data-action="strength-coach-open" style="min-width:0">💪 Coach</button></div><div class="quick-panel-row"><button type="button" class="secondary-btn" data-action="str131-library-open">＋ Einzelübung · Übungsbibliothek</button></div><div class="quick-panel-row"><button type="button" class="secondary-btn" data-action="habit-open-insights">Insights öffnen</button></div>${state?'':'<p class="quick-panel-hint">Verschlüsselt vorgemerkt</p>'}</section></div>`;
 }
 function nutritionQuickOverlay(){
- return `<div class="quick-panel-backdrop" data-action="pj92-food-close-backdrop"><section class="quick-panel pj92-food-panel" role="dialog" aria-modal="true" aria-labelledby="pj92-food-title"><div class="quick-panel-head"><div><p class="capture-eyebrow">ERNÄHRUNG · EIN TIPP GENÜGT</p><h2 id="pj92-food-title">Was gab es gerade?</h2></div><button type="button" class="capture-modal-close" data-action="pj92-food-close" aria-label="Ernährung schließen">${ico('x',18)}</button></div>${nutritionQuickView(state)}${state?openFoodView88():''}${quickEnergyMeter(state)}${state?mealComposerMarkup(mealComposeText,mealComposeModel):''}<button type="button" data-action="pj92-food-insights" class="secondary-btn">Ernährungstagebuch ansehen →</button>${!state?'<small>Ohne Entsperren: Einträge bleiben bis zum nächsten Entsperren nur auf diesem Gerät gespeichert.</small>':''}</section></div>`;
+ return `<div class="quick-panel-backdrop" data-action="pj92-food-close-backdrop"><section class="quick-panel pj92-food-panel" role="dialog" aria-modal="true" aria-labelledby="pj92-food-title"><div class="quick-panel-head"><div><p class="capture-eyebrow">ERNÄHRUNG · EIN TIPP GENÜGT</p><h2 id="pj92-food-title">Was gab es gerade?</h2></div><button type="button" class="capture-modal-close" data-action="pj92-food-close" aria-label="Ernährung schließen">${ico('x',18)}</button></div>${state?proteinBudgetAlert180(state,{showSolutions:proteinSolutionsOpen180}):''}${quantityPicker180()}${nutritionQuickView(state)}${state?openFoodView88():''}${quickEnergyMeter(state)}${state?mealComposerMarkup(mealComposeText,mealComposeModel):''}<button type="button" data-action="pj92-food-insights" class="secondary-btn">Ernährungstagebuch ansehen →</button>${!state?'<small>Ohne Entsperren: Einträge bleiben bis zum nächsten Entsperren nur auf diesem Gerät gespeichert.</small>':''}</section></div>`;
 }
 function touchQuickOverlay(){
  if(!state)return '';
@@ -2216,7 +2219,7 @@ let compass56RecommendationMarkup='';
 let compass56RecommendationDay='';
 let compass56PlanningOpen=false;
 function compass56RecommendationButton(){
- return '<section class="compass56-inspector-peek"><button type="button" class="compass56-smart-button" data-action="compass56-recommend" title="Empfehlungen jetzt berechnen">'+ico('spark',17)+' Empfehlungen berechnen</button>'+(state?proteinTodayMarkup88(state,selectedDay,{compact:true}):'')+'</section>'; 
+ return '<section class="compass56-inspector-peek"><button type="button" class="compass56-smart-button" data-action="compass56-recommend" title="Empfehlungen jetzt berechnen">'+ico('spark',17)+' Empfehlungen berechnen</button>'+(state?proteinTodayMarkup88(state,selectedDay,{compact:true})+(selectedDay===localDate()?proteinBudgetAlert180(state,{showSolutions:proteinSolutionsOpen180}):''):'')+'</section>'; 
 }
 function compass56RecommendationPanel(){
  return '<div class="compass56-recommend-result"><div class="compass56-recommend-actions"><button type="button" data-action="compass56-recommend" title="Vorschläge neu berechnen">↻</button><button type="button" data-action="compass56-recommend-close" aria-label="Vorschläge schließen" title="Schließen">×</button></div>'+compass56RecommendationMarkup+'</div>';
@@ -2869,8 +2872,9 @@ function insightsScreen(){if(insightTab==='body'||insightTab==='strength')queueM
  const allTapeObservations=insightTab==='body'?bodyMeasurementObservations(state,{today}):[];
  const bodyOverviewTapeModel=insightTab==='body'?{series:BODY_MEASUREMENT_REGIONS.map(r=>({id:r.id,points:allTapeObservations.filter(x=>x.regionId===r.id)})),workoutCheckins:bodyTapeModel.workoutCheckins}:null;
  const bodyStrengthSessions=insightTab==='body'?strengthPeriod(state,{range:'all',today}).sessions:[];
+ const bodyStrengthStats180=insightTab==='body'?strengthPeriod(state,{range:insightPeriod,today}):null;
  const bodyNutritionIndex=insightTab==='body'?nutritionTrendsIndex(state):null;
- const bodyTransformModel=insightTab==='body'?bodyTransformationModel(state,{today,range:insightPeriod,nutritionIndex:bodyNutritionIndex,strengthSessions:bodyStrengthSessions}):null;
+ const bodyTransformModel=insightTab==='body'?bodyTransformationModel(state,{today,range:insightPeriod,nutritionIndex:bodyNutritionIndex,strengthSessions:bodyStrengthSessions,trainingStats:bodyStrengthStats180}):null;
  const bodyHeightCm=state?.nutritionJournal?.energyGoal?.heightCm??null;
  const bodyWeightKg=(state?.healthImports?.fitdays||[]).filter(x=>x&&Number.isFinite(x.weightKg)&&x.weightKg>25&&x.weightKg<350&&typeof x.at==='string').sort((a,b)=>a.at.localeCompare(b.at)).at(-1)?.weightKg??null;
  const healthIds=['sleep','energy','stress','body'];
@@ -3352,6 +3356,7 @@ function compass55FastTaskPaint(id){
 }
 
 function bind() {
+ const qty180=app.querySelector('#pj180-qty-form');if(qty180)qty180.onsubmit=ev=>{ev.preventDefault();runAction('pj180-qty-confirm');};
  const idle58=app.querySelector('#vault58-idle');if(idle58)idle58.onchange=()=>{const value=Number(idle58.value);if(!VAULT_IDLE_MINUTES_163.includes(value))return;vaultIdleMinutes163=value;const saved=writeVaultIdleMinutes163(value);toast('Tresorsperre auf diesem Gerät: '+(value<60?value+' Minuten':value/60+' Stunde(n)')+(saved?'.':'. Nur bis zum Schließen der App gespeichert.'));};
  const giftForm58=app.querySelector('#gift58-form');if(giftForm58)giftForm58.onsubmit=async ev=>{ev.preventDefault();if(!state)return;const fd=new FormData(giftForm58),personId=String(fd.get('personId')||'');try{await mutate(st=>{const original=giftEntries(st).find(x=>x.id===String(fd.get('id')||''));upsertGift(st,{...Object.fromEntries(fd),year:original?.year??giftYear58,occasion:original?.occasion??giftOccasion58,person:personId?(st.people?.[personId]?.name||original?.person||''):fd.get('person')});});giftEditing58='';toast('Geschenk im verschlüsselten Planer gespeichert.');}catch(ex){toast(ex.message,true);}};
  app.querySelectorAll('[data-gift58-filter]').forEach(select=>select.onchange=()=>{if(select.dataset.gift58Filter==='year')giftYear58=Number(select.value);else giftOccasion58=select.value in GIFT_OCCASIONS?select.value:'christmas';giftEditing58='';render();});
@@ -4901,8 +4906,10 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
   }return;
  }
  if(action==='ci88-horizon'){if([3,6,12,24].includes(Number(id))){coachHorizon88=Number(id);render();}return;}
- if(action==='pj92-food-open'){if(!state&&!sealedCaptureAvailable)return toast('Bitte zuerst einmal den Tresor entsperren.',true);nutritionQuickOpen=true;habitQuickOpen=false;worktimeQuickOpen=false;feelingOverlayOpen=false;captureOverlayOpen=false;render();return;}
- if(action==='pj92-food-close'||action==='pj92-food-close-backdrop'){nutritionQuickOpen=false;render();return;}
+ if(action==='pj180-protein-solutions'){proteinSolutionsOpen180=!proteinSolutionsOpen180;render();return;}
+ if(action==='pj180-protein-close'){proteinSolutionsOpen180=false;render();return;}
+ if(action==='pj92-food-open'){nutritionQuickQuantityId180='';if(!state&&!sealedCaptureAvailable)return toast('Bitte zuerst einmal den Tresor entsperren.',true);nutritionQuickOpen=true;habitQuickOpen=false;worktimeQuickOpen=false;feelingOverlayOpen=false;captureOverlayOpen=false;render();return;}
+ if(action==='pj92-food-close'||action==='pj92-food-close-backdrop'){nutritionQuickQuantityId180='';nutritionQuickOpen=false;render();return;}
  if(action==='pj92-food-insights'){nutritionView712='journal';nutritionQuickOpen=false;if(!state)return toast('Zum Ansehen der Ernährungshistorie bitte Tresor entsperren.',true);tab='insights';insightTab='nutrition';calmNavGroup='insights';render();return;}
  if(action==='meal723-add-ingredient'){
   if(!mealComposeModel||!['oil','dressing'].includes(id)||mealComposeModel.ingredients.some(x=>x.id===id))return;
@@ -4917,6 +4924,30 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
   if(!mealComposeText.trim())return toast('Bitte zuerst das Gericht beschreiben.',true);
   try{await navigator.clipboard.writeText(gptMealPrompt(mealComposeText));toast('GPT-Auftrag kopiert · bei ChatGPT einfügen.');}
   catch(ex){toast('Kopieren nicht möglich. Browser-Zwischenablage bitte erlauben.',true);}
+  return;
+ }
+ if(action==='pj180-qty-cancel'){nutritionQuickQuantityId180='';const picker=app.querySelector('#pj180-qty-form');if(picker)picker.hidden=true;return;}
+ if(action==='pj180-qty-up'||action==='pj180-qty-down'){
+  const input=app.querySelector('#pj180-qty-count'),food=quantityFood180(nutritionQuickQuantityId180);if(!input||!food)return;
+  input.value=String(Math.min(food.max,Math.max(1,(Math.floor(Number(input.value))||1)+(action==='pj180-qty-up'?1:-1))));return;
+ }
+ if(action==='pj180-qty-confirm'){
+  try{
+   const count=app.querySelector('#pj180-qty-count')?.value;
+   const amount=quantityAmount180(nutritionQuickQuantityId180,count);
+   const item={id:crypto.randomUUID(),foodId:amount.foodId,at:stamp(),amount:amount.amount};
+   if(!state){await vault.appendSealedNutrition(item);foodQueuedCount++;nutritionQuickOpen=false;nutritionQuickQuantityId180='';render();toast('Menge verschlüsselt vorgemerkt.');}
+   else{journalSyncStatus='lokal';await mutate(st=>addNutrition(st,item));nutritionQuickOpen=false;nutritionQuickQuantityId180='';render();toast(`${amount.quantity} ${quantityFood180(amount.foodId).plural} erfasst.`);}
+  }catch(ex){toast(ex.message,true);}return;
+ }
+ if(action==='pj92-food-tap'&&quantityFood180(id)){
+  const food=quantityFood180(id),picker=app.querySelector('#pj180-qty-form'),input=app.querySelector('#pj180-qty-count');
+  nutritionQuickQuantityId180=id;
+  if(picker&&input){picker.hidden=false;input.max=String(food.max);input.value='1';app.querySelector('#pj180-qty-title').textContent=food.title;
+   app.querySelector('#pj180-qty-unit').textContent=food.plural;
+   app.querySelector('#pj180-qty-explain').textContent=food.grams?`1 ${food.unit} ≈ ${food.grams} g · Erst mit „Menge erfassen“ speichern.`:'4 Kapseln = Referenzportion des Etiketts; keine Einnahmeempfehlung. Erst mit „Menge erfassen“ speichern.';
+   picker.scrollIntoView?.({block:'nearest'});input.focus?.({preventScroll:true});input.select?.();
+  }
   return;
  }
  if(action==='pj92-food-tap'&&id==='mensa-study-veggie'){

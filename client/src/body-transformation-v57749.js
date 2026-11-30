@@ -68,7 +68,7 @@ function metric(rows,key){
  const first=observations[0]||null,last=observations.at(-1)||null;
  return {key,...metricDefinition[key],points:observations,count:observations.length,first,last,delta:first&&last&&first.day!==last.day?last.value-first.value:null};
 }
-export function bodyTransformationModel(state,{today=new Date().toLocaleDateString('sv-SE'),range='90',nutritionIndex=null,strengthSessions=[]}={}){
+export function bodyTransformationModel(state,{today=new Date().toLocaleDateString('sv-SE'),range='90',nutritionIndex=null,strengthSessions=[],trainingStats=null}={}){
  const target=validDay(today)?today:new Date().toLocaleDateString('sv-SE');
  const selection=Object.hasOwn(windowDays,String(range))?String(range):'90';
  const start=windowDays[selection]===null?null:shift(target,1-windowDays[selection]);
@@ -81,7 +81,7 @@ export function bodyTransformationModel(state,{today=new Date().toLocaleDateStri
  const latestMeasurement=fitdays.at(-1)?.day||null;
  return {today:target,start,range:selection,fitdays,metrics,weight:metrics[0],fat:metrics[1],muscle:metrics[2],nutrition,strength:strength.rows,
   sourceCounts:{fitdays:fitdays.length,protein:proteinDays.length,kcal:kcalDays.length,proteinPartial:proteinDays.filter(r=>r.partial||r.estimated).length,
-   strength:strength.rows.length,strengthSessions:strength.rows.reduce((v,r)=>v+r.sessions,0),sets:strength.rows.reduce((v,r)=>v+r.sets,0),
+   strength:trainingStats?.trainingDays??strength.rows.length,strengthSessions:trainingStats?.sessions?.length??strength.rows.reduce((v,r)=>v+r.sessions,0),sets:trainingStats?.activeSets??strength.rows.reduce((v,r)=>v+r.sets,0),
    incompleteStrength:strength.incomplete,joinedProteinStrengthDays},
   last:{fitdays:latestMeasurement,protein:proteinDays.at(-1)?.day||null,strength:strength.rows.at(-1)?.day||null},
   avgProteinObserved:mean(proteinDays.map(r=>r.protein)),

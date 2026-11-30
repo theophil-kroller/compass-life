@@ -1,0 +1,36 @@
+{
+  "version": "0.5.91.80",
+  "patch_base": "0.5.91.79",
+  "changed_paths": [
+    "BUILD_BASE_0.5.91.80.json",
+    "PATCH_INSTALL_0.5.91.80.md",
+    "RELEASE_0.5.91.80.md",
+    "TESTRESULTS_0.5.91.80.txt",
+    "client/package.json",
+    "client/src/body-transformation-v57749.js",
+    "client/src/compass-release-v57759402519.js",
+    "client/src/main-full-v57759402510.js",
+    "client/src/nutrition-quantity-picker-v059180.js",
+    "client/src/protein-budget-alert-v059180.css",
+    "client/src/protein-budget-alert-v059180.js",
+    "client/src/protein-budget-planner-v059180.js",
+    "client/src/strength-insights-v57728.js",
+    "package.json",
+    "tests/compass-059180-protein-budget-solutions.test.mjs",
+    "tests/compass-059180-protein-quantity-training.test.mjs"
+  ],
+  "removed_paths": [],
+  "vault_migration": false,
+  "d1_migration": false,
+  "worker_deploy_required": false,
+  "description": "Proteinbudget-Frühwarnung, kcal-konforme Produkt- und Kombinationsoptionen aus Compass-Katalog, Feigen/FürstenMED-Stückzahl, gemeinsame Trainingstage-Definition",
+  "validation": {
+    "new_test_pass": 12,
+    "full_total": 2559,
+    "full_pass": 2492,
+    "full_fail": 67,
+    "deploy_checks_pass": 33,
+    "vite_build_run": false,
+    "live_cloud_tested": false
+  }
+}

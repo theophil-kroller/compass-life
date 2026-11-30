@@ -1,0 +1,6 @@
+Compass 0.5.91.80
+Full suite: 2559 total / 2492 pass / 67 fail.
+New scenario tests: 12 pass / 0 fail.
+Deployment checks: 33 pass / 0 fail.
+Verified patch reconstructs full source.
+Vite production build and live device test: not performed.
