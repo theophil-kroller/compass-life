@@ -54,6 +54,7 @@ const explicit=Object.freeze({
  'homemade-muffin-low-sugar-20261114':'sweets',
  'homemade-cake-slice-low-sugar-20261114':'sweets',
  'ehrmann-high-protein-vegan-chocolate-200g':'sweets',
+ 'ehrmann-high-protein-vanilla-pudding-200g':'dairy',
  'alpro-plant-protein-vanilla-pudding-200g':'sweets',
  'alpro-plant-protein-chocolate-pudding-200g':'sweets',
  'homemade_indian_lemon_red_cabbage_20261114':'meals','homemade_red_cabbage_beet_kimchi_20261114':'meals',
@@ -71,7 +72,7 @@ const explicit=Object.freeze({
 const proteinIds=new Set([
  'ironmaxx-vegan-protein-shake-mixed-berries',
  'all-stars-whey-iced-matcha-latte-30g','nutrinorm-whey-deluxe-cookies-cream-30g',
- 'ehrmann-high-protein-skyr-natural-450g','ehrmann-high-protein-vegan-chocolate-200g',
+ 'ehrmann-high-protein-skyr-natural-450g','ehrmann-high-protein-vegan-chocolate-200g','ehrmann-high-protein-vanilla-pudding-200g',
  'spar-naturpur-bio-skyr-mango-maracuja-400g','milsani-high-protein-pfirsich-maracuja-200g',
  'milsani-skyr-maracuja-150g','spar-freefrom-bio-skyr-250g','bio-magertopfen-250g',
  'dr-oetker-high-protein-milchreis-zimt-400g','billa-high-protein-griesspudding-zimt-500g','noem-pro20-topfencreme-blueberry-cheesecake-235g','noem-pro20-topfencreme-vanille-235g-20261125',

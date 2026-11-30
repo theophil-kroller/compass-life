@@ -1,0 +1,35 @@
+{
+  "version": "0.5.91.81",
+  "patch_base": "0.5.91.80",
+  "changed_paths": [
+    "BUILD_BASE_0.5.91.81.json",
+    "PATCH_INSTALL_0.5.91.81.md",
+    "RELEASE_0.5.91.81.md",
+    "TESTRESULTS_0.5.91.81.txt",
+    "client/package.json",
+    "client/src/compass-release-v57759402519.js",
+    "client/src/food-menu-v059148.js",
+    "client/src/main-full-v57759402510.js",
+    "client/src/nutrition-intelligence-v57712.js",
+    "client/src/personal-journal-v5692.js",
+    "client/src/protein-cup-serving-v059147.js",
+    "client/src/vtaper-nutrition-coach-v059144.js",
+    "package.json",
+    "tests/compass-059180-protein-quantity-training.test.mjs",
+    "tests/compass-059181-ehrmann-vanilla-pudding.test.mjs"
+  ],
+  "removed_paths": [],
+  "vault_migration": false,
+  "d1_migration": false,
+  "worker_deploy_required": false,
+  "description": "Ehrmann High Protein Vanilla Pudding 200 g (152 kcal, 20 g Eiweiss) mit korrekten Becherportionen, Nutrition Insights und Proteinbudget-Vorschlaegen",
+  "validation": {
+    "new_test_pass": 6,
+    "full_total": 2565,
+    "full_pass": 2498,
+    "full_fail": 67,
+    "deploy_checks_pass": 33,
+    "vite_build_run": false,
+    "live_cloud_tested": false
+  }
+}

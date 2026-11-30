@@ -3,6 +3,7 @@
  */
 export const PROTEIN_CUPS_147=Object.freeze({
  'ehrmann-high-protein-vegan-chocolate-200g':Object.freeze({grams:200,kcal100:75,protein100:10}),
+ 'ehrmann-high-protein-vanilla-pudding-200g':Object.freeze({grams:200,kcal100:76,protein100:10}),
  'spar-naturpur-bio-skyr-mango-maracuja-400g':Object.freeze({grams:400,kcal100:72,protein100:9})
 });
 const num=s=>Number(String(s).replace(',','.'));

@@ -1,0 +1,5 @@
+Compass 0.5.91.81
+Full suite: 2565 total / 2498 pass / 67 fail.
+New product tests: 6 pass / 0 fail.
+Deployment checks: 33 pass / 0 fail.
+Vite production build and live device test: not performed.

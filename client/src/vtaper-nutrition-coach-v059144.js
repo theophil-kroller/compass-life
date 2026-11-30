@@ -58,6 +58,7 @@ const PROTEIN_MENU_CANDIDATES_145=Object.freeze([
  {id:'ehrmann-high-protein-skyr-natural-450g',amount:'250 g',kind:'Milchprodukt'},
  {id:'spar-naturpur-bio-skyr-mango-maracuja-400g',amount:'1 Becher',kind:'Milchprodukt'},
  {id:'ehrmann-high-protein-vegan-chocolate-200g',amount:'1 Becher',kind:'Snack · pflanzlich'},
+ {id:'ehrmann-high-protein-vanilla-pudding-200g',amount:'1 Becher (200 g)',kind:'Milchprodukt'},
  {id:'milsani-skyr-maracuja-150g',amount:'2 Becher (300 g)',kind:'Milchprodukt'},
  {id:'milsani-high-protein-pfirsich-maracuja-200g',amount:'1 Becher (200 g)',kind:'Milchprodukt'},
  {id:'dr-oetker-high-protein-milchreis-zimt-400g',amount:'1 Becher (400 g)',kind:'Milchprodukt'},
