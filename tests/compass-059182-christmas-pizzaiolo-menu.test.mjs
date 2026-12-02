@@ -90,6 +90,6 @@ test('visible package and production release agree, no worker/vault migration is
  const version=JSON.parse(readFileSync(new URL('../package.json',import.meta.url))).version;
  const visible=readFileSync(new URL('../client/src/compass-release-v57759402519.js',import.meta.url),'utf8');
  const app=readFileSync(new URL('../client/src/main-full-v57759402510.js',import.meta.url),'utf8');
- assert.equal(version,'0.5.91.82');assert.match(visible,/0\.5\.91\.82/);
+ assert.match(version,/^0\.5\.91\.\d+$/);assert.ok(visible.includes(version));
  assert.ok(app.includes("COMPASS_CLIENT_VERSION='"+version+"'"));
 });

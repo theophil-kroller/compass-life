@@ -1,0 +1,40 @@
+{
+  "version": "0.5.91.83",
+  "patch_base": "0.5.91.82",
+  "changed_paths": [
+    "BUILD_BASE_0.5.91.83.json",
+    "PATCH_INSTALL_0.5.91.83.md",
+    "RELEASE_0.5.91.83.md",
+    "TESTRESULTS_0.5.91.83.txt",
+    "client/package.json",
+    "client/src/compass-release-v57759402519.js",
+    "client/src/main-full-v57759402510.js",
+    "client/src/strength-coach-v5775910.js",
+    "client/src/strength-equipment-v059115.js",
+    "client/src/strength-guided-v5775920.js",
+    "package.json",
+    "tests/compass-05775920-guided-workout.test.mjs",
+    "tests/compass-05775921-coach-wimhof.test.mjs",
+    "tests/compass-05775923-coach-rest-ux.test.mjs",
+    "tests/compass-05775925-adaptive-import.test.mjs",
+    "tests/compass-059115-equipment-aware.test.mjs",
+    "tests/compass-059182-christmas-pizzaiolo-menu.test.mjs",
+    "tests/compass-059183-two-plate-kits-13kg.test.mjs"
+  ],
+  "removed_paths": [],
+  "vault_migration": false,
+  "d1_migration": false,
+  "worker_deploy_required": false,
+  "description": "Zwei vorhandene 28-kg-Scheibensets werden als ein Gesamtbestand mit 56 kg geführt. Der Coach erkennt 12→13 kg je Kurzhantel; alte lokal gespeicherte Equipmentprofile (v1) werden beim Lesen verlustfrei erweitert, ohne bestehende Workout-Sätze zu überschreiben.",
+  "validation": {
+    "new_test_pass": 5,
+    "focused_pass": 52,
+    "full_total": 2577,
+    "full_pass": 2510,
+    "full_fail": 67,
+    "preexisting_failures_exactly_matched": true,
+    "deploy_checks_pass": 33,
+    "vite_build_run": false,
+    "live_cloud_tested": false
+  }
+}

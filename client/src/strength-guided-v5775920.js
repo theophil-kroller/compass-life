@@ -7,7 +7,7 @@ import './strength-guided-v5775920.css';
 import {correctGuidedSessionSetWeight122} from './strength-set-corrections-v059122.js';
 import './strength-set-corrections-v059122.css';
 import {guidedPlanFromSession,resumeExerciseIndex} from './strength-workout-resume-v57759405.js';
-import {readEquipment115,dumbbellCount115,availableLoads115,exactLoad115,plateText115,plateSvg115} from './strength-equipment-v059115.js';
+import {normalizeEquipment115,readEquipment115,dumbbellCount115,availableLoads115,exactLoad115,plateText115,plateSvg115} from './strength-equipment-v059115.js';
 import './strength-equipment-v059115.css';
 import {validRir34} from './strength-adaptive-v5775934.js';
 import {exerciseImagePair89,NEW_EXERCISES_BY_ID_89,guidedBonusCandidate92} from './strength-exercise-library-v0589.js';
@@ -17,8 +17,8 @@ import {vtaperBenefit141} from './strength-vtaper-purpose-v059141.js';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clock=s=>`${String(Math.floor(Math.max(0,s)/60)).padStart(2,'0')}:${String(Math.floor(Math.max(0,s)%60)).padStart(2,'0')}`;
 const numericReps=s=>{const m=String(s??'').match(/\d+/);return m?Number(m[0]):null;};
-export const HOME_PLATES_KG=28;
-export const HOME_PLATE_INVENTORY=Object.freeze([{kg:2.5,count:4},{kg:2,count:4},{kg:1.5,count:4},{kg:1,count:4}]);
+export const HOME_PLATES_KG=56;
+export const HOME_PLATE_INVENTORY=Object.freeze([{kg:2.5,count:8},{kg:2,count:8},{kg:1.5,count:8},{kg:1,count:8}]);
 export const maxHomeWeight=(exerciseId)=>HOME_PLATES_KG; // Available inventory total; exact physical loading depends on grips and clamps.
 export function targetCircleLabel(reps){return /sek\.|sec|s\b/i.test(String(reps))?`${numericReps(reps)||'–'}s`:String(numericReps(reps)??'✓');}
 // Plate weight represents plates fitted to the selected implement, not 30 kg per dumbbell.
@@ -212,7 +212,7 @@ export function openGuidedWorkout({plan,onSession=async()=>{},resumeSession=null
  };
 
  snapshot.workingWeights||={};
- const activeProfile=plan.equipmentProfile||readEquipment115();
+ const activeProfile=plan.equipmentProfile?normalizeEquipment115(plan.equipmentProfile):readEquipment115();
  const validActual=(value,id)=>{const count=dumbbellCount115(id);return count?Boolean(exactLoad115(activeProfile,Number(value),count)):validPlateWeight(value,plan.equipment,id);};
  const previousLoad=i=>{const saved=snapshot.workingWeights?.[i];const suggestion=plan.exercises[i]?.suggestedKg;const initial=Number.isFinite(suggestion)?suggestion:plan.exercises[i]?.lastKg;const kg=saved===null?null:Number.isFinite(saved)?saved:initial;return Number.isFinite(kg)&&kg>=0&&validActual(kg,plan.exercises[i]?.id)?kg:null;};
  plateKg=previousLoad(0);

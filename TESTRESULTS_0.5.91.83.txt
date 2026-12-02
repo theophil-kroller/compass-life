@@ -1,0 +1,9 @@
+Compass Life 0.5.91.83
+Focused relevant: 52 passed / 0 failed
+New dedicated tests: 5 passed / 0 failed
+Full: 2510 passed / 67 failed / 2577 total
+Baseline 0.5.91.82: 2505 passed / 67 failed / 2572 total
+Failed test names compared exactly: SAME 67
+Deploy: 33 passed / 0 failed
+Vite production build: not run
+Live-device test: not run

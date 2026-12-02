@@ -1,27 +1,38 @@
-/** Compass 0.5.91.15 · Real, symmetric equipment-aware home dumbbell loading.
+/** Compass 0.5.91.83 · Real, symmetric equipment-aware home dumbbell loading.
+ * Two already owned 28kg plate sets are used together (56kg total plates).
  * kg in legacy home guided records are PLATE mass, not necessarily total dumbbell mass.
  * Unknown handle mass stays unknown; no synthetic zero-kg handle is silently assumed.
  * No mutation of confirmed workouts or StrongLifts prescriptions.
  */
 export const EQUIPMENT_STORAGE_115='compass:strength:equipment-v59115';
-export const DEFAULT_EQUIPMENT_115=Object.freeze({version:1,activeSetId:'home-original',sets:[{id:'home-original',type:'adjustable-dumbbells',label:'Meine ersten Kurzhanteln',handles:2,symmetric:true,handleWeightKg:null,maxPlatesPerSide:null,maxKgPerHandle:null,plates:[{kg:1,count:4},{kg:1.5,count:4},{kg:2,count:4},{kg:2.5,count:4}]}],additionalSets:[]});
+export const DEFAULT_EQUIPMENT_115=Object.freeze({version:2,activeSetId:'home-combined',sets:[{id:'home-combined',type:'adjustable-dumbbells',label:'Beide Kurzhantelsets gemeinsam (56 kg Scheiben)',handles:2,symmetric:true,handleWeightKg:null,maxPlatesPerSide:null,maxKgPerHandle:null,plates:[{kg:1,count:8},{kg:1.5,count:8},{kg:2,count:8},{kg:2.5,count:8}]}],additionalSets:[]});
 const round=n=>Math.round(n*100)/100;
 const finite=n=>typeof n==='number'&&Number.isFinite(n);
 const cleanPlate=p=>({kg:Number(p?.kg),count:Number(p?.count)});
 export function normalizeEquipment115(raw){
  const base=structuredClone(DEFAULT_EQUIPMENT_115);
- const supplied=raw?.sets?.find(s=>s?.id==='home-original')||raw?.sets?.[0];
+ const supplied=raw?.sets?.find(s=>s?.id==='home-combined')||raw?.sets?.find(s=>s?.id==='home-original')||raw?.sets?.[0];
  if(!supplied)return base;
  const set=base.sets[0];
+ // Legacy v1 saved only the first 28kg kit. The owner has explicitly confirmed
+ // owning a SECOND matching kit (4 plates per size), already available at home.
+ // Migrate on read, without rewriting workout logs or overriding user-supplied v2 totals.
+ const legacyFirstOnly=Number(raw?.version)===1;
+ const legacyExtra=legacyFirstOnly&&Array.isArray(raw?.additionalSets)
+  ?raw.additionalSets.find(s=>s?.id==='home-extra'&&Array.isArray(s.plates)):null;
  set.plates=set.plates.map(defaultPlate=>{
   const incoming=(Array.isArray(supplied.plates)?supplied.plates:[]).map(cleanPlate).find(x=>x.kg===defaultPlate.kg);
-  return {kg:defaultPlate.kg,count:Number.isInteger(incoming?.count)&&incoming.count>=0&&incoming.count<=60?incoming.count:defaultPlate.count};
+  const first=Number.isInteger(incoming?.count)&&incoming.count>=0&&incoming.count<=60?incoming.count:(legacyFirstOnly?4:defaultPlate.count);
+  const extra=(Array.isArray(legacyExtra?.plates)?legacyExtra.plates:[]).map(cleanPlate).find(x=>x.kg===defaultPlate.kg);
+  const extraCount=Number.isInteger(extra?.count)&&extra.count>=0&&extra.count<=60?extra.count:4;
+  return {kg:defaultPlate.kg,count:legacyFirstOnly?Math.min(60,first+extraCount):first};
  });
  set.handleWeightKg=supplied.handleWeightKg===null||supplied.handleWeightKg===''||supplied.handleWeightKg===undefined?null:(finite(Number(supplied.handleWeightKg))&&Number(supplied.handleWeightKg)>=0&&Number(supplied.handleWeightKg)<=15?Number(supplied.handleWeightKg):null);
  set.maxPlatesPerSide=Number.isInteger(Number(supplied.maxPlatesPerSide))&&Number(supplied.maxPlatesPerSide)>=1&&Number(supplied.maxPlatesPerSide)<=12?Number(supplied.maxPlatesPerSide):null;
  set.maxKgPerHandle=finite(Number(supplied.maxKgPerHandle))&&Number(supplied.maxKgPerHandle)>0?Number(supplied.maxKgPerHandle):null;
- // Preserve future sets as INACTIVE metadata; never silently pool inventories.
- base.additionalSets=Array.isArray(raw?.additionalSets)?raw.additionalSets.slice(0,4).filter(x=>x&&typeof x.id==='string').map(x=>({id:x.id.slice(0,64),label:String(x.label||'Zusatzset').slice(0,80),type:String(x.type||'adjustable-dumbbells').slice(0,60),status:'not-available',plates:Array.isArray(x.plates)?x.plates.slice(0,12).filter(p=>Number(p?.kg)>0&&Number.isInteger(Number(p?.count))&&Number(p.count)>=0).map(p=>({kg:Number(p.kg),count:Number(p.count)})):[]})):[];
+ // The known second kit is incorporated above; preserve *other* future kit metadata
+ // as inactive rather than silently counting unconfirmed hardware a third time.
+ base.additionalSets=Array.isArray(raw?.additionalSets)?raw.additionalSets.slice(0,4).filter(x=>x&&typeof x.id==='string'&&x.id!=='home-extra').map(x=>({id:x.id.slice(0,64),label:String(x.label||'Zusatzset').slice(0,80),type:String(x.type||'adjustable-dumbbells').slice(0,60),status:'not-available',plates:Array.isArray(x.plates)?x.plates.slice(0,12).filter(p=>Number(p?.kg)>0&&Number.isInteger(Number(p?.count))&&Number(p.count)>=0).map(p=>({kg:Number(p.kg),count:Number(p.count)})):[]})):[];
  return base;
 }
 export function readEquipment115(){try{return normalizeEquipment115(JSON.parse(globalThis.localStorage?.getItem(EQUIPMENT_STORAGE_115)||'null'));}catch{return normalizeEquipment115(null);}}
@@ -52,7 +63,12 @@ export function availableLoads115(profile,{dumbbells=2}={}){
  const unique=new Map();
  for(const choice of candidates){
   const existing=unique.get(choice.plateKg);
-  if(!existing||choice.plateCount<existing.plateCount||choice.plateCount===existing.plateCount&&(choice.perSide[0]?.kg||0)>(existing.perSide[0]?.kg||0))unique.set(choice.plateKg,choice);
+  // Equal plate counts: prefer larger 2.5kg plates first (e.g. the owner's
+  // 13kg layout is 2×2.5 + 1×1.5 per side, not 1×2.5 + 2×2).
+  const counts=layout=>[2.5,2,1.5,1].map(kg=>layout.perSide.find(p=>p.kg===kg)?.count||0);
+  const preferred=existing&&counts(choice).some((n,i)=>n!==counts(existing)[i]&&
+    n>counts(existing)[i]&&counts(choice).slice(0,i).every((v,j)=>v===counts(existing)[j]));
+  if(!existing||choice.plateCount<existing.plateCount||choice.plateCount===existing.plateCount&&preferred)unique.set(choice.plateKg,choice);
  }
  return [...unique.values()].sort((a,b)=>a.plateKg-b.plateKg);
 }

@@ -15,7 +15,7 @@ test('two consecutive 90s phases with monotonic timer and optional one-shot vibr
  assert.match(player,/restVibrated=false/);
 });
 test('existing set circles, user confirmation, Garmin boundary and wake lock are preserved',()=>{
- for(const token of ['data-act="set-circle"','sets.push({confirmed:true','navigator.wakeLock','onSession(data)','matchingGuidedSessions','confirmedGuidedSets','HOME_PLATES_KG=28'])assert.ok(player.includes(token),token);
+ for(const token of ['data-act="set-circle"','sets.push({confirmed:true','navigator.wakeLock','onSession(data)','matchingGuidedSessions','confirmedGuidedSets','HOME_PLATES_KG=56'])assert.ok(player.includes(token),token);
 });
 test('photo replaces pullover stick figure; remaining schematic fallback retained',()=>{
  assert.match(player,/'dumbbell-pullover'\]\)/);
@@ -28,7 +28,7 @@ test('the equipment and training evidence explanations collapse, without droppin
  assert.match(coach,/Equipmentdetails/);
  assert.match(coach,/Trainingsdaten & Regeneration/);
  assert.match(coach,/Methodik & Grenzen/);
- assert.match(coach,/28 kg Scheiben insgesamt/);
+ assert.match(coach,/56 kg Scheiben insgesamt/);
  assert.match(coach,/str620-launch/);
  assert.match(cCss,/str623-more/);
 });

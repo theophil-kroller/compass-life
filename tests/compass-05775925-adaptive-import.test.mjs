@@ -22,8 +22,8 @@ test('Load increase is separate suggestion, never silently applied to previous w
  const gym=api.strengthProgressionForExercise(last(60,[5,5,5,5,5]),'dumbbell-row',{reps:'5',sets:5,equipment:'gym',strongLifts:true});
  assert.equal(gym.lastKg,60);assert.equal(gym.suggestedKg,62.5);
 });
-test('Home equipment total 28 kg is respected in progression',()=>{
- const r=api.strengthProgressionForExercise(last(28,[12,12,12]),'dumbbell-row',{reps:'8–12',sets:3,equipment:'home'});
+test('Home equipment total 56 kg is respected in progression',()=>{
+ const r=api.strengthProgressionForExercise(last(56,[12,12,12]),'dumbbell-row',{reps:'8–12',sets:3,equipment:'home'});
  assert.equal(r.action,'max-home');assert.equal(r.suggestedKg,null);
 });
 test('Unknown or inconsistent workout does not invent a weight progression',()=>{

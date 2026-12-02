@@ -3,18 +3,18 @@ import {DEFAULT_EQUIPMENT_115,normalizeEquipment115,availableLoads115,exactLoad1
 const home=DEFAULT_EQUIPMENT_115;
 const plan=(kg,id='dumbbell-lateral-raise',action='increase-load')=>equipmentDecision115({profile:home,exerciseId:id,lastKg:kg,rirModel:{action,message:'Alle Sätze bestätigt, RIR 2'},plateWeightKnown:true});
 const path=file=>readFileSync(new URL('../client/src/'+file,import.meta.url),'utf8');
-test('1. Realistic plate levels from four of each size and two dumbbells',()=>{
- const levels=availableLoads115(home,{dumbbells:2});assert(levels.some(x=>x.plateKg===7));assert(levels.some(x=>x.plateKg===8));assert(!levels.some(x=>x.plateKg===13));assert.equal(levels.at(-1).plateKg,14);
+test('1. Realistic plate levels from both 28kg kits and two dumbbells',()=>{
+ const levels=availableLoads115(home,{dumbbells:2});assert(levels.some(x=>x.plateKg===7));assert(levels.some(x=>x.plateKg===8));assert(levels.some(x=>x.plateKg===13));assert.equal(levels.at(-1).plateKg,28);
 });
 test('2. Symmetric loading is derived, not independently assigned left and right',()=>{
  const x=exactLoad115(home,7,2);assert.deepEqual(x.perSide,[{kg:2.5,count:1},{kg:1,count:1}]);assert.equal(x.perSide.reduce((s,p)=>s+p.kg*p.count*2,0),7);
 });
-test('3. Two identical dumbbells consume all four plates of a used size',()=>{
- const x=exactLoad115(home,8,2);assert.deepEqual(x.perSide,[{kg:2.5,count:1},{kg:1.5,count:1}]);assert(!exactLoad115(home,16,2));
+test('3. Two identical dumbbells can use both sets with equal loading',()=>{
+ const x=exactLoad115(home,8,2);assert.deepEqual(x.perSide,[{kg:2.5,count:1},{kg:1.5,count:1}]);assert(exactLoad115(home,16,2));
 });
 test('4. One dumbbell permits heavier loading than two, without multiplying inventory',()=>{
- assert.equal(availableLoads115(home,{dumbbells:1}).at(-1).plateKg,28);
- assert.equal(availableLoads115(home,{dumbbells:2}).at(-1).plateKg,14);
+ assert.equal(availableLoads115(home,{dumbbells:1}).at(-1).plateKg,56);
+ assert.equal(availableLoads115(home,{dumbbells:2}).at(-1).plateKg,28);
  assert.equal(dumbbellCount115('dumbbell-row'),1);assert.equal(dumbbellCount115('dumbbell-lateral-raise'),2);
 });
 test('5. Actual next step is 7 → 8, not generic fixed +2',()=>{
@@ -49,7 +49,7 @@ test('10. SVG and text expose matching 8kg and both side loads without picture a
 test('11. Plate caps, missing inventory and profile sanitization never fabricate equipment',()=>{
  const p=structuredClone(home);p.sets[0].plates.find(x=>x.kg===2.5).count=0;assert(!exactLoad115(p,8,2)?.perSide.some(x=>x.kg===2.5));
  p.sets[0].maxPlatesPerSide=1;assert(availableLoads115(p,{dumbbells:2}).every(x=>x.plateCount<=1));
- const altered=normalizeEquipment115({sets:[{plates:[{kg:1,count:-3},{kg:2,count:6}],handleWeightKg:'',maxPlatesPerSide:2}]});assert.equal(altered.sets[0].plates[0].count,4);assert.equal(altered.sets[0].plates[2].count,6);assert.equal(altered.sets[0].handleWeightKg,null);
+ const altered=normalizeEquipment115({sets:[{plates:[{kg:1,count:-3},{kg:2,count:6}],handleWeightKg:'',maxPlatesPerSide:2}]});assert.equal(altered.sets[0].plates[0].count,8);assert.equal(altered.sets[0].plates[2].count,6);assert.equal(altered.sets[0].handleWeightKg,null);
 });
 test('12. Responsive UI, data-driven diagrams and workout weight controls are integrated',()=>{
  const coach=path('strength-coach-v5775910.js'),guide=path('strength-guided-v5775920.js'),css=path('strength-equipment-v059115.css');

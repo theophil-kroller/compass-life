@@ -76,8 +76,8 @@ test('strength-insights plugin inserts CTAs above Muscle Map without new Vite pl
 test('v59.21 Coach treats StrongLifts as opt-in gym-only and home plates as shared inventory',()=>{
  assert.match(coach,/mode==='stronglifts'/);
  assert.match(coach,/location==='gym'&&mode==='stronglifts'/);
- assert.match(coach,/HOME_EQUIPMENT=\{dumbbells:2,connectorWeightKg:0,availablePlateKg:28/);
- assert.ok(coach.includes('28 kg Scheiben insgesamt'));
+ assert.match(coach,/HOME_EQUIPMENT=\{dumbbells:2,connectorWeightKg:0,availablePlateKg:56/);
+ assert.ok(coach.includes('56 kg Scheiben insgesamt'));
  assert.match(coach,/data-place="home"/);
  assert.match(coach,/data-place="gym"/);
  assert.match(bridge,/💪 Coach/);
@@ -86,11 +86,11 @@ test('v59.21 set circles mark explicitly confirmed reps, and enforce home total 
  assert.match(guide,/data-act="set-circle"/);
  assert.match(guide,/confirmedSets/);
  assert.match(guide,/setNumber:index/);
- assert.match(guide,/HOME_PLATES_KG=28/);
+ assert.match(guide,/HOME_PLATES_KG=56/);
  assert.match(guide,/validPlateWeight/);
  assert.match(guide,/navigator\.wakeLock/);
  assert.equal(API.validPlateWeight(28,'home'),true);
- assert.equal(API.validPlateWeight(30,'home'),false);
+ assert.equal(API.validPlateWeight(57,'home'),false);
  assert.equal(API.validPlateWeight(35,'gym'),true);
  assert.equal(API.targetCircleLabel('8–12 \/ Seite'),'8');
 });

@@ -48,16 +48,16 @@ test('The coach is goal-and-location-aware and StrongLifts is gym-only',()=>{
  assert.match(bridge,/💪 Coach/);
  assert.match(bridge,/mm570-open/);
 });
-test('Plate inventory is 4 of each 2.5 2 1.5 and 1 kilograms (28 kg total)',()=>{
+test('Two plate kits (8 of each size; 56 kg total) are included',()=>{
  assert.match(coach,/HOME_PLATE_INVENTORY/);
- assert.match(guide,/HOME_PLATES_KG=28/);
+ assert.match(guide,/HOME_PLATES_KG=56/);
  assert.match(guide,/validPlateWeight/);
  const source=guide.replace(/^import.*$/gm,'').replace(/export (function|const) /g,'$1 ').replace('import.meta.env?.BASE_URL',"'/'")+'\nthis.max=maxHomeWeight;this.ok=validPlateWeight;';
  const vm=createContext({Number,String,Math,RegExp});
  runInContext(source,vm);
- assert.equal(vm.max('dumbbell-row'),28);
+ assert.equal(vm.max('dumbbell-row'),56);
  assert.equal(vm.ok(28,'home','dumbbell-row'),true);
- assert.equal(vm.ok(30,'home','dumbbell-row'),false);
+ assert.equal(vm.ok(57,'home','dumbbell-row'),false);
  assert.equal(vm.ok(70,'gym','deadlift'),true);
 });
 
