@@ -1,0 +1,32 @@
+{
+  "version": "0.5.91.82",
+  "patch_base": "0.5.91.81",
+  "changed_paths": [
+    "BUILD_BASE_0.5.91.82.json",
+    "PATCH_INSTALL_0.5.91.82.md",
+    "RELEASE_0.5.91.82.md",
+    "TESTRESULTS_0.5.91.82.txt",
+    "client/package.json",
+    "client/src/compass-release-v57759402519.js",
+    "client/src/food-additions-v059148.js",
+    "client/src/food-menu-v059148.js",
+    "client/src/food-pizzaiolo-christmas-v059182.js",
+    "client/src/main-full-v57759402510.js",
+    "package.json",
+    "tests/compass-059182-christmas-pizzaiolo-menu.test.mjs"
+  ],
+  "removed_paths": [],
+  "vault_migration": false,
+  "d1_migration": false,
+  "worker_deploy_required": false,
+  "description": "Vegetarische Pizzaiolo-Pizzen, zwei Vorspeisen, einzeln buchbare Speisen/Getraenke und zusammengesetztes Weihnachtsfeier-Menue (tatsaechlich gegessen 01.12.2026) mit als Schaetzung markierten Naehrwerten.",
+  "validation": {
+    "new_test_pass": 7,
+    "full_total": 2572,
+    "full_pass": 2505,
+    "full_fail": 67,
+    "deploy_checks_pass": 33,
+    "vite_build_run": false,
+    "live_cloud_tested": false
+  }
+}

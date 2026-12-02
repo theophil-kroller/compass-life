@@ -1,0 +1,7 @@
+Compass Life 0.5.91.82
+Full suite: 2572 total / 2505 pass / 67 fail (number of known failures unchanged vs. 0.5.91.81).
+New Christmas/Pizzaiolo menu tests: 7 pass / 0 fail.
+Additional targeted regression tests (0.5.91.80, 0.5.91.81, 0.5.91.82): 21 pass / 0 fail.
+Deployment checks: 33 pass / 0 fail.
+Import graph: 329 modules, no missing imports.
+Vite production build, real device/cloud sync: not performed.

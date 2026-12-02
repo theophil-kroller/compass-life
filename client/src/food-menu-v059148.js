@@ -10,6 +10,7 @@ export const FOOD_FILTERS_148=Object.freeze([
 ]);
 const norm=s=>String(s??'').toLocaleLowerCase('de-AT').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
 const explicit=Object.freeze({
+ 'weihnachtsfeier-panna-cotta-20261201':'sweets',
  'profuel-alphaminos-bcaa':'sport','supplement-bluebonnet-one-men':'sport','supplement-fuerstenmed':'sport',
  'matcha-powder':'ingredients', // Matcha is a culinary ingredient, not a protein supplement
  'realmix-ube-latte-stick-16g':'drinks',
