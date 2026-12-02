@@ -1,0 +1,7 @@
+Compass 0.5.91.84 test report
+New product tests: 7/7 pass
+Total node tests: 2584 total, 2517 pass, 67 fail (same known baseline count as 0.5.91.83)
+Deployment checks: 33/33 pass
+Import graph: pass
+Production Vite build: not run
+Live device/cloud sync: not run

@@ -10,6 +10,7 @@ export const FOOD_FILTERS_148=Object.freeze([
 ]);
 const norm=s=>String(s??'').toLocaleLowerCase('de-AT').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
 const explicit=Object.freeze({
+ 'mucki-schwedenbomben-chocolate-coconut-protein-500ml-20261202':'drinks',
  'weihnachtsfeier-panna-cotta-20261201':'sweets',
  'profuel-alphaminos-bcaa':'sport','supplement-bluebonnet-one-men':'sport','supplement-fuerstenmed':'sport',
  'matcha-powder':'ingredients', // Matcha is a culinary ingredient, not a protein supplement
@@ -71,6 +72,7 @@ const explicit=Object.freeze({
  'organic-hemp-fruit-protein-bar-35g':'sweets'
 });
 const proteinIds=new Set([
+ 'mucki-schwedenbomben-chocolate-coconut-protein-500ml-20261202',
  'ironmaxx-vegan-protein-shake-mixed-berries',
  'all-stars-whey-iced-matcha-latte-30g','nutrinorm-whey-deluxe-cookies-cream-30g',
  'ehrmann-high-protein-skyr-natural-450g','ehrmann-high-protein-vegan-chocolate-200g','ehrmann-high-protein-vanilla-pudding-200g',

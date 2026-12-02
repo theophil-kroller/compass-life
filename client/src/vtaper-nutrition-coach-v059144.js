@@ -53,6 +53,7 @@ export function vtaperWeightTrend144(rows,days){
  * All names and numeric values come from the existing Compass food catalog.
  */
 const PROTEIN_MENU_CANDIDATES_145=Object.freeze([
+ {id:'mucki-schwedenbomben-chocolate-coconut-protein-500ml-20261202',amount:'1 Packung (500 ml)',kind:'Milchprodukt'},
  {id:'bio-magertopfen-250g',amount:'1 Becher (250 g)',kind:'Milchprodukt'},
  {id:'spar-freefrom-bio-skyr-250g',amount:'1 Becher (250 g)',kind:'Milchprodukt'},
  {id:'ehrmann-high-protein-skyr-natural-450g',amount:'250 g',kind:'Milchprodukt'},

@@ -1,0 +1,33 @@
+{
+  "version": "0.5.91.84",
+  "patch_base": "0.5.91.83",
+  "changed_paths": [
+    "BUILD_BASE_0.5.91.84.json",
+    "PATCH_INSTALL_0.5.91.84.md",
+    "RELEASE_0.5.91.84.md",
+    "TESTRESULTS_0.5.91.84.txt",
+    "client/package.json",
+    "client/src/compass-release-v57759402519.js",
+    "client/src/main-full-v57759402510.js",
+    "client/src/food-mucki-schwedenbomben-v059184.js",
+    "client/src/food-additions-v059148.js",
+    "client/src/food-menu-v059148.js",
+    "client/src/vtaper-nutrition-coach-v059144.js",
+    "package.json",
+    "tests/compass-059184-mucki-drink.test.mjs"
+  ],
+  "removed_paths": [],
+  "vault_migration": false,
+  "d1_migration": false,
+  "worker_deploy_required": false,
+  "description": "Ergaenzt mucki Schwedenbomben Chocolate Coconut als 500-ml-Proteinshake; Originaletikett-Werte je 100 ml, Packung und Teilportionen, proteinreich im Menue und Proteinplaner. Keine Aenderungen an gespeicherten Nutzerjournalen oder Synchronisierungswegen.",
+  "validation": {
+    "new_tests_pass": 7,
+    "full_total": 2584,
+    "full_pass": 2517,
+    "full_fail": 67,
+    "deploy_checks_pass": 33,
+    "vite_build_run": false,
+    "live_cloud_tested": false
+  }
+}
