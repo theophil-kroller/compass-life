@@ -1,0 +1,33 @@
+{
+  "version": "0.5.91.85",
+  "patch_base": "0.5.91.84",
+  "changed_paths": [
+    "BUILD_BASE_0.5.91.85.json",
+    "PATCH_INSTALL_0.5.91.85.md",
+    "RELEASE_0.5.91.85.md",
+    "TESTRESULTS_0.5.91.85.txt",
+    "client/package.json",
+    "client/src/compass-release-v57759402519.js",
+    "client/src/main-full-v57759402510.js",
+    "client/src/private-device-handover-v059185.js",
+    "package.json",
+    "tests/compass-059184-mucki-drink.test.mjs",
+    "tests/compass-059185-private-device-handover.test.mjs"
+  ],
+  "removed_paths": [],
+  "vault_migration": false,
+  "d1_migration": false,
+  "worker_deploy_required": false,
+  "description": "Explizite sichere Hauptgeraeteuebernahme vom Empfangsgeraet: prueft Finance/Health E2EE plaintext gegen lokalen Stand, bestaetigt beide mit Cloud CAS, Rolle erst nach Gesamterfolg; verhindert alten Source ohne Versionsstand.",
+  "validation": {
+    "new_tests_pass": 7,
+    "focused_including_predecessor_pass": 14,
+    "full_total": 2591,
+    "full_pass": 2524,
+    "full_fail": 67,
+    "deploy_checks_pass": 33,
+    "import_graph": "pass",
+    "vite_build_run": false,
+    "live_cloud_tested": false
+  }
+}

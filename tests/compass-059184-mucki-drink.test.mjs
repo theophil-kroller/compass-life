@@ -56,7 +56,7 @@ test('protein planner can propose exact 40g/260kcal item',()=>{
 });
 test('release numbers are consistent',()=>{
  const version=JSON.parse(readFileSync(new URL('../package.json',import.meta.url))).version;
- assert.equal(version,'0.5.91.84');
+ assert.match(version,/^0\.5\.91\.\d+$/);
  const visible=readFileSync(new URL('../client/src/compass-release-v57759402519.js',import.meta.url),'utf8');
  const main=readFileSync(new URL('../client/src/main-full-v57759402510.js',import.meta.url),'utf8');
  assert.ok(visible.includes(version));assert.ok(main.includes("COMPASS_CLIENT_VERSION='"+version+"'"));

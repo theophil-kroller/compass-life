@@ -165,6 +165,7 @@ import {fetchTwelveDataQuote} from './finance-market-v36.js';
 import {fetchFlatexMarketHistory} from './flatex-market-history-v41.js';
 import {putBudgetEntry,putSavingsGoal,validateSavingsGoal,flexBudgetModel} from './finance-flex-budget-v30.js';
 import {PRIVATE_KINDS,privateSection,privateChanged,applyPrivateSection,newSalt,syncKeyFromPhrase,encryptSection,decryptSection} from './private-device-sync-v30.js';
+import {verifyHandoverSection185,samePrivateData185} from './private-device-handover-v059185.js';
 import {applyCalendarWindow,visibleCachedCalendar,calendarFetchWindows,shiftCalendarDay,normalizeCalendarArchive} from './calendar-cache-v574.js';
 import {privateMirrorNeedsChunks,privateMirrorParts,joinMirrorParts} from './private-device-chunks-v552.js';
 import {privateSyncReadiness177,reconcilePrivateStreams177} from './device-sync-guidance-v059177.js';
@@ -305,7 +306,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.91.84';
+const COMPASS_CLIENT_VERSION='0.5.91.85';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -2587,7 +2588,7 @@ async function publishPrivateMirror(){
    if(remote){
      if(remote.salt!==configMirror.salt)throw Error('Geräte-Sync: In der Cloud liegt bereits ein anderer Schlüssel. Keine Daten überschrieben.');
      await decryptSection(configMirror.key,kind,remote);
-     if(configMirror.versions?.[kind] && remote.version!==configMirror.versions[kind])throw Error('Geräte-Sync: Cloud wurde zwischenzeitlich geändert. Keine Daten überschrieben.');
+     if(!Number.isSafeInteger(Number(configMirror.versions?.[kind]))||Number(remote.version)!==Number(configMirror.versions[kind]))throw Error('Geräte-Sync: Cloud wurde zwischenzeitlich geändert oder lokale Version fehlt. Keine Daten überschrieben.');
    }
    const encrypted=await encryptSection(configMirror.key,kind,privateSection(state,kind));
    const saved=await mirrorPublishEncrypted(kind,encrypted,configMirror.salt,remote?.version||0);
@@ -2608,6 +2609,43 @@ async function receivePrivateMirror(force=false){
    configMirror.versions??={};configMirror.versions[kind]=remote.version;changed=true;
  }
  if(changed){configMirror.lastAt=new Date().toISOString();await persist();render();}
+}
+let privateMirrorHandoverBusy185=false;
+async function promotePrivateMirror185(){
+ if(privateMirrorHandoverBusy185)throw Error('Ein Hauptgerätewechsel läuft bereits.');
+ if(!state||!state.privateDeviceMirror?.key||state.privateDeviceMirror.mode!=='receiver')throw Error('Nur ein eingerichtetes Empfangsgerät kann die Hauptgeräte-Rolle übernehmen.');
+ if(!authToken||!navigator.onLine)throw Error('Für den Hauptgerätewechsel ist eine aktive Cloud-Anmeldung und Internetverbindung erforderlich.');
+ if(!configured())throw Error('Cloud-Konfiguration fehlt.');
+ privateMirrorHandoverBusy185=true;
+ const cfg=state.privateDeviceMirror;
+ try{
+   // Important: never call receivePrivateMirror(true) here. It can replace local
+   // edits without a backup. Compare actual decrypted records first.
+   const snapshots=[];
+   for(const kind of PRIVATE_KINDS){
+     const remote=await mirrorGet(kind);
+     if(!remote||remote.salt!==cfg.salt)throw Error('Cloud-Daten '+kind+' fehlen oder verwenden einen anderen Schlüssel. Abbruch.');
+     const plain=await decryptSection(cfg.key,kind,remote);
+     const version=verifyHandoverSection185(state,kind,remote,plain,cfg.salt);
+     snapshots.push({kind,remote,plain,version});
+   }
+   // A concurrent server update will be rejected by the Worker compare-and-swap.
+   // Re-encrypting identical content increments the revision for previous devices.
+   for(const item of snapshots){
+     if(state.privateDeviceMirror!==cfg||cfg.mode!=='receiver'||!samePrivateData185(privateSection(state,item.kind),item.plain))
+       throw Error('Lokale Daten haben sich während des Gerätewechsels geändert. Erneut prüfen.');
+     const encrypted=await encryptSection(cfg.key,item.kind,item.plain);
+     const saved=await mirrorPublishEncrypted(item.kind,encrypted,cfg.salt,item.version);
+     if(!Number.isSafeInteger(Number(saved?.version))||Number(saved.version)<=item.version)
+       throw Error('Cloud hat den Gerätewechsel nicht bestätigt. Bitte Status erneut prüfen.');
+     cfg.versions??={};cfg.versions[item.kind]=Number(saved.version);
+     // Persist each successful CAS; if the next area fails, keep receiver mode.
+     await persist();
+   }
+   if(state.privateDeviceMirror!==cfg||cfg.mode!=='receiver')throw Error('Geräterolle wurde zwischenzeitlich verändert.');
+   cfg.mode='source';cfg.dirty=false;cfg.lastAt=new Date().toISOString();
+   await persist();render();return true;
+ } finally {privateMirrorHandoverBusy185=false;}
 }
 async function setupPrivateMirror(mode,phrase){
  if(!authToken)throw Error('Zuerst mit deinem Compass-Google-Konto anmelden.');
@@ -2631,7 +2669,7 @@ function privateMirrorSettings(){
  const loaded=state.healthImports?.garminSessions?.length||0,finance=state.financeTransactions?.length||0;
  return `<section class="work-card private-device-sync" aria-label="Privater Geräteabgleich"><div class="work-heading"><span>${ico('sync',18)} Geräteabgleich · Finanzen, Garmin, Habits, Zeit & Ernährung</span><span class="quiet-tag">Ende-zu-Ende verschlüsselt · freiwillig</span></div>
  <p class="muted-line">Aktuell in diesem Tresor: ${finance.toLocaleString('de-AT')} Bankbuchungen und ${loaded.toLocaleString('de-AT')} importierte Garmin-Einheiten. Planung/Inbox synchronisieren bereits separat; importierte Daten erst mit diesem optionalen Geräteabgleich.</p>
- ${mirror?`<div class="ux-settings-row"><div><strong>${mirror.mode==='source'?'Hauptgerät · sendet verschlüsselte Daten':'Empfangsgerät · lokaler Offline-Spiegel'}</strong><small>${mirror.lastAt?'Letzter Geräte-Abgleich: '+h(date(mirror.lastAt)):'Noch kein erfolgreicher Geräte-Abgleich'} · Trainingsjournal separat geprüft · Cloudflare speichert nur Ciphertext</small></div><button type="button" class="secondary-btn" data-action="private-mirror-refresh" ${busy?'disabled':''}>Training & Gesundheitsdaten abgleichen</button></div><button type="button" class="secondary-btn" data-action="private-mirror-disconnect">Auf diesem Gerät deaktivieren</button>${mirror.mode==='source'?'<button type="button" class="secondary-btn" data-action="private-mirror-cloud-delete">Verschlüsselte Cloud-Kopien löschen</button>':''}`:
+ ${mirror?`<div class="ux-settings-row"><div><strong>${mirror.mode==='source'?'Hauptgerät · sendet verschlüsselte Daten':'Empfangsgerät · lokaler Offline-Spiegel'}</strong><small>${mirror.lastAt?'Letzter Geräte-Abgleich: '+h(date(mirror.lastAt)):'Noch kein erfolgreicher Geräte-Abgleich'} · Trainingsjournal separat geprüft · Cloudflare speichert nur Ciphertext</small></div><button type="button" class="secondary-btn" data-action="private-mirror-refresh" ${busy?'disabled':''}>Training & Gesundheitsdaten abgleichen</button></div><button type="button" class="secondary-btn" data-action="private-mirror-disconnect">Auf diesem Gerät deaktivieren</button>${mirror.mode==='receiver'?'<div class="ux-settings-row"><div><strong>Neuen Computer als Hauptgerät einrichten</strong><small>Nur nach vollständiger Sicherung am alten Hauptgerät. Vergleicht Finanz- und Gesundheitsdaten mit der Cloud; bricht bei Abweichungen ab. Keine Cloud-Löschung.</small></div><button type="button" class="secondary-btn" data-action="private-mirror-promote185" '+(!authToken||privateMirrorHandoverBusy185?'disabled':'')+'>Diesen Computer als Hauptgerät übernehmen</button></div>':''}${mirror.mode==='source'?'<button type="button" class="secondary-btn" data-action="private-mirror-cloud-delete">Verschlüsselte Cloud-Kopien löschen</button>':''}`:
  `<form id="private-device-sync-setup" class="private-device-form"><label>Gerätetyp <select name="mode"><option value="source">Hauptgerät (Computer) · Daten senden</option><option value="receiver">Handy / Zweitgerät · Daten empfangen</option></select></label><label>Eigene Synchronisierungs-Passphrase (mind. 16 Zeichen) <input type="password" name="phrase" minlength="16" maxlength="200" required autocomplete="new-password" placeholder="Auf beiden Geräten dieselbe Passphrase"/></label><button class="primary-btn" type="submit" ${!authToken?'disabled':''}>Verschlüsselten Geräteabgleich aktivieren</button></form>`}
  <details><summary>Datenschutz und Funktionsumfang</summary><p class="small-muted">Nur Bankdaten einschließlich Korrekturen, finanzielle Ziele und lokale Garmin/Fitdays-Importe sowie manuelle Aktivitäten. Cloudflare sieht verschlüsselten Inhalt, Zeitpunkte und die Datenpaketgröße; keine Klartexte und keine Passphrase. Der Schlüssel liegt nur im verschlüsselten lokalen Tresor. Änderungen an diesen Bereichen erfolgen am Hauptgerät; andere Geräte erhalten eine schreibgeschützte Kopie. Beim Abgleich bleibt eine lokale Offline-Kopie erhalten. Verlierst du die Sync-Passphrase auf beiden Geräten und die eingerichteten Tresore, kann niemand Cloud-Daten entschlüsseln. Kein automatisches Zusammenführen widersprüchlicher Finanzkorrekturen.</p></details></section>`;
 }
@@ -5487,6 +5525,12 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
       if(inboxQuery.trim())return;
       const next=inboxNudge(state?.uiPreferences?.inboxManualOrder||[],rows(),id,action==='inbox-move-up'?-1:1);
       if(next)await mutate(s=>{s.uiPreferences??={};s.uiPreferences.inboxManualOrder=next;});return;
+    }
+    if(action==='private-mirror-promote185'){
+      if(!confirm('Hauptgerät wirklich wechseln? Vorher alle Finanz- und Garmin-Importe auf dem alten Hauptgerät synchronisieren und eine verschlüsselte Sicherung erstellen. Alten Computer jetzt schließen. Bei irgendeiner Abweichung bricht Compass ab, ohne lokale Daten zu überschreiben.'))return;
+      try{await promotePrivateMirror185();toast('Dieser Computer ist jetzt Hauptgerät. Finanz- und Gesundheitsimporte sind schreibbar.');}
+      catch(ex){toast('Hauptgerätewechsel nicht abgeschlossen: '+ex.message,true);}
+      render();return;
     }
     if(action==='private-mirror-refresh'){const result=await syncTrainingAndHealth177();toast(result.allOk?'Gesundheitsimporte und Trainingsjournal getrennt geprüft und abgeglichen.':'Teilabgleich: '+[result.healthOk?'Gesundheit ✓':'Gesundheit: '+result.healthError,result.journalOk?'Training ✓':'Training: '+result.journalError].join(' · '),!result.allOk);return;}
     if(action==='private-mirror-cloud-delete'){

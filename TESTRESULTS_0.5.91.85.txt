@@ -1,0 +1,9 @@
+Compass 0.5.91.85 test report
+Focused tests (new + previous product): 14/14 pass
+New private device handover tests: 7/7 pass
+Total node tests: 2591 total, 2524 pass, 67 fail (67 pre-existing failures; unchanged total from 0.5.91.84)
+Deployment tests: 33/33 pass
+Import graph: 331 modules, pass
+Production Vite build: not run
+Live multi-device/cloud test: not run
+No data migration, no Worker update
