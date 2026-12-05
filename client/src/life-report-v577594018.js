@@ -43,7 +43,9 @@ export function reportReadiness(state={},settings={}){
   quality('Garmin HRV',h.garminHrv,w,{staleDays:4,note:'Fehlende Tage werden nicht interpoliert.'}),
   quality('Garmin Stress',h.garminWellness,w,{staleDays:4,field:'at'}),
   quality('Fitdays',h.fitdays,w,{staleDays:30,field:'at',note:'Nur gespeicherte Messungen.'}),
-  quality('Ernährung',state.nutritionJournal?.entries,w,{staleDays:7,field:'at',note:'Fehlende Einträge sind nicht automatisch Fastentage.'})
+  quality('Ernährung',state.nutritionJournal?.entries,w,{staleDays:7,field:'at',note:'Fehlende Einträge sind nicht automatisch Fastentage.'}),
+  quality('Coach-Training', (state.strengthGuidedSessions||[]).filter(x=>!x.deleted),w,{staleDays:14,field:'startedAt',note:'Bestätigte Sätze werden im Report gesondert ausgewertet.'}),
+  quality('Smart Tape', (state.nutritionJournal?.bodyMeasures88||[]).filter(x=>!x.deleted),w,{staleDays:30,field:'at',note:'Verhältnis nur aus zeitgleichen Schulter- und Taillenmessungen.'})
  ];
  if(settings.finance)rows.push(quality('Finanzen',state.financeTransactions,w,{staleDays:45,field:'day',note:'Konten und ungeklärte Buchungen können unvollständig sein.'}));
  if(settings.places)rows.push(quality('Standorte',state.placesVisits,w,{staleDays:60,field:'start',note:'Google Timeline ist ein manueller Import; kein kontinuierliches GPS-Protokoll.'}));

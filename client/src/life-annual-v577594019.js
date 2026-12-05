@@ -5,6 +5,7 @@
  */
 import {reportReadiness,reportEvidence,reportRecommendations,reportWindow,pairedCorrelation} from './life-report-v577594018.js';
 import {annualCoverage86} from './annual-coverage-v059186.js';
+import {reportExpansionModel88,vTaperSvg88} from './life-report-evolution-v059188.js';
 import {annualChartAtlas} from './annual-chart-atlas-v4023.js';
 import {annualFatKnowledge,annualNutritionKnowledge,annualFinanceKnowledge,ANNUAL_KNOWLEDGE_CSS} from './annual-knowledge-v4024.js';
 import {editorialAnnualPages,EDITORIAL_CSS} from './annual-editorial-v4025.js';
@@ -161,6 +162,8 @@ export function annualInventory(state={},settings={}){
  put('work','Arbeitszeit',inWindow(state.workTime?.days,w).length);
  put('focus','Zeiterfassung & Lebensbereiche',inWindow(state.timeJournal?.entries,w,'start').length+inWindow(state.quickWorktime?.sessions,w,'start').length);
  put('sport','Sport & Freizeit',inWindow(state.healthImports?.garminSessions,w).length);
+ put('coach','Coach: bestätigte Trainingssätze',inWindow(state.strengthGuidedSessions,w,'startedAt').length);
+ put('tape','Smart Tape / Körperumfänge',inWindow(state.nutritionJournal?.bodyMeasures88,w,'at').length);
  put('sleep','Schlaf',inWindow(state.healthImports?.garminNights,w).length);
  put('hrv','HRV',inWindow(state.healthImports?.garminHrv,w).length);
  put('body','Fitdays Körper',inWindow(state.healthImports?.fitdays,w,'at').length);
@@ -175,6 +178,7 @@ export function annualDocument(state={},settings={}){
  if((settings.period||'year')==='year'){const gate=annualCoverage86(state,settings.now);if(!gate.eligible)throw new Error('Jahresreport gesperrt: '+gate.reasons.join(' · '));}
  const inv=annualInventory(state,settings),w=inv.window,ev=reportEvidence(state,settings),guidance=reportRecommendations(state,settings),S=[];
  const chartAtlas=annualChartAtlas(state,w);
+ const expansion=reportExpansionModel88(state,w);
  const checked=inv.items.filter(x=>x.available).length;
  const dateRange=`${date(w.start)} — ${date(w.end)}`;
  const labs=inv.items.filter(i=>i.available).map(i=>i.label);
@@ -225,6 +229,18 @@ export function annualDocument(state={},settings={}){
   S.push(page('IV / MUSCLE & STRENGTH',`${title(4,'STRENGTH INSIGHTS','Training & Muskelbalance','Aus bestätigten Garmin-/Coach-Sätzen berechnet. Originale Compass-Premium-Anatomie, statisch und druckfähig.')}<div class="av19-stats">${card('Trainingstage',String(strengthModel.trainingDays),'Garmin + Coach')}${card('Sätze mit Muskelzuordnung',String(strengthModel.knownSets),'Nur dokumentierte Sets')}${card('Offene Zuordnung',String(strengthModel.unassigned),'Unbekannt bleibt unbekannt')}</div><div class="av21-muscle-maps av22-muscle-maps">${fig('Vorderseite · Originalanatomie',fronts,'Rot: Hauptsätze · Gold: Nebenbeteiligung · Grau: nicht zugeordnet.')}${fig('Rückseite · Originalanatomie',backs,'Die Farbe beschreibt Satzbeteiligung, nicht Muskelwachstum oder EMG.')}</div>`,{}));
   if(strengthDots||groupBars)S.push(page('IV / STRENGTH PROGRESSION',`${title(4,'STRENGTH INSIGHTS','Training im Zeitverlauf','Dokumentierte Trainingstage und Hauptsatzverteilung; ohne Ergänzung fehlender Übungen.')}<div class="av19-stack">${fig('Trainingstage · Original-Dot-Plot',strengthDots,'Garmin und bestätigte Coach-Sätze.')}${fig('Muskelgruppen · klassifizierte Hauptsätze',groupBars,'Die Grafik enthält nur zugeordnete Sätze. Details siehe Trainingsjournal in Compass.')}</div>`));
  }
+ // New: exact coach set progression, not just muscle distribution or Garmin sessions.
+ if(expansion.coach.sets.length){
+  const c=expansion.coach,progressRows=c.progress.slice(0,9).map(x=>`<tr><th>${H(x.exerciseId.replace(/[_-]/g,' '))} · ${x.reps} Wdh.</th><td>${fmt(x.firstKg)} kg</td><td>${fmt(x.lastKg)} kg</td><td>${x.changePct>=0?'+':''}${fmt(x.changePct)} %</td></tr>`).join('');
+  const progressTable=progressRows?`<h3>Vergleichbare Bestgewichte je Übung und Wiederholungszahl</h3><table class="av19-table"><thead><tr><th>Übung</th><th>Start</th><th>Letzter</th><th>Änderung</th></tr></thead><tbody>${progressRows}</tbody></table>`:'<p>Für einen fairen Gewichtsvergleich sind mindestens zwei bestätigte Sätze derselben Übung mit gleicher Wiederholungszahl an unterschiedlichen Tagen erforderlich.</p>';
+  S.push(page('IV / COACH PROGRESSION',`${title(4,'STRENGTH PROGRESSION','Meine dokumentierte Kraftentwicklung','Nur bestätigte Coach-Sätze im gewählten Zeitraum; identische Übung und Wiederholungszahl für Belastungsvergleiche.')}<div class="av19-stats">${card('Coach-Trainingstage',String(c.trainingDays.length),'Unterschiedliche Tage mit bestätigten Sätzen')}${card('Bestätigte Sätze',String(c.sets.length),'Kein Garmin-Doppelzählen')}${card('Vergleichbare Übungen',String(c.progress.length),'Gleiches Wiederholungsschema')}</div>${fig('Coach-Trainingstage je Monat',annualBars(c.monthCount.map(x=>({...x,label:x.label.slice(2)})),{label:'Coach-Trainingstage',format:'Tage'}),'Nur Tage mit bestätigten Coach-Sätzen; fehlende Monate haben keine dokumentierten Sätze.')}${progressTable}${essay('Methodik',c.notes,'Satzvolumen: '+fmt(c.volumeKgReps)+' kg×Wdh. in '+c.loadKnownSets+' gewichteten Sätzen; keine direkte Messung der Muskelmasse.')}`));
+ }
+ // New: paired Smart Tape V-taper development with first sample and each verified check-in.
+ if(expansion.tape.series.length || expansion.tape.regions.length){
+  const t=expansion.tape,delta=t.ratioChangePct;
+  const regionRows=t.regions.filter(x=>x.count>0).slice(0,10).map(x=>`<tr><th>${H(({shoulder:'Schultern',waist:'Taille',chest:'Brust',hip:'Hüfte',leftUpperArm:'Oberarm links',rightUpperArm:'Oberarm rechts'}[x.region]||x.region))}</th><td>${fmt(x.first)} cm</td><td>${fmt(x.last)} cm</td><td>${x.changeCm===null?'–':(x.changeCm>0?'+':'')+fmt(x.changeCm)+' cm'}</td></tr>`).join('');
+  S.push(page('IV / SMART TAPE',`${title(4,'BODY TRANSFORMATION','V-Taper & Körpermaße','Entwicklung aus dokumentierten Umfängen. ★ kennzeichnet die erste vollständige Vergleichsmessung.')}<div class="av19-stats">${card('V-Taper-Messungen',String(t.series.length),'Zeitgleiche Schulter- und Taillenmessungen')}${card('Erster Ratio-Wert',t.first?fmt(t.first.ratio,3):'—',t.first?.day||'Keine vollständige Paarung')}${card('Ratio-Veränderung',delta===null?'—':(delta>=0?'+':'')+fmt(delta,2)+' %','Erste bis letzte vollständige Messung')}</div>${fig('★ Beginn · Zwischenmessungen · letzter Stand',vTaperSvg88(t.series,w),'Nur vollständige Messpunkte; gestrichelte Verbindungen sind reine Lesehilfen, keine interpolierten Tage.')}${regionRows?`<h3>Veränderung einzelner Umfänge</h3><table class="av19-table"><thead><tr><th>Messregion</th><th>Erster Wert</th><th>Letzter Wert</th><th>Δ</th></tr></thead><tbody>${regionRows}</tbody></table>`:''}${essay('Einordnung',t.notes,'Eine größere Ratio kann durch Schulterwachstum, eine kleinere Taille oder beide Veränderungen entstehen.')}`));
+ }
  /* Detailed body science now precedes body plots in the Editorial Edition. */
  S.push(...atlasPages(chartAtlas.sports,4));
  // Nutrition: 5 deliberately separated designed spreads, all based on actual journal.
@@ -243,6 +259,14 @@ export function annualDocument(state={},settings={}){
   const aa=guard(()=>antiAgingEightModel(isolated,w.end));if(aa?.rows?.length){
    S.push(page('V / ANTI-AGING EIGHT',`${title(5,'LONGEVITY','Anti-Aging Eight · acht konkrete Themen','Dokumentierte pflanzliche Ernährung und vorsichtige Orientierung nach Dr. Greger. Keine Biomarker- oder Lebensdauerprognose.')}<div class="av22-eight-grid">${aa.rows.map(x=>`<article class="av22-eight-item"><div class="av22-eight-head"><strong>${H(x.title)}</strong><span>${x.status==='observed'?'Dokumentiert':x.status==='partial'?'Teilinformation':x.status==='unmeasurable'?'Nicht messbar':'Nicht belegt'}</span></div><p>${H(x.value)}</p><small>${H(x.reason)}</small></article>`).join('')}</div>${essay('Beobachtung, keine medizinische Prognose',`Diese acht Themen wurden für den letzten erfassten Tag (${w.end}) geprüft. Sie sind keine acht messbaren Anti-Aging-Scores und dürfen nicht als Jahresstatistik interpretiert werden.`)}`));}
 
+ }
+ // New: complete period-aware macro and protein-target evidence; do not score unlogged days.
+ if(expansion.nutrition.entries){
+  const m=expansion.nutrition,protein=m.macro.protein,kcal=m.macro.kcal,fiber=m.macro.fiber;
+  const summary=['kcal','protein','carbs','fat','fiber'].map(k=>{const x=m.macro[k],label=({kcal:'Kalorien',protein:'Protein',carbs:'Kohlenhydrate',fat:'Fett',fiber:'Ballaststoffe'}[k]);return `<tr><th>${label}</th><td>${x.days}</td><td>${x.mean===null?'—':fmt(x.mean)+(k==='kcal'?' kcal':' g')}</td><td>${x.completeDays}/${x.days}</td></tr>`;}).join('');
+  const targetText=m.proteinTarget===null?'Kein ausdrücklich hinterlegtes Proteinziel':`Persönliches Proteinziel: ${fmt(m.proteinTarget)} g · Ziel rechnerisch an ${m.goalMetDays}/${m.goalCoverage.length} Tagen mit vollständigem Protein-Nährwertnachweis erreicht`;
+  S.push(page('V / PROTEIN & ENERGY',`${title(5,'NUTRITION EVIDENCE','Proteinversorgung & Kalorien im Verlauf','Erfasste Tageswerte und transparente Nährwertabdeckung. Keine erfundenen Tage, keine Diagnose eines Defizits.')}<div class="av19-stats">${card('Ernährungstage',String(m.days.length),'Tage mit mindestens einem Eintrag')}${card('Ø erfasstes Protein',protein.mean===null?'—':fmt(protein.mean)+' g','Nur Tage mit bekannten Proteinwerten')}${card('Ø erfasste Energie',kcal.mean===null?'—':fmt(kcal.mean)+' kcal','Nur Tage mit bekannten kcal-Werten')}</div><div class="av19-stack">${fig('Erfasstes Protein je Tag',annualDots(protein.points,w,{label:'Protein pro Ernährungstag',unit:'g',color:'#397f6c',min:0}),'Unbekannte Produktwerte fehlen in den Teilbilanzen; kein fehlender Eintrag zählt als null.')}${fig('Erfasste Tagesenergie (keine vollständige Energiebilanz)',annualDots(kcal.points,w,{label:'Energie pro Ernährungstag',unit:'kcal',color:'#bd8b65',min:0}),'Nur bekannte Nährwertbeiträge. Ein kalorienreduziertes Ziel ist kein Beweis für ein tatsächlich erreichtes Energiedefizit.')}</div>`));
+  S.push(page('V / MACRO COVERAGE',`${title(5,'FOOD & FUEL','Nährstoffabdeckung & Zielorientierung','Mittelwerte beziehen sich ausschließlich auf Tage mit dokumentierten Nährwerten und sind keine Schätzung der gesamten Aufnahme.')}<p><b>${H(targetText)}</b></p><table class="av19-table"><thead><tr><th>Messgröße</th><th>Tage mit Wert</th><th>Ø Teilbilanz</th><th>Ohne unbekannte Einträge</th></tr></thead><tbody>${summary}</tbody></table>${fig('Dokumentierte Ballaststoffe im Zeitverlauf',annualDots(fiber.points,w,{label:'Ballaststoffe pro Ernährungstag',unit:'g',color:'#6e9a80',min:0}),'Ballaststoffdaten sind produktabhängig und fehlen häufig in selbst erfassten Gerichten.')}${essay('Wichtige Grenze',m.notes+' Auch die Zielerreichung kann nur für Tage mit vollständigen Protein-Nährwerten beurteilt werden.','Nur tatsächlich protokollierte Speisen im Berichtszeitraum; kein retrospektives Kalorienziel erfunden.')}`));
  }
  S.push(...annualFatKnowledge(state,w));
  S.push(...annualNutritionKnowledge(state,w));
