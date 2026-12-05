@@ -1,3 +1,4 @@
+import {foodQuantity189} from './food-user-catalog-v059189.js';
 import {PROFILES_148,HOMEMADE_148,foodPortion148} from './food-additions-v059148.js';
 import {ALPRO_PUDDING_PACKAGES,parseAlproPuddingPortion} from './alpro-pudding-serving-v059138.js';
 import {HOFER_PRETZEL_BUTTER_ID,parseHoferPretzelButterPortion} from './hofer-pretzel-butter-serving-v059139.js';
@@ -230,6 +231,7 @@ function rescale(profile,amount,unit,part='product'){
  return {values,amount,unit,source:profile.source,name:profile.name,part,estimatedKeys:profile.estimatedNutrients||[],extra:Object.entries(profile.extra).map(([key,v])=>({key,...v,value:v.value===null?null:round(v.value*factor)})),note:profile.note};
 }
 export function nutritionParts(foodId,amount='',food=null,recipe=null){
+ if(food?.nutrientBasis==='per100'){const qty=foodQuantity189(food,amount);if(!qty)return [];const values=Object.fromEntries(Object.entries(food.nutrients||{}).filter(([,v])=>typeof v==='number'&&Number.isFinite(v)&&v>=0).map(([k,v])=>[k,round(v*qty.factor)]));return Object.keys(values).length?[{name:food.title,part:'Eigenes Produkt',source:food.source||'Nutzerangabe',amount:qty.value,unit:qty.unit,values,estimatedKeys:food.estimated?Object.keys(values):[],extra:[],note:food.description||''}]:[];}
  if(foodId==='smoothie-personal')return smoothieParts(recipe);
  if(PERSONAL_RECIPE_IDS.includes(foodId))return personalRecipeParts(foodId,recipe,amount);
  // v0.5.77.23: locally persisted composite recipe per whole portion. Independent of
@@ -292,6 +294,7 @@ export function nutritionParts(foodId,amount='',food=null,recipe=null){
  return value?[piece(foodId,value.value,value.unit,'Produkt')].filter(Boolean):[];
 }
 export function nutrientEntry(food,entry){
+ if(entry?.foodSnapshot?.nutrientBasis==='per100')food=entry.foodSnapshot;
  const parts=nutritionParts(entry.foodId,entry.amount,food,entry.recipe),totals={},knownKeys=new Set();
  const sources=new Set(),partialKeys=new Set(),estimatedKeys=new Set();
  for(const p of parts){sources.add(p.source);for(const [k,v] of Object.entries(p.values)){totals[k]=round((totals[k]||0)+v);knownKeys.add(k);if(p.estimatedKeys?.includes(k))estimatedKeys.add(k);}}

@@ -10,6 +10,7 @@ export const FOOD_FILTERS_148=Object.freeze([
 ]);
 const norm=s=>String(s??'').toLocaleLowerCase('de-AT').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
 const explicit=Object.freeze({
+ 'brie-generic-20261205':'dairy',
  'mucki-schwedenbomben-chocolate-coconut-protein-500ml-20261202':'drinks',
  'weihnachtsfeier-panna-cotta-20261201':'sweets',
  'profuel-alphaminos-bcaa':'sport','supplement-bluebonnet-one-men':'sport','supplement-fuerstenmed':'sport',
@@ -86,6 +87,8 @@ export function foodCategory148(food){
  const id=String(food?.id||''),title=norm(food?.title),group=norm(food?.group);
  if(Object.hasOwn(explicit,id))return explicit[id];
  if(group==='eigene')return 'other';
+ const customGroups={'milchprodukte':'dairy','snacks':'sweets','obst & nusse':'fruitnuts','gemuse':'vegetables','mahlzeiten':'meals','zutaten':'ingredients','brot & geback':'bakery','susses':'sweets','getranke':'drinks','sport':'sport'};
+ if(food?.nutrientBasis==='per100'&&Object.hasOwn(customGroups,group))return customGroups[group];
  if(/protein.*(shake|drink|pulver)|whey|ironmaxx|bcaa|aminos|supplement|nahrungserganzung|kapsel/.test(id+' '+title+' '+group))return 'sport';
  if(/skyr|joghurt|yogurt|quark|topfen|pudding|cheddar|kase|milchreis|greek|griechisch|milsani|ehrmann/.test(id+' '+title))return 'dairy';
  if(/brot|toast|laugen|breze|brezel|kornspitz|backbox|brotchen|semmel/.test(id+' '+title))return 'bakery';

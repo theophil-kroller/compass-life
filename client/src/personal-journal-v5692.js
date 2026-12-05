@@ -1,3 +1,4 @@
+import {foodQuantity189} from './food-user-catalog-v059189.js';
 import {mergeOutlookCalendars61} from './outlook-calendar-v059161.js';
 import {FOODS_148,PROFILES_148,HOMEMADE_148,HOMEMADE_BAKING_148,foodPortion148} from './food-additions-v059148.js';
 import {FOOD_FILTERS_148,foodCategory148,foodTags148,foodSearch148} from './food-menu-v059148.js';
@@ -220,7 +221,7 @@ export function addNutrition(state,{foodId,at,amount,note='',id,deleted=false,re
  const food=foods.find(f=>f.id===foodId);
  if(!food)throw Error('Lebensmittel nicht gefunden.');
  const chosenAmount=amount===undefined?(food.defaultAmount||''):amount;
- const item={id:String(id||crypto.randomUUID()),foodId:String(foodId),at:isoTime(at)?at:new Date().toISOString(),amount:String(chosenAmount).slice(0,60),note:String(note).slice(0,500),updatedAt:new Date().toISOString(),deleted, ...(foodId==='smoothie-personal'?{recipe:Array.isArray(recipe)?smoothieRecipe(recipe):smoothieRecipe()}:PERSONAL_RECIPE_IDS.includes(foodId)?{recipe:recipeSnapshot(foodId,recipe)}:{})};
+ const item={id:String(id||crypto.randomUUID()),foodId:String(foodId),at:isoTime(at)?at:new Date().toISOString(),amount:String(chosenAmount).slice(0,60),note:String(note).slice(0,500),updatedAt:new Date().toISOString(),deleted, ...(food?.nutrientBasis==='per100'?{foodSnapshot:JSON.parse(JSON.stringify(food))}:{}) ,...(foodId==='smoothie-personal'?{recipe:Array.isArray(recipe)?smoothieRecipe(recipe):smoothieRecipe()}:PERSONAL_RECIPE_IDS.includes(foodId)?{recipe:recipeSnapshot(foodId,recipe)}:{})};
  const idx=state.nutritionJournal.entries.findIndex(e=>e.id===item.id);
  if(idx<0)state.nutritionJournal.entries.push(item);else state.nutritionJournal.entries[idx]=item;
  return item;
@@ -237,12 +238,13 @@ export const PERSONAL_BLUEBERRY_SMOOTHIE=Object.freeze({id:'smoothie-personal',e
 export function nutritionFoods(state){
  const presets=[PERSONAL_BLUEBERRY_SMOOTHIE,...PERSONAL_RECIPE_PRESETS.filter(x=>x.group==='Frühstück'),...FOOD_PRESETS,...PERSONAL_RECIPE_PRESETS.filter(x=>x.group!=='Frühstück')];
  const seen=new Set(presets.map(food=>food.id));
- return [...presets,...(state?.nutritionJournal?.customFoods||[]).filter(food=>food?.id&&!seen.has(food.id))];
+ return [...presets,...(state?.nutritionJournal?.customFoods||[]).filter(food=>food?.id&&!food.deleted&&!seen.has(food.id))];
 }
 export function nutritionEntries(state){return (state?.nutritionJournal?.entries||[]).filter(e=>!e.deleted&&isoTime(e.at)).slice().sort((a,b)=>b.at.localeCompare(a.at));}
 /** An indicative range only, not a nutritional measurement. Explicitly edited quantities
  * override presets when a compatible count or g/ml amount can be parsed. */
 export function nutritionKcalEstimate(food,amount,recipe=null){
+ if(food?.nutrientBasis==='per100'){const qty=foodQuantity189(food,amount);const kcal=food.nutrients?.kcal;return qty&&typeof kcal==='number'&&Number.isFinite(kcal)?{low:Math.round(kcal*qty.factor),high:Math.round(kcal*qty.factor),kind:food.estimated?'Eigene Nährwertschätzung · proportional':'Eigenes Produkt · Quellenangabe prüfen'}:null;}
  if(food?.id===HOFER_PRETZEL_BUTTER_ID){
   const portion=parseHoferPretzelButterPortion(amount,food.defaultAmount);
   const kcal=hoferPretzelButterKcal(portion);
@@ -382,7 +384,7 @@ export function nutritionKcalSummary(state,days=30,now=new Date()){
  const foods=nutritionFoods(state),since=now.getTime()-days*86400000;
  const entries=nutritionEntries(state).filter(e=>Date.parse(e.at)>=since&&Date.parse(e.at)<=now.getTime());
  let low=0,high=0,known=0;
- for(const entry of entries){const food=foods.find(f=>f.id===entry.foodId);const estimate=nutritionKcalEstimate(food,entry.amount,entry.recipe);if(!estimate)continue;known++;low+=estimate.low;high+=estimate.high;}
+ for(const entry of entries){const food=entry.foodSnapshot?.nutrientBasis==='per100'?entry.foodSnapshot:foods.find(f=>f.id===entry.foodId)||entry.foodSnapshot;const estimate=nutritionKcalEstimate(food,entry.amount,entry.recipe);if(!estimate)continue;known++;low+=estimate.low;high+=estimate.high;}
  return {low,high,known,unknown:entries.length-known,total:entries.length,complete:known===entries.length&&entries.length>0};
 }
 export function nutritionStats(state,days=30,now=new Date()){
