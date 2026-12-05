@@ -139,6 +139,7 @@ import {inspectTimelineFiles,manualPlaceVisit,mergePlaces,placesInsightsView} fr
 import {reportSetupView,reportDocument,reportEvidence,reportRecommendations,rankEvidenceLocally} from './life-report-v577594018.js';
 import './life-report-v577594018.css';
 import {annualDocument,annualSetupView} from './life-annual-v577594019.js';
+import {annualCoverage86} from './annual-coverage-v059186.js';
 import {reviewImportHub} from './review-import-hub.js';
 import {smartImportHubView,inspectSmartFiles,collectFolderFiles,committedSmartImport,recheckHealthArchiveEntries,smartImportGroups,SMART_IMPORT_KINDS,SMART_IMPORT_SOURCES} from './smart-import-hub-v49.js';
 import {sportsInsightsView,sportsPeriodWindow,sportsShiftAnchor,SPORTS_MODES} from './sports-insights.js';
@@ -460,7 +461,7 @@ const calmLastView=(()=>{try{return JSON.parse(sessionStorage.getItem('compass.c
 if(!bootView&&!bootCapture&&calmLastView&&['today','inbox','review','forecast','overview','someday','activity','people','progress','recovery','insights','finance','projects','templates','shopping','next','flagged','hold'].includes(calmLastView.tab))tab=calmLastView.tab;
 if(!bootView&&!bootCapture&&calmLastView?.insight&&(calmLastView.insight==='touch'||INSIGHT_TABS.some(v=>v.id===calmLastView.insight)))insightTab=calmLastView.insight;
 if(!bootView&&!bootCapture&&calmLastView?.finance&&FINANCE_TABS.some(v=>v.title===calmLastView.finance))financePane=calmLastView.finance;
-let lifeReportSettings={period:'year',finance:false,places:false,people:false,feelings:false,rankedIds:[],aiStatus:''};
+let lifeReportSettings={period:'month',finance:false,places:false,people:false,feelings:false,rankedIds:[],aiStatus:''};
 let calmNavGroup=['shopping','templates','projects','overview','next','forecast','radar','flagged','hold','someday'].includes(tab)?'plan':tab==='insights'||tab==='activity'||tab==='progress'||tab==='recovery'?'insights':tab==='finance'?'finance':'';
 let financeSankeyFocus='all',financeMerchantSelected='';
 let financePaceCompare='previous',financeBudgetMonth=new Date().toLocaleDateString('sv-SE').slice(0,7);
@@ -3431,6 +3432,7 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
  if(action==='vault-recovery-toggle'){if(!hasVault){vaultRecoveryMode=!vaultRecoveryMode;notice='';error='';render();}return;}
  if(action==='clp-preview'){
   if(!state)return;
+  if(lifeReportSettings.period==='year'){const year=annualCoverage86(state,localDate());if(!year.eligible){toast('Jahresreport noch gesperrt: '+year.reasons.join(' · '),true);return;}}
   const params={...lifeReportSettings,now:localDate()};
   const facts=reportEvidence(state,params).facts;
   const guidance=reportRecommendations(state,params).map(a=>({id:a.id,text:a.observation,detail:a.suggestion}));

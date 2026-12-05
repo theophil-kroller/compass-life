@@ -1,0 +1,26 @@
+{
+  "version": "0.5.91.86",
+  "patch_base": "0.5.91.85",
+  "changed_paths": [
+    "BUILD_BASE_0.5.91.86.json",
+    "PATCH_INSTALL_0.5.91.86.md",
+    "RELEASE_0.5.91.86.md",
+    "client/package.json",
+    "client/src/annual-coverage-v059186.js",
+    "client/src/compass-release-v57759402519.js",
+    "client/src/life-annual-v577594019.js",
+    "client/src/main-full-v57759402510.js",
+    "client/src/main.js",
+    "package.json",
+    "tests/compass-059186-year-coverage.test.mjs"
+  ],
+  "removed_paths": [],
+  "vault_migration": false,
+  "d1_migration": false,
+  "worker_deploy_required": false,
+  "notes": "Staged Life Report changes; see RELEASE file",
+  "validation": {
+    "targeted": "pass",
+    "production_build": "not run"
+  }
+}
