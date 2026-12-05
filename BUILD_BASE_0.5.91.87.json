@@ -1,0 +1,24 @@
+{
+  "version": "0.5.91.87",
+  "patch_base": "0.5.91.86",
+  "changed_paths": [
+    "BUILD_BASE_0.5.91.87.json",
+    "PATCH_INSTALL_0.5.91.87.md",
+    "RELEASE_0.5.91.87.md",
+    "client/package.json",
+    "client/src/compass-release-v57759402519.js",
+    "client/src/life-balance-radar-v563.js",
+    "client/src/life-body-strength-v059187.js",
+    "package.json",
+    "tests/compass-059187-body-strength-radar.test.mjs"
+  ],
+  "removed_paths": [],
+  "vault_migration": false,
+  "d1_migration": false,
+  "worker_deploy_required": false,
+  "notes": "Staged Life Report changes; see RELEASE file",
+  "validation": {
+    "targeted": "pass",
+    "production_build": "not run"
+  }
+}
