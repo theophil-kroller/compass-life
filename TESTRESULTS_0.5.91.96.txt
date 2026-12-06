@@ -1,0 +1,9 @@
+Compass-Life 0.5.91.96 — Longevity Intelligence
+Base: exact .95 full source ZIP.
+Node v22.16.0. Healthspan: 63/63 passed (10 new). Deployment suite: 33/33 passed. Worker syntax and import graph: 342 modules OK.
+Full .95: 2592 pass / 80 fail / 2672 total (baseline log).
+Full .96: 2602 pass / 80 fail / 2682 total. Failing test-name multisets exactly identical; no new/removed failure names.
+Changed JS syntax checked. New tests: fixed weights and window boundaries, historical momentum, partial data, consistent step source, missing/duplicate/future/deleted values, true zeros, HUNT interpolation both sexes, boundaries, date/age handling, stale VO2max, escaped text, rendering and read-only state.
+Chromium/Playwright: actual generated markup and CSS, synthetic records, desktop 1200 px and mobile 390 px, no horizontal overflow or page errors, native disclosure opened/closed. Standalone rendering, not full app, device or live-vault test.
+Production Vite build: could not start (Vite unavailable, exit 127). No GitHub writes/deployment.
+Archive files: full 1912, patch 11. No deleted files. CRC and byte-for-byte reconstruction checked.
