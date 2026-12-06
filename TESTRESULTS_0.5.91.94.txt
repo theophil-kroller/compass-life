@@ -1,0 +1,12 @@
+Compass-Life 0.5.91.94 — Health Intelligence & Recovery UX
+Base: exact 0.5.91.93 full-source ZIP
+Node v22.16.0
+New health intelligence tests: 13/13 passed. Combined Healthspan: 45/45 passed.
+Deployment suite: 33/33 passed; worker checks and import graph (340 modules) passed.
+Changed JS modules and main entry syntax checked.
+Full 0.5.91.93: 2571 pass / 80 fail / 2651 total (prior baseline log).
+Full 0.5.91.94: 2584 pass / 80 fail / 2664 total.
+Failure-name multiset comparison: identical. No new or removed failing test names.
+Test cases include native Garmin sleep totals, fallback per day, same-day paired recovery, actual sleep-window stress, sparse sample rejection, battery endpoints and peak counts, vendor classifications with incomplete reference windows, sauna deduplication, separate semen analysis, old and current observations, read-only rendering and laboratory preservation.
+Production Vite build: failed to start (Vite unavailable, exit 127). No live vault, browser/mobile/device validation or clinical validation. No GitHub writes/deployment.
+Archive verification: full 1902 files, patch 14 files. No deleted files. Byte-for-byte reconstruction and CRC checks passed.

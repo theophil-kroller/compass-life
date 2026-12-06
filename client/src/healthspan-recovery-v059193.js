@@ -12,6 +12,10 @@ const rules={
  sleep:[.75,0,'Für Erwachsene sind regelmäßig mindestens 7 Stunden Schlaf ein allgemeiner Orientierungswert. Die Uhr schätzt Schlaf; persönlicher Bedarf variiert.'],
  rhr:[5,0,'Ein höherer Ruhepuls als üblich kann mit Belastung einhergehen. Nur vergleichbare Ruhebedingungen und Messquellen verwenden.'],
  stress:[5,0,'Garmin-Stress ist ein HRV-basierter Modellwert. Nicht als unabhängigen physiologischen Warnindikator zählen.'],
+ nightStress:[5,0,'Median im tatsächlich erfassten Schlaffenster; Garmin-Stressbereiche.'],
+ batteryWake:[8,0,'Letzte verfügbare Body Battery am Ende des Schlaffensters.'],
+ batteryCharge:[8,0,'Nettoänderung zwischen beobachtetem Schlafbeginn und -ende.'],
+ batteryPeak:[8,0,'Höchster beobachteter Tageswert, abhängig von Abdeckung.'],
  battery:[8,0,'Body Battery ist ein Hersteller-Modellwert. Der Tagesmedian hängt auch von Messzeitpunkten und Aktivität ab.'],
  kcal:[150,.10,'Protokollierte Energie, nicht der gesamte Bedarf oder tatsächliche Verbrauch. Weniger ist nicht automatisch besser.'],
  fast:[1,0,'Dokumentierte Essenspause, nicht gesichertes Fasten. Eine längere Pause ist nicht automatisch günstiger.'],
@@ -27,7 +31,7 @@ const rules={
  vo2:[2,0,'VO₂max ist ein Fitnessindikator. Mess- und Schätzverfahren müssen vergleichbar sein.']
 };
 const slow=new Set(['weight','fat','muscle','waist','vo2']);
-const completedOnly=new Set(['stress','battery','kcal','fast','steps','hcSteps','work','training']);
+const completedOnly=new Set(['stress','battery','batteryPeak','kcal','fast','steps','hcSteps','work','training']);
 const core=['hrv','sleep'];
 export function interpretMetric193(id,rows,today){
  const [floor,relative,meaning]=rules[id]||[1,0,'Deskriptiver Verlauf; keine medizinische Bewertung.'];
@@ -55,7 +59,7 @@ export function recoveryModel193(metrics,today){
  if(pairedReady&&!last.hrvHigh){const h=100*clamp(1-Math.max(0,hrv.lower-last.h)/(3*hrv.band),0,1),s=100*clamp(1-Math.max(0,Math.max(7,sleep.lower)-last.s)/3,0,1);capacity=Math.round((h+s)/2);}
  let status='Keine ausreichende aktuelle Datengrundlage',tone='unknown',message='Synchronisiere Garmin und prüfe die Abdeckung. Ohne ausreichende Daten gibt es keine Entwarnung.';
  if(pairedReady){const high=pairs.filter(p=>p.hrvHigh).length;const rhrHigh=usable(rhr)&&rhr.direction==='up';if(both>=2){status='Wiederholte gemeinsame Abweichungen';tone='attention';message='HRV war an mehreren erfassten Tagen niedriger als üblich und der Schlaf kurz oder unter Referenz. Prüfe Erholung und Befinden; Ursache ist nicht bestimmbar.';}else if(debt>0||high>0||rhrHigh){status='Einzelne oder isolierte Abweichungen';tone='attention';message='Schlaf, HRV oder ergänzender Ruhepuls zeigen auffällige Veränderungen. Beobachte den Verlauf und berücksichtige dein Befinden.';}else{status='Keine modellierten Abweichungen erkannt';tone='neutral';message='Die beobachteten HRV- und Schlafwerte lösten diese Regeln nicht aus. Das ist keine Aussage über Krankheit, Belastbarkeit oder Sicherheit.';}}
- return {status,tone,message,capacity,capacityDay:last?.day||null,debt,both,pairs,pairedReady,observed:pairs.length,restingPulseAvailable:usable(rhr),contexts:['work','training','stress','battery','kcal','fast'].map(get).filter(Boolean)};
+ return {status,tone,message,capacity,capacityDay:last?.day||null,debt,both,pairs,pairedReady,observed:pairs.length,restingPulseAvailable:usable(rhr),contexts:['work','training','stress','battery','batteryPeak','kcal','fast'].map(get).filter(Boolean)};
 }
 export function trendView193(r,unit){
  const direction=r.direction==='up'?'↑':r.direction==='down'?'↓':r.direction==='similar'?'→':'—';
