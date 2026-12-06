@@ -1,0 +1,94 @@
+Compass Life 0.5.91.91 – Healthspan Foundation
+Node v22.16.0
+Basis: e2cc54589018e7f389541fd82d086299ea336eb1 / 0.5.91.90
+Neu: node --test tests/compass-059191-healthspan.test.mjs: 11/11 PASS
+node --check client/src/healthspan-v059191.js: PASS
+node --check client/src/main-full-v57759402510.js: PASS
+npm run check:deploy: PASS (337 modules import graph, worker syntax, 33/33 tests)
+Full baseline: 2539/2619 passed, 80 failures
+Full target: 2550/2630 passed, 80 failures
+Comparison of failing test names (multiset): no added or removed failures.
+npm run build: BLOCKED (vite: not found, exit 127; dependencies unavailable locally)
+Not tested: production Vite bundle, browser/mobile rendering, real device/cloud data, clinical accuracy.
+
+Identical historical failing test names:
+1x .40.25 editorial has scientific references, emotional narratives and complete micronutrients
+1x .40.25 radar inspector respects private finance and relationship opt-in
+1x .40.25 the knowledge story precedes its personal chart in finished report
+1x .40.25.2 report respects explicit finance opt-in and category inputs
+1x 0.5.69.2 nutrition presets include user examples without calorie estimates
+1x 0.5.69.2 nutrition statistics, editing and HTML escaping
+1x 0.5.76 stress context: only one scrollbar, quick goal near top and version
+1x 0.5.77.15 integrates post-completion inspector, non-deadline Today queue and validation
+1x Actual full source pipeline still places one pin immediately after Today day navigation; later .40.3 compaction may swap the renderer
+1x After Garmin import, equivalent classified sets are counted once, not twice
+1x All four personal recipe presets have correctly exposed defaults
+1x Annual integrates documented stages, activity and energy
+1x Anti-Aging Eight runtime works with stubbed nutrition modules, does not infer fasting from one entry
+1x COMPLETE transformed Web app renders sticky archive/trash in real 3pane, task buttons and Today sort
+1x Coach planning tolerates legacy VM test contexts without importing health module
+1x Coach records outside 28-day planning window are omitted
+1x Copy plan does not mutate state or invent exercise weights
+1x Different reps or physical load do not get mistaken for exact same set
+1x End-to-end Vite transform chain provides smoothie kcal for old journal records and all health graphs
+1x Every registered historic and current plugin transforms the actual main source in order, and JavaScript parses
+1x Existing nutrition Insights tabs are extended, not replaced, and navigation uses targeted redraw
+1x Financial opt-in with zero approved rows reports why patterns cannot be shown, not silent omission
+1x Fresh Coach-only work adds real confirmed muscle sets even without Garmin data
+1x Gym strength defaults to intelligent mix, StrongLifts is explicitly opt-in
+1x Integrated full Vite source has staged acknowledgement and .40.10 version
+1x Merely previewing an exercise never enters the Coach muscle history
+1x Missing Garmin assignments are not interpreted as undertrained muscles
+1x Nutrition 2: defaults still have all nutrient icons; version and targeted panel navigation wired
+1x Nutrition 3: bridge upgrades exactly 0.5.77.26 without modifying original source
+1x Only selected body matrix visualization changes; transformation, configured height, release and original measurements remain
+1x Opt-in privacy: finance knowledge only when selected
+1x Partial sessions are accepted but unconfirmed or unknown exercises ignored
+1x Pipeline upgrades the actual main source to .40.3 and keeps one today picker hook
+1x Product inspector includes BRAINEFFECT source and explicit 1-EL conversion uncertainty
+1x Recent documented training triggers a caution without fake readiness metrics
+1x Release chain injects birthday view and performance phase measurement after full guarded transforms
+1x Release identifiers and asset paths updated for shoulder version without regressions
+1x Release numbers and PWA base paths are internally aligned
+1x Source snapshot is generated only after check + build and before Pages deploy
+1x StrongLifts gym remains opt-in and method alternation sees Coach-only logged A/B sets
+1x THE LIVE annualDocument export includes every patterns card, page title and release banner
+1x Terminal Vite plugin transforms complete .40.4 code to .40.5 without changing workout logic
+1x Unassigned Garmin summary does NOT suppress a confirmed Coach set
+1x V-Taper home selects equipment-specific hypertrophy exercise prescriptions
+1x Version and actual Vite transform chain both reach .40.6 with single location cycle
+1x Vite release integrates both UI and coach experiment persistence into the entire pipeline
+1x Without finance consent, no private category chart or empty-data teaser is exposed
+1x complete Vite chain transforms coach, guided set tracking and main to .40.7
+1x current release version consistent; original arm-photo series retains v0.5.91.31 metadata
+1x daily suggestion is deterministic and remains separate from prescribed main exercises
+1x deferred next actions stay hidden until date; context filter only includes available tasks
+1x existing .28 V-Taper bridge now wires adaptive dosage; guided player records RIR
+1x flax uses normal action repeatedly and generic nutrition editor supports any day
+1x food editing opens expanded journal and synced view remains available
+1x full production bridge chain transforms real main.js, and output parses
+1x guarded transform changes versions, removes global Daily Dozen preface, retains existing views
+1x gym-only extra, StrongLifts variant and exercise dose never auto changed
+1x habit uses a distinctive muscle icon; status is labeled and does not change writes
+1x inspector absent without selection and old journal has no duplicate edit form
+1x integration includes profile form and respects existing mirror and version
+1x lock and app share the current visible release label
+1x new plugin is registered after .37 and the complete source transforms and parses
+1x new release transforms the real complete Vite chain, retains old shortcuts and navigates dates
+1x no error for single work entry, single rest entry, no journals, and invalid-only sessions
+1x optional acceptance swaps in short session and appends only when explicitly permitted
+1x planned extra keeps existing Coach snapshot / confirmation storage
+1x raw source baseline versions remain consistent with legacy tests; deployed UI upgrades through Vite bridge
+1x real nutrition-history source directly renders kcal pill and preserves kcal estimation and recipe transform anchor
+1x receipt merge preserves data and deletion
+1x regression: work and leisure time journal monthly grouping never raises TypeError work
+1x release injects instant progress, selective checkpoints, synchronous move rendering before encrypted save
+1x release version and original photos stay fully compatible
+1x release versions are identical across the root package, client package and UI
+1x report with real journal and all opt-in chapters is isolated and renders
+1x solar annual cover is warm amber/yellow, not dark green, print-color-safe
+1x sources offer actual import control but not a duplicate health analytics chart
+1x updated bread recipe remains scalable and build versions are aligned
+1x version bumped consistently for photo integration on v0.5.91.35
+1x versions agree, reference portrait excluded and all original image roots preserved
+1x visual release updates without altering actual training data logic

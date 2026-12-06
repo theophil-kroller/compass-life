@@ -16,6 +16,7 @@ export const FINANCE_GROUPS=[
 ];
 export const financeGroupForPane=pane=>FINANCE_GROUPS.find(g=>g.panes.includes(pane))||FINANCE_GROUPS[0];
 export const INSIGHT_TABS=[
+ {id:'healthspan',label:'Healthspan',icon:'heart',state:'live',subtitle:'Longevity & Health Intelligence · persönliche Messreihen und klinische Historie'},
  {id:'nutrition',label:'Ernährung',icon:'food',state:'live',subtitle:'Ernährungstagebuch · Tagesverlauf und geschätzte Kalorien'},
  {id:'touch',label:'Berührung & Nähe',icon:'heart',state:'live',subtitle:'Berührung & Nähe · persönliche Chronik'},
  {id:'habits',label:'Habits',icon:'checkSquare',state:'live',subtitle:'Routinen und Gewohnheiten im Verlauf'},
