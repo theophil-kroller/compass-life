@@ -1,0 +1,12 @@
+Compass-Life 0.5.91.93 — Recovery & Early Warning
+Base: 0.5.91.92, exact prior full-source ZIP
+Node v22.16.0
+New recovery tests: 13/13 passed. Combined Healthspan: 32/32 passed.
+Deployment suite: 33/33 passed; worker check and import graph passed.
+JavaScript syntax: changed Healthspan modules checked.
+Full 0.5.91.92: 2558 pass / 80 fail / 2638 total (prior baseline log).
+Full 0.5.91.93: 2571 pass / 80 fail / 2651 total.
+Failure-name multiset comparison: identical. No new or removed failing test names.
+Synthetic-state tests cover missing/stale/overlapping data, zero MAD, high HRV, low sleep, context separation, chart period invariance, training deduplication and laboratory preservation.
+Production Vite build: failed to start (Vite unavailable, exit 127). No browser/mobile test or clinical validation. No GitHub writes/deployment.
+Archive verification: full 1897 files, patch 12 files. No deleted files. Byte-for-byte reconstruction and CRC checks passed.
