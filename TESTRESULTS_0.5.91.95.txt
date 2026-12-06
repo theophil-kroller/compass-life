@@ -1,0 +1,9 @@
+Compass-Life 0.5.91.95 — Healthspan Premium Visuals
+Base: exact .94 full source ZIP.
+Node v22.16.0. Healthspan: 53/53 passed (8 new). Deployment suite: 33/33 passed. Worker syntax and import graph: 341 modules OK.
+Full .94: 2584 pass / 80 fail / 2664 total (baseline log).
+Full .95: 2592 pass / 80 fail / 2672 total. Failing test-name multisets exactly identical; no new/removed failure names.
+Changed JS syntax checked. Test cases: scale semantics and bounds, chart gaps, missing scores, matched body snapshots, missing/deleted/future data, selected period, device-age measurement date, no fabricated segment reference, read-only view, lab archive retained.
+Chromium/Playwright: generated real dashboard HTML and CSS from synthetic fixture, desktop 1200 px and mobile 390 px, no horizontal overflow or page errors, native disclosure opened/closed. Screenshots visually inspected. This is a standalone rendering test, not a full app/device/live-vault test.
+Production Vite build: could not start (Vite unavailable, exit 127). No GitHub writes/deployment.
+Archive files: full 1907, patch 11. No deleted files. CRC and byte-for-byte reconstruction checked.
