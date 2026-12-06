@@ -1,7 +1,7 @@
 {
   "name": "compass-personal-life-manager",
   "private": true,
-  "version": "0.5.91.96",
+  "version": "0.5.91.97",
   "type": "module",
   "workspaces": [
     "client",

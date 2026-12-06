@@ -1,0 +1,9 @@
+Compass-Life 0.5.91.97 — Clinical Intelligence & Period Insights
+Base: exact .96 full source ZIP.
+Node v22.16.0. Healthspan: 73/73 passed (10 new). Two existing UI tests deliberately updated for the now-active SCORE2 and moved Fitdays age; historical-lipid wording kept. Deployment suite: 33/33 passed. Worker syntax and import graph: 345 modules OK.
+Full .96: 2602 pass / 80 fail / 2682 total (baseline log).
+Full .97: 2612 pass / 80 fail / 2692 total. Failing test-name multisets exactly identical; no new/removed failure names.
+Tests include both sexes SCORE2 baseline formula, eligibility and freshness, PhenoAge unit conversions and independent algebra, conflicting/mixed panels, LE8 thresholds and incomplete/full scoring, period window and missing-data behavior, dual markers, source selection, persistent profile, Recovery explanation, read-only rendering. No external clinical validation.
+Chromium/Playwright: generated markup and CSS, synthetic records, desktop 1200 and mobile 390 px, no horizontal overflow or page errors, native disclosure opened. Standalone render, not full deployed app, live vault, or device test.
+Production Vite build: could not start (Vite unavailable, exit 127). No GitHub writes/deployment.
+Archive files: full 1919, patch 18. No deleted files. CRC and byte-for-byte reconstruction checked.
