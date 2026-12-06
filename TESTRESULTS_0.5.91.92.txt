@@ -1,0 +1,12 @@
+Compass-Life 0.5.91.92 — test report
+Base: 0.5.91.91
+Node: v22.16.0
+JavaScript syntax checks: passed (three changed source files).
+Import graph: 338 modules, no missing relative imports.
+Healthspan targeted suite: 19 passed, 0 failed (11 existing + 8 new).
+Deployment suite: 33 passed, 0 failed (worker syntax and import graph also passed via check:deploy).
+Complete suite 0.5.91.91: 2550 pass / 80 fail / 2630 total.
+Complete suite 0.5.91.92: 2558 pass / 80 fail / 2638 total.
+Failure-name multiset comparison: identical. Zero new or removed failing test names.
+Separate private data file: imported successfully, repeated import skipped identical records; 0 duplicate new entries. No private data bundled.
+Production build: not executed successfully, missing Vite dependency (exit 127). No browser/mobile smoke test. No GitHub writes/deployment.
