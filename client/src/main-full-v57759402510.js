@@ -1,4 +1,4 @@
-import {FOOD_CATALOG_PROMPT_189,parseFoodCatalogJson189,saveFoodCatalog189,archiveFoodCatalog189,foodFormInput189,customFoodCatalogView189} from './food-user-catalog-v059189.js';
+import {FOOD_CATALOG_FIELDS_189,FOOD_CATALOG_PROMPT_189,parseFoodCatalogJson189,saveFoodCatalog189,archiveFoodCatalog189,foodFormInput189,customFoodCatalogView189} from './food-user-catalog-v059189.js';
 import './food-user-catalog-v059189.css';
 import {wireFoodMenu148} from './food-menu-v059148.js';
 import {proteinBudgetAlert180} from './protein-budget-alert-v059180.js';
@@ -309,7 +309,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.91.89';
+const COMPASS_CLIENT_VERSION='0.5.91.90';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -4953,7 +4953,7 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
  if(action==='pj180-protein-solutions'){proteinSolutionsOpen180=!proteinSolutionsOpen180;render();return;}
  if(action==='pj180-protein-close'){proteinSolutionsOpen180=false;render();return;}
  if(action==='fc189-prompt-copy'){const title=app.querySelector('#fc189-manual-form [name=title]')?.value||'';try{await navigator.clipboard.writeText(FOOD_CATALOG_PROMPT_189+(title||'[Lebensmittel und Marke nennen]'));toast('GPT-Etikettprompt kopiert. Du kannst Fotos in ChatGPT anhängen.');}catch(ex){toast('Bitte Zwischenablage-Zugriff erlauben.',true);}return;}
- if(action==='fc189-edit'){const f=state?.nutritionJournal?.customFoods?.find(x=>x.id===id&&!x.deleted&&x.nutrientBasis==='per100');const form=app.querySelector('#fc189-manual-form');if(!f||!form)return;for(const key of ['id','title','group','unit','defaultAmount','source']){const el=form.elements.namedItem(key);if(el)el.value=f[key]??'';}for(const key of ['kcal','protein','carbs','sugar','fat','saturated','fiber','salt']){const el=form.elements.namedItem(key);if(el)el.value=Number.isFinite(f.nutrients?.[key])?String(f.nutrients[key]):'';}form.elements.namedItem('estimated').checked=!!f.estimated;const btn=form.querySelector('[data-action=fc189-archive]');if(btn)btn.hidden=false;app.querySelector('#fc189-panel').open=true;form.scrollIntoView?.({block:'start'});form.elements.namedItem('title').focus?.();toast('Eigenes Produkt bearbeiten · mit Speichern übernehmen.');return;}
+ if(action==='fc189-edit'){const f=state?.nutritionJournal?.customFoods?.find(x=>x.id===id&&!x.deleted&&x.nutrientBasis==='per100');const form=app.querySelector('#fc189-manual-form');if(!f||!form)return;for(const key of ['id','title','group','unit','defaultAmount','source']){const el=form.elements.namedItem(key);if(el)el.value=f[key]??'';}for(const key of FOOD_CATALOG_FIELDS_189){const el=form.elements.namedItem(key);if(el)el.value=Number.isFinite(f.nutrients?.[key])?String(f.nutrients[key]):'';}form.elements.namedItem('estimated').checked=!!f.estimated;const btn=form.querySelector('[data-action=fc189-archive]');if(btn)btn.hidden=false;app.querySelector('#fc189-panel').open=true;form.scrollIntoView?.({block:'start'});form.elements.namedItem('title').focus?.();toast('Eigenes Produkt bearbeiten · mit Speichern übernehmen.');return;}
  if(action==='fc189-archive'){const id=app.querySelector('#fc189-manual-form [name=id]')?.value;if(!id)return toast('Zuerst ein eigenes Lebensmittel zum Bearbeiten auswählen.',true);const food=state?.nutritionJournal?.customFoods?.find(x=>x.id===id);if(!confirm('Produkt '+(food?.title||'')+' aus dem Menü ausblenden? Bereits erfasste Mahlzeiten bleiben erhalten.'))return;try{journalSyncStatus='lokal';await mutate(s=>archiveFoodCatalog189(s,id));nutritionQuickOpen=false;scheduleJournalSync(0);render();toast('Produkt aus dem Menü ausgeblendet. Alte Einträge bleiben erhalten.');}catch(ex){toast(ex.message,true);}return;}
  if(action==='fc189-form-reset'){const form=app.querySelector('#fc189-manual-form');if(form){form.reset();form.elements.namedItem('id').value='';const btn=form.querySelector('[data-action=fc189-archive]');if(btn)btn.hidden=true;}return;}
  if(action==='pj92-food-open'){nutritionQuickQuantityId180='';if(!state&&!sealedCaptureAvailable)return toast('Bitte zuerst einmal den Tresor entsperren.',true);nutritionQuickOpen=true;habitQuickOpen=false;worktimeQuickOpen=false;feelingOverlayOpen=false;captureOverlayOpen=false;render();return;}

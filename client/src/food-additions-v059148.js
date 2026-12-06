@@ -1,3 +1,4 @@
+import {DRINK_FOODS_190,DRINK_PROFILES_190,drinkPortion190} from './food-nutrients-drinks-v059190.js';
 import {BRIE_FOOD_189,BRIE_PROFILE_189,foodQuantity189} from './food-user-catalog-v059189.js';
 import {MUCKI_ID_184,MUCKI_FOOD_184,MUCKI_PROFILE_184,muckiPortion184} from './food-mucki-schwedenbomben-v059184.js';
 import {CHRISTMAS_MENU_FOODS_182,CHRISTMAS_MENU_PROFILES_182,CHRISTMAS_MENU_BY_ID_182,christmasMenuPortion182} from './food-pizzaiolo-christmas-v059182.js';
@@ -16,6 +17,7 @@ import {PROTEIN_CUP_FOODS_155,PROTEIN_CUP_PROFILES_155,PROTEIN_CUP_GRAMS_155} fr
 /** 0.5.91.48 · Additive food presets. Existing IDs/categories and logged entries are never rewritten.
  * Source: user photographed Milsani label + structured user-supplied recipe handoff. */
 export const FOODS_148=Object.freeze([
+  ...DRINK_FOODS_190,
   BRIE_FOOD_189,
   MUCKI_FOOD_184,
   ...CHRISTMAS_MENU_FOODS_182,
@@ -90,6 +92,7 @@ export const FOODS_148=Object.freeze([
   }
 ]);
 export const PROFILES_148=Object.freeze({
+  ...DRINK_PROFILES_190,
   [BRIE_FOOD_189.id]:BRIE_PROFILE_189,
   [MUCKI_ID_184]:MUCKI_PROFILE_184,
   ...CHRISTMAS_MENU_PROFILES_182,
@@ -595,6 +598,7 @@ export const RECIPE_EVIDENCE_148=Object.freeze({
 export const HOMEMADE_148=new Set([BEET_SALAD_ID_164,RAW_CACAO_OAT_ID_165,MILLET_BAKE_ID_166,MILLET_BAKE_PEAR_ID_166,TAKEAWAY_NOODLE_BOX_ID_167,'homemade_indian_lemon_red_cabbage_20261114','homemade_red_cabbage_beet_kimchi_20261114']);
 export const HOMEMADE_BAKING_148=new Set(['homemade-muffin-low-sugar-20261114','homemade-cake-slice-low-sugar-20261114']);
 export function foodPortion148(id,amount='',defaultAmount=''){
+ if(Object.hasOwn(DRINK_PROFILES_190,id))return drinkPortion190(id,amount,defaultAmount);
  if(id===BRIE_FOOD_189.id){const p=foodQuantity189({nutrientBasis:'per100',reference:{amount:100,unit:'g'},defaultAmount},amount);return p?{grams:p.value,unit:'g',portions:p.value/30}:null;}
  if(id===MUCKI_ID_184)return muckiPortion184(amount,defaultAmount);
  if(Object.hasOwn(CHRISTMAS_MENU_BY_ID_182,id)||id==='aperol-spritz')return christmasMenuPortion182(id,amount,defaultAmount);

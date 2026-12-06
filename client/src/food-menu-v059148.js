@@ -85,6 +85,7 @@ const proteinIds=new Set([
 ]);
 export function foodCategory148(food){
  const id=String(food?.id||''),title=norm(food?.title),group=norm(food?.group);
+ if(id.startsWith('drink-190-'))return 'drinks';
  if(Object.hasOwn(explicit,id))return explicit[id];
  if(group==='eigene')return 'other';
  const customGroups={'milchprodukte':'dairy','snacks':'sweets','obst & nusse':'fruitnuts','gemuse':'vegetables','mahlzeiten':'meals','zutaten':'ingredients','brot & geback':'bakery','susses':'sweets','getranke':'drinks','sport':'sport'};

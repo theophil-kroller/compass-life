@@ -1,0 +1,9 @@
+# Compass Life 0.5.91.90 · Eigene Nährstoffprofile & Getränke
+
+Rekonstruktion auf Basis des GitHub-Commits d3176955d9647561a7a0a6c22f35c2045a4195a7 (.89).
+
+- Eigene Lebensmittel: acht bisherige Makronährstofffelder plus 28 Mikronährstofffelder aus der vorhandenen Ernährungsanalyse. Erfassung, GPT-JSON-Import und Bearbeitung mit vorhandenen Feldnamen und Einheiten. Unbekannte Werte bleiben unbekannt. Das kompatible Schema `compass_food_v1` bleibt erhalten. Bei gemischten Quellen wird konservativ das ganze Profil als geschätzt markiert; keine getrennte Quellenverwaltung pro Nährstoff.
+- Neun Getränke-Presets: Mango-Lassi 250/500 ml, Almdudler Original 250/500 ml, Bier 330/500 ml, Punsch, Kinderpunsch und Glühwein je 250 ml. Portionsgrößen sind Annahmen und editierbar. Der bisherige Radler bleibt unverändert.
+- Almdudler Original: Herstellerangabe, https://almdudler.com/at/almdudler-das-original, 33 kcal/100 ml, 7,9 g Kohlenhydrate/Zucker; Salz <0,01 g wird nicht als exakte Zahl erfasst. Andere Getränke: grobe generische Modellschätzungen, keine verifizierten Restaurantdaten. Fehlende Mikronährstoffe werden nicht als null im Sinne von 0 behandelt. Keine neuen Gesundheits- oder Daily-Dozen-Gutschriften beabsichtigt.
+- Keine Änderungen an Outlook-Bridge, Cloudflare-Worker, Verschlüsselung, Workouts oder Arbeitszeit. Bestehende Journal- und Snapshot-Mechanik bleibt erhalten.
+- Prüfstatus (Node 22.16.0): 16/16 gezielte Ernährungstests bestanden (davon 6 neu). Deployment-Check bestanden: Importgraph mit 336 Modulen, Worker-Syntax und 33/33 Release-Tests. Gesamtsuite: 2539/2619 bestanden; exakt dieselben 80 fehlschlagenden Testfälle wie in der unveränderten .89 (2533/2613). Keine zusätzlichen fehlschlagenden Tests. Vite-Produktionsbuild nicht ausführbar (Vite nicht installiert, kein externer Paketdownload in der Build-Umgebung); echte Geräte-/Cloud-Synchronisierung nicht geprüft. Siehe TESTRESULTS_0.5.91.90.txt.
