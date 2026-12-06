@@ -1,0 +1,21 @@
+# Compass-Life 0.5.91.99 — Healthspan Automation & Precision
+Base 0.5.91.98. No vault migration; private laboratory data not bundled.
+
+## Dashboard
+- Health Score uses one red/yellow/green semicircle, 0–50–80–100 ticks and a white marker calculated from the same rounded number shown in the centre. The redundant horizontal overall score scale is removed. Score formula still uses three equal domains; step-source selection now prioritizes Garmin per day, fills gaps from Health Connect (never adds them), and reports the sources in the current window.
+- Stronger card borders (3 px critical/attention; 2 px good/caution). Empty RHR, VO2max and SpO2 metric cards omitted until data exist. Steps and sleep each have one visible series. Manual input remains available under Healthspan > Gesundheitsprofil & Messungen > Laborwert / externer Marker hinzufügen.
+- V-Taper: paired shoulder/waist ratio chart with dates, including sparse observations, plus first/last changes. Segmental muscle proportions remain descriptive, not an ideal proportion or clinical target.
+- Linear trend uncertainty: approximate pointwise 95% normal confidence bands for the fitted mean using OLS with a Bartlett-weighted HAC variance (calendar-day lags; lag floor(4(n/100)^(2/9)), at least 1), only for >=14 unique days spanning >=13 days and >=65% daily coverage. No band for sparse data; not a prediction interval, simultaneous band or medical normal range. Short-series uncertainty can still be imprecise. Personal reference bands remain distinct.
+- Research cards explain direction and approximate strength of descriptive Spearman associations in plain language. No causal inference. Empty PhenoAge and DunedinPACE displays are compact; currently available fitness/body age model remains central. Clinical models require their own inputs.
+
+## Garmin import
+- FIT message 211, field 1 (current_day_resting_heart_rate): latest dated value, not field 0 (rolling RHR). FIT message 55 fields 33/34: latest paired moderate/vigorous minute snapshot per UTC day; do not sum repeat snapshots. Daily JSON explicitly recognized fields: restingHeartRate, totalSteps/steps, moderateIntensityMinutes + vigorousIntensityMinutes, vo2Max/vo2MaxValue, fitnessAge, averageSpO2/averageSpo2. Fields may be absent from an export; supported FIT and JSON schemas tested on generated fixtures, actual user exports not inspected. Older imports discarded fields: reimport original wellness FIT/ZIP or daily-summary JSON. This does not fetch directly from Garmin Connect. JSON daily totals take precedence for intensity and RHR when available. Daily LE8 scoring requires seven completed days of explicit intensity data (or manually supplied standardized values); no assumption of inactivity or intensity based on ordinary step count. Partial totals shown descriptively.
+- References: https://ext-fit.hexdocs.pm/ExtFit.Profile.Messages.MonitoringHrData.html ; https://ext-fit.hexdocs.pm/ExtFit.Profile.Messages.Monitoring.html ; https://developer.garmin.com/fit/protocol/ . Real-world FIT semantics and actual export coverage remain to be verified against Garmin Connect.
+
+## Nutrition and nicotine
+- Automatic Compass Nutrition Intelligence from existing Daily Dozen evidence ledger, selected period, completed days: eight food groups; mean of daily logged portion-target coverage per group, capped at 100%; at least seven classified days for overall score. Missing meal logs are not proof of food absence; index is descriptive, not official AHA MEPA. A validated MEPA score still requires the 16 relevant answers/quantities. Not substituted into the clinical LE8 score. Manual MEPA remains available.
+- LE8 nicotine score uses persistent profile: current smoker 0; never smoked, no inhaled nicotine and explicit indoor secondhand smoke yes/no gives 80/100. Former smokers or incomplete status need standardized score; optional existing dated score remains supported. Do not silently assume nonsmoking means never smoked or no passive exposure.
+- AHA reference https://doi.org/10.1161/CIR.0000000000001078 .
+
+## Testing
+See TESTRESULTS. The full Vite build remains blocked by missing local vite dependency. No GitHub writes/deployment. Chromium renders the actual HTML/CSS from code with synthetic test records, not a live integrated vault. No independent clinical validation.

@@ -32,7 +32,7 @@ export function decodeGarminFit(input){
    defs.set(local,{global,little,fields,developer});continue;
   }
   const def=defs.get(local);if(!def)throw Error('FIT-Datensatz ohne Definition');
-  const wanted=[275,521,370,227,55,18].includes(def.global),vals={};
+  const wanted=[275,521,370,227,55,18,211].includes(def.global),vals={};
   for(const f of def.fields){if(offset+f.size>end)throw Error('FIT-Nutzdaten unvollständig');if(wanted&&f.size<=128)vals[f.num]=fieldValue(b.subarray(offset,offset+f.size),f.base,def.little);offset+=f.size;}
   for(const size of def.developer){if(offset+size>end)throw Error('FIT-Entwicklerdaten unvollständig');offset+=size;}
   if(wanted)records.push({type:def.global,fields:vals});
@@ -140,14 +140,18 @@ export function garminStressEnergyFromRecords(records){
 export function garminMonitoringFromRecords(records){
  const days=new Map();
  for(const record of records){
-  if(record.type!==55)continue;
-  const fields=record.fields||{},at=time(fields[253]);
-  if(!at||![1,6].includes(fields[5]))continue;
+  if(![55,211].includes(record.type))continue;
+  const fields=record.fields||{},at=time(fields[253]);if(!at)continue;
+  const day=at.slice(0,10),old=days.get(day)||{day,steps:null,distanceKm:null,activeMinutes:null,samples:0,source:'garmin-fit-monitoring'};
+  // FIT 211 field 1 is the daily RHR, field 0 is a rolling average.
+  if(record.type===211){const v=fields[1];if(Number.isInteger(v)&&v>=15&&v<=250&&(!old.restingHRAt||at>=old.restingHRAt))days.set(day,{...old,restingHeartRate:v,restingHRAt:at});continue;}
+  // FIT 55 fields 33/34 are moderate/vigorous minutes; retain latest complete dated snapshot.
+  const mod=fields[33],vig=fields[34];if(Number.isInteger(mod)&&Number.isInteger(vig)&&mod>=0&&vig>=0&&mod+vig<=1440&&(!old.intensityAt||at>=old.intensityAt)){old.moderateIntensityMinutes=mod;old.vigorousIntensityMinutes=vig;old.intensityAt=at;days.set(day,old);}
+  if(![1,6].includes(fields[5]))continue;
   const steps=Number.isInteger(fields[3])&&fields[3]>=0&&fields[3]<=500000?fields[3]:null;
   const distanceKm=Number.isInteger(fields[2])&&fields[2]>=0&&fields[2]<=50000000?Math.round(fields[2]/100000*100)/100:null;
   const activeMinutes=Number.isInteger(fields[4])&&fields[4]>=0&&fields[4]<=86400000?Math.round(fields[4]/60000*10)/10:null;
   if(steps===null&&distanceKm===null&&activeMinutes===null)continue;
-  const day=at.slice(0,10),old=days.get(day)||{day,steps:null,distanceKm:null,activeMinutes:null,samples:0,source:'garmin-fit-monitoring'};
   days.set(day,{...old,steps:steps===null?old.steps:Math.max(old.steps??0,steps),distanceKm:distanceKm===null?old.distanceKm:Math.max(old.distanceKm??0,distanceKm),activeMinutes:activeMinutes===null?old.activeMinutes:Math.max(old.activeMinutes??0,activeMinutes),samples:old.samples+1});
  }
  return [...days.values()].sort((a,b)=>a.day.localeCompare(b.day));

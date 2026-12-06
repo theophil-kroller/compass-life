@@ -1,0 +1,13 @@
+Compass-Life 0.5.91.99 — local verification
+Base 0.5.91.98
+Healthspan targeted: 98 / 98 pass (11 additional tests)
+Deployment: 33 / 33 pass
+Import graph: 349 modules, no missing imports
+Worker syntax: pass
+Full suite: 2717 tests; 2637 pass, 80 fail
+Baseline: 2706 tests; 2626 pass, 80 fail
+Failure name comparison: identical multisets, no newly failing names
+One existing test intentionally updated to reflect per-day source priority/fallback instead of whole-period selection.
+Chromium: standalone rendered HTML/CSS with synthetic records; desktop 1200 px and mobile 390 px, no horizontal overflow; 11 confidence polygons in fixture, visible gauge marker matched score. Not a complete running-app/vault integration test.
+Vite production build: failed to start (vite executable missing, exit 127).
+FIT/JSON test fixtures cover daily RHR field, explicit intensity pairs, reimport preservation, VO2max, age, SpO2. Actual Garmin exports unavailable. No personal data in release.

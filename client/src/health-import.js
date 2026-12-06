@@ -88,7 +88,7 @@ function mergeGarmin(records){
  for(const rows of records){const r=garminWellnessFromRecords(rows);
   if(r.night){const former=nights.get(r.night.day);if(!former||r.night.stages.length>former.stages.length)nights.set(r.night.day,r.night);}
   if(r.hrv?.day){const former=hrvs.get(r.hrv.day);if(!former||r.hrv.nightAverageMs!==null)hrvs.set(r.hrv.day,r.hrv);}
-  for(const d of garminMonitoringFromRecords(rows)){const prev=fitness.get(d.day);fitness.set(d.day,prev?{...prev,steps:Math.max(prev.steps??0,d.steps??0),distanceKm:Math.max(prev.distanceKm??0,d.distanceKm??0),activeMinutes:Math.max(prev.activeMinutes??0,d.activeMinutes??0),samples:prev.samples+d.samples}:d);}
+  for(const d of garminMonitoringFromRecords(rows)){const prev=fitness.get(d.day);fitness.set(d.day,mergeGarminFitness198(prev,d));}
   for(const item of garminSessionsFromRecords(rows))sessions.set(item.id,item);
   for(const item of garminStressEnergyFromRecords(rows)){
    const prev=wellness.get(item.at);
@@ -99,7 +99,7 @@ function mergeGarmin(records){
 }
 export async function parseGarminFile(bytes,name=''){
  if(isFit(bytes))return mergeGarmin([decodeGarminFit(bytes)]);
- if(/\.json$/i.test(name)&&!isZip(bytes)){const data=JSON.parse(new TextDecoder().decode(bytes)),fitness=garminDailySummary198(data),nights=garminSleepJson(data);if(!nights.length&&!fitness.length)throw Error('Keine auswertbaren Schlaf- oder Intensitätsdaten im Garmin-JSON');return {nights,hrvs:[],wellness:[],fitness,sessions:[],read:1,failed:[]};}
+ if(/\.json$/i.test(name)&&!isZip(bytes)){const data=JSON.parse(new TextDecoder().decode(bytes)),fitness=garminDailySummary198(data),nights=garminSleepJson(data);if(!nights.length&&!fitness.length)throw Error('Keine auswertbaren Schlaf- oder Tagesdaten im Garmin-JSON');return {nights,hrvs:[],wellness:[],fitness,sessions:[],read:1,failed:[]};}
  if(!isZip(bytes))throw Error('Bitte ein Garmin-ZIP oder eine FIT-Datei wählen');
  const {unzip}=await import('fflate');
  const files=await new Promise((resolve,reject)=>unzip(bytes,{filter:file=>(/\.fit$/i.test(file.name)||/(?:sleepData|(?:^|[_-])UDS|dailySummar(?:y|ies))[^/]*\.json$/i.test(file.name))&&!file.name.startsWith('__MACOSX/')},(error,result)=>error?reject(error):resolve(result)));
