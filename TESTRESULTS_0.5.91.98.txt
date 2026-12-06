@@ -1,0 +1,12 @@
+Compass-Life 0.5.91.98 — local verification
+Base 0.5.91.97
+Healthspan targeted: 87 / 87 pass
+Deployment: 33 / 33 pass
+Import graph: 348 modules, no missing imports
+Worker syntax: pass
+Full suite: 2706 tests; 2626 pass, 80 fail
+Baseline: 2692 tests; 2612 pass, 80 fail
+Failure name comparison: identical multisets, no newly failing names
+Vite production build: not run successfully (vite executable missing, exit 127)
+New tests: selected period Health Score/Momentum, Garmin explicit intensity totals & persistence, no inference from walking time, lab reference and interpretation, period trends, sparse waist observations, V-Taper pairs, recovery focus, associations, weekly dashboard.
+Private lab archive validation (read-only, not bundled): 169/169 labels explained, 168/169 reference ranges parseable with an archived unit. No personal data stored in code. Real vault/browser integration remains unverified.

@@ -1,3 +1,4 @@
+import {garminDailySummary198,mergeGarminFitness198} from './healthspan-activity-v059198.js';
 import {isGarminActivitiesCsv,parseGarminActivitiesCsv} from './garmin-activities-csv.js';
 import {parseFitdaysSmartTapeRows,putBodyMeasurement,measurementFingerprint} from './body-measurements-v05918.js';
 import {decodeGarminFit,garminWellnessFromRecords,garminSleepJson,garminStressEnergyFromRecords,garminMonitoringFromRecords,garminSessionsFromRecords} from './garmin-fit.js';
@@ -98,18 +99,19 @@ function mergeGarmin(records){
 }
 export async function parseGarminFile(bytes,name=''){
  if(isFit(bytes))return mergeGarmin([decodeGarminFit(bytes)]);
- if(/\.json$/i.test(name)&&!isZip(bytes)){const nights=garminSleepJson(JSON.parse(new TextDecoder().decode(bytes)));if(!nights.length)throw Error('Keine auswertbaren Schlafdaten im Garmin-JSON');return {nights,hrvs:[],wellness:[],fitness:[],sessions:[],read:1,failed:[]};}
+ if(/\.json$/i.test(name)&&!isZip(bytes)){const data=JSON.parse(new TextDecoder().decode(bytes)),fitness=garminDailySummary198(data),nights=garminSleepJson(data);if(!nights.length&&!fitness.length)throw Error('Keine auswertbaren Schlaf- oder Intensitätsdaten im Garmin-JSON');return {nights,hrvs:[],wellness:[],fitness,sessions:[],read:1,failed:[]};}
  if(!isZip(bytes))throw Error('Bitte ein Garmin-ZIP oder eine FIT-Datei wählen');
  const {unzip}=await import('fflate');
- const files=await new Promise((resolve,reject)=>unzip(bytes,{filter:file=>(/\.fit$/i.test(file.name)||/sleepData\.json$/i.test(file.name))&&!file.name.startsWith('__MACOSX/')},(error,result)=>error?reject(error):resolve(result)));
+ const files=await new Promise((resolve,reject)=>unzip(bytes,{filter:file=>(/\.fit$/i.test(file.name)||/(?:sleepData|(?:^|[_-])UDS|dailySummar(?:y|ies))[^/]*\.json$/i.test(file.name))&&!file.name.startsWith('__MACOSX/')},(error,result)=>error?reject(error):resolve(result)));
  const entries=Object.entries(files);if(entries.length>MAX_ENTRIES)throw Error('Zu viele FIT-Dateien – Archiv aufteilen');
- let total=0;const records=[],failed=[],historical=[];
+ let total=0;const records=[],failed=[],historical=[],dailySummaries=[];
  for(const [path,content] of entries){total+=content.byteLength;if(total>MAX_UNPACK)throw Error('Entpackte Daten zu groß – Garmin-Export bitte aufteilen');
-  if(/sleepData\.json$/i.test(path)){try{historical.push(...garminSleepJson(JSON.parse(new TextDecoder().decode(content))));}catch{failed.push(path.split('/').at(-1));}continue;}
+  if(/\.json$/i.test(path)){try{const data=JSON.parse(new TextDecoder().decode(content));if(/sleepData\.json$/i.test(path))historical.push(...garminSleepJson(data));else dailySummaries.push(...garminDailySummary198(data));}catch{failed.push(path.split('/').at(-1));}continue;}
   if(!/\.fit$/i.test(path))continue;
   try{records.push(decodeGarminFit(content));}catch{failed.push(path.split('/').at(-1));}
  }
  const parsed=mergeGarmin(records);
+ const fitnessMap=new Map(parsed.fitness.map(r=>[r.day,r]));for(const row of dailySummaries)fitnessMap.set(row.day,mergeGarminFitness198(fitnessMap.get(row.day),row));parsed.fitness=[...fitnessMap.values()].sort((a,b)=>a.day.localeCompare(b.day));
  parsed.nights=[...new Map([...historical,...parsed.nights].map(n=>[n.day,n])).values()];
  if(!parsed.nights.length&&!parsed.hrvs.length&&!parsed.wellness.length&&!parsed.fitness.length&&!parsed.sessions.length)throw Error(`Garmin-Archiv enthält keine auswertbaren Schlaf-, HRV-, Stress-, Body-Battery- oder Aktivitätsdaten (${records.length} FIT-Dateien geprüft).`);
  return {...parsed,read:records.length+historical.length,failed};
@@ -142,7 +144,7 @@ export async function inspectHealthFiles(files){
  result.garminNights=unique(result.garminNights,x=>x.day,(old,n)=>n.stages.length>=(old.stages?.length||0)).sort((a,b)=>a.day.localeCompare(b.day));
  result.garminHrv=unique(result.garminHrv,x=>x.day).sort((a,b)=>a.day.localeCompare(b.day));
  result.garminWellness=unique(result.garminWellness,x=>x.at).sort((a,b)=>a.at.localeCompare(b.at));
- result.garminFitness=unique(result.garminFitness,x=>x.day,(old,n)=>(n.steps??0)>(old.steps??0)).sort((a,b)=>a.day.localeCompare(b.day));
+ const fitnessByDay=new Map();for(const row of result.garminFitness)fitnessByDay.set(row.day,mergeGarminFitness198(fitnessByDay.get(row.day),row));result.garminFitness=[...fitnessByDay.values()].sort((a,b)=>a.day.localeCompare(b.day));
  result.garminSessions=unique(result.garminSessions,x=>x.id).sort((a,b)=>a.start.localeCompare(b.start));
  return result;
 }
@@ -168,7 +170,7 @@ export function commitHealthImport(s,preview){
  for(const row of preview.garminWellness||[]){const prior=points.get(row.at);points.set(row.at,prior?{at:row.at,stress:row.stress??prior.stress,bodyBattery:row.bodyBattery??prior.bodyBattery}:row);}
  target.garminWellness=[...points.values()].sort((a,b)=>a.at.localeCompare(b.at));
  const dayMap=new Map((target.garminFitness||[]).map(x=>[x.day,x]));
- for(const row of preview.garminFitness||[]){const old=dayMap.get(row.day);dayMap.set(row.day,old?{...old,steps:Math.max(old.steps??0,row.steps??0),distanceKm:Math.max(old.distanceKm??0,row.distanceKm??0),activeMinutes:Math.max(old.activeMinutes??0,row.activeMinutes??0),samples:Math.max(old.samples||0,row.samples||0)}:row);}
+ for(const row of preview.garminFitness||[]){const old=dayMap.get(row.day);dayMap.set(row.day,mergeGarminFitness198(old,row));}
  target.garminFitness=[...dayMap.values()].sort((a,b)=>a.day.localeCompare(b.day));
  const sessionMap=new Map((target.garminSessions||[]).map(x=>[x.id,x]));for(const row of preview.garminSessions||[])sessionMap.set(row.id,row);
  target.garminSessions=[...sessionMap.values()].sort((a,b)=>a.start.localeCompare(b.start));

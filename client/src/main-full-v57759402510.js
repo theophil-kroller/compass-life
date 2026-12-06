@@ -312,7 +312,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.91.97';
+const COMPASS_CLIENT_VERSION='0.5.91.98';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -753,7 +753,7 @@ let financeCycleSelected='';
 let financeMarketQuote=null;
 let balancePeriod=7,balanceHistoryCount=2,balanceSelectedAxis=null;
 let inspirationRatingTask23=null;
-let insightTab=bootView==='places'?'places':bootView==='health'?'sources':'sleep',insightPeriod=bootView==='places'?'all':'28',insightNight='',insightYearMode='month',insightYearAnchor='',insightWeekAnchor='',workYear=new Date().getFullYear(),workThreshold=45,workCompareMode='month',workPreview=null,timeoffKind='za',timeoffOpen=false,healthAiOrder=[],healthAiStatus='',financePane='Überblick';
+let insightTab=bootView==='places'?'places':bootView==='health'?'sources':'healthspan',insightPeriod=bootView==='places'?'all':'28',insightNight='',insightYearMode='month',insightYearAnchor='',insightWeekAnchor='',workYear=new Date().getFullYear(),workThreshold=45,workCompareMode='month',workPreview=null,timeoffKind='za',timeoffOpen=false,healthAiOrder=[],healthAiStatus='',financePane='Überblick';
 // Non-sensitive presentation only. Deep links always override the last-view preference.
 const calmLastView=(()=>{try{return JSON.parse(sessionStorage.getItem('compass.calm.lastView')||'null');}catch{return null;}})();
 if(!bootView&&!bootCapture&&calmLastView&&['today','inbox','review','forecast','overview','someday','activity','people','progress','recovery','insights','finance','projects','templates','shopping','next','flagged','hold'].includes(calmLastView.tab))tab=calmLastView.tab;
