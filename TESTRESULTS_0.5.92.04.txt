@@ -1,0 +1,11 @@
+Compass-Life 0.5.92.04 — test report
+Base: exact 0.5.92.03 full-source archive.
+Targeted suite: 197 passed, 0 failed (13 new chronic/import regression tests, prior release assertion updated; includes 25 older Garmin/health regression tests in addition to the prior targeted suite).
+Deployment: 33 passed, 0 failed. Import graph 355 modules; worker syntax checks passed.
+Node syntax checks: changed healthspan and Garmin import modules passed.
+Chromium isolated production-renderer HTML, synthetic fixture: 1200px viewport/document scroll width 1200; 390px viewport/document scroll width 390. Desktop/mobile screenshots. Not full running PWA or interactive form submission test.
+Private lab archive local verification: 169 imported, 16 new liver marker projections, ambiguous GFR not remapped. No private records copied into release.
+Full historical suite: not run. No claim about its current failure count.
+Production Vite build: attempted; failed to start (vite not found, code 127). Actual user's raw data unavailable, no personal risk assessment verified.
+No vault data migration. No GitHub changes.
+ZIP integrity and reconstruction: see SHA256 and packaging verification (all full source files compared against base + patch).

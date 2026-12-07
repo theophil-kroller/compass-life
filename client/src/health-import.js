@@ -83,10 +83,12 @@ export async function parseHealthTableFile(bytes){
  const rows=await readFitdaysRows(bytes),tape=parseFitdaysSmartTapeRows(rows);
  return tape?{fitdays:[],bodyTape:tape}:{fitdays:parseFitdaysRows(rows),bodyTape:[]};
 }
+// Preserve explicitly imported nocturnal oxygen/respiration summaries even if FIT supplies more phase samples.
+export function mergeNight204(a,b){if(!a)return {...b};const preferred=(b.stages?.length||0)>=(a.stages?.length||0)?b:a;const out={...preferred};for(const k of ['sleepSpO2Mean','sleepSpO2Min','sleepRespirationMean']){const v=Number.isFinite(b[k])?b[k]:a[k];if(Number.isFinite(v))out[k]=v;}return out;}
 function mergeGarmin(records){
  const nights=new Map(),hrvs=new Map(),wellness=new Map(),fitness=new Map(),sessions=new Map();
  for(const rows of records){const r=garminWellnessFromRecords(rows);
-  if(r.night){const former=nights.get(r.night.day);if(!former||r.night.stages.length>former.stages.length)nights.set(r.night.day,r.night);}
+  if(r.night){nights.set(r.night.day,mergeNight204(nights.get(r.night.day),r.night));}
   if(r.hrv?.day){const former=hrvs.get(r.hrv.day);if(!former||r.hrv.nightAverageMs!==null)hrvs.set(r.hrv.day,r.hrv);}
   for(const d of garminMonitoringFromRecords(rows)){const prev=fitness.get(d.day);fitness.set(d.day,mergeGarminFitness198(prev,d));}
   for(const item of garminSessionsFromRecords(rows))sessions.set(item.id,item);
@@ -112,7 +114,7 @@ export async function parseGarminFile(bytes,name=''){
  }
  const parsed=mergeGarmin(records);
  const fitnessMap=new Map(parsed.fitness.map(r=>[r.day,r]));for(const row of dailySummaries)fitnessMap.set(row.day,mergeGarminFitness198(fitnessMap.get(row.day),row));parsed.fitness=[...fitnessMap.values()].sort((a,b)=>a.day.localeCompare(b.day));
- parsed.nights=[...new Map([...historical,...parsed.nights].map(n=>[n.day,n])).values()];
+ const nightMap=new Map();for(const n of [...historical,...parsed.nights])nightMap.set(n.day,mergeNight204(nightMap.get(n.day),n));parsed.nights=[...nightMap.values()];
  if(!parsed.nights.length&&!parsed.hrvs.length&&!parsed.wellness.length&&!parsed.fitness.length&&!parsed.sessions.length)throw Error(`Garmin-Archiv enthält keine auswertbaren Schlaf-, HRV-, Stress-, Body-Battery- oder Aktivitätsdaten (${records.length} FIT-Dateien geprüft).`);
  return {...parsed,read:records.length+historical.length,failed};
 }
@@ -141,7 +143,7 @@ export async function inspectHealthFiles(files){
  const unique=(rows,key,prefer=()=>true)=>{const map=new Map();for(const row of rows){const k=key(row),old=map.get(k);if(!old||prefer(old,row))map.set(k,row);}return [...map.values()];};
  result.fitdays=unique(result.fitdays,x=>x.id).sort((a,b)=>a.at.localeCompare(b.at));
  result.bodyTape=unique(result.bodyTape,x=>measurementFingerprint(x)).sort((a,b)=>a.at.localeCompare(b.at)||a.regionId.localeCompare(b.regionId));
- result.garminNights=unique(result.garminNights,x=>x.day,(old,n)=>n.stages.length>=(old.stages?.length||0)).sort((a,b)=>a.day.localeCompare(b.day));
+ const nightMap=new Map();for(const n of result.garminNights)nightMap.set(n.day,mergeNight204(nightMap.get(n.day),n));result.garminNights=[...nightMap.values()].sort((a,b)=>a.day.localeCompare(b.day));
  result.garminHrv=unique(result.garminHrv,x=>x.day).sort((a,b)=>a.day.localeCompare(b.day));
  result.garminWellness=unique(result.garminWellness,x=>x.at).sort((a,b)=>a.at.localeCompare(b.at));
  const fitnessByDay=new Map();for(const row of result.garminFitness)fitnessByDay.set(row.day,mergeGarminFitness198(fitnessByDay.get(row.day),row));result.garminFitness=[...fitnessByDay.values()].sort((a,b)=>a.day.localeCompare(b.day));
@@ -163,7 +165,7 @@ export function commitHealthImport(s,preview){
   fitById.set(incoming.id,{...older,...incoming,...Object.fromEntries(['bmi','subcutaneousFatPct','whr','waistCm','hipCm','bmrKcal','fatFreeKg','bodyAge','asmi'].map(k=>[k,incoming[k]??older[k]??null]))});
  }
  target.fitdays=[...fitById.values()].sort((a,b)=>a.at.localeCompare(b.at));
- target.garminNights=merge(target.garminNights,preview.garminNights,x=>x.day,true);
+ const nightMap=new Map();for(const n of [...(target.garminNights||[]),...(preview.garminNights||[])])nightMap.set(n.day,mergeNight204(nightMap.get(n.day),n));target.garminNights=[...nightMap.values()].sort((a,b)=>a.day.localeCompare(b.day));
  target.garminHrv=merge(target.garminHrv,preview.garminHrv,x=>x.day);
  // Merge by 5-minute timestamp and preserve populated fields from previous imports.
  const points=new Map((target.garminWellness||[]).map(x=>[x.at,x]));
