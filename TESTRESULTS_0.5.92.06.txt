@@ -1,0 +1,9 @@
+Base: exact 0.5.92.05 Full Source.
+Targeted regression suite: 212 passed, 0 failed (9 new tests; existing version assertion and questionnaire UI assertion adjusted intentionally).
+Deployment: 33 passed, 0 failed. Import graph 357 modules and worker syntax checks passed.
+Local private lab archive: 169 imported, 169 in grouped output, 55 series, 12 categories. Private data not bundled.
+Chromium isolated renderer, synthetic data: 1200 px and 390 px, all 3 tab switches, no horizontal overflow; Coach selectors change, screening details and family selection, lab history opens/closes. Persistence tested at unit level; not full PWA or actual vault test.
+Production Vite build: attempted; missing vite dependency, exit 127.
+Full historical suite: not run, no assertion about historical failures.
+No vault data migration or personal data in release, no GitHub modifications. No independent clinical validation.
+ZIP integrity and exact base + patch reconstruction verified by packaging script: 1967 full files, 15 changed/new files, no deletions.

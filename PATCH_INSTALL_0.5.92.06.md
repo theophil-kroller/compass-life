@@ -1,0 +1,5 @@
+# Installation 0.5.92.06
+1. Back up encrypted vault. Verify base source 0.5.92.05.
+2. Extract patch at repo root overwriting included files, or use full source. No deletions and no data migration. Keep personal data outside source.
+3. Run targeted tests: `node --test tests/compass-05919[1-9]-*.test.mjs tests/compass-05920[0-6]-*.test.mjs tests/compass-059180-protein-quantity-training.test.mjs tests/compass-059180-protein-budget-solutions.test.mjs tests/gtd-056-garmin-fitdays-widgets.test.mjs tests/gtd-05771-sleep-history-coverage.test.mjs tests/gtd-059-stress-battery.test.mjs tests/gtd-0510-fitness-fitdays.test.mjs`, then `npm run check:deploy`, `npm run build`, full historical suite in dependency-enabled environment.
+4. Open Gesundheit & Körper → Healthspan & Report / Chronic Illness / Laborwerte. Coach einstellen → choose levels and save. In Chronic Illness, Type 2 Diabetes → Offene Screening-Angaben ergänzen → confirm the unknown history fields and any non-observed daily criteria. Under Laborwerte, verify most recent value/date and open history. No need to reimport archive. New reference intervals can be entered from the lab report in the format 13–17.

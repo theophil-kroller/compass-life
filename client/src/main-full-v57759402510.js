@@ -1,3 +1,4 @@
+import {saveCoach206,saveScreen206} from './healthspan-coach-v059206.js';
 import {FOOD_CATALOG_FIELDS_189,FOOD_CATALOG_PROMPT_189,parseFoodCatalogJson189,saveFoodCatalog189,archiveFoodCatalog189,foodFormInput189,customFoodCatalogView189} from './food-user-catalog-v059189.js';
 import './food-user-catalog-v059189.css';
 import {wireFoodMenu148} from './food-menu-v059148.js';
@@ -312,7 +313,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.05';
+const COMPASS_CLIENT_VERSION='0.5.92.06';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -3406,6 +3407,9 @@ function bind() {
   app.querySelectorAll('a[href="#hs191-profile"]').forEach(el=>el.addEventListener("click",()=>{const form=app.querySelector("#hs191-profile");const detail=form?.closest("details");if(detail)detail.open=true;}));
   const bindHealthspan=(id,save)=>{const form=app.querySelector('#'+id);if(form)form.onsubmit=async ev=>{ev.preventDefault();try{const input=Object.fromEntries(new FormData(form));await mutate(st=>save(st,input,localDate()));toast('Healthspan · im verschlüsselten Tresor gespeichert.');}catch(ex){toast(ex.message,true);}};};
   bindHealthspan('hs191-profile',saveHealthspanProfile191);
+  bindHealthspan('hs206-coach',saveCoach206);
+  bindHealthspan('hs206-screen',saveScreen206);
+  app.querySelectorAll('a[href="#hs206-screen"]').forEach(el=>el.addEventListener('click',()=>{const detail=app.querySelector('#hs206-screen')?.closest('details');if(detail)detail.open=true;}));
   bindHealthspan('hs191-bp',(st,input,today)=>addHealthspanMeasurement191(st,{...input,kind:'bp'},today));
   bindHealthspan('hs191-lab',addHealthspanMeasurement191);
   bindHealthspan('hs203-garmin-age',(st,input,today)=>addHealthspanMeasurement191(st,{...input,kind:'garminFitnessAge',source:'Garmin · Uhr / Connect (manuell)'},today));
