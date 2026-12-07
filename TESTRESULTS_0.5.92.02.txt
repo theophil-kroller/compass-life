@@ -1,0 +1,10 @@
+Compass-Life 0.5.92.02 — local verification
+Base: exact 0.5.92.01 archive (SHA256 3dff93e73a269de850a9e631b2aacba5b3713eb4ee9d664990c4d6f30fd05a60)
+Targeted combined tests: 143/143 passed (132 existing Healthspan/nutrition tests + 11 new regression tests).
+Deployment: 33/33 passed.
+Import graph: 352 modules, no missing relative imports; worker syntax passed.
+Synthetic Healthspan HTML render: passed, read-only and no NaN/Infinity in test.
+Chromium via Playwright: isolated actual Healthspan HTML and stylesheet, synthetic data; 1200 px and 390 px viewport, scrollWidth equals viewport width; screenshots generated. Not a complete running PWA or real vault test. First local file navigation blocked, succeeded with generated HTML passed as document content.
+Production Vite build: attempted; failed because vite executable not installed (exit 127). No production bundle verified.
+Full historical suite: not run; cannot confirm previous historical failures unchanged.
+GitHub not changed. Actual user vault/physical device/quick-menu click behavior not tested.
