@@ -160,6 +160,7 @@ import './research-balance-v059215.css';
 import {todayEarlyWarningMarkup214,refreshTodayEarlyWarning214,preserveEarlyWarning214} from './today-early-warning-v059214.js';
 import './today-early-warning-v059214.css';
 import {proactiveHints216,proactiveMarkup216,refreshProactive216} from './proactive-intelligence-v059216.js';
+import {familyAbsence217} from './family-absence-v059217.js';
 import './proactive-intelligence-v059216.css';
 import {healthspanView191,saveHealthspanProfile191,addHealthspanMeasurement191,deleteHealthspanMeasurement191} from './healthspan-v059191.js';
 import {importedHealthDashboard,healthSourcesView,healthBodyView,healthConnectActivityView} from './health-dashboard.js';
@@ -323,7 +324,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.16';
+const COMPASS_CLIENT_VERSION='0.5.92.17';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -1045,7 +1046,7 @@ function readIntelligenceSnapshot213(){return intelligence213.read();}
 function proactiveTodayHints216(result=readIntelligenceSnapshot213()){
  const day=localDateString(new Date());if(!state||tab!=='today'||selectedDay!==day)return [];
  const research=researchGoal215(state)?.minutes&&![1,2,3].includes(new Date().getDay())?researchModel215():null;
- return proactiveHints216(result,research,day);
+ return [...familyAbsence217(calendarEvents,state,day,{coverage:calendarCoverage,updatedAt:calendarUpdatedAt}),...proactiveHints216(result,research,day)];
 }
 function proactiveTodayHost216(){const day=localDateString(new Date());return state&&selectedDay===day?`<div data-proactive-216="${day}" aria-live="polite">${proactiveMarkup216(proactiveTodayHints216())}</div>`:'';}
 function refreshProactiveIsland216(result=readIntelligenceSnapshot213()){if(state&&tab==='today'&&selectedDay===localDateString(new Date()))refreshProactive216(app,selectedDay,proactiveTodayHints216(result));}

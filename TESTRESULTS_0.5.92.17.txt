@@ -1,0 +1,6 @@
+Compass 0.5.92.17 — verification against delivered 0.5.92.16 full source
+Final targeted tests: 76 passed / 76, including 12 new tests.
+Full historical node suite: 2841 passed / 2923, 82 failed. Base 2829 passed / 2911, 82 failed. Compared multiset of failing test names: exactly equal; zero new or removed failures.
+Deployment: 33/33 passed; worker syntax checks passed; import graph 369 modules, no missing relative imports.
+Active JS syntax checks passed. Production build attempted: exit 127, Vite not installed. No real PWA device or actual calendar-account tests performed.
+ZIP CRC verification and exact patch reconstruction performed after packaging.

@@ -38,7 +38,7 @@ export function familyPrefix(event,person){
 }
 export function familyKind(subject){
  const s=clean(subject);
- if(/\b(ferien|herbstferien|weihnachtsferien|osterferien|sommerferien|schulfrei|urlaub|feiertag)\b/.test(s))return 'holiday';
+ if(/\b(ferien|herbstferien|weihnachtsferien|osterferien|sommerferien|schulfre\w*|schulautonom\w*|unterrichtsfre\w*|semesterferien|urlaub|feiertag)\b/.test(s))return 'holiday';
  if(/\b(praktikumsplatz|unterlagen|abgabe|abgeben|spatestens|einreich|deadline|anmeldeschluss|frist)\b/.test(s))return 'deadline';
  if(/\b(projektwoche|berufsorientierung|berufspraktische tage|praktikumstage)\b/.test(s))return 'project';
  if(/(?:schularbeit|prufung|klausur)\b|\b(?:test|sa)\b/.test(s))return 'exam';

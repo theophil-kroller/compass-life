@@ -2,12 +2,14 @@
  * No medical diagnosis, no notification permission, no transport, no background timer. */
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>(n/60).toLocaleString('de-AT',{maximumFractionDigits:1});
+const val=n=>Number.isFinite(n)?n.toLocaleString('de-AT',{maximumFractionDigits:1}):'—';
+export function warningDetail217(w){const signals=Array.isArray(w?.signals)?w.signals:[];if(!signals.length)return 'Letzter geprüfter Trend · '+(w?.insight||'Persönliche Messreihe')+' · Basis = persönlicher Median der vorhergehenden 28 Tage (gleiche Einheit).';return 'Letzte 7 abgeschlossene Tage (Median): '+signals.map(s=>`${s.label}: ${val(s.current)} ${s.unit}${Number.isFinite(s.baseline)?' · persönliche 28-Tage-Referenz: '+val(s.baseline)+' '+s.unit:''}${s.id==='sleep'?' · Ziel: mindestens 7 h pro Nacht':s.id==='batteryWake'?' · ≤50 Punkte an mindestens 4 Tagen auffällig':''}`).join(' | ')+'. Die Referenz beschreibt dein bisheriges Niveau, nicht einen gesunden Zielwert.';}
 export function proactiveHints216(result,research,day){
  const hints=[],s=result?.snapshot,w=s?.warning;
  // A previously stored warning may be visible in the detail card, but never
  // becomes a new proactive alert before its local inputs are validated.
  if(s?.day===day&&(result.stale===false||result.verified===true&&result.pending===true)&&!result.error&&['attention','watch'].includes(w?.status)){
-  const attention=w.status==='attention';hints.push({id:'recovery-'+w.status,kind:attention?'attention':'watch',title:attention?'Erholung heute priorisieren':'Erholung bewusst einplanen',text:w.action||'Belastung und Erholung anhand deines Befindens abwägen.',detail:'Letzter geprüfter Trend · '+(w.insight||'Persönliche Messreihe')});
+  const attention=w.status==='attention';hints.push({id:'recovery-'+w.status,kind:attention?'attention':'watch',title:attention?'Erholung heute priorisieren':'Erholung bewusst einplanen',text:w.action||'Belastung und Erholung anhand deines Befindens abwägen.',detail:warningDetail217(w)});
  }
  // Consider only completed calendar days, and only from Thursday onwards.
  // Explicitly documented research is a lower bound, not a judgment of productivity.
