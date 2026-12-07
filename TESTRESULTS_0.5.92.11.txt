@@ -1,0 +1,7 @@
+Base: exact 0.5.92.10 Full Source archive.
+Targeted: 270 passed, 0 failed (9 new .11 regression tests; existing version assertion updated).
+Command: node --test tests/compass-05919[1-9]-*.test.mjs tests/compass-05920[0-9]-*.test.mjs tests/compass-05921[01]-*.test.mjs tests/compass-059180-protein-quantity-training.test.mjs tests/compass-059180-protein-budget-solutions.test.mjs tests/gtd-056-garmin-fitdays-widgets.test.mjs tests/gtd-05771-sleep-history-coverage.test.mjs tests/gtd-059-stress-battery.test.mjs tests/gtd-0510-fitness-fitdays.test.mjs tests/compass-059163-idle-dedup-dozen.test.mjs
+Deployment: 33 passed, 0 failed. Import graph 362 modules; worker syntax checks passed.
+Chromium isolated renderer: synthetic worsening recovery and sample lab/nutrition data, 1200 px and 390 px, all four tabs exclusive, no horizontal overflow; Adjusted Action and nutrient functions visible; absolute eosinophil explanation visible. Initial oversized inline SVG corrected; browser checks repeated.
+Production Vite build attempted: missing vite dependency, exit 127. Full historical suite not run. No clinical validation, real PWA device or actual diary/vault test. No GitHub modification or mandatory schema migration.
+ZIP integrity and exact base + patch reconstruction verified by packaging script: 1993 full files, 15 changed/new files, no deletions.

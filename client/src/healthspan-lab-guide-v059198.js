@@ -4,22 +4,22 @@ const fmt=v=>Number.isFinite(v)?v.toLocaleString('de-AT',{maximumFractionDigits:
 const norm=x=>String(x??'').toLowerCase().trim().replace(/\s+/g,' ');
 const guides=[
 [/^hämoglobin a1c|^hba1c/,'Langzeitblutzucker','Anteil verzuckerter Hämoglobinmoleküle; bildet die mittlere Glukose der vergangenen etwa 2–3 Monate ab.'],
-[/^hämoglobin$|^hemoglobin$/,'Sauerstofftransport','Hämoglobin ist der rote Blutfarbstoff, der Sauerstoff bindet. Niedrige Werte können auf Anämie hinweisen; hohe Werte können unter anderem mit Flüssigkeitsmangel zusammenhängen.'],
-[/^erythrozyten/,'Rote Blutkörperchen','Zellzahl der sauerstofftransportierenden Erythrozyten. Zusammen mit Hämoglobin und Hämatokrit betrachten.'],
-[/^hämatokrit/,'Zellanteil im Blut','Anteil der roten Blutkörperchen am Blutvolumen; abhängig auch vom Flüssigkeitshaushalt.'],
-[/^mcv/,'Zellgröße','Mittleres Volumen eines Erythrozyten; unterstützt die Einordnung verschiedener Anämieformen.'],
-[/^mchc/,'Hämoglobinkonzentration','Mittlere Hämoglobinkonzentration in den roten Blutkörperchen.'],
-[/^mch/,'Hämoglobingehalt','Mittlere Hämoglobinmenge pro rotem Blutkörperchen.'],
-[/^rdw/,'Variation der Zellgröße','Beschreibt Unterschiede in der Größe roter Blutkörperchen.'],
-[/^thrombozyten/,'Blutstillung','Blutplättchen tragen zur Blutstillung bei. Wiederholt niedrige oder hohe Werte sind im Verlauf und klinischen Kontext einzuordnen.'],
-[/^mpv/,'Plättchengröße','Mittleres Volumen der Blutplättchen; zusammen mit deren Anzahl beurteilen.'],
-[/^leukozyten/,'Immunabwehr','Gesamtzahl der weißen Blutkörperchen; kann sich unter anderem bei Infektionen, Entzündung oder Medikamenteneinfluss verändern.'],
-[/^neutroph/,'Angeborene Immunabwehr','Neutrophile Granulozyten unterstützen vor allem die Abwehr bakterieller Infektionen. Relative und absolute Werte sind unterschiedliche Messgrößen.'],
-[/^lymphozyten/,'Spezifische Immunabwehr','Lymphozyten umfassen unter anderem T- und B-Zellen; relative und absolute Zahlen getrennt betrachten.'],
-[/^mono/,'Immunabwehr','Monozyten können sich zu Makrophagen entwickeln und unterstützen Abwehr und Gewebeabbau.'],
-[/^eosinoph/,'Immunabwehr','Eosinophile können unter anderem bei allergischen Reaktionen oder Parasitenbefall ansteigen.'],
-[/^basoph/,'Immunabwehr','Basophile sind an Entzündungs- und allergischen Reaktionen beteiligt.'],
-[/^unreife granulo/,'Blutbildung','Unreife Vorstufen von Granulozyten im Blut; können bei gesteigerter Knochenmarkaktivität auftreten.'],
+[/^hämoglobin$|^hemoglobin$/,'Sauerstofftransport','Gemessen wird die Konzentration des sauerstoffbindenden roten Blutfarbstoffs im Blut. Hilft, eine Anämie und die Sauerstofftransportkapazität einzuschätzen. Niedrige Werte können z. B. bei Eisenmangel oder Blutverlust auftreten; erhöhte bei Flüssigkeitsmangel oder vermehrter Bildung roter Blutkörperchen.'],
+[/^erythrozyten/,'Rote Blutkörperchen','Gemessen wird die Zahl roter Blutkörperchen pro Blutvolumen. Sie transportieren Sauerstoff. Abweichungen helfen, Anämien und vermehrte Zellbildung einzuordnen; Hämoglobin, Hämatokrit und Zellindizes ergänzen die Aussage.'],
+[/^hämatokrit/,'Zellanteil im Blut','Gemessen wird der Volumenanteil roter Blutkörperchen am gesamten Blut. Dient der Einordnung von Anämien und erhöhter Erythrozytenmasse. Flüssigkeitsmangel kann ihn erhöhen, Flüssigkeitsüberschuss verdünnen; zusammen mit Hämoglobin und Erythrozyten beurteilen.'],
+[/^mcv/,'Zellgröße','Gemessen wird die mittlere Größe roter Blutkörperchen. Kleine Zellen können z. B. bei Eisenmangel, große bei B12- oder Folatmangel auftreten. MCV hilft, Anämien zu differenzieren.'],
+[/^mchc/,'Hämoglobinkonzentration','Gemessen wird die mittlere Hämoglobinkonzentration innerhalb der roten Blutkörperchen. Unterstützt zusammen mit MCV und MCH die Einordnung von Störungen der Hämoglobinbildung.'],
+[/^mch/,'Hämoglobingehalt','Gemessen wird die durchschnittliche Menge Hämoglobin pro Erythrozyt. Niedrige Werte können auf eine eingeschränkte Hämoglobinbildung hinweisen; zusammen mit MCV, MCHC und Eisenstatus beurteilen.'],
+[/^rdw/,'Variation der Zellgröße','Gemessen wird die Streuung der Größe roter Blutkörperchen. Ein hoher RDW zeigt unterschiedlich große Zellen und kann bei verschiedenen Mangelzuständen oder veränderter Blutbildung auftreten.'],
+[/^thrombozyten/,'Blutstillung','Gemessen wird die Zahl der Blutplättchen, die bei der Blutstillung einen ersten Verschluss bilden. Niedrige Werte können mit Blutungsneigung, erhöhte mit reaktiven Veränderungen oder Störungen der Blutbildung verbunden sein.'],
+[/^mpv/,'Plättchengröße','Gemessen wird die durchschnittliche Größe der Blutplättchen. Kann Hinweise auf deren Neubildung und Umsatz geben, ist allein jedoch wenig spezifisch; zusammen mit der Thrombozytenzahl beurteilen.'],
+[/^leukozyten/,'Immunabwehr','Gemessen wird die Gesamtzahl weißer Blutkörperchen pro Blutvolumen. Sie hilft, Infektionen, Entzündungen oder Veränderungen der Blutbildung zu erkennen. Medikamente, körperliche Belastung und weitere Faktoren können die Zahl beeinflussen.'],
+[/^neutroph/,'Angeborene Immunabwehr','Diese Zellen bekämpfen unter anderem Bakterien und Pilze. Erhöhte Zahlen können bei Infektionen, Entzündung oder akuter Belastung auftreten; deutlich erniedrigte absolute Zahlen können die Infektionsabwehr beeinträchtigen.'],
+[/^lymphozyten/,'Spezifische Immunabwehr','Lymphozyten umfassen T-, B- und NK-Zellen und unterstützen spezifische Immunantworten. Veränderungen helfen unter anderem bei der Einordnung von Virusinfektionen und Immun- oder Blutbildungsstörungen.'],
+[/^mono/,'Immunabwehr','Monozyten beseitigen Fremdmaterial und können sich zu Makrophagen entwickeln. Erhöhte Zahlen können unter anderem bei länger dauernder Entzündung oder in der Erholungsphase einer Infektion vorkommen.'],
+[/^eosinoph/,'Immunabwehr','Eosinophile sind an der Parasitenabwehr und allergischen Entzündung beteiligt. Die Messung hilft, z. B. Allergien, Asthma, Arzneimittelreaktionen oder bestimmte Parasiteninfektionen einzuordnen. Ein niedriger Wert ist isoliert oft wenig aussagekräftig.'],
+[/^basoph/,'Immunabwehr','Basophile setzen unter anderem Histamin frei. Die Messung ergänzt die Einordnung allergischer und entzündlicher Prozesse; deutliche anhaltende Erhöhungen können auch bei Blutbildungsstörungen vorkommen.'],
+[/^unreife granulo/,'Blutbildung','Gemessen werden unreife Vorstufen von Granulozyten im peripheren Blut. Eine Zunahme kann auf eine gesteigerte Freisetzung aus dem Knochenmark hinweisen, etwa bei Infektion oder Entzündung.'],
 [/^ferritin/,'Eisenspeicher','Speicherprotein für Eisen. Niedrige Werte sprechen häufig für erschöpfte Eisenspeicher; Entzündung kann Ferritin erhöhen.'],
 [/^vit\. d|^vitamin d/,'Vitamin-D-Status','Vitamin D ist unter anderem für Kalziumhaushalt und Knochen wichtig. Die genaue Testform und Einheit bestimmen die Einordnung.'],
 [/^vit\. b12|^vitamin b12/,'Blutbildung und Nerven','Vitamin B12 ist wichtig für DNA-Synthese, rote Blutkörperchen und Nervensystem.'],
@@ -54,7 +54,7 @@ const guides=[
 [/^fibrinogen/,'Gerinnung und Entzündung','Fibrinogen ist Vorstufe von Fibrin und kann auch bei Entzündung ansteigen.'],
 [/^albumin/,'Proteinstatus','Wichtiges Transportprotein im Blut; abhängig unter anderem von Leberfunktion, Entzündung und Flüssigkeitshaushalt.']
 ];
-export function labGuide198(label){const g=guides.find(([r])=>r.test(norm(label)));return g?{category:g[1],meaning:g[2]}:null;}
+export function labGuide198(label){const g=guides.find(([r])=>r.test(norm(label)));if(!g)return null;const k=norm(label),d=/^(neutroph|lymphozyten|mono|eosinoph|basoph|unreife granulo)/.test(k),prefix=d?(/abs|absolut/.test(k)?'Absolute Zellzahl dieser Untergruppe pro Blutvolumen. ':/rel|%/.test(k)?'Prozentualer Anteil dieser Untergruppe an den weißen Blutkörperchen. ': 'Zellzahl bzw. Anteil dieser Untergruppe laut Befund. '):'';return {category:g[1],meaning:prefix+g[2]};}
 export function labReference198(reference){const text=String(reference??'').trim(),number='(-?\\d+(?:[.,]\\d+)?)',read=x=>x==null?null:Number(x.replace(',','.'));let lo=null,hi=null;if(/^Chronik:/i.test(text)){lo=read(text.match(new RegExp('unten\\s+'+number,'i'))?.[1]);hi=read(text.match(new RegExp('oben\\s+'+number,'i'))?.[1]);}else if(/^Originalbefund:/i.test(text)){const x=text.replace(/^Originalbefund:\s*/i,'');const m=x.match(new RegExp('^'+number+'\\s*[–—-]\\s*'+number+'$'));if(m){lo=read(m[1]);hi=read(m[2]);}}if(lo!==null&&hi!==null&&hi<=lo)return null;return lo!==null||hi!==null?{lo,hi}:null;}
 export function labRange198(r){const ref=labReference198(r.reference);if(!ref||!r.unit||!Number.isFinite(r.value))return null;const {lo,hi}=ref,v=r.value,status=lo!==null&&v<lo?'below':hi!==null&&v>hi?'above':'within';return {...ref,status};}
 export function labGuideView198(label){const g=labGuide198(label);return g?`<div class="hs195-insight"><span>${esc(g.category)}</span><small>${esc(g.meaning)}</small><a href="https://medlineplus.gov/lab-tests/" target="_blank" rel="noopener noreferrer">Laborlexikon · MedlinePlus</a></div>`:'';}

@@ -1,0 +1,15 @@
+# Compass-Life 0.5.92.11 — Personal Early Warning & Laboratory Insights
+Base: exact 0.5.92.10 Full Source.
+
+## Personal Early Warning
+Compact card directly before Health Coach, with Physiological Load, Recovery Capacity, Personal Insight, context and Adjusted Action (hidden in observations-only mode). Local seven completed days compared against preceding 28 days; at least four recent and 14 baseline daily values. Sleep warning if at least four nights below seven hours. Sustained HRV ≤90% of personal baseline, resting pulse ≥baseline+5 bpm, and night stress ≥max(25,baseline+5) require four affected days. These related autonomic signals form one domain, not separate independent votes. Morning Body Battery ≤50 on four days is supplementary. Combined sleep/autonomic flag is stronger; missing information is not reassurance. The displayed 28-night observed sleep deficit is the sum of shortfalls below seven hours, not a measured physiological debt. Work, Garmin training duration and recorded energy changes are contextual observations, not demonstrated causes or measured energy balance. No automatic changes to schedule, training or food intake. No validated allostatic-load or burnout probability. Methodology and thresholds in expandable details. Review: https://doi.org/10.1002/smi.70205 .
+
+## Nutrients and laboratories
+Replace blanket incomplete-nutrient message with observed intake relative to reference; missing quantity and day coverage remain available under details. Partial estimates do not establish an actual deficiency. Long-term iron/B12 low recorded intake can prompt food/portion review; existing stronger laboratory planning gate retained. All eight nutrient cards explain physiological role and relevance to training or regeneration. Zinc recommendations 11–16 mg men, 7–10 mg women (age 25–50 configured, phytate dependent); 25 mg/day European long-term upper limit is not a target or acute toxicity threshold. Vitamin D target assumes no endogenous synthesis. No prediction of serum concentrations. References: https://www.dge.de/wissenschaft/referenzwerte/zink/ ; https://ods.od.nih.gov/factsheets/list-all/ .
+
+CBC/differential guide now describes measured quantities and why they are tested; relative and absolute cell counts distinguished. No change to historical values or original reference intervals. Reference: https://medlineplus.gov/lab-tests/complete-blood-count-cbc/ ; https://medlineplus.gov/lab-tests/blood-differential/ .
+
+Compact inline SVG symbols for four tabs, nutrient review, lab sections and early warning. Existing BP feature unchanged; no new device integration or estimate.
+
+## Limits
+No validated medical prediction, no background monitoring notifications, no direct integration with actual live user measurements in this test. All computations run when the dashboard is rendered. Full historical suite not run; Vite dependency missing. No repository push or mandatory vault migration. Only synthetic fixture data added in tests; no personal records included.
