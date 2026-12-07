@@ -1,0 +1,5 @@
+# Installation 0.5.92.09
+1. Back up encrypted vault and existing source. If applying patch, verify exact base 0.5.92.08; unzip at repository root and overwrite included files. No deletions. If skipping earlier builds, use the .09 Full Source instead (cumulative).
+2. In a dependency-enabled environment run `npm install`, `npm run check:deploy`, `npm run build`, and the targeted regression command from TESTRESULTS_0.5.92.09.txt. Full historical suite still recommended.
+3. Open Erweitert → Gesundheit & Körper → Chronic Illness. At the top, INTERHEART and Blood Pressure Intelligence. Expand Contributors; confirm remaining items. Existing profile and matched waist/hip data are reused. For a BP reading use measured values only; choose correct context. Import supported CSV/JSON using the confirmation checkbox. For example CSV header `date,time,systolic,diastolic` and ISO date/time rows. No new import of existing laboratory archive required.
+4. Review the cumulative modules using FEEDBACK_REVIEW_0.5.92.09.md. Actual device sync and encrypted vault persistence must be verified by the user; no production Vite build was possible here.

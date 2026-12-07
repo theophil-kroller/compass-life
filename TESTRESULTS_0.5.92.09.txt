@@ -1,0 +1,7 @@
+Base: exact 0.5.92.08 Full Source archive.
+Targeted regression suite: 240 passed, 0 failed (12 new cardio/BP tests; existing release version assertion updated intentionally).
+Command: node --test tests/compass-05919[1-9]-*.test.mjs tests/compass-05920[0-9]-*.test.mjs tests/compass-059180-protein-quantity-training.test.mjs tests/compass-059180-protein-budget-solutions.test.mjs tests/gtd-056-garmin-fitdays-widgets.test.mjs tests/gtd-05771-sleep-history-coverage.test.mjs tests/gtd-059-stress-battery.test.mjs tests/gtd-0510-fitness-fitdays.test.mjs
+Deployment: 33 passed, 0 failed. Import graph 360 modules; worker syntax checks passed.
+Chromium isolated renderer, synthetic data: 1200 px and 390 px, no horizontal overflow; all three tabs, INTERHEART dropdown, BP manual form and import disclosure verified. First browser test had an over-specific text-count assertion; corrected locator and final render passed. No live app form submission or actual vault test.
+Production Vite build: attempted; missing vite dependency, exit 127. Full historical suite not run. No clinical validation of implementation, no real Garmin BP export available. No GitHub modification or private user data added. No mandatory vault migration.
+ZIP integrity and exact base + patch reconstruction verified by packaging script: 1983 full files, 14 changed/new files, no deletions.
