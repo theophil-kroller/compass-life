@@ -1,0 +1,8 @@
+Base: exact 0.5.92.07 Full Source archive.
+Targeted regression suite: 228 passed, 0 failed (8 new advanced longevity tests; existing release version assertion updated intentionally).
+Deployment: 33 passed, 0 failed. Import graph 359 modules; worker syntax checks passed.
+Chromium isolated renderer, synthetic data: 1200 px and 390 px, no horizontal overflow; model details, grip form input, all three tab switches verified. Screenshots from rendered module, not user's actual data. First browser attempt corrected ambiguous test locator; final render passed. No full PWA save or real vault validation.
+Production Vite build: attempted; missing vite dependency, exit 127.
+Full historical suite: not run, no assertion about historical failures.
+No external service, no mandatory vault migration, no private personal data introduced, no GitHub modifications. No new validated biological aging clock.
+ZIP integrity and exact base + patch reconstruction verified by packaging script: 1977 full files, 13 changed/new files, no deletions.

@@ -314,7 +314,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.07';
+const COMPASS_CLIENT_VERSION='0.5.92.08';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -3415,6 +3415,7 @@ function bind() {
   app.querySelectorAll('a[href="#hs206-screen"]').forEach(el=>el.addEventListener('click',()=>{const detail=app.querySelector('#hs206-screen')?.closest('details');if(detail)detail.open=true;}));
   bindHealthspan('hs191-bp',(st,input,today)=>addHealthspanMeasurement191(st,{...input,kind:'bp'},today));
   bindHealthspan('hs191-lab',addHealthspanMeasurement191);
+  bindHealthspan('hs208-grip',(st,input,today)=>addHealthspanMeasurement191(st,{...input,kind:'handgripStrength',source:'Dynamometer · Bestwert beider Hände'},today));
   bindHealthspan('hs203-garmin-age',(st,input,today)=>addHealthspanMeasurement191(st,{...input,kind:'garminFitnessAge',source:'Garmin · Uhr / Connect (manuell)'},today));
   const archiveForm=app.querySelector('#hs192-archive-import');if(archiveForm)archiveForm.onsubmit=async ev=>{ev.preventDefault();try{const file=archiveForm.querySelector('input[type="file"]').files[0];if(!file||file.size>10*1024*1024)throw Error('Bitte eine JSON-Datei bis 10 MB auswählen.');const input=JSON.parse(await file.text());const today=localDate();const rows=parseLabArchive192(input,today);if(!confirm(rows.length+' historische Messwerte lokal importieren? Vorhandene identische Import-IDs werden übersprungen.'))return;let result;await mutate(st=>{result=importLabArchive192(st,input,today);});toast('Laborarchiv · '+result.added+' neu, '+result.skipped+' bereits vorhanden.');}catch(ex){toast(ex.message,true);}};
   app.querySelectorAll('[data-hs192-delete]').forEach(btn=>btn.onclick=async()=>{if(!confirm('Diesen historischen Laborwert löschen?'))return;try{await mutate(st=>deleteLabArchive192(st,btn.dataset.hs192Delete));toast('Laborarchiv · Eintrag gelöscht.');}catch(ex){toast(ex.message,true);}});
