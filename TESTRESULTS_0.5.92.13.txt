@@ -1,0 +1,4 @@
+Targeted Node regression suite: 302 passed, 0 failed (includes 12 new .13 tests). Separate vault replay/encryption suite: 2 passed, 0 failed (1 new). Deployment: 33 passed, 0 failed. Import graph 364 modules, worker syntax checks passed; main, vault and snapshot module syntax checked.
+New tests: parity with existing warning, no fabricated missing data, stale battery and sleep coverage, input digest changes, coalescing, cached restart, daily rollover, hidden/resume, lock invalidation, in-flight revision handling, cache validation, active wiring and real AES-GCM encrypted cache roundtrip on simulated IndexedDB. Existing source assertions updated for visible version and view option.
+No live Cloudflare or actual device/browser E2E, no real device performance timing, full historical suite not run. Vite build attempted: missing vite dependency, exit 127. GitHub unchanged.
+ZIP integrity and exact patch reconstruction verified by packaging script.

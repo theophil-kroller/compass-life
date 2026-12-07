@@ -136,6 +136,25 @@ export function saveEditDrafts(drafts){
  });
  return editDraftWriteQueue;
 }
+// Disposable derived health data, encrypted separately; never included in cloud backups.
+const INTELLIGENCE_SNAPSHOT_RECORD='intelligence_snapshot_v059213';
+export async function loadIntelligenceSnapshot(){
+ const activeKey=key;if(!activeKey)throw Error('Tresor gesperrt.');
+ const record=await kvGet(INTELLIGENCE_SNAPSHOT_RECORD);if(!record||key!==activeKey)return null;
+ const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:from64(record.iv),additionalData:enc.encode(INTELLIGENCE_SNAPSHOT_RECORD)},activeKey,from64(record.data));
+ return key===activeKey?JSON.parse(dec.decode(plain)):null;
+}
+export function saveIntelligenceSnapshot(snapshot){
+ const activeKey=key;if(!activeKey)return Promise.reject(Error('Tresor gesperrt.'));
+ const payload=JSON.stringify(snapshot);if(payload.length>24000)return Promise.reject(Error('Snapshot zu groß.'));
+ return serialVaultWrite(async()=>{
+  if(key!==activeKey)throw Error('Tresor geändert.');
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ciphertext=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(INTELLIGENCE_SNAPSHOT_RECORD)},activeKey,enc.encode(payload));
+  if(key!==activeKey)throw Error('Tresor geändert.');
+  await kvPut(INTELLIGENCE_SNAPSHOT_RECORD,{iv:to64(iv),data:to64(new Uint8Array(ciphertext))});
+ });
+}
 export function lock(){key=null;}
 export async function exportEncrypted() {
   await flushCoreWrites();

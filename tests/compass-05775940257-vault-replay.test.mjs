@@ -51,3 +51,22 @@ test('actual encrypted IndexedDB journal survives lock/unlock, compacts atomical
   vault.lock();
  }finally{globalThis.indexedDB=original;}
 });
+
+test('intelligence snapshot is independently encrypted, survives unlock and never enters exported backup',async()=>{
+ const original=globalThis.indexedDB,fake=fakeIndexedDB();globalThis.indexedDB=fake.api;
+ const vault=await import('../client/src/vault.js');
+ try{
+  const password='snapshot-test-passphrase';await vault.create(password);
+  const payloadBefore=JSON.stringify(fake.data.get('payload'));
+  const value={version:1,day:'2026-12-07',warning:{status:'attention',action:'private warning'},battery:{value:42}};
+  await vault.saveIntelligenceSnapshot(value);
+  assert.equal(JSON.stringify(fake.data.get('payload')),payloadBefore);
+  const record=fake.data.get('intelligence_snapshot_v059213');assert.ok(record?.iv&&record?.data);
+  assert.doesNotMatch(JSON.stringify(record),/private warning|attention/);
+  assert.deepEqual(await vault.loadIntelligenceSnapshot(),value);
+  const backup=await vault.exportEncrypted();assert.doesNotMatch(JSON.stringify(backup),/intelligence_snapshot|private warning/);
+  vault.lock();await assert.rejects(vault.loadIntelligenceSnapshot(),/gesperrt/);await assert.rejects(vault.saveIntelligenceSnapshot(value),/gesperrt/);
+  await vault.unlock(password);assert.deepEqual(await vault.loadIntelligenceSnapshot(),value);
+  await vault.saveIntelligenceSnapshot({...value,battery:{value:0}});assert.equal((await vault.loadIntelligenceSnapshot()).battery.value,0);
+ }finally{vault.lock();globalThis.indexedDB=original;}
+});
