@@ -104,7 +104,7 @@ export async function parseGarminFile(bytes,name=''){
  if(/\.json$/i.test(name)&&!isZip(bytes)){const data=JSON.parse(new TextDecoder().decode(bytes)),fitness=garminDailySummary198(data),nights=garminSleepJson(data);if(!nights.length&&!fitness.length)throw Error('Keine auswertbaren Schlaf- oder Tagesdaten im Garmin-JSON');return {nights,hrvs:[],wellness:[],fitness,sessions:[],read:1,failed:[]};}
  if(!isZip(bytes))throw Error('Bitte ein Garmin-ZIP oder eine FIT-Datei wählen');
  const {unzip}=await import('fflate');
- const files=await new Promise((resolve,reject)=>unzip(bytes,{filter:file=>(/\.fit$/i.test(file.name)||/(?:sleepData|(?:^|[_-])UDS|dailySummar(?:y|ies))[^/]*\.json$/i.test(file.name))&&!file.name.startsWith('__MACOSX/')},(error,result)=>error?reject(error):resolve(result)));
+ const files=await new Promise((resolve,reject)=>unzip(bytes,{filter:file=>(/\.fit$/i.test(file.name)||/(?:sleepData|(?:^|[/_-])UDS|dailySummar(?:y|ies)|dailyHeartRate)[^/]*\.json$/i.test(file.name))&&!file.name.startsWith('__MACOSX/')},(error,result)=>error?reject(error):resolve(result)));
  const entries=Object.entries(files);if(entries.length>MAX_ENTRIES)throw Error('Zu viele FIT-Dateien – Archiv aufteilen');
  let total=0;const records=[],failed=[],historical=[],dailySummaries=[];
  for(const [path,content] of entries){total+=content.byteLength;if(total>MAX_UNPACK)throw Error('Entpackte Daten zu groß – Garmin-Export bitte aufteilen');

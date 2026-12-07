@@ -315,7 +315,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.09';
+const COMPASS_CLIENT_VERSION='0.5.92.10';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -3406,7 +3406,7 @@ function compass55FastTaskPaint(id){
 function bind() {
  if(tab==='insights'&&insightTab==='healthspan'){
   app.querySelectorAll('input[name="hs205-tab"]').forEach(el=>el.onchange=()=>{if(el.checked)healthspanTab205=el.value;});
-  app.querySelectorAll('a[href="#hs191-profile"]').forEach(el=>el.addEventListener("click",()=>{const form=app.querySelector("#hs191-profile");const detail=form?.closest("details");if(detail)detail.open=true;}));
+  app.querySelectorAll('a[href="#hs191-profile"]').forEach(el=>el.addEventListener("click",()=>{const form=app.querySelector("#hs191-profile");for(let detail=form?.closest("details");detail;detail=detail.parentElement?.closest("details"))detail.open=true;}));
   const bindHealthspan=(id,save)=>{const form=app.querySelector('#'+id);if(form)form.onsubmit=async ev=>{ev.preventDefault();try{const input=Object.fromEntries(new FormData(form));await mutate(st=>save(st,input,localDate()));toast('Healthspan · im verschlüsselten Tresor gespeichert.');}catch(ex){toast(ex.message,true);}};};
   bindHealthspan('hs191-profile',saveHealthspanProfile191);
   bindHealthspan('hs206-coach',saveCoach206);
@@ -3659,7 +3659,7 @@ function bind() {
   const vaultForm=app.querySelector('#vault-form');if(vaultForm)vaultForm.onsubmit=async ev=>{
     ev.preventDefault();const unlockMeasurement=performanceTrace.start();const form=new FormData(vaultForm),p=String(form.get('passphrase')||'');
     try {reportUnlockStage137('decrypt');const compass55UnlockStep=performanceTrace.start();
-      if(hasVault){state=await vault.unlock(p);}
+      if(hasVault){state=await vault.unlock(p);lastActivity=Date.now();coreIdlePolicy.noteActivity(lastActivity);}
       else if(vaultRecoveryMode){
         if(!navigator.onLine)throw new Error('Für die Cloud-Wiederherstellung wird eine Internetverbindung benötigt.');
         const locator=await recoveryLocator(p);
@@ -3671,6 +3671,7 @@ function bind() {
         if(state?.privateDeviceMirror?.mode==='source')state.privateDeviceMirror.mode='receiver';
         toast('Verschlüsselter Cloud-Tresor wiederhergestellt.');
       }else {if(p!==form.get('repeat'))throw new Error('Die Passphrasen stimmen nicht überein.');state=await vault.create(p);hasVault=true;}
+      lastActivity=Date.now();coreIdlePolicy.noteActivity(lastActivity);
       recoveryLocatorValue=await recoveryLocator(p);
       performanceTrace.end('Tresor: Entschlüsseln',tab,compass55UnlockStep);
       // Draft bytes are separate from the full Vault payload, but use the same key.
@@ -3707,7 +3708,7 @@ function bind() {
       compass55Mode='focus';
       try{localStorage.setItem(COMPASS55_MODE_KEY,'focus');}catch{}
       if(!captureAfterUnlock&&!bootView){tab='today';selectedDay=localDateString(new Date());calendarMonth=new Date(selectedDay+'T12:00:00');lastObservedLocalDay=selectedDay;manuallyChosenDay=false;todayInspectorOpen=false;calmNavGroup='';}
-      if(captureAfterUnlock){captureOverlayOpen=true;captureAfterUnlock=false;}reportUnlockStage137('render');toast('Lokaler Tresor bereit'+recoveryMessage+'.');
+      if(captureAfterUnlock){captureOverlayOpen=true;captureAfterUnlock=false;}lastActivity=Date.now();coreIdlePolicy.noteActivity(lastActivity);reportUnlockStage137('render');toast('Lokaler Tresor bereit'+recoveryMessage+'.');
       resumeSession().catch(()=>{});}catch(ex){reportUnlockStage137('error');toast(ex.message,true);}finally{performanceTrace.end('Tresor entsperren',tab,unlockMeasurement);}
   };
 
@@ -6875,8 +6876,9 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
     if(typeof requestAnimationFrame==='function')requestAnimationFrame(core259FamilyAfterPaint);else setTimeout(core259FamilyAfterPaint,0);
   }});
 window.addEventListener('offline',render);
-for(const e of ['pointerdown','keydown','touchstart'])document.addEventListener(e,()=>{lastActivity=Date.now();coreIdlePolicy.noteActivity(lastActivity);},{passive:true});
-setInterval(async()=>{if(state&&vaultIdleElapsed163({now:Date.now(),lastActivity,minutes:vaultIdleMinutes163,activeRoutine:document.documentElement.dataset.compassRoutineActive==='yes',graceUntil:Number(document.documentElement.dataset.compassRoutineGraceUntil||0)})){await morningBeforeLock();feelingOverlayOpen=false;feelingDraft=newFeelingDraft();captureOverlayOpen=false;captureDraft={title:'',note:'',noteOpen:false};dashboardCaptureDraft='';captureSkipNextSnapshot=true;smartHubEntries=[];smartHubStage=null;smartHubFolders.health=null;smartHubFolders.finance=null;delete smartHubFolderStatus.health;delete smartHubFolderStatus.finance;clearTimeout(syncTimer);await editDraftGuard.flush().catch(()=>{});await vault.flushCoreWrites().catch(()=>{});editDraftGuard.reset();forgetCloudRecovery();vault.lock();state=null;authToken='';currentUser='';calendarToken='';calendarEvents=[];calendarExpires=0;notice='Wegen Inaktivität automatisch gesperrt.';render();}},60000);
+for(const e of ['pointerdown','keydown','touchstart','wheel','touchmove','input'])document.addEventListener(e,()=>{lastActivity=Date.now();coreIdlePolicy.noteActivity(lastActivity);},{passive:true});
+let idleLockInProgress210=false;
+setInterval(async()=>{if(state&&!idleLockInProgress210&&vaultIdleElapsed163({now:Date.now(),lastActivity,minutes:vaultIdleMinutes163,activeRoutine:document.documentElement.dataset.compassRoutineActive==='yes',graceUntil:Number(document.documentElement.dataset.compassRoutineGraceUntil||0)})){idleLockInProgress210=true;try{await morningBeforeLock();feelingOverlayOpen=false;feelingDraft=newFeelingDraft();captureOverlayOpen=false;captureDraft={title:'',note:'',noteOpen:false};dashboardCaptureDraft='';captureSkipNextSnapshot=true;smartHubEntries=[];smartHubStage=null;smartHubFolders.health=null;smartHubFolders.finance=null;delete smartHubFolderStatus.health;delete smartHubFolderStatus.finance;clearTimeout(syncTimer);await editDraftGuard.flush().catch(()=>{});await vault.flushCoreWrites().catch(()=>{});editDraftGuard.reset();forgetCloudRecovery();vault.lock();state=null;authToken='';currentUser='';calendarToken='';calendarEvents=[];calendarExpires=0;notice='Wegen Inaktivität automatisch gesperrt.';render();}finally{idleLockInProgress210=false;}}},60000);
 (async()=>{
   try{config=await fetch(`${import.meta.env.BASE_URL}runtime-config.json`,{cache:'no-store'}).then(r=>r.json());}
   catch{config={};}
