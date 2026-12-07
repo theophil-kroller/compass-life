@@ -155,6 +155,8 @@ export function saveIntelligenceSnapshot(snapshot){
   await kvPut(INTELLIGENCE_SNAPSHOT_RECORD,{iv:to64(iv),data:to64(new Uint8Array(ciphertext))});
  });
 }
+/** Explicit source deletion: remove the encrypted derived record in the same write queue. */
+export function clearIntelligenceSnapshot(){const activeKey=key;if(!activeKey)return Promise.reject(Error('Tresor gesperrt.'));return serialVaultWrite(async()=>{if(key!==activeKey)throw Error('Tresor geändert.');await kvDelete(INTELLIGENCE_SNAPSHOT_RECORD);});}
 export function lock(){key=null;}
 export async function exportEncrypted() {
   await flushCoreWrites();

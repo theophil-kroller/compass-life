@@ -17,23 +17,23 @@ function spark(points,label){
 function metric(label,value,sub,points){return `<div class="ew214-metric"><span>${esc(label)}</span><strong>${esc(value)}</strong><small>${esc(sub)}</small>${spark(points,label+' – Verlauf; fehlende Werte sind Lücken')||'<span class="ew214-spark ew215-empty-chart" aria-hidden="true"></span>'}</div>`;}
 export function todayEarlyWarningMarkup214(result,day,{expanded=false}={}){
  const candidate=result?.snapshot;
- const usable=candidate?.day===day&&Object.hasOwn(labels,candidate.warning?.status);
- const fresh=usable&&result?.stale===false&&!result?.error;
+ const usable=dayOK(candidate?.day)&&candidate.day<=day&&Object.hasOwn(labels,candidate.warning?.status);
+ const fresh=usable&&candidate.day===day&&result?.stale===false&&!result?.error;
  // A same-day snapshot is retained as a labelled last calculation during revalidation.
  // It is never promoted to a current warning while stale or failed.
  const s=usable?candidate:{},w=s.warning||{};
  const status=fresh?w.status:'unknown';
  const label=fresh?labels[w.status]:usable?'Letzter berechneter Stand':'Analyse ausstehend';
- const update=fresh?'Lokal berechnet':result?.error?'Aktualisierung fehlgeschlagen':usable?'Aktualisierung läuft · bisherige Werte':'Lokale Analyse wird vorbereitet';
+ const update=fresh?'Lokal berechnet':usable?`Gespeicherter Stand ${candidate.day} · ${result?.error?'Aktualisierung fehlgeschlagen':'Abgleich ausstehend'}`:result?.error?'Lokale Analyse fehlgeschlagen · erneuter Versuch beim nächsten Ereignis':'Lokale Analyse wird vorbereitet';
  const b=s.battery||{},h=s.hrv||{},d=s.sleepDebt||{},c=s.capacity||{};
  const flags=Array.isArray(w.flags)?w.flags.map(x=>flagNames[x]).filter(Boolean):[];
- const batteryValid=finite(b.value)&&b.value>=0&&b.value<=100&&dayOK(b.day)&&b.day<=day&&Date.parse(day+'T12:00Z')-Date.parse(b.day+'T12:00Z')<=86400000;
+ const batteryValid=finite(b.value)&&b.value>=0&&b.value<=100&&dayOK(b.day)&&b.day<=candidate.day&&Date.parse(candidate.day+'T12:00Z')-Date.parse(b.day+'T12:00Z')<=86400000;
  const debtValid=finite(d.hours)&&Number.isInteger(d.count)&&d.count>0&&d.count<=28;
  const sleepSub=debtValid?`${d.count}/28 Nächte erfasst${d.count<28?' · unvollständig':finite(d.delta)?' · '+signed(d.delta)+' h zur Vorperiode':''}`:'Keine verwertbaren Nächte';
  const hrvSub=finite(h.delta)?`${signed(h.delta)} ms zur Referenz · ${fmt(h.recentN)}/7 Tage`:'Persönliche Referenz fehlt';
  const period=w.period||{};
  const details=`<details${expanded?' open':''}><summary>Messgrundlage &amp; Personal Insight</summary><p>${esc(usable?(fresh?'':'Letzter berechneter Stand: ')+(w.insight||'Keine weitere Beobachtung verfügbar.'):'Noch keine berechnete Beobachtung verfügbar.')}</p>${flags.length?`<p>Hinweise: ${esc(flags.join(' · '))}</p>`:''}${dayOK(period.start)&&dayOK(period.end)?`<p>Warnfenster: ${esc(period.start)} – ${esc(period.end)}${dayOK(period.baselineStart)&&dayOK(period.baselineEnd)?` · Referenz: ${esc(period.baselineStart)} – ${esc(period.baselineEnd)}`:''}</p>`:''}<p>Explorative persönliche Trends, keine medizinische Diagnose oder Burnout-Prognose. Ein unauffälliger Status schließt Beschwerden nicht aus.</p></details>`;
- return `<section class="ew214-card ew214-${status}" aria-label="Personal Early Warning"><header><span>Personal Early Warning</span><strong><i aria-hidden="true"></i>${label}</strong><small class="ew215-update">${update}</small></header><div class="ew214-grid">${metric('Body Battery morgens',batteryValid?fmt(b.value)+'/100':'—',batteryValid?'Messung '+b.day:'Keine aktuelle Morgenmessung',b.points)}${metric('HRV · 7-Tage-Median',finite(h.median7)?fmt(h.median7)+' ms':'—',hrvSub,h.points)}${metric('Schlafdefizit · 28 Nächte',debtValid?fmt(d.hours)+' h':'—',sleepSub,d.points)}${metric('Metabolic Capacity',finite(c.value)?fmt(c.value):'—',finite(c.delta)?signed(c.delta)+' zur Referenz':dayOK(c.day)?'Messstand '+c.day:'Keine Referenz',null)}</div><p class="ew214-action"><b>${fresh?'Heute':usable?'Letzter Hinweis':'Hinweis'}:</b> ${esc(usable?(w.action||'Weitere Messdaten abwarten.'):'Weitere Messdaten abwarten.')}</p>${details}</section>`;
+ return `<section class="ew214-card ew214-${status}" aria-label="Personal Early Warning"><header><span>Personal Early Warning</span><strong><i aria-hidden="true"></i>${label}</strong><small class="ew215-update">${esc(update)}</small></header><div class="ew214-grid">${metric('Body Battery morgens',batteryValid?fmt(b.value)+'/100':'—',batteryValid?'Messung '+b.day:'Keine aktuelle Morgenmessung',b.points)}${metric('HRV · 7-Tage-Median',finite(h.median7)?fmt(h.median7)+' ms':'—',hrvSub,h.points)}${metric('Schlafdefizit · 28 Nächte',debtValid?fmt(d.hours)+' h':'—',sleepSub,d.points)}${metric('Metabolic Capacity',finite(c.value)?fmt(c.value):'—',finite(c.delta)?signed(c.delta)+' zur Referenz':dayOK(c.day)?'Messstand '+c.day:'Keine Referenz',null)}</div><p class="ew214-action"><b>${fresh?'Heute':usable?'Letzter Hinweis':'Hinweis'}:</b> ${esc(usable?(w.action||'Weitere Messdaten abwarten.'):'Weitere Messdaten abwarten.')}</p>${details}</section>`;
 }
 // Compare canonical markup, not browser-serialized innerHTML (SVG attributes may normalize).
 const lastPaint=new WeakMap();

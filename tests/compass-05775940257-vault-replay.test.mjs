@@ -70,3 +70,22 @@ test('intelligence snapshot is independently encrypted, survives unlock and neve
   await vault.saveIntelligenceSnapshot({...value,battery:{value:0}});assert.equal((await vault.loadIntelligenceSnapshot()).battery.value,0);
  }finally{vault.lock();globalThis.indexedDB=original;}
 });
+
+test('eager unlock restores the actual persisted health calculation and minimal encrypted inputs before rendering offline',async()=>{
+ const original=globalThis.indexedDB,fake=fakeIndexedDB();globalThis.indexedDB=fake.api;
+ const vault=await import('../client/src/vault.js');
+ const {createSnapshotEngine213}=await import('../client/src/intelligence-snapshot-v059213.js');
+ const {todayEarlyWarningMarkup214}=await import('../client/src/today-early-warning-v059214.js');
+ const password='snapshot-eager-offline-test',today='2026-12-07',day=n=>new Date(Date.parse(today+'T12:00Z')+n*86400000).toISOString().slice(0,10);
+ try{
+  let st=await vault.create(password);st.healthImports={garminHrv:Array.from({length:35},(_,i)=>({day:day(i-35),nightAverageMs:i<28?50:40}))};await vault.save(st);
+  let healthDays=Array.from({length:35},(_,i)=>({day:day(i-35),sleepMinutes:i<28?480:300,steps:5000,unused:'must not enter source cache'})),ready=true,q=[];
+  const engine=createSnapshotEngine213({context:()=>({state:st,today,healthDays,healthDaysReady:ready}),load:vault.loadIntelligenceSnapshot,save:vault.saveIntelligenceSnapshot,defer:fn=>q.push(fn)});
+  await engine.start({eager:true});const result=engine.read();assert.equal(result.snapshot.sleepDebt.hours,14);assert.equal(result.snapshot.hrv.delta,-10);assert.equal(result.stale,false);
+  assert.equal(result.snapshot.sourceHealthDays.length,35);assert.doesNotMatch(JSON.stringify(result.snapshot.sourceHealthDays),/unused/);assert.doesNotMatch(JSON.stringify(fake.data.get('intelligence_snapshot_v059213')),/sleepMinutes/);
+  engine.stop();vault.lock();st=null;healthDays=[];ready=false;assert.equal(engine.read().snapshot,null);q=[];
+  st=await vault.unlock(password);await engine.start({eager:true});const restored=engine.read();assert.equal(restored.snapshot.computedAt,result.snapshot.computedAt);assert.match(todayEarlyWarningMarkup214(restored,today),/40 ms/);assert.match(todayEarlyWarningMarkup214(restored,today),/14 h/);assert.match(todayEarlyWarningMarkup214(restored,today),/Gespeicherter Stand/);assert.equal(restored.stale,true);
+  assert.doesNotMatch(JSON.stringify(await vault.exportEncrypted()),/intelligence_snapshot|sourceHealthDays/);
+  engine.stop();await vault.clearIntelligenceSnapshot();assert.equal(await vault.loadIntelligenceSnapshot(),null);
+ }finally{vault.lock();globalThis.indexedDB=original;}
+});

@@ -1,0 +1,23 @@
+# Compass Life 0.5.92.16 — Proactive Intelligence & Snapshot Restore
+
+Base: delivered Compass Life 0.5.92.15 Full Source. No files deleted. No Worker or D1 changes.
+
+## Snapshot restoration and reliability
+- The first unlocked Today paint now awaits the encrypted local snapshot read; no dependency on navigating to Healthspan or waiting for the idle loader. If there is no valid cached result, the initial local calculation is attempted before that paint. If the cache exists, subsequent validation is deferred and coalesced as before.
+- Retain the last calculated values and dates while inputs are checked, including after a date rollover. Older or unverified snapshots are visibly identified as the last stored calculation, not a current green/red warning. No placeholder replaces a usable prior calculation. Preserve the existing .15 stable card/expanded state behavior.
+- Store a bounded, normalized set of the Health Connect inputs consumed by the snapshot (date, sleep minutes, steps) inside the existing separately AES-GCM-encrypted local record. No new vault schema, no plaintext storage, no sync payload, no cloud backup of this disposable record. A successful empty health response is authoritative and replaces old inputs; an unconfirmed startup response is not a deletion. Legacy .15 caches with poorer startup coverage are retained until authoritative inputs arrive. An unchanged input signature leaves timestamp and stored record unchanged, including when cloud metadata alone changes. A successful confirmation may add source metadata to a legacy cache once. A failed write keeps real derived values in memory, labels failure and retries on a subsequent event.
+- A successful health-days response no longer depends on the device-list call succeeding. Guard delayed responses after lock/logout/newer requests. Explicit cloud health data deletion invalidates the snapshot and removes the encrypted derived record before reloading. Cache remains local to each device; it is not a substitute for journal sync of original imported data. First installation or deleted browser storage can have no cached snapshot. Offline Health Connect-derived values remain marked as last stored until confirmed.
+
+## Proactive Intelligence
+- Quiet, contextual in-app hints above the current Today task list. No extra API, polling, notification permission, push, automatic task creation or new medical thresholds. Health hints use the existing .11 early-warning rules (watch/attention) only after local validation. A same-day previously verified hint remains unchanged during a short recheck instead of flickering; a newly loaded unverified or previous-day snapshot does not generate an alert. Warnings are exploratory trends, not diagnoses or medical risk estimates.
+- Research pacing uses the existing .15 weekly ledger and user-defined target: from Thursday, with documented work, suggest planning a research block only if the gap to elapsed calendar-day pacing is at least 30 minutes and 15% of the target. Incomplete Garmin coverage is explicitly qualified, and zero recorded work is not treated as failure. Recovery attention takes precedence over nudging more research. No assumption of the quality of research or unrecorded hours.
+- Existing calorie, protein and research tracking, Today task editor, watch code, and sync transport remain intact. New proactive hints can appear/disappear when their actual conditions change; not a new polling loop.
+
+## Garmin Fitness Age
+No watch changes in this release. The documented Connect IQ UserProfile.Profile and ActivityMonitor.Info members expose other fitness metrics, not the native Garmin Fitness Age. Keep original manually entered/imported Garmin age separate from any Compass estimate. An alternative Garmin Connect Personal API fitness-age endpoint is documented; authentication/eligibility and integration are outside this release.
+- https://developer.garmin.com/connect-iq/api-docs/Toybox/UserProfile/Profile.html
+- https://developer.garmin.com/connect-iq/api-docs/Toybox/ActivityMonitor/Info.html
+- https://developer.garmin.com/gc-developer-program/personal/swagger-docs
+
+## Verification
+58/58 focused tests, including 17 new tests (16 proactive/snapshot lifecycle, 1 actual AES-GCM storage + unlock test with simulated IndexedDB). Full historical suite .15: 2812 passed, 82 failed (2894); .16: 2829 passed, 82 failed (2911). Exact failed test-name multiset unchanged. Deployment: 33/33; import graph 367 modules; Worker/changed JS syntax passed. Production build attempted, Vite unavailable (exit 127). Real PWA/browser/device and Cloudflare validation not performed. See TESTRESULTS_0.5.92.16.txt.
