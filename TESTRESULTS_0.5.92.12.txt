@@ -1,0 +1,5 @@
+Targeted Node regression tests: 316 passed, 0 failed (12 new .12 tests). Includes prior Healthspan series, nutrition, Garmin, private-device sync, reliable sync, body/training and two-channel guidance tests.
+Deployment: 33 passed, 0 failed. Import graph 363 modules, worker syntax checks passed. Active main entry syntax checked.
+New tests cover legacy transfer, per-field concurrent edits, explicit clearing, unrelated profile timestamp stability, manual record union/deletion, archive delete/reimport, separate experiment check-ins, deterministic ties/idempotence, real AES-GCM journal roundtrip, invalid format/prototype guard, active source wiring and settings rendering/offline guard.
+Existing source-assertion tests updated to match added options/scheduler and release version. No live Cloudflare, real phone/desktop vault or browser E2E test. Full historical suite not run. Production Vite build attempted, missing vite dependency (exit 127). No GitHub changes.
+ZIP integrity and exact patch reconstruction verified by packaging script.

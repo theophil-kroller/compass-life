@@ -74,6 +74,6 @@ test('live view leads with sync status; no hidden old measurement issue and urge
  assert.match(src,/insightTab==='body'\?journalSyncPanel\(\)\+vtaperOverviewHtml141/);
  assert.match(src,/Neuester Messtag auf diesem Gerät/);
  assert.match(src,/Cloud zuletzt bestätigt/);
- assert.match(src,/scheduleJournalSync\(isBodyOrWorkout\?0:12000\)/);
+ assert.match(src,/scheduleJournalSync\(isBodyOrWorkout\|\|JSON\.stringify\(previous\?\.healthspan191\)!==JSON\.stringify\(state\.healthspan191\)\?0:12000\)/);
  assert.match(src,/data-action="str742-sync-now"/);
 });

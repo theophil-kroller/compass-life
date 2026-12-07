@@ -1,3 +1,4 @@
+import {mergeHealthspan212} from './healthspan-sync-v059212.js';
 import {foodQuantity189} from './food-user-catalog-v059189.js';
 import {mergeOutlookCalendars61} from './outlook-calendar-v059161.js';
 import {FOODS_148,PROFILES_148,HOMEMADE_148,HOMEMADE_BAKING_148,foodPortion148} from './food-additions-v059148.js';
@@ -494,6 +495,7 @@ export function mergeJournalData(local,remote){
  const unionObject=(a,b)=>{const out={...(a||{})};for(const [key,val] of Object.entries(b||{}))if(!out[key]||String(out[key].updatedAt||'')<String(val?.updatedAt||''))out[key]=val;return out;};
  const localWork=lc.quickWorktime||{},remoteWork=rc.quickWorktime||{};
  return {
+  ...(lc.healthspan191||rc.healthspan191?{healthspan191:mergeHealthspan212(lc.healthspan191,rc.healthspan191)}:{}),
   timeJournal:{entries:byId(lc.timeJournal?.entries,rc.timeJournal?.entries),overrides:unionObject(lc.timeJournal?.overrides,rc.timeJournal?.overrides)},
   nutritionJournal:{entries:byId(lc.nutritionJournal?.entries,rc.nutritionJournal?.entries),customFoods:byId(lc.nutritionJournal?.customFoods,rc.nutritionJournal?.customFoods),...(lc.nutritionJournal?.macroPrefs||rc.nutritionJournal?.macroPrefs?{macroPrefs:(()=>{const a=lc.nutritionJournal?.macroPrefs,b=rc.nutritionJournal?.macroPrefs;return !a?b:!b?a:String(a.updatedAt||'')>=String(b.updatedAt||'')?a:b;})()}:{}),...(lc.nutritionJournal?.proteinCoach88||rc.nutritionJournal?.proteinCoach88?{proteinCoach88:(()=>{const a=lc.nutritionJournal?.proteinCoach88,b=rc.nutritionJournal?.proteinCoach88;return !a?b:!b?a:String(a.updatedAt||'')>=String(b.updatedAt||'')?a:b;})()}:{}),...(lc.nutritionJournal?.bodyMeasures88||rc.nutritionJournal?.bodyMeasures88?{bodyMeasures88:mergeBodyTapeJournal76(lc.nutritionJournal?.bodyMeasures88,rc.nutritionJournal?.bodyMeasures88)}:{}),...(lc.nutritionJournal?.bodyMeasureContexts140||rc.nutritionJournal?.bodyMeasureContexts140?{bodyMeasureContexts140:byId(lc.nutritionJournal?.bodyMeasureContexts140,rc.nutritionJournal?.bodyMeasureContexts140)}:{}),...(lc.nutritionJournal?.energyGoal||rc.nutritionJournal?.energyGoal?{energyGoal:(()=>{const left=lc.nutritionJournal?.energyGoal,right=rc.nutritionJournal?.energyGoal;if(!left)return energyGoalSettings(right);if(!right)return energyGoalSettings(left);return energyGoalSettings(String(left.updatedAt||'')>=String(right.updatedAt||'')?left:right);})()}:{} )},
   touchJournal:mergeTouchRecords(lc.touchJournal,rc.touchJournal),

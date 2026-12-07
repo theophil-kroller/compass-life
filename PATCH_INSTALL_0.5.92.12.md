@@ -1,0 +1,7 @@
+# Install 0.5.92.12
+1. Export encrypted vault backups on PC and phone. Keep existing data; do not delete local storage.
+2. Full Source is cumulative. Patch is only for exact .11 source at repository root; overwrite included files, no deletions. Existing worker/D1 unchanged. Run `npm install`, `npm run check:deploy`, `npm run build` in dependency-enabled environment, then deploy as usual.
+3. Update both PWA installations to .12 before synchronization; verify version on each. Older clients may drop unknown journal data when writing.
+4. Open and unlock PC, make sure existing Google session and encrypted device pairing are active. Under Erweitert → Gesundheit & Körper → Healthspan & Report → Health-Einstellungen & Datenquellen choose Healthspan & Journal jetzt abgleichen if needed; wait for confirmation. Then open/unlock phone and let existing journal sync run, or use same button once.
+5. Check Chronic Illness → INTERHEART Contributors and screening answers, lab history, coach preferences, experiment history. Verify both directions by changing an innocuous coach setting, confirming sync and restoring it. Do not alter clinical values for testing. If values differ, check device pairing, account, version, clock and confirmation timestamp; correct conflicting older undated answers after syncing both devices.
+6. No new automatic polling, no server changes, no change to Today nutrition UI. Current .12 builds require dependency-enabled environment for production bundle; tests here do not establish live deployment success.

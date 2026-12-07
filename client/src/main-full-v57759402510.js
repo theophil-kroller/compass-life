@@ -1,3 +1,4 @@
+import {stampHealthspanChanges212} from './healthspan-sync-v059212.js';
 import {saveInterheart209,parseBP209,importBP209} from './healthspan-cardio-v059209.js';
 import {startExperiment207,checkExperiment207,stopExperiment207} from './healthspan-experiments-v059207.js';
 import {saveCoach206,saveScreen206} from './healthspan-coach-v059206.js';
@@ -315,7 +316,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.11';
+const COMPASS_CLIENT_VERSION='0.5.92.12';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -544,7 +545,7 @@ if(typeof window!=='undefined'){
 if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')automaticJournalResume743();});
 let weeklyOffset746=0;
 let journalSyncTimer=null,journalSyncInFlight=null,journalRevision=0,journalLastConfirmedAt=0;
-function journalFingerprint(s){return JSON.stringify([s?.quickWorktime||null,s?.timeJournal||null,s?.nutritionJournal||null,s?.touchJournal||null,s?.giftPlanner58||null,s?.strengthJournal||null,s?.dreamJournal||null,s?.receiptJournal||null,s?.mensaCatalog||null,s?.miracleMorning||null,s?.feelingCheckins||null,s?.habitsQuick||null,s?.calendarArchive?.updatedAt||null,s?.familyRadar||null,s?.teachingRadar||null,s?.taskInspiration||null,s?.habitTimeSessions||null,s?.makkoHoSessions||null,s?.strengthGuidedSessions||null,s?.strengthCycle||null,s?.financeMobileDecisions||null,s?.lifeWeekEvents||null,s?.peopleSyncEnabled?{people:s.people||{},deleted:s.peopleDeleted||{}}:null]);}
+function journalFingerprint(s){return JSON.stringify([s?.quickWorktime||null,s?.timeJournal||null,s?.nutritionJournal||null,s?.touchJournal||null,s?.giftPlanner58||null,s?.strengthJournal||null,s?.dreamJournal||null,s?.receiptJournal||null,s?.mensaCatalog||null,s?.miracleMorning||null,s?.feelingCheckins||null,s?.habitsQuick||null,s?.calendarArchive?.updatedAt||null,s?.familyRadar||null,s?.teachingRadar||null,s?.taskInspiration||null,s?.habitTimeSessions||null,s?.makkoHoSessions||null,s?.strengthGuidedSessions||null,s?.strengthCycle||null,s?.financeMobileDecisions||null,s?.lifeWeekEvents||null,s?.healthspan191||null,s?.peopleSyncEnabled?{people:s.people||{},deleted:s.peopleDeleted||{}}:null]);}
 function scheduleJournalSync(delay=0){
  clearTimeout(journalSyncTimer);journalSyncTimer=null;
  if(!state||!authToken||!state.privateDeviceMirror?.key||!navigator.onLine)return;
@@ -1096,7 +1097,9 @@ async function mutate(fn,committedEditForm=null,skipFinalRender=false,options=nu
   const trackJournal=!!(state.privateDeviceMirror?.key&&authToken)&&!fastPlanning;
   const journalBefore=trackJournal?journalFingerprint(state):null;
   try {
-    fn(state);invalidateDerivedInsights();
+    fn(state);
+    if(!fastPlanning&&(previous?.healthspan191||state.healthspan191))state.healthspan191=stampHealthspanChanges212(previous.healthspan191,state.healthspan191);
+    invalidateDerivedInsights();
     if(!fastPlanning)coreTodayDataRevision++;
     if(tab==='people'&&state.peopleSyncEnabled===true){
       state.peopleDeleted=markChangedPeople(previous.people||{},state.people||{},state.peopleDeleted||{},stamp());
@@ -1126,7 +1129,7 @@ async function mutate(fn,committedEditForm=null,skipFinalRender=false,options=nu
     }else await persist();
     if(!fastPlanning)syncQuickPublicFromState();
     if(trackJournal){
-      if(journalFingerprint(state)!==journalBefore){journalRevision++;journalSyncStatus='lokal';if(state.privateDeviceMirror?.key&&authToken&&navigator.onLine){const isBodyOrWorkout=JSON.stringify(previous?.nutritionJournal?.bodyMeasures88||[])!==JSON.stringify(state?.nutritionJournal?.bodyMeasures88||[])||JSON.stringify(previous?.strengthGuidedSessions||[])!==JSON.stringify(state?.strengthGuidedSessions||[]);scheduleJournalSync(isBodyOrWorkout?0:12000);}}
+      if(journalFingerprint(state)!==journalBefore){journalRevision++;journalSyncStatus='lokal';if(state.privateDeviceMirror?.key&&authToken&&navigator.onLine){const isBodyOrWorkout=JSON.stringify(previous?.nutritionJournal?.bodyMeasures88||[])!==JSON.stringify(state?.nutritionJournal?.bodyMeasures88||[])||JSON.stringify(previous?.strengthGuidedSessions||[])!==JSON.stringify(state?.strengthGuidedSessions||[]);scheduleJournalSync(isBodyOrWorkout||JSON.stringify(previous?.healthspan191)!==JSON.stringify(state.healthspan191)?0:12000);}}
     }
   }catch(ex){
       // A failed earlier save must not discard a later in-flight +1 or move.
@@ -2465,8 +2468,8 @@ function reviewScreen(){
 }
 // Opt-in E2EE device mirror. The Worker cannot read the records or derive this device's key.
 // Source device is authoritative. Receiver is an offline-capable read-only mirror.
-function journalSyncPayload(st){const copy=ensureJournal(st);return {quickWorktime:copy.quickWorktime||{},timeJournal:copy.timeJournal,nutritionJournal:copy.nutritionJournal,touchJournal:copy.touchJournal||{entries:[]},giftPlanner58:st.giftPlanner58||{entries:[]},outlookCalendar61:st.outlookCalendar61||null,strengthJournal:st.strengthJournal||{annotations:[]},dreamJournal:st.dreamJournal||{entries:[]},receiptJournal:st.receiptJournal||{entries:[]},mensaCatalog:st.mensaCatalog||{schemaVersion:1,entries:[]},miracleMorning:ensureMorning(st),feelingCheckins:Array.isArray(st?.feelingCheckins)?st.feelingCheckins:[],habitsQuick:ensureHabitState(st),calendarArchive:st.calendarArchive||null,taskInspiration:st.taskInspiration||[],habitTimeSessions:st.habitTimeSessions||[],makkoHoSessions:st.makkoHoSessions||[],strengthGuidedSessions:st.strengthGuidedSessions||[],...(st.strengthCycle?{strengthCycle:st.strengthCycle}:{}),financeMobileDecisions:st.financeMobileDecisions||[],lifeWeekEvents:st.lifeWeekEvents||[],...(st.familyRadar?{familyRadar:st.familyRadar}:{}),...(st.teachingRadar?{teachingRadar:st.teachingRadar}:{}),...(st.peopleSyncEnabled===true?{people:st.people||{},peopleDeleted:st.peopleDeleted||{}}:{})};}
-function applyJournalPayload(st,payload){const m=mergeJournalData(journalSyncPayload(st),payload);st.quickWorktime=m.quickWorktime;st.timeJournal=m.timeJournal;st.nutritionJournal=m.nutritionJournal;st.touchJournal=m.touchJournal;st.giftPlanner58=m.giftPlanner58||{entries:[]};if(m.outlookCalendar61){st.outlookCalendar61=m.outlookCalendar61;restoreCalendarFromVault(st);}st.strengthJournal=m.strengthJournal;st.dreamJournal=m.dreamJournal;st.receiptJournal=m.receiptJournal;st.mensaCatalog=m.mensaCatalog;st.feelingCheckins=m.feelingCheckins;st.taskInspiration=m.taskInspiration||[];st.habitTimeSessions=m.habitTimeSessions||[];st.makkoHoSessions=m.makkoHoSessions||[];st.strengthGuidedSessions=m.strengthGuidedSessions||[];if(m.strengthCycle)st.strengthCycle=m.strengthCycle;st.financeMobileDecisions=m.financeMobileDecisions||[];st.lifeWeekEvents=m.lifeWeekEvents||[];if(st.peopleSyncEnabled===true&&m.people){st.people=m.people;st.peopleDeleted=m.peopleDeleted||{};}if(m.habitsQuick)st.habitsQuick=m.habitsQuick;if(m.calendarArchive){st.calendarArchive=m.calendarArchive;restoreCalendarFromVault(st);}if(m.familyRadar)st.familyRadar=m.familyRadar;if(m.teachingRadar)st.teachingRadar=m.teachingRadar;if(m.miracleMorning){st.miracleMorning=m.miracleMorning;for(const session of m.miracleMorning.sessions||[]){if(!session.finishedAt||!session.steps?.some(x=>!x.skipped))continue;const habits=ensureHabitState(st);if(!habits.items.some(h=>h.id==='miracle-morning'))habits.items.push({id:'miracle-morning',title:'Miracle Morning',slot:'Morgen',active:true});const day=session.day||session.finishedAt.slice(0,10);if(!habits.completions.some(c=>c.habitId==='miracle-morning'&&c.day===day))setHabitDoneState(st,'miracle-morning',day,true,session.finishedAt);}}}
+function journalSyncPayload(st){const copy=ensureJournal(st);return {...(st.healthspan191?{healthspan191:st.healthspan191}:{}),quickWorktime:copy.quickWorktime||{},timeJournal:copy.timeJournal,nutritionJournal:copy.nutritionJournal,touchJournal:copy.touchJournal||{entries:[]},giftPlanner58:st.giftPlanner58||{entries:[]},outlookCalendar61:st.outlookCalendar61||null,strengthJournal:st.strengthJournal||{annotations:[]},dreamJournal:st.dreamJournal||{entries:[]},receiptJournal:st.receiptJournal||{entries:[]},mensaCatalog:st.mensaCatalog||{schemaVersion:1,entries:[]},miracleMorning:ensureMorning(st),feelingCheckins:Array.isArray(st?.feelingCheckins)?st.feelingCheckins:[],habitsQuick:ensureHabitState(st),calendarArchive:st.calendarArchive||null,taskInspiration:st.taskInspiration||[],habitTimeSessions:st.habitTimeSessions||[],makkoHoSessions:st.makkoHoSessions||[],strengthGuidedSessions:st.strengthGuidedSessions||[],...(st.strengthCycle?{strengthCycle:st.strengthCycle}:{}),financeMobileDecisions:st.financeMobileDecisions||[],lifeWeekEvents:st.lifeWeekEvents||[],...(st.familyRadar?{familyRadar:st.familyRadar}:{}),...(st.teachingRadar?{teachingRadar:st.teachingRadar}:{}),...(st.peopleSyncEnabled===true?{people:st.people||{},peopleDeleted:st.peopleDeleted||{}}:{})};}
+function applyJournalPayload(st,payload){const m=mergeJournalData(journalSyncPayload(st),payload);if(m.healthspan191)st.healthspan191=m.healthspan191;invalidateDerivedInsights();st.quickWorktime=m.quickWorktime;st.timeJournal=m.timeJournal;st.nutritionJournal=m.nutritionJournal;st.touchJournal=m.touchJournal;st.giftPlanner58=m.giftPlanner58||{entries:[]};if(m.outlookCalendar61){st.outlookCalendar61=m.outlookCalendar61;restoreCalendarFromVault(st);}st.strengthJournal=m.strengthJournal;st.dreamJournal=m.dreamJournal;st.receiptJournal=m.receiptJournal;st.mensaCatalog=m.mensaCatalog;st.feelingCheckins=m.feelingCheckins;st.taskInspiration=m.taskInspiration||[];st.habitTimeSessions=m.habitTimeSessions||[];st.makkoHoSessions=m.makkoHoSessions||[];st.strengthGuidedSessions=m.strengthGuidedSessions||[];if(m.strengthCycle)st.strengthCycle=m.strengthCycle;st.financeMobileDecisions=m.financeMobileDecisions||[];st.lifeWeekEvents=m.lifeWeekEvents||[];if(st.peopleSyncEnabled===true&&m.people){st.people=m.people;st.peopleDeleted=m.peopleDeleted||{};}if(m.habitsQuick)st.habitsQuick=m.habitsQuick;if(m.calendarArchive){st.calendarArchive=m.calendarArchive;restoreCalendarFromVault(st);}if(m.familyRadar)st.familyRadar=m.familyRadar;if(m.teachingRadar)st.teachingRadar=m.teachingRadar;if(m.miracleMorning){st.miracleMorning=m.miracleMorning;for(const session of m.miracleMorning.sessions||[]){if(!session.finishedAt||!session.steps?.some(x=>!x.skipped))continue;const habits=ensureHabitState(st);if(!habits.items.some(h=>h.id==='miracle-morning'))habits.items.push({id:'miracle-morning',title:'Miracle Morning',slot:'Morgen',active:true});const day=session.day||session.finishedAt.slice(0,10);if(!habits.completions.some(c=>c.habitId==='miracle-morning'&&c.day===day))setHabitDoneState(st,'miracle-morning',day,true,session.finishedAt);}}}
 // A single explicit user action checks both independent E2EE transports. Never
 // report success for the health mirror merely because the journal was uploaded.
 // If one path fails, still attempt the other, without replacing local vault data.
@@ -2508,11 +2511,14 @@ async function syncPersonalJournal(){
  journalSyncInFlight=(async()=>{
   journalSyncBusy=true;journalSyncStatus='abgleich';render();
   const cfg=state.privateDeviceMirror;
+  const syncKey=cfg.key,syncSalt=cfg.salt,syncAuth=authToken;
+  const assertSession=()=>{if(!state||state.privateDeviceMirror!==cfg||cfg.key!==syncKey||cfg.salt!==syncSalt||authToken!==syncAuth)throw Error('Tresor oder Synchronisierung geändert – Abgleich abgebrochen.');};
   try{
    for(let attempt=0;attempt<4;attempt++){
     const remote=await mirrorGet('journal');
     if(remote&&remote.salt!==cfg.salt)throw Error('Anderer Synchronisierungsschlüssel – Journal nicht verändert.');
     const remoteData=remote?await decryptSection(cfg.key,'journal',remote):{};
+    assertSession();
     journalLastReadAt=Date.now();journalRemoteActiveStart=remoteData.quickWorktime?.activeStart||'';journalRemoteVersion=Number(remote?.version||0);journalLastError='';
     let merged=mergeJournalData(journalSyncPayload(state),remoteData);
     if(JSON.stringify(merged)!==JSON.stringify(journalSyncPayload(state))){
@@ -2534,7 +2540,9 @@ async function syncPersonalJournal(){
     if(remote&&JSON.stringify(merged)===JSON.stringify(mergeJournalData(remoteData,{}))){
       journalLastConfirmedAt=Date.now();journalRemoteActiveStart=merged.quickWorktime?.activeStart||'';journalSyncStatus='ok';return true;
     }
+    assertSession();
     const encrypted=await encryptSection(cfg.key,'journal',merged);
+    assertSession();
     try{
       const published=await mirrorPublishEncrypted('journal',encrypted,cfg.salt,remote?.version||0);
       // Verify the actual server snapshot. A successful POST is not evidence that
@@ -2543,6 +2551,7 @@ async function syncPersonalJournal(){
       journalLastReadAt=Date.now();journalRemoteVersion=Number(checked?.version||0);
       if(!checked||checked.salt!==cfg.salt||journalRemoteVersion<Number(published.version||0))throw Error('Journal-Upload noch nicht aus der Cloud lesbar. Eintrag bleibt lokal erhalten.');
       const checkedData=await decryptSection(cfg.key,'journal',checked);
+      assertSession();
       journalRemoteActiveStart=checkedData.quickWorktime?.activeStart||'';
       const cloudHasLocal=JSON.stringify(mergeJournalData(checkedData,merged))===JSON.stringify(mergeJournalData(checkedData,{}));
       if(!cloudHasLocal){
@@ -2672,7 +2681,7 @@ async function setupPrivateMirror(mode,phrase){
  if(remote)await decryptSection(key,finance?'finance':'health',remote);
  state.privateDeviceMirror={mode,key,salt,versions:{},dirty:mode==='source',lastAt:null};
  await persist();if(mode==='source')await publishPrivateMirror();else await receivePrivateMirror(true);
- render();
+ scheduleJournalSync(0);render();
 }
 function privateMirrorSettings(){
  const mirror=state.privateDeviceMirror;
@@ -2932,7 +2941,7 @@ function insightsScreen(){if(insightTab==='body'||insightTab==='strength')queueM
  const healthChoices=false&&healthMode?`<div class="calm-health-icons" role="group" aria-label="Gesundheitsauswertung">${[['sleep','Schlaf','moon'],['energy','Body Battery','bolt'],['stress','Stress','activity'],['body','Körper','layers']].map(([key,label,icon])=>`<button type="button" class="calm-health-icon ${insightTab===key?'selected':''}" data-action="insights-tab" data-id="${key}" aria-label="${label}" title="${label}" aria-pressed="${insightTab===key}">${ico(icon,19)}<span class="calm-icon-tooltip" aria-hidden="true">${label}</span></button>`).join('')}<span class="calm-active-health-label">${h(tabDef.label)}</span></div>`:'';
  const periods=INSIGHT_PERIODS.map(([v,label])=>`<button type="button" class="insight-period ${insightPeriod===v?'selected':''}" data-action="insights-period" data-id="${h(v)}" aria-pressed="${insightPeriod===v}">${h(label)}</button>`).join('');
  const dataCount=(state?.healthImports?.garminNights?.length||0)+(state?.healthImports?.garminHrv?.length||0)+(state?.healthImports?.fitdays?.length||0)+(state?.healthImports?.garminWellness?.length||0)+(state?.healthImports?.garminFitness?.length||0)+(state?.healthImports?.garminSessions?.length||0);
- const content=insightTab==='healthspan'?healthspanView191(state,{today,span:insightPeriod,healthDays,healthTab:healthspanTab205,activities:activeActivities(watchSessions,state)}):insightTab==='lifeweeks'?lifeWeeksView(state,{today,selectedAge:lifeWeeksAge,selectedWeek:lifeWeeksWeek,draft:lifeWeeksDraft,bonus:lifeWeeksBonus,star:lifeWeeksStar,matrixZoom:lifeWeeksZoom,calendar:calendarEvents,calendarResults:lifeWeeksCalendarHistory,calendarQuery:lifeWeeksCalendarQuery,calendarConnected:Boolean(calendarToken&&Date.now()<calendarExpires),calendarLoading:lifeWeeksCalendarLoading,importPreview:lifeWeeksImportPreview,viewMode:lifeWeeksMode,cycleIndex:lifeWeeksCycleIndex,showPhases:lifeWeeksShowPhases}):insightTab==='report'?annualSetupView(state,{...lifeReportSettings,now:today}):insightTab==='intelligence'?insights750Cockpit(state,{today:localDate()}):insightTab==='capacity'?capacityGuardianView(effectiveCapacityState748(state),{today:localDate()})+capacityCalendarView(state,{today:localDate(),now:new Date(),calendarEvents,calendarCoverage,calendarUpdatedAt,calendarConnected:!!(calendarToken&&Date.now()<calendarExpires)||Boolean(state?.calendarArchive?.completed)}):insightTab==='weekly'?weeklyIntelligenceView(state,{today:localDate(),offset:weeklyOffset746})+capacityGuardianTeaser(state,{today:localDate()}):insightTab==='dreamworld'?dreamJournalView(state,{days:dreamDays743,editingId:dreamEditingId743,kind:dreamKind743}):insightTab==='connections'?personalConnectionsView(personalConnections(state,{today,days:connectionDays,emotionId:connectionEmotion,healthDays})):insightTab==='feelings'?`<div style="margin-bottom:12px"><button type="button" class="t577-tab-shortcut" data-action="t577-open">🫂 Berührung & Nähe erfassen →</button></div>`+feelingInsights(state?.feelingCheckins||[],today,feelingDays,{view:feelingView,selectedId:feelingSelectedId,limit:feelingHistoryLimit}):insightTab==='habits'?habitInsightsView():insightTab==='timejournal'?timeJournalView(state,{period:timeJournalPeriod,editingId:timeJournalEditId,showForm:timeJournalShowForm,watchActivities:activeActivities(watchSessions,state)})+journalSyncPanel():insightTab==='nutrition'?nutritionWorkspace4017(state,{
+ const content=insightTab==='healthspan'?healthspanView191(state,{today,span:insightPeriod,healthDays,healthTab:healthspanTab205,journalSync:{ready:!!(state.privateDeviceMirror?.key&&authToken&&navigator.onLine),status:journalSyncStatus,confirmedAt:journalLastConfirmedAt},activities:activeActivities(watchSessions,state)}):insightTab==='lifeweeks'?lifeWeeksView(state,{today,selectedAge:lifeWeeksAge,selectedWeek:lifeWeeksWeek,draft:lifeWeeksDraft,bonus:lifeWeeksBonus,star:lifeWeeksStar,matrixZoom:lifeWeeksZoom,calendar:calendarEvents,calendarResults:lifeWeeksCalendarHistory,calendarQuery:lifeWeeksCalendarQuery,calendarConnected:Boolean(calendarToken&&Date.now()<calendarExpires),calendarLoading:lifeWeeksCalendarLoading,importPreview:lifeWeeksImportPreview,viewMode:lifeWeeksMode,cycleIndex:lifeWeeksCycleIndex,showPhases:lifeWeeksShowPhases}):insightTab==='report'?annualSetupView(state,{...lifeReportSettings,now:today}):insightTab==='intelligence'?insights750Cockpit(state,{today:localDate()}):insightTab==='capacity'?capacityGuardianView(effectiveCapacityState748(state),{today:localDate()})+capacityCalendarView(state,{today:localDate(),now:new Date(),calendarEvents,calendarCoverage,calendarUpdatedAt,calendarConnected:!!(calendarToken&&Date.now()<calendarExpires)||Boolean(state?.calendarArchive?.completed)}):insightTab==='weekly'?weeklyIntelligenceView(state,{today:localDate(),offset:weeklyOffset746})+capacityGuardianTeaser(state,{today:localDate()}):insightTab==='dreamworld'?dreamJournalView(state,{days:dreamDays743,editingId:dreamEditingId743,kind:dreamKind743}):insightTab==='connections'?personalConnectionsView(personalConnections(state,{today,days:connectionDays,emotionId:connectionEmotion,healthDays})):insightTab==='feelings'?`<div style="margin-bottom:12px"><button type="button" class="t577-tab-shortcut" data-action="t577-open">🫂 Berührung & Nähe erfassen →</button></div>`+feelingInsights(state?.feelingCheckins||[],today,feelingDays,{view:feelingView,selectedId:feelingSelectedId,limit:feelingHistoryLimit}):insightTab==='habits'?habitInsightsView():insightTab==='timejournal'?timeJournalView(state,{period:timeJournalPeriod,editingId:timeJournalEditId,showForm:timeJournalShowForm,watchActivities:activeActivities(watchSessions,state)})+journalSyncPanel():insightTab==='nutrition'?nutritionWorkspace4017(state,{
    day:today,view:nutritionView712,editingId:nutritionEditId,
    renderJournal:()=>proteinInsightsMarkup88(state,today)+nutritionInsightsView(state,{period:nutritionPeriod}),
    renderEditor:()=>nutritionEntryInspectorView(state,{editingId:nutritionEditId}),
@@ -5250,7 +5259,7 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
   if(!state||!confirm('Diesen gespeicherten Bon entfernen?'))return;
   try{await mutate(st=>deleteReceipt(st,id));toast('Bon entfernt.');}catch(ex){toast(ex.message,true);}return;
  }
- if(action==='pj92-sync-now'){try{const ok=await syncPersonalJournal();if(ok)toast('Habits, Zeitjournal und Ernährung verschlüsselt abgeglichen.');else toast('Kein Cloud-Abgleich möglich: bitte anmelden und Geräteabgleich einrichten.',true);}catch(ex){toast(ex.message,true);}return;}
+ if(action==='pj92-sync-now'){try{const ok=await syncPersonalJournal();if(ok)toast('Habits, Zeitjournal, Ernährung und Healthspan verschlüsselt abgeglichen.');else toast('Kein Cloud-Abgleich möglich: bitte anmelden und Geräteabgleich einrichten.',true);}catch(ex){toast(ex.message,true);}return;}
 
 
 
