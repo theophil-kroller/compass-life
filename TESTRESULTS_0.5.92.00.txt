@@ -1,0 +1,10 @@
+Compass-Life 0.5.92.00 — local verification
+Base 0.5.91.99
+Healthspan targeted: 109/109 pass (98 existing + 11 new)
+Deployment: 33/33 pass
+Import graph: 350 modules, no missing relative imports
+Worker syntax: pass
+Private lab import verification (local only): 169/169 imported into test state; dated historical lipid and glucose values visible, HTML no NaN. No personal data bundled.
+Full historical test suite: interrupted at 60 second time limit; no complete summary or verified failure-set comparison. Previous release reported 80 pre-existing failures; not asserted unchanged here.
+Vite production build: attempted, executable unavailable (exit 127).
+Browser / live vault integration: not tested for this release. Targeted rendering assertions with synthetic records passed.
