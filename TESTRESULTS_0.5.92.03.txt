@@ -1,0 +1,10 @@
+Compass-Life 0.5.92.03 — test report
+Base 0.5.92.02 exact full-source ZIP.
+Targeted suite: 159 passed, 0 failed (includes 16 new tests; prior suite release-version assertion updated).
+Deployment: 33 passed, 0 failed. Import graph 354 modules, worker syntax checks passed.
+Node syntax checks: changed healthspan modules passed.
+Chromium isolated production-renderer HTML, synthetic fixture: 1200px viewport/document scroll width 1200; 390px viewport/document scroll width 390. Screenshot generated for the age card and metabolic section. Not a complete running PWA/browser interaction test.
+Full historical suite: not run. No claim about its current failure count.
+Production Vite build: attempted; failed to start (vite not found, code 127). Actual user's raw data unavailable; no personalized age calculation verified against their Garmin device.
+No vault data migration. No GitHub changes.
+ZIP integrity and reconstruction: see SHA256 and packaging verification (all full source files compared against base + patch).
