@@ -1,0 +1,7 @@
+Base: exact 0.5.92.04 Full Source.
+Targeted regression suite: 203 tests passed, 0 failed (6 newly added tests; 2 existing UI expectations and 1 version assertion updated intentionally).
+Deployment: 33 passed, 0 failed. Import graph 356 modules and worker syntax checks passed.
+Chromium isolated renderer with synthetic fixture: desktop 1200 px and mobile 390 px, both tab views switched by clicking labels, horizontal scroll width equals viewport, Contributors details opens/closes on both. Not full running PWA, not actual vault or live Garmin test.
+Production Vite build: attempted, blocked by missing vite dependency, exit 127.
+Full historical test suite: not run. No assertion about its failure count.
+No vault data migration or personal data in release; no GitHub modifications. No independent medical validation.
