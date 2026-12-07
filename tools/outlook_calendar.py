@@ -142,10 +142,13 @@ def read_calendar(back_days=14, forward_days=180, include_body=False, max_events
             if hasattr(namespace,'calendar_folders'):folders=list(namespace.calendar_folders)
             else:folders=[namespace.GetDefaultFolder(9)]
         if not folders:raise RuntimeError('No Outlook calendar is available')
-        events=[];deletions=[];count=0
+        events=[];deletions=[];count=0;calendars=[]
         for folder in folders:
             store_id=str(field(folder,'StoreID',''))
             calendar_id=stable_id('calendar',store_id,field(folder,'EntryID',''))
+            folder_name=str(field(folder,'Name','Kalender') or 'Kalender')
+            store_name=str(field(field(folder,'Store'),'DisplayName','') or '')
+            calendars.append({'id':calendar_id,'name':(store_name+' · '+folder_name if store_name else folder_name)[:120]})
             items=folder.Items
             items.Sort('[Start]')
             items.IncludeRecurrences=True
@@ -161,12 +164,18 @@ def read_calendar(back_days=14, forward_days=180, include_body=False, max_events
                 row=_item_dict(item,calendar_id,store_id,include_body=include_body)
                 if row:
                     events.append(row);count+=1
-            # Explicit deleted/moved exceptions are obtained from each series
-            # master, not inferred from a failed connection. A master list is
-            # bounded by the number of items visited in a window.
-            masters=folder.Items
-            for i in range(1,min(int(field(masters,'Count',0) or 0),max_events*2)+1):
-                master=masters.Item(i)
+            # .18.2: filter at Outlook/MAPI level instead of issuing per-item
+            # COM calls for up to 10,000 historical appointments per folder.
+            # Keep all recurring masters, even those started years ago: their
+            # exceptions can still fall in the requested date window.
+            del restricted, items
+            item=None
+            master_items=folder.Items
+            master_items.IncludeRecurrences=False
+            masters=master_items.Restrict('[IsRecurring] = True')
+            for i,master in enumerate(masters,1):
+                if i>max_events*2:
+                    raise RuntimeError('Outlook recurrence master limit reached: no incomplete snapshot saved')
                 if int(field(master,'Class',-1))!=26 or int(field(master,'RecurrenceState',0) or 0)!=1:continue
                 try: pattern=master.GetRecurrencePattern()
                 except Exception:continue
@@ -192,7 +201,9 @@ def read_calendar(back_days=14, forward_days=180, include_body=False, max_events
                                 row['original_start']=orig_day
                                 events.append(row)
         if not folders:raise RuntimeError('Outlook calendar unavailable')
-        return normalize_snapshot(events,deletions,start,end,at)
+        result=normalize_snapshot(events,deletions,start,end,at)
+        result['calendars']=calendars
+        return result
     finally:
         if owns_com:
             pythoncom.CoUninitialize()

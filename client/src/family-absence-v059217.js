@@ -33,9 +33,17 @@ export function familyAbsence217(events,state,today,{horizon=30,coverage=null,up
   if(!known.has(key))known.set(key,{person,start,end,title,days:Math.max(0,distance(today,start))});
  }
  const stale=!updatedAt||now-updatedAt>7*86400000;
+ const plans=state?.familyRadar?.absencePlans||{};
  const hints=[...known.values()].sort((a,b)=>a.days-b.days||a.start.localeCompare(b.start)||a.person.localeCompare(b.person)).map(e=>({id:'family-absence-'+e.person+'-'+e.start+'-'+e.end,kind:e.days<=2?'family-urgent':'family',title:`${e.person}: ${e.days===0?'heute / laufend':e.days===1?'morgen':'in '+e.days+' Tagen'} schulfrei`,text:e.days===0?'Betreuung und Aufenthaltsort heute bzw. für die verbleibenden freien Tage klären. Arbeitszeit, Homeoffice oder Zeitausgleich abstimmen.':'Betreuung und Aufenthaltsort frühzeitig klären. Bei Bedarf Zeitausgleich oder Urlaub rechtzeitig beantragen und Arbeitsplanung abstimmen.',detail:`${e.days>14?'Planungsvorschlag: bis '+pretty(shift(e.start,-14))+' klären (keine Arbeitgeberfrist). ':e.days>0?'Planungsvorschlag: jetzt klären. ':''}${pretty(e.start)}${e.end!==e.start?' – '+pretty(e.end):''} · Kalender: ${e.title}${stale?' · Kalenderstand prüfen':''}. Keine bestätigte Betreuung oder genehmigte Abwesenheit.`}));
+ for(const h of hints){h.organizable=true;h.organized=plans[h.id]?.organized===true;}
  // A missing archive is not proof of no school-free days; no recurring fetch.
  const endDay=new Date(Date.parse(today+'T12:00Z')+horizon*86400000).toISOString().slice(0,10);
  if(!coverage?.complete||!valid(coverage.start)||!valid(coverage.end)||coverage.start>today||coverage.end<=endDay||stale)hints.push({id:'family-coverage',kind:'family',title:'Familienkalender prüfen',text:'Die nächsten 30 Tage sind im gespeicherten Kalender nicht vollständig oder aktuell bestätigt. Schulfreie Tage können fehlen.',detail:'Kalenderabgleich bei Bedarf durchführen. Keine Aussage über tatsächliche Betreuung.'});
  return hints;
+}
+
+/** Explicit user decision, keyed to the current child/date range; changed dates need a new decision. */
+export function setFamilyOrganized219(state,hint,organized,at=new Date().toISOString()){
+ if(!hint?.organizable||typeof hint.id!=='string'||!hint.id.startsWith('family-absence-')||typeof organized!=='boolean'||!Number.isFinite(Date.parse(at)))return false;
+ state.familyRadar??={};state.familyRadar.absencePlans??={};state.familyRadar.absencePlans[hint.id]={organized,updatedAt:at};return true;
 }

@@ -17,6 +17,8 @@ import hashlib
 import json
 import secrets
 import sys
+import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
@@ -103,10 +105,31 @@ def read_config(path):
     return _allowed_origin(value.get('origin','')),port,value['token']
 
 
+BRIDGE_VERSION='0.5.92.19'
+
+def probe_outlook():
+    if sys.platform!='win32':raise RuntimeError('Windows erforderlich')
+    import pythoncom
+    import win32com.client
+    pythoncom.CoInitialize()
+    try:
+        ns=win32com.client.Dispatch('Outlook.Application').GetNamespace('MAPI')
+        ns.GetDefaultFolder(9)
+        return {'stores':int(ns.Stores.Count)}
+    finally:pythoncom.CoUninitialize()
+
+
 def serve(origin,port,limit,token=None):
     origin=_allowed_origin(origin)
     managed=token is not None
     token=token or secrets.token_urlsafe(32)
+    com_lock=threading.Lock()
+    status_lock=threading.Lock()
+    last={'state':'not_checked'}
+    def record(**values):
+        with status_lock:last.update(values)
+    def status():
+        with status_lock:return dict(last)
     class Handler(BaseHTTPRequestHandler):
         def _headers(self,status=200):
             self.send_response(status)
@@ -129,30 +152,48 @@ def serve(origin,port,limit,token=None):
         def do_GET(self):
             if self.path.split('?')[0] not in ('/v1/flags','/v1/calendar','/v1/status') or not self._permitted():
                 self._headers(403);self.wfile.write(b'{"error":"Not allowed"}');return
+            route=urlsplit(self.path)
+            q=parse_qs(route.query)
+            probe=route.path=='/v1/status' and q.get('probe',['0'])[0]=='1'
+            def send(status_code,data):
+                payload=json.dumps(data,ensure_ascii=False).encode('utf-8')
+                self._headers(status_code)
+                try:self.wfile.write(payload)
+                except (BrokenPipeError,ConnectionResetError):pass
+            if route.path=='/v1/status' and not probe:
+                send(200,{'ok':True,'calendar':True,'mail':True,'source':'classic-outlook-local','version':BRIDGE_VERSION,'busy':com_lock.locked(),'diagnostics':status()});return
+            if not com_lock.acquire(blocking=False):
+                send(409,{'error':'Outlook is busy','code':'busy'});return
+            started=time.monotonic()
             try:
-                route=urlsplit(self.path)
                 if route.path=='/v1/calendar':
-                    q=parse_qs(route.query)
                     def integer(name,default,low,high):
                         n=int(q.get(name,[default])[0]);
                         if not low<=n<=high:raise ValueError('Calendar window out of bounds')
                         return n
-                    payload_data=read_calendar(integer('back',14,0,365),integer('forward',180,1,730),
-                                               include_body=q.get('description',['0'])[0]=='1')
-                elif route.path=='/v1/status':
-                    payload_data={'ok':True,'calendar':True,'mail':True,'source':'classic-outlook-local'}
+                    back=integer('back',14,0,365);forward=integer('forward',180,1,730)
+                    record(state='syncing')
+                    payload_data=read_calendar(back,forward,include_body=q.get('description',['0'])[0]=='1')
+                    elapsed=round(time.monotonic()-started,2)
+                    record(state='success',duration=elapsed,at=payload_data['generated_at'],count=len(payload_data['events']),calendars=payload_data.get('calendars',[]),code=None)
+                    payload_data['bridge_duration_seconds']=elapsed
+                    payload_data['bridge_version']=BRIDGE_VERSION
+                elif probe:
+                    result=probe_outlook()
+                    payload_data={'ok':True,'source':'classic-outlook-local','version':BRIDGE_VERSION,'outlook':True,**result,'diagnostics':status()}
                 else:payload_data=read_flagged(limit)
-                payload=json.dumps(payload_data,ensure_ascii=False).encode('utf-8')
-                self._headers(200);self.wfile.write(payload)
+                send(200,payload_data)
             except Exception as exc:
-                # Do not echo mailbox internals to requesting pages.
-                if sys.stderr:print(f'[Outlook Bridge] Fehler beim Lesen: {type(exc).__name__}',file=sys.stderr)
-                self._headers(503);self.wfile.write(b'{"error":"Outlook COM unavailable; check the local bridge console"}')
+                code='outlook_probe_failed' if probe else 'calendar_read_failed' if route.path=='/v1/calendar' else 'mail_read_failed'
+                if route.path=='/v1/calendar':record(state='error',code=code)
+                if sys.stderr:print(f'[Outlook Bridge] {code}: {type(exc).__name__}',file=sys.stderr)
+                send(503,{'error':'Outlook COM unavailable; check the local bridge console','code':code})
+            finally:com_lock.release()
         def log_message(self,format,*args):
             # No email subjects or access token in logs.
             pass
     with ThreadingHTTPServer(('127.0.0.1',port),Handler) as server:
-        print('Compass Outlook Bridge 0.5.91.61 (read-only, E-Mail und Kalender)')
+        print(f'Compass Outlook Bridge {BRIDGE_VERSION} (read-only, E-Mail und Kalender)')
         print('Website:',origin)
         print('URL: http://127.0.0.1:%d/v1/flags'%port)
         if not managed:print('Bridge-Schlüssel (nur in Compass eingeben, NICHT teilen):',token)

@@ -21,7 +21,9 @@ export function proactiveHints216(result,research,day){
 }
 export function proactiveMarkup216(hints){
  if(!hints.length)return '';
- return `<section class="pi216-card" aria-label="Proactive Intelligence"><header><span>PROACTIVE INTELLIGENCE</span><small>Lokale Hinweise · keine automatischen Aufgaben</small></header>${hints.map(h=>`<div class="pi216-hint pi216-${h.kind}"><strong>${esc(h.title)}</strong><p>${esc(h.text)}</p>${h.detail?`<small>${esc(h.detail)}</small>`:''}</div>`).join('')}</section>`;
+ const active=hints.filter(h=>!h.organized),done=hints.filter(h=>h.organized);
+ const hint=h=>`<div class="pi216-hint pi216-${h.organized?'organized':esc(h.kind)}"><strong>${esc(h.title)}</strong>${h.organized?'<p>✓ Bereits organisiert · von dir bestätigt</p>':`<p>${esc(h.text)}</p>${h.detail?`<small>${esc(h.detail)}</small>`:''}`}${h.organizable?`<div><button type="button" class="secondary-btn pi219-decision" data-action="family219-organized" data-id="${esc(h.id)}" data-step="${h.organized?'open':'done'}">${h.organized?'Wieder öffnen':'Bereits organisiert'}</button></div>`:''}</div>`;
+ return `<section class="pi216-card" aria-label="Proactive Intelligence"><header><span>PROACTIVE INTELLIGENCE</span><small>Lokale Hinweise · keine automatischen Aufgaben</small></header>${active.map(hint).join('')}${done.length?`<details class="pi219-organized"><summary>✓ Bereits organisiert (${done.length})</summary>${done.map(hint).join('')}</details>`:''}</section>`;
 }
 const last=new WeakMap();
 export function refreshProactive216(root,day,hints){const host=root?.querySelector('[data-proactive-216]');if(!host||host.dataset.proactive216!==day)return;const html=proactiveMarkup216(hints);if(last.get(host)===html)return;last.set(host,html);if(host.innerHTML!==html)host.innerHTML=html;}

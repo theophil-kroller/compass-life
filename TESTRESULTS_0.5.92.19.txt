@@ -1,0 +1,10 @@
+Compass Life 0.5.92.19 verification
+Base: delivered Compass_Life_0.5.92.18_FULL_SOURCE.zip (archive extracted and verified against baseline tree).
+Node v22.16.0; Linux; no Windows/COM or Vite installed.
+Historical suite baseline: 2932 tests, 2850 pass, 82 fail.
+Final suite: 2939 tests, 2857 pass, 82 fail. Sorted multiset of failing test names exactly identical. 7 new passing JS tests. Three version assertions advanced to .19; no historical failures suppressed.
+Targeted snapshot / research / family / calendar / diagnostics: 84/84 passed.
+Python: PYTHONPATH=tools PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -p '*outlook*.py': 14/14 passed. HTTP endpoint and concurrent request tests use real loopback server and mocked Outlook COM, not a real Outlook profile.
+Deployment: npm run check:deploy exit 0; 371-module import graph, Worker syntax checks and 33/33 release tests passed.
+Active main module and other modified JS modules syntax checked.
+Production Vite: npm run build exit 127, vite not installed. Real PWA browser and Windows installation / COM tests not run here. User confirmed prior .18.2 hotfix works; .19 actual local update still needs validation. No Garmin change.

@@ -98,5 +98,5 @@ export function mergeFamilyRadar37(a,b){
   const at=String(v.updatedAt||v.at||''),bt=String(w.updatedAt||w.at||'');
   out[id]=at===bt?(JSON.stringify(v)>=JSON.stringify(w)?v:w):(at>bt?v:w);
  }return out;}
- return {rules:merge(left.rules,right.rules),decisions:merge(left.decisions,right.decisions),availability:merge(left.availability,right.availability)};
+ return {rules:merge(left.rules,right.rules),decisions:merge(left.decisions,right.decisions),availability:merge(left.availability,right.availability),...(left.absencePlans||right.absencePlans?{absencePlans:merge(left.absencePlans,right.absencePlans)}:{})};
 }
