@@ -1,3 +1,4 @@
+import {startExperiment207,checkExperiment207,stopExperiment207} from './healthspan-experiments-v059207.js';
 import {saveCoach206,saveScreen206} from './healthspan-coach-v059206.js';
 import {FOOD_CATALOG_FIELDS_189,FOOD_CATALOG_PROMPT_189,parseFoodCatalogJson189,saveFoodCatalog189,archiveFoodCatalog189,foodFormInput189,customFoodCatalogView189} from './food-user-catalog-v059189.js';
 import './food-user-catalog-v059189.css';
@@ -313,7 +314,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.06';
+const COMPASS_CLIENT_VERSION='0.5.92.07';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -3409,6 +3410,8 @@ function bind() {
   bindHealthspan('hs191-profile',saveHealthspanProfile191);
   bindHealthspan('hs206-coach',saveCoach206);
   bindHealthspan('hs206-screen',saveScreen206);
+  bindHealthspan('hs207-start',startExperiment207);
+  app.querySelectorAll('form[data-hs207-form]').forEach(form=>form.onsubmit=async ev=>{ev.preventDefault();const stop=form.dataset.hs207Form==='stop';if(stop&&!confirm('Experiment vorzeitig beenden? Die bisherigen Daten bleiben erhalten.'))return;try{const input=Object.fromEntries(new FormData(form));await mutate(st=>(stop?stopExperiment207:checkExperiment207)(st,input,localDate()));toast('Healthspan · Experiment gespeichert.');}catch(ex){toast(ex.message,true);}});
   app.querySelectorAll('a[href="#hs206-screen"]').forEach(el=>el.addEventListener('click',()=>{const detail=app.querySelector('#hs206-screen')?.closest('details');if(detail)detail.open=true;}));
   bindHealthspan('hs191-bp',(st,input,today)=>addHealthspanMeasurement191(st,{...input,kind:'bp'},today));
   bindHealthspan('hs191-lab',addHealthspanMeasurement191);
