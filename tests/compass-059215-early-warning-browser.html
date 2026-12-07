@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><title>Compass .15 early warning browser regression</title>
+<link rel="stylesheet" href="../client/src/today-early-warning-v059214.css">
+<style>body{font:16px sans-serif;margin:0}.test-area{width:300px;margin:12px auto}.before{height:900px}.after{height:800px}</style>
+<div class="before"></div><main id="root" class="test-area"></main><div class="after"></div><pre id="result">PENDING</pre>
+<script type="module">
+import {todayEarlyWarningMarkup214 as view,refreshTodayEarlyWarning214 as refresh,preserveEarlyWarning214 as preserve} from '../client/src/today-early-warning-v059214.js';
+const day='2026-12-07',root=document.querySelector('#root'),report=document.querySelector('#result');
+const snapshot={day,warning:{status:'watch',flags:['hrv'],insight:'HRV unter Referenz',action:'Erholungsphasen einplanen und bei ungewöhnlicher Müdigkeit die Belastung anpassen.'},battery:{value:42,day,points:[{value:35},{value:42}]},hrv:{median7:46,delta:-2.5,recentN:7,points:[{value:45},{value:46}]},sleepDebt:{hours:49,count:25,points:[{value:1},{value:49}]},capacity:{value:68,delta:2}};
+const fresh={snapshot,stale:false},stale={snapshot,stale:true};
+const host=()=>root.querySelector('[data-early-warning-214]'),details=()=>host().querySelector('details');
+const render=r=>{root.innerHTML=`<div data-early-warning-214="${day}">${view(r,day)}</div>`;};
+const assert=(v,m)=>{if(!v)throw Error(m)};
+try{
+ render(null);const initial=host().getBoundingClientRect().height;assert(host().querySelectorAll('.ew214-metric').length===4,'initial grid');
+ refresh(root,fresh,day);const ready=host().getBoundingClientRect().height;assert(initial>=ready*.70,'placeholder collapses');
+ details().open=true;const original=host(),openHeight=original.getBoundingClientRect().height;
+ for(let i=0;i<5;i++){refresh(root,stale,day);assert(details().open,'stale closes details');assert(host().getBoundingClientRect().height>=openHeight*.85,'stale collapses card');assert(host().querySelector('.ew214-unknown'),'stale warning must be neutral');refresh(root,fresh,day);assert(details().open,'fresh closes details');}
+ const grid=host().querySelector('.ew214-grid');refresh(root,fresh,day);assert(host().querySelector('.ew214-grid')===grid,'unchanged data repaints grid');
+ preserve(root,()=>render(fresh));assert(host()===original&&details().open,'screen render loses island or details');
+ details().open=false;refresh(root,stale,day);refresh(root,fresh,day);assert(!details().open,'closed choice lost');
+ report.textContent=`PASS initial=${initial} ready=${ready} open=${openHeight}; repeated stale/fresh, unchanged DOM, full render and open/closed state`;
+}catch(e){report.textContent='FAIL '+e.message;}
+</script>

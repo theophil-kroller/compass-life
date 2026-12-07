@@ -1,0 +1,442 @@
+Compass Life 0.5.92.15 — actual test results
+Base: delivered .14 archive
+
+Focused: node --test tests/compass-059214-today-early-warning.test.mjs tests/compass-059215-research-balance.test.mjs
+TAP version 13
+# Subtest: current snapshot displays four metrics and measured coverage
+ok 1 - current snapshot displays four metrics and measured coverage
+  ---
+  duration_ms: 29.687634
+  type: 'test'
+  ...
+# Subtest: same-day stale or error retains labelled last values with neutral status and full grid
+ok 2 - same-day stale or error retains labelled last values with neutral status and full grid
+  ---
+  duration_ms: 1.702009
+  type: 'test'
+  ...
+# Subtest: old snapshot cannot display current warning on another day
+ok 3 - old snapshot cannot display current warning on another day
+  ---
+  duration_ms: 0.184446
+  type: 'test'
+  ...
+# Subtest: missing values do not become zero and unknown is neutral
+ok 4 - missing values do not become zero and unknown is neutral
+  ---
+  duration_ms: 0.309333
+  type: 'test'
+  ...
+# Subtest: true zero morning battery is preserved, outdated battery is hidden
+ok 5 - true zero morning battery is preserved, outdated battery is hidden
+  ---
+  duration_ms: 1.039968
+  type: 'test'
+  ...
+# Subtest: details escape data and preserve open option
+ok 6 - details escape data and preserve open option
+  ---
+  duration_ms: 1.811863
+  type: 'test'
+  ...
+# Subtest: missing points produce separate path segments, no fabricated interpolation
+ok 7 - missing points produce separate path segments, no fabricated interpolation
+  ---
+  duration_ms: 0.702371
+  type: 'test'
+  ...
+# Subtest: refresh does not touch another selected day
+ok 8 - refresh does not touch another selected day
+  ---
+  duration_ms: 0.341061
+  type: 'test'
+  ...
+# Subtest: refresh changes only local host and preserves details open
+ok 9 - refresh changes only local host and preserves details open
+  ---
+  duration_ms: 2.410189
+  type: 'test'
+  ...
+# Subtest: renderer has no transport, timers, storage or snapshot recomputation
+ok 10 - renderer has no transport, timers, storage or snapshot recomputation
+  ---
+  duration_ms: 0.802322
+  type: 'test'
+  ...
+# Subtest: integration: actual Today inspector only, event-driven refresh, version
+ok 11 - integration: actual Today inspector only, event-driven refresh, version
+  ---
+  duration_ms: 10.9158
+  type: 'test'
+  ...
+# Subtest: revalidation never removes details and preserves the user open choice
+ok 12 - revalidation never removes details and preserves the user open choice
+  ---
+  duration_ms: 1.392145
+  type: 'test'
+  ...
+# Subtest: canonical comparison avoids repeated DOM writes when browser serialization differs
+ok 13 - canonical comparison avoids repeated DOM writes when browser serialization differs
+  ---
+  duration_ms: 1.901247
+  type: 'test'
+  ...
+# Subtest: same-day full render reuses the actual island; another day never does
+ok 14 - same-day full render reuses the actual island; another day never does
+  ---
+  duration_ms: 0.264326
+  type: 'test'
+  ...
+# Subtest: full screen and inspector refresh reuse warning island
+ok 15 - full screen and inspector refresh reuse warning island
+  ---
+  duration_ms: 6.041646
+  type: 'test'
+  ...
+# Subtest: no default target; no observed time; no false success
+ok 16 - no default target; no observed time; no false success
+  ---
+  duration_ms: 7.01902
+  type: 'test'
+  ...
+# Subtest: Monday–Sunday calendar week, not rolling 7 days
+ok 17 - Monday–Sunday calendar week, not rolling 7 days
+  ---
+  duration_ms: 0.880498
+  type: 'test'
+  ...
+# Subtest: explicit research journal + Garmin/manual activity union; broad work denominator union
+ok 18 - explicit research journal + Garmin/manual activity union; broad work denominator union
+  ---
+  duration_ms: 0.294842
+  type: 'test'
+  ...
+# Subtest: respect edits, deletion and duplicate IDs, ignore unrelated life areas
+ok 19 - respect edits, deletion and duplicate IDs, ignore unrelated life areas
+  ---
+  duration_ms: 0.415903
+  type: 'test'
+  ...
+# Subtest: exclude running timers, future and invalid intervals, non-finalized and nonwork activities
+ok 20 - exclude running timers, future and invalid intervals, non-finalized and nonwork activities
+  ---
+  duration_ms: 0.206209
+  type: 'test'
+  ...
+# Subtest: split across week and day boundary, including local time changes
+ok 21 - split across week and day boundary, including local time changes
+  ---
+  duration_ms: 0.272548
+  type: 'test'
+  ...
+# Subtest: positive goal progress, remaining, inclusive days, cap meter
+ok 22 - positive goal progress, remaining, inclusive days, cap meter
+  ---
+  duration_ms: 1.668879
+  type: 'test'
+  ...
+# Subtest: goal validation, clear and monotonically timestamped edits
+ok 23 - goal validation, clear and monotonically timestamped edits
+  ---
+  duration_ms: 0.366379
+  type: 'test'
+  ...
+# Subtest: encrypted journal merge retains goal and newer explicit reset; deterministic equal timestamp
+ok 24 - encrypted journal merge retains goal and newer explicit reset; deterministic equal timestamp
+  ---
+  duration_ms: 3.159671
+  type: 'test'
+  ...
+# Subtest: manual activity counted without duplicate overlaps; project marker and case insensitive
+ok 25 - manual activity counted without duplicate overlaps; project marker and case insensitive
+  ---
+  duration_ms: 0.658116
+  type: 'test'
+  ...
+# Subtest: card labels incomplete Garmin data and actual, not scheduled, time; pure renderer no side effects
+ok 26 - card labels incomplete Garmin data and actual, not scheduled, time; pure renderer no side effects
+  ---
+  duration_ms: 0.81526
+  type: 'test'
+  ...
+# Subtest: integration: existing Today inspector, review, time journal and sync path; no new API or timer
+ok 27 - integration: existing Today inspector, review, time journal and sync path; no new API or timer
+  ---
+  duration_ms: 5.700505
+  type: 'test'
+  ...
+1..27
+# tests 27
+# suites 0
+# pass 27
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 218.770548
+
+Deployment: npm run check:deploy
+
+> compass-personal-life-manager@0.5.92.15 check:deploy
+> node scripts/check-import-graph.mjs && npm run check -w worker && npm run test:release
+
+Import graph OK: 366 modules; no missing relative imports.
+
+> @compass/worker@0.5.90 check
+> node --check src/index.js && node --check src/validation.js && node --check src/watch.js && node --check src/schema.js && node --check src/health-daily.js && node --check src/widget-preview.js && node --check src/discovery-events.js && node --check src/weekly-review.js && node --check src/projects.js && node --check src/tasks.js && node --check src/private-device-mirror.js && node --check src/private-device-chunks-v552.js
+
+
+> compass-personal-life-manager@0.5.92.15 test:release
+> node --test tests/compass-fullsource-25-10-deploy.test.mjs tests/compass-057759402510-unified-focus.test.mjs tests/compass-057759402510-watch-sql.test.mjs tests/gtd-0410-worker-purge.test.mjs tests/watch-bridge.test.mjs tests/gtd-0511-productivity-health.test.mjs tests/gtd-0410-occasion-activity.test.mjs tests/compass-0579-mobile-finance.test.mjs
+
+TAP version 13
+# Subtest: Pomodoro checkpoints update a single immutable final session, replay is idempotent
+ok 1 - Pomodoro checkpoints update a single immutable final session, replay is idempotent
+  ---
+  duration_ms: 39.076144
+  type: 'test'
+  ...
+# Subtest: pagination returns every record with stable keyset cursor
+ok 2 - pagination returns every record with stable keyset cursor
+  ---
+  duration_ms: 1.719274
+  type: 'test'
+  ...
+# Subtest: historical generic exam stays reviewable; explicit correction keeps distinct category and project
+ok 3 - historical generic exam stays reviewable; explicit correction keeps distinct category and project
+  ---
+  duration_ms: 5.410499
+  type: 'test'
+  ...
+# Subtest: Garmin + quick work intervals count only once in journal totals, watch rows open Activity Inspector
+ok 4 - Garmin + quick work intervals count only once in journal totals, watch rows open Activity Inspector
+  ---
+  duration_ms: 2.507655
+  type: 'test'
+  ...
+# (node:12788) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: real SQL migration retains one row across interim revisions, freezes finalized records
+ok 5 - real SQL migration retains one row across interim revisions, freezes finalized records
+  ---
+  duration_ms: 51.730516
+  type: 'test'
+  ...
+# Subtest: discard creates a tombstone so prior in-flight checkpoints cannot resurrect the session
+ok 6 - discard creates a tombstone so prior in-flight checkpoints cannot resurrect the session
+  ---
+  duration_ms: 4.888567
+  type: 'test'
+  ...
+# Subtest: Mobile queue only writes a journal command, leaving finance mirror byte-for-byte untouched
+ok 7 - Mobile queue only writes a journal command, leaving finance mirror byte-for-byte untouched
+  ---
+  duration_ms: 1.687546
+  type: 'test'
+  ...
+# Subtest: Journal merge preserves mobile decisions across independent devices
+ok 8 - Journal merge preserves mobile decisions across independent devices
+  ---
+  duration_ms: 2.755845
+  type: 'test'
+  ...
+# Subtest: Outdated receiver correction never overwrites independently edited source record
+ok 9 - Outdated receiver correction never overwrites independently edited source record
+  ---
+  duration_ms: 0.275552
+  type: 'test'
+  ...
+# Subtest: A stale pending replica cannot resurrect a completed decision
+ok 10 - A stale pending replica cannot resurrect a completed decision
+  ---
+  duration_ms: 0.230355
+  type: 'test'
+  ...
+# Subtest: Invalid amount-category or flow cannot be queued even on receiver
+ok 11 - Invalid amount-category or flow cannot be queued even on receiver
+  ---
+  duration_ms: 0.382012
+  type: 'test'
+  ...
+# Subtest: Early mobile finance navigation links overview, booking lines, and open classifications
+ok 12 - Early mobile finance navigation links overview, booking lines, and open classifications
+  ---
+  duration_ms: 10.527128
+  type: 'test'
+  ...
+# Subtest: App integrates receiver queue and safe source reconciliation in its encrypted journal
+ok 13 - App integrates receiver queue and safe source reconciliation in its encrypted journal
+  ---
+  duration_ms: 9.629415
+  type: 'test'
+  ...
+# Subtest: Mobile review directly displays one responsive finance edit form and hides queued rows
+ok 14 - Mobile review directly displays one responsive finance edit form and hides queued rows
+  ---
+  duration_ms: 1.60991
+  type: 'test'
+  ...
+# Subtest: User-approved safe merchant rule is added only on the source after confirmation
+ok 15 - User-approved safe merchant rule is added only on the source after confirmation
+  ---
+  duration_ms: 0.608931
+  type: 'test'
+  ...
+# Subtest: complete web entry retains frozen fullsource imports and displays the package release
+ok 16 - complete web entry retains frozen fullsource imports and displays the package release
+  ---
+  duration_ms: 7.812164
+  type: 'test'
+  ...
+# Subtest: Vite full snapshot config routes the original HTML to compiled release and retains PWA precache
+ok 17 - Vite full snapshot config routes the original HTML to compiled release and retains PWA precache
+  ---
+  duration_ms: 1.145474
+  type: 'test'
+  ...
+# Subtest: complete release includes new Worker, migration, project classification and historical data
+ok 18 - complete release includes new Worker, migration, project classification and historical data
+  ---
+  duration_ms: 12.738018
+  type: 'test'
+  ...
+# Subtest: Vite full-release entry rewrites HTML to snapshot without duplicate scripts
+ok 19 - Vite full-release entry rewrites HTML to snapshot without duplicate scripts
+  ---
+  duration_ms: 1.516611
+  type: 'test'
+  ...
+# Subtest: Easter and Christmas use Gregorian recurring dates, including year rollover
+ok 20 - Easter and Christmas use Gregorian recurring dates, including year rollover
+  ---
+  duration_ms: 1.709639
+  type: 'test'
+  ...
+# Subtest: Birthday events opt-in and filter canceled/hidden entries; no unrelated events
+ok 21 - Birthday events opt-in and filter canceled/hidden entries; no unrelated events
+  ---
+  duration_ms: 98.108024
+  type: 'test'
+  ...
+# Subtest: Holiday suggestions have staged deadlines and become ordinary validated synced Next Actions only by explicit creation
+ok 22 - Holiday suggestions have staged deadlines and become ordinary validated synced Next Actions only by explicit creation
+  ---
+  duration_ms: 3.294612
+  type: 'test'
+  ...
+# Subtest: Garmin edits and manual sessions aggregate correctly, soft delete restorable, purged invisible
+ok 23 - Garmin edits and manual sessions aggregate correctly, soft delete restorable, purged invisible
+  ---
+  duration_ms: 6.969894
+  type: 'test'
+  ...
+# Subtest: Timeline separates deadlines, planned tasks, milestones and calendar recovery
+ok 24 - Timeline separates deadlines, planned tasks, milestones and calendar recovery
+  ---
+  duration_ms: 0.990513
+  type: 'test'
+  ...
+# (node:12837) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: authenticated purge leaves a D1 tombstone: delayed Garmin upload cannot resurrect permanent deletion
+ok 25 - authenticated purge leaves a D1 tombstone: delayed Garmin upload cannot resurrect permanent deletion
+  ---
+  duration_ms: 32.980389
+  type: 'test'
+  ...
+# Subtest: separate sources merged only by the same observed local day, no inferred work days
+ok 26 - separate sources merged only by the same observed local day, no inferred work days
+  ---
+  duration_ms: 3.953067
+  type: 'test'
+  ...
+# Subtest: calendar counts real timed meeting/teaching, excludes cancelled, all-day, routine blocks
+ok 27 - calendar counts real timed meeting/teaching, excludes cancelled, all-day, routine blocks
+  ---
+  duration_ms: 3.90784
+  type: 'test'
+  ...
+# Subtest: no all-calendar comparison outside its loaded range, missing sessions remain unknown
+ok 28 - no all-calendar comparison outside its loaded range, missing sessions remain unknown
+  ---
+  duration_ms: 0.589663
+  type: 'test'
+  ...
+# Subtest: scatter requires three actual pairs and labels observed points rather than fake trend ribbon
+ok 29 - scatter requires three actual pairs and labels observed points rather than fake trend ribbon
+  ---
+  duration_ms: 4.942398
+  type: 'test'
+  ...
+# Subtest: local productivity insights render both real health links and explicit coverage limitations
+ok 30 - local productivity insights render both real health links and explicit coverage limitations
+  ---
+  duration_ms: 4.963641
+  type: 'test'
+  ...
+# Subtest: script does not pass health or Google titles to server; tab is wired as live
+ok 31 - script does not pass health or Google titles to server; tab is wired as live
+  ---
+  duration_ms: 2.245501
+  type: 'test'
+  ...
+# Subtest: strict watch input validation protects health data and sessions
+ok 32 - strict watch input validation protects health data and sessions
+  ---
+  duration_ms: 0.879176
+  type: 'test'
+  ...
+# Subtest: user-controlled pairing and idempotent watch upload
+ok 33 - user-controlled pairing and idempotent watch upload
+  ---
+  duration_ms: 25.62589
+  type: 'test'
+  ...
+1..33
+# tests 33
+# suites 0
+# pass 33
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 386.459787
+
+Full suite .14 vs .15:
+1..2878
+# tests 2878
+# suites 0
+# pass 2796
+# fail 82
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20151.276917
+1..2894
+# tests 2894
+# suites 0
+# pass 2812
+# fail 82
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20312.925622
+All 82 failing test names are identical; no new failures.
+Vite build:
+
+> compass-personal-life-manager@0.5.92.15 build
+> npm run build -w client
+
+
+> @compass/client@0.5.92.15 build
+> vite build --config vite.fullsource.config.js
+
+sh: 1: vite: not found
+npm error Lifecycle script `build` failed with error:
+npm error code 127
+npm error path /tmp/compass215/client
+npm error workspace @compass/client@0.5.92.15
+npm error location /tmp/compass215/client
+npm error command failed
+npm error command sh -c vite build --config vite.fullsource.config.js
+Chromium smoke test: timed out, no browser verdict. Real PWA devices not tested.
