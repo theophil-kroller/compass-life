@@ -8,7 +8,7 @@ const pretty=d=>d.slice(8)+'.'+d.slice(5,7)+'.'+d.slice(0,4);
 const schoolFree=s=>/\b(?:schulautonom\w*|schulfre\w*|unterrichtsfre\w*|(?:schul|semester|herbst|weihnachts|oster|pfingst|sommer|winter|energie|sport)?ferien|kein unterricht|schule geschlossen)\b/.test(clean(s));
 export function familyAbsence217(events,state,today,{horizon=30,coverage=null,updatedAt=0,now=Date.now()}={}){
  if(!valid(today))return [];
- const names=new Map([['daniel','Daniel']]); // Explicitly requested calendar subject in .17.
+ const names=new Map(); // Only configured family profiles; no hard-coded child name.
  for(const p of Object.values(state?.people||{})){
   const name=String(p?.name||'').trim();if(!name)continue;
   const aliases=[name,name.split(/\s+/)[0],...String(p.aliases||'').split(/[,;\n]/)].map(clean).filter(Boolean);

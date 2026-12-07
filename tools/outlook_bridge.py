@@ -93,9 +93,20 @@ def _allowed_origin(origin):
     return u.scheme+'://'+u.netloc
 
 
-def serve(origin,port,limit):
+def read_config(path):
+    import re
+    value=json.loads(Path(path).read_text(encoding='utf-8-sig'))
+    if not isinstance(value,dict) or not re.fullmatch(r'[A-Za-z0-9_-]{32,128}',str(value.get('token',''))):
+        raise ValueError('Ungültiger lokaler Bridge-Schlüssel')
+    port=value.get('port',8765)
+    if type(port) is not int or not 1024<=port<=65535:raise ValueError('Port ungültig')
+    return _allowed_origin(value.get('origin','')),port,value['token']
+
+
+def serve(origin,port,limit,token=None):
     origin=_allowed_origin(origin)
-    token=secrets.token_urlsafe(32)
+    managed=token is not None
+    token=token or secrets.token_urlsafe(32)
     class Handler(BaseHTTPRequestHandler):
         def _headers(self,status=200):
             self.send_response(status)
@@ -107,6 +118,7 @@ def serve(origin,port,limit):
                 self.send_header('Access-Control-Allow-Origin',origin)
                 self.send_header('Access-Control-Allow-Methods','GET, OPTIONS')
                 self.send_header('Access-Control-Allow-Headers','X-Compass-Bridge-Key')
+                if self.headers.get('Access-Control-Request-Private-Network')=='true':self.send_header('Access-Control-Allow-Private-Network','true')
             self.end_headers()
         def _permitted(self):
             return self.headers.get('Origin')==origin and secrets.compare_digest(self.headers.get('X-Compass-Bridge-Key',''),token)
@@ -134,7 +146,7 @@ def serve(origin,port,limit):
                 self._headers(200);self.wfile.write(payload)
             except Exception as exc:
                 # Do not echo mailbox internals to requesting pages.
-                print(f'[Outlook Bridge] Fehler beim Lesen: {type(exc).__name__}: {exc}',file=sys.stderr)
+                if sys.stderr:print(f'[Outlook Bridge] Fehler beim Lesen: {type(exc).__name__}',file=sys.stderr)
                 self._headers(503);self.wfile.write(b'{"error":"Outlook COM unavailable; check the local bridge console"}')
         def log_message(self,format,*args):
             # No email subjects or access token in logs.
@@ -143,7 +155,7 @@ def serve(origin,port,limit):
         print('Compass Outlook Bridge 0.5.91.61 (read-only, E-Mail und Kalender)')
         print('Website:',origin)
         print('URL: http://127.0.0.1:%d/v1/flags'%port)
-        print('Bridge-Schlüssel (nur in Compass eingeben, NICHT teilen):',token)
+        if not managed:print('Bridge-Schlüssel (nur in Compass eingeben, NICHT teilen):',token)
         print('Ctrl+C beendet die Verbindung. Keine E-Mails werden verändert.')
         try:server.serve_forever(poll_interval=.5)
         except KeyboardInterrupt:pass
@@ -155,6 +167,7 @@ def main():
     group.add_argument('--serve',action='store_true',help='lokaler Bridge-Server, nur 127.0.0.1')
     group.add_argument('--export',metavar='PATH',help='JSON-Vorschau zum manuellen Import exportieren')
     group.add_argument('--export-calendar',metavar='PATH',help='Outlook-Kalender-Snapshot exportieren')
+    parser.add_argument('--config',help='Lokale Konfiguration mit dauerhaftem Schlüssel (nur --serve)')
     parser.add_argument('--origin',help='Erlaubte HTTPS-Website-Origin, erforderlich für --serve')
     parser.add_argument('--port',type=int,default=8765)
     parser.add_argument('--limit',type=int,default=200)
@@ -165,8 +178,11 @@ def main():
     if not 1024<=args.port<=65535 or not 1<=args.limit<=250:parser.error('Port 1024..65535 und Limit 1..250 erforderlich')
     try:
         if args.serve:
-            if not args.origin:parser.error('--serve benötigt --origin')
-            serve(args.origin,args.port,args.limit)
+            if args.config:
+                origin,port,token=read_config(args.config);serve(origin,port,args.limit,token)
+            else:
+                if not args.origin:parser.error('--serve benötigt --origin oder --config')
+                serve(args.origin,args.port,args.limit)
         else:
             target=Path(args.export_calendar or args.export).expanduser().resolve()
             if target.exists():raise ValueError('Exportdatei existiert bereits. Nicht unbemerkt überschreiben.')

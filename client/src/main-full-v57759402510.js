@@ -68,6 +68,8 @@ import {inboxTaskDraft} from './inbox-promotion-v27.js';
 import {inboxTodayTaskDraft} from './inbox-today-v557.js';
 import {parseOutlookFlags,outlookCandidates,outlookTask,outlookInboxRecord,chooseOutlookItems,outlookBridgeUrl} from './outlook-bridge-v57724.js';
 import './outlook-bridge-v57724.css';
+import {calendarSource218,calendarSyncMarkup218,shouldRefreshCalendar218,normalizeBridge218,GOOGLE_REFRESH_MS,OUTLOOK_REFRESH_MS} from './calendar-sync-v059218.js';
+import './calendar-sync-v059218.css';
 import {applyOutlookSnapshot61,normalizeOutlookCalendar61,outlookCalendarDedup61,outlookCalendarPanel61,outlookExport61,saveOutlookExportDraft61,confirmOutlookExport61,saveGoogleOutlookLink61} from './outlook-calendar-v059161.js';
 import './outlook-calendar-v059161.css';
 import {dailyDozen5930,dailyDozen5930View} from './daily-dozen-v5775930.js';
@@ -324,7 +326,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.17';
+const COMPASS_CLIENT_VERSION='0.5.92.18';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -681,8 +683,8 @@ let captureAfterUnlock=false;
 let inboxQuery='';
 let nextActionsVisibleLimit=80;
 const NEXT_ACTIONS_BATCH=80;
-// The Outlook token stays only in this tab's memory and is forgotten on vault lock.
-// No Outlook endpoint is contacted unless the user explicitly connects.
+// Outlook credential is encrypted separately on this device after explicit setup. RAM is cleared on lock.
+let calendarEpoch218=0,googleAttempt218=0,googleError218=false,outlookAttempt218=0,outlookError218=false;
 let outlook61Connected=false,outlook61Busy=false,outlook61Message='',outlook61Back=14,outlook61Forward=180,outlook61Descriptions=false,outlook61SourceFilter='all',outlook61LastScan=0;
 let outlook724Token='',outlook724Port=8765,outlook724Preview=[],outlook724Status='',outlook724Busy=false,outlook724Connected=false,outlook724Open=false,outlook724LastFetch=0;
 function outlook724Markup(){
@@ -700,45 +702,56 @@ function outlook724Markup(){
 async function outlook724Fetch(auto=false){
  if(!state||outlook724Busy||!outlook724Token)return;
  if(auto&&(tab!=='inbox'||document.visibilityState!=='visible'||app.querySelector('#outlook724-confirm')||document.activeElement?.closest?.('form')))return;
- outlook724Busy=true;
+ const epoch=calendarEpoch218;outlook724Busy=true;
  try{
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),6500);
   let response;
   try{response=await fetch(outlookBridgeUrl(outlook724Port),{headers:{'X-Compass-Bridge-Key':outlook724Token},mode:'cors',cache:'no-store',signal:controller.signal});}
   finally{clearTimeout(timeout);}
   if(!response.ok)throw Error('Lokale Brücke antwortet mit HTTP '+response.status);
-  const rows=outlookCandidates(await response.json(),state.outlookBridgeImported||{});
+  const raw=await response.json();if(!state||epoch!==calendarEpoch218)return;const rows=outlookCandidates(raw,state.outlookBridgeImported||{});
   const unseen=rows.filter(x=>!x.alreadyImported);
   const changed=outlook724Preview.map(x=>x.id).join('|')!==unseen.map(x=>x.id).join('|');
   outlook724Connected=true;outlook724LastFetch=Date.now();
   outlook724Status=unseen.length?`${unseen.length} markierte Nachrichten zur Prüfung bereit.`:'Keine neuen Markierungen gefunden. Bereits übernommene E-Mails bleiben in Compass.';
   if(!auto||changed){outlook724Preview=unseen;if(tab==='inbox')render();}
- }catch(ex){outlook724Connected=false;outlook724Status='Outlook nicht erreichbar: '+(ex.name==='AbortError'?'Zeitüberschreitung':ex.message)+'. Alternativ die JSON-Datei exportieren und hier auswählen.';if(!auto&&tab==='inbox')render();}
+ }catch(ex){if(epoch!==calendarEpoch218)return;outlook724Connected=false;outlook724Status='Outlook nicht erreichbar: '+(ex.name==='AbortError'?'Zeitüberschreitung':ex.message)+'. Alternativ die JSON-Datei exportieren und hier auswählen.';if(!auto&&tab==='inbox')render();}
  finally{outlook724Busy=false;}
 }
 if(typeof setInterval==='function')setInterval(()=>{if(state&&outlook724Connected&&outlook724Token&&Date.now()-outlook724LastFetch>90000)outlook724Fetch(true).catch(()=>{});},30000);
 async function outlook61ApplySnapshot(data){
  if(!state)return;
- await mutate(s=>{s.outlookCalendar61=applyOutlookSnapshot61(s.outlookCalendar61,data);});
+ await mutate(s=>{s.outlookCalendar61=applyOutlookSnapshot61(s.outlookCalendar61,data);},null,true);
  restoreCalendarFromVault(state);outlook61Connected=true;outlook61LastScan=Date.now();
  outlook61Message=`${state.outlookCalendar61.events.filter(e=>e.status!=='cancelled').length} Outlook-Termine verschlüsselt gespeichert.`;
  render();
 }
+async function restoreOutlook218(){
+ try{const c=normalizeBridge218(await vault.loadOutlookBridge218());if(!state||!c)return;outlook724Token=c.token;outlook724Port=c.port;outlook61Back=c.back;outlook61Forward=c.forward;outlook61Descriptions=c.descriptions;}catch{outlook61Message='Lokale Bridge-Konfiguration konnte nicht geladen werden.';}
+}
+function resetCalendars218(){calendarEpoch218++;googleAttempt218=0;googleError218=false;outlookAttempt218=0;outlookError218=false;outlook61LastScan=0;outlook61Connected=false;outlook724Token='';outlook724Connected=false;outlook724Preview=[];outlook61Message='';}
+function calendarStatusMarkup218(system=false){const now=Date.now(),googleAuthorized=!!calendarToken&&now<calendarExpires;
+ return calendarSyncMarkup218(calendarSource218({at:calendarUpdatedAt,connected:googleAuthorized,busy:calendarBusy,error:googleError218,now}),calendarSource218({at:state?.outlookCalendar61?.updatedAt,connected:outlook61Connected,busy:outlook61Busy,error:outlookError218,now}),{googleAuthorized,outlookConfigured:!!outlook724Token,system});}
+function resumeCalendars218(){if(!state||document.visibilityState!=='visible'||document.activeElement?.closest?.('form'))return;const now=Date.now();
+ if(shouldRefreshCalendar218({unlocked:!!state,visible:true,online:navigator.onLine,authorized:!!calendarToken&&now<calendarExpires,busy:calendarBusy,lastAttempt:Math.max(googleAttempt218,calendarUpdatedAt),now,interval:GOOGLE_REFRESH_MS}))void fetchCalendar().catch(()=>{});
+ if(shouldRefreshCalendar218({unlocked:!!state,visible:true,authorized:!!outlook724Token,busy:outlook61Busy,lastAttempt:outlookAttempt218,now,interval:OUTLOOK_REFRESH_MS}))void outlook61Refresh(true);
+}
 async function outlook61Refresh(auto=false){
  if(!state||outlook61Busy||!outlook724Token)return;
- if(auto&&(document.visibilityState!=='visible'||Date.now()-outlook61LastScan<15*60*1000))return;
- outlook61Busy=true;
+ if(auto&&(document.visibilityState!=='visible'||Date.now()-outlookAttempt218<OUTLOOK_REFRESH_MS))return;
+ const epoch=calendarEpoch218,bridgeKey=outlook724Token;outlookAttempt218=Date.now();outlook61Busy=true;
  const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),90000);
  try{
   const port=Number(outlook724Port);if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Bridge-Port ungültig');
   const params=new URLSearchParams({back:String(outlook61Back),forward:String(outlook61Forward),description:outlook61Descriptions?'1':'0'});
   const response=await fetch(`http://127.0.0.1:${port}/v1/calendar?${params}`,{headers:{'X-Compass-Bridge-Key':outlook724Token},mode:'cors',cache:'no-store',signal:controller.signal});
   if(!response.ok)throw Error('Outlook-Bridge HTTP '+response.status);
-  const data=await response.json();await outlook61ApplySnapshot(data);
- }catch(ex){outlook61Connected=false;outlook61Message='Bridge derzeit nicht erreichbar. Gespeicherte Termine bleiben erhalten: '+String(ex.message||ex);if(!auto)render();}
- finally{clearTimeout(timeout);outlook61Busy=false;}
+  const data=await response.json();if(!state||epoch!==calendarEpoch218||bridgeKey!==outlook724Token)return;outlookError218=false;await outlook61ApplySnapshot(data);
+ }catch(ex){if(epoch!==calendarEpoch218||bridgeKey!==outlook724Token)return;outlookError218=true;outlook61Connected=false;outlook61Message='Bridge derzeit nicht erreichbar. Gespeicherte Termine bleiben erhalten: '+String(ex.message||ex);if(!auto)render();}
+ finally{clearTimeout(timeout);outlook61Busy=false;if(state&&epoch===calendarEpoch218&&!document.activeElement?.closest?.('form'))render();}
 }
-if(typeof setInterval==='function')setInterval(()=>{if(state&&outlook724Token&&document.visibilityState==='visible'&&Date.now()-outlook61LastScan>=15*60*1000)void outlook61Refresh(true);},60000);
+if(typeof setInterval==='function')setInterval(resumeCalendars218,60000);
+document.addEventListener('visibilitychange',resumeCalendars218);window.addEventListener('online',resumeCalendars218);
 
 
 let captureBulkOpen=false,captureBulkMode='lines',captureBulkRaw='',captureBulkPreview=null;
@@ -970,7 +983,7 @@ function calendarConnectUI(){
   ?`<button type="button" class="secondary-btn" data-action="calendar-refresh">${ico('sync',15)} Kalender aktualisieren</button>`
   :`<button type="button" class="secondary-btn" data-action="calendar-connect">${ico('calendar',15)} ${calendarAccess36().cached?'Optional aktualisieren':'Google Calendar verbinden'} (Google-Freigabe)</button>`;
 }
-async function fetchGoogleCalendarWindow(startDay,endDay,signal){
+async function fetchGoogleCalendarWindow(startDay,endDay,signal,accessToken=calendarToken){
  const url=new URL('https://www.googleapis.com/calendar/v3/calendars/primary/events');
  url.searchParams.set('timeMin',`${startDay}T00:00:00Z`);
  url.searchParams.set('timeMax',`${endDay}T00:00:00Z`);
@@ -979,7 +992,8 @@ async function fetchGoogleCalendarWindow(startDay,endDay,signal){
  // Page all results; partial pages must never replace a complete archive.
  for(let page=0;page<40;page++){
   if(token)url.searchParams.set('pageToken',token);else url.searchParams.delete('pageToken');
-  const resp=await fetch(url,{headers:{Authorization:`Bearer ${calendarToken}`},cache:'no-store',signal});
+  const resp=await fetch(url,{headers:{Authorization:`Bearer ${accessToken}`},cache:'no-store',signal});
+  if(resp.status===401&&calendarToken===accessToken){calendarToken='';calendarExpires=0;}
   if(!resp.ok)throw new Error(resp.status===403?'Google Calendar verweigert den Abruf. Berechtigung prüfen.':`Google Calendar HTTP ${resp.status}`);
   const data=await resp.json();rows.push(...(Array.isArray(data.items)?data.items:[]));
   token=data.nextPageToken||'';if(!token)return rows;
@@ -990,32 +1004,32 @@ async function fetchCalendar(){
  if(!state)return toast('Zum Speichern des Kalenders bitte zuerst den Tresor entsperren.',true);
  if(!calendarToken||Date.now()>=calendarExpires)throw new Error('Kalenderfreigabe abgelaufen. Gespeicherte Termine bleiben verfügbar.');
  if(calendarBusy)return;
- calendarBusy=true;calendarStatus='Kalender wird abgeglichen …';render();
- const controller=new AbortController();
+ const epoch=calendarEpoch218,accessToken=calendarToken;googleAttempt218=Date.now();googleError218=false;calendarBusy=true;calendarStatus='Kalender wird abgeglichen …';render();
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),90000);
  try{
   const today=localDate(),windows=calendarFetchWindows(state.calendarArchive,state.healthImports||{},today);
   let updated=state.calendarArchive||null;
   for(let i=0;i<windows.length;i++){
    if(Date.now()>=calendarExpires)throw new Error('Google-Zugriff abgelaufen. Erneute Freigabe für weitere Aktualisierung nötig.');
    const w=windows[i];calendarStatus=`Kalender: Abschnitt ${i+1}/${windows.length} …`;
-   const rows=await fetchGoogleCalendarWindow(w.start,w.end,controller.signal);
+   const rows=await fetchGoogleCalendarWindow(w.start,w.end,controller.signal,accessToken);
+   if(!state||epoch!==calendarEpoch218||calendarToken!==accessToken) return;
    updated=applyCalendarWindow(updated,rows,{start:w.start,end:w.end,seenAt:stamp()});
-   // A partial initial history remains incomplete until ALL windows succeed.
-   updated.completed=Boolean(state.calendarArchive?.completed);
-   await mutate(st=>{st.calendarArchive=updated;});
   }
-  if(windows.length){updated={...updated,completed:true};await mutate(st=>{st.calendarArchive=updated;});}
+  if(windows.length){if(!state||epoch!==calendarEpoch218)return;updated={...updated,completed:true};await mutate(st=>{st.calendarArchive=updated;});}
   restoreCalendarFromVault(state);
   if(!windows.length)calendarStatus='Kalender vollständig aus dem Tresor verfügbar.';
   else calendarStatus=`${calendarEvents.length} Termine verschlüsselt gesichert · ${windows.length} Zeitfenster überprüft`;
- }catch(ex){restoreCalendarFromVault(state);calendarStatus='Kalenderabgleich unvollständig · gespeicherte Termine bleiben erhalten: '+String(ex.message||ex);}
- finally{calendarBusy=false;render();}
+ }catch(ex){if(!state||epoch!==calendarEpoch218)return;googleError218=true;restoreCalendarFromVault(state);calendarStatus='Kalenderabgleich unvollständig · gespeicherte Termine bleiben erhalten: '+String(ex.message||ex);}
+ finally{clearTimeout(timeout);calendarBusy=false;if(state&&epoch===calendarEpoch218)render();}
 }
 async function connectCalendar(){
- await ensureGoogle();
+ const epoch=calendarEpoch218;await ensureGoogle();
+ if(!state||epoch!==calendarEpoch218)return;
  if(!window.google?.accounts?.oauth2?.initTokenClient)throw new Error('Google Calendar-Anmeldung derzeit nicht verfügbar.');
  const client=window.google.accounts.oauth2.initTokenClient({client_id:config.googleClientId,scope:CAL_SCOPE,callback:async result=>{
-   if(result.error||!result.access_token){calendarStatus='Keine Calendar-Freigabe erteilt.';render();return;}
+   if(!state||epoch!==calendarEpoch218)return;
+   if(result.error||!result.access_token){googleError218=true;calendarStatus='Keine Calendar-Freigabe erteilt.';render();return;}
    calendarToken=result.access_token;
    calendarExpires=Date.now()+Math.max(0,Number(result.expires_in||3600)-60)*1000;
    await fetchCalendar();
@@ -1333,14 +1347,14 @@ function chrome(content,{todayMensaMarkup=''}={}){
    const folded=state?.uiPreferences?.todayTopCollapsed59===true;
    if(folded){
     core259FamilyKey=null;
-    content=todayTopToolbar59(true)+'<div id="today59-top-content" hidden></div>'+content;
+    content=todayTopToolbar59(true)+calendarStatusMarkup218()+'<div id="today59-top-content" hidden></div>'+content;
    }else{
     const birthdayStarted=performanceTrace.start();
     const birthdays=todayBirthdayHighlights(calendarBirthdayCandidates(calendarEvents,familyNow,7),e=>eventAppearance(e),familyPeople,familyNow);
     performanceTrace.end('Heute: Geburtstage sofort',tab,birthdayStarted);
     const key=core259FamilyKeyNow();core259FamilyKey=key;
     const fromWorker=core259FamilyCache.peek(key);
-    content=todayTopToolbar59(false)+'<div id="today59-top-content" class="today59-top-content">'+teachingRadarPanel(teachingRadarEntries(calendarEvents,state,{today:familyNow}),{view:'today'})+todayBirthdayPanel(birthdays)+'<div data-core259-family style="display:contents">'+(fromWorker??'')+'</div>'+todayMensaMarkup+'</div>'+content;
+    content=todayTopToolbar59(false)+calendarStatusMarkup218()+'<div id="today59-top-content" class="today59-top-content">'+teachingRadarPanel(teachingRadarEntries(calendarEvents,state,{today:familyNow}),{view:'today'})+todayBirthdayPanel(birthdays)+'<div data-core259-family style="display:contents">'+(fromWorker??'')+'</div>'+todayMensaMarkup+'</div>'+content;
    }
    performanceTrace.end('Heute: Familien- und Geburtstagsradar',tab,familyStarted);
   }else{
@@ -2746,6 +2760,8 @@ function systemScreen(){
  <div class="security-line">${ico('check',17)} AES-256-GCM verschlüsselte Speicherung</div><div class="security-line">${ico('check',17)} Passphrase bleibt auf deinem Gerät</div><div class="security-line">${ico('check',17)} Keine privaten Aufgaben in GitHub</div>
  <p class="small-muted">${recoveryLastSavedAt?'Letzte vollständige Cloud-Tresorsicherung: '+h(date(recoveryLastSavedAt)):recoveryLastError?'Cloud-Sicherung noch nicht erfolgreich: '+h(recoveryLastError):'Noch keine vollständige Cloud-Tresorsicherung auf diesem Gerät bestätigt.'}</p><button class="secondary-btn full" data-action="vault-backup-now" ${!authToken||!recoveryLocatorValue?'disabled':''}>Jetzt verschlüsselt in Cloud sichern</button><p class="small-muted">Bei bestehender Compass-Sitzung regelmäßige verschlüsselte Backups. Auf einem anderen Gerät nur Tresor-Passphrase zum Wiederherstellen nötig; keine Google-Anmeldung für den Download.</p><p id="vault-cloud-backup-progress" class="small-muted" role="status" aria-live="polite">${h(recoveryBackupProgress)}</p><button class="secondary-btn full" data-action="export-encrypted">Verschlüsseltes Backup herunterladen</button><button class="secondary-btn full" data-action="export-json">Klartext-JSON exportieren</button><p class="small-muted">Klartext-Exporte enthalten unverschlüsselte private Inhalte.</p></section></div>
  ${privateMirrorSettings()}
+ ${calendarStatusMarkup218(true)}
+ <section class="work-card"><small>Outlook Bridge auf diesem Windows-Gerät: ${outlook724Token?'Schlüssel gespeichert':'Noch nicht eingerichtet'}. Installationspaket separat auf Windows ausführen.</small>${outlook724Token?'<button type="button" class="secondary-btn" data-action="calendar218-outlook-forget">Lokale Verbindung entfernen</button>':''}</section>
  ${outlookCalendarPanel61(state?.outlookCalendar61,{connected:outlook61Connected,port:outlook724Port,token:outlook724Token,back:outlook61Back,forward:outlook61Forward,descriptions:outlook61Descriptions,message:outlook61Message})}
  <section class="work-card people-sync719"><div class="work-heading"><span>${ico('people',18)} Kontaktprofile geräteübergreifend</span><span class="quiet-tag">E2EE · ausdrücklich aktivieren</span></div>
  <p class="muted-line">Bisher wurden Kontakte einschließlich Beziehungslandkarte nur im lokalen Tresor gespeichert. Die normale Projekt-/Inbox-Synchronisierung überträgt keine Kontakte. Mit diesem Schalter werden Kontakte und persönliche Notizen über den bereits eingerichteten, Ende-zu-Ende-verschlüsselten Journalabgleich zusammengeführt. Bitte auf <strong>beiden Geräten</strong> aktivieren. Eine leere Liste überschreibt keine vorhandenen Kontakte.</p>
@@ -3769,8 +3785,8 @@ function bind() {
       try{localStorage.setItem(COMPASS55_MODE_KEY,'focus');}catch{}
       if(!captureAfterUnlock&&!bootView){tab='today';selectedDay=localDateString(new Date());calendarMonth=new Date(selectedDay+'T12:00:00');lastObservedLocalDay=selectedDay;manuallyChosenDay=false;todayInspectorOpen=false;calmNavGroup='';}
       if(captureAfterUnlock){captureOverlayOpen=true;captureAfterUnlock=false;}lastActivity=Date.now();coreIdlePolicy.noteActivity(lastActivity);
-      healthDaysReady216=false;healthRequest216++;await intelligence213.start({eager:true});
-      reportUnlockStage137('render');toast('Lokaler Tresor bereit'+recoveryMessage+'.');resumeSession().catch(()=>{});}catch(ex){reportUnlockStage137('error');toast(ex.message,true);}finally{performanceTrace.end('Tresor entsperren',tab,unlockMeasurement);}
+      healthDaysReady216=false;healthRequest216++;await restoreOutlook218();await intelligence213.start({eager:true});
+      reportUnlockStage137('render');toast('Lokaler Tresor bereit'+recoveryMessage+'.');resumeSession().catch(()=>{});resumeCalendars218();}catch(ex){reportUnlockStage137('error');toast(ex.message,true);}finally{performanceTrace.end('Tresor entsperren',tab,unlockMeasurement);}
   };
 
 
@@ -4933,6 +4949,8 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
    catch(ex){lifeReportSettings.aiStatus='Nicht alle Verbindungen erreichbar: '+ex.message;}
    render();return;
  }
+ if(action==='calendar218-outlook-now'){await outlook61Refresh(false);return;}
+ if(action==='calendar218-outlook-forget'){await vault.saveOutlookBridge218(null);outlook724Token='';outlook61Connected=false;outlook724Connected=false;outlook61Message='Lokale Verbindung entfernt.';outlookAttempt218=0;render();return;}
  if(action==='outlook61-filter'){if(['all','google','outlook'].includes(id)){outlook61SourceFilter=id;render();}return;}
  if(action==='outlook61-refresh'||action==='outlook61-full'||action==='outlook61-delta'){
   const port=Number(app.querySelector('#outlook61-port')?.value||8765),back=Number(app.querySelector('#outlook61-back')?.value??14),forward=Number(app.querySelector('#outlook61-forward')?.value??180);
@@ -4940,7 +4958,7 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
   outlook724Port=port;outlook724Token=String(app.querySelector('#outlook61-key')?.value||'').trim();outlook61Back=back;outlook61Forward=forward;outlook61Descriptions=!!app.querySelector('#outlook61-descriptions')?.checked;
   if(action==='outlook61-refresh'){
    if(!outlook724Token){outlook61Message='Bridge-Schlüssel aus der Windows-Konsole eingeben.';render();return;}
-   await outlook61Refresh(false);return;
+   const cfg=normalizeBridge218({token:outlook724Token,port:outlook724Port,back:outlook61Back,forward:outlook61Forward,descriptions:outlook61Descriptions});if(!cfg){toast('Ungültiger Bridge-Schlüssel.',true);return;}await vault.saveOutlookBridge218(cfg);await outlook61Refresh(false);return;
   }
   const start=shiftCalendarDay(localDate(),-back),end=shiftCalendarDay(localDate(),forward+1);
   try{
@@ -6551,7 +6569,7 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
       if(!confirm('Alle lokal importierten Garmin- und Fitdays-Messungen auf diesem Gerät löschen? Health-Connect-Daten in der Cloud bleiben unverändert.'))return;
       await mutate(s=>{delete s.healthImports;});selectedGarminNight='';healthFilePreview=null;toast('Lokale Garmin- und Fitdays-Daten gelöscht.');return;
     }
-    if(action==='lock'){await morningBeforeLock();feelingOverlayOpen=false;feelingDraft=newFeelingDraft();captureOverlayOpen=false;captureSkipNextSnapshot=true;captureDraft={title:'',note:'',noteOpen:false};dashboardCaptureDraft='';smartHubEntries=[];smartHubStage=null;smartHubFolders.health=null;smartHubFolders.finance=null;delete smartHubFolderStatus.health;delete smartHubFolderStatus.finance;healthFilePreview=null;selectedGarminNight='';clearTimeout(syncTimer);calendarToken='';calendarEvents=[];calendarExpires=0;healthDays=[];healthDevices=[];healthPairCode='';healthError='';widgetPairCode='';widgetDevices=[];await editDraftGuard.flush().catch(()=>{});await vault.flushCoreWrites().catch(()=>{});editDraftGuard.reset();forgetCloudRecovery();researchWatchToken215='';healthDaysReady216=false;healthRequest216++;intelligence213.stop();vault.lock();state=null;outlook724Token='';outlook724Connected=false;outlook61Connected=false;outlook724Preview=[];authToken='';currentUser='';notice='';error='';render();return;}
+    if(action==='lock'){await morningBeforeLock();feelingOverlayOpen=false;feelingDraft=newFeelingDraft();captureOverlayOpen=false;captureSkipNextSnapshot=true;captureDraft={title:'',note:'',noteOpen:false};dashboardCaptureDraft='';smartHubEntries=[];smartHubStage=null;smartHubFolders.health=null;smartHubFolders.finance=null;delete smartHubFolderStatus.health;delete smartHubFolderStatus.finance;healthFilePreview=null;selectedGarminNight='';clearTimeout(syncTimer);calendarToken='';calendarEvents=[];calendarExpires=0;healthDays=[];healthDevices=[];healthPairCode='';healthError='';widgetPairCode='';widgetDevices=[];await editDraftGuard.flush().catch(()=>{});await vault.flushCoreWrites().catch(()=>{});editDraftGuard.reset();forgetCloudRecovery();researchWatchToken215='';healthDaysReady216=false;healthRequest216++;resetCalendars218();intelligence213.stop();vault.lock();state=null;outlook724Token='';outlook724Connected=false;outlook61Connected=false;outlook724Preview=[];authToken='';currentUser='';notice='';error='';render();return;}
     if(action==='widget-pair'){if(!authToken)return;try{const out=await request(config.apiUrl,authToken,'/api/widget/pair/start',{method:'POST'});widgetPairCode=out.code;widgetConnectError='';render();}catch(ex){widgetConnectError=ex.message;render();}return;}
     if(action==='widget-revoke'){if(!authToken||!confirm('Widget-Gerät wirklich trennen? Der Widget-Zugang wird sofort ungültig.'))return;try{await request(config.apiUrl,authToken,'/api/widget/device/revoke',{method:'POST',body:JSON.stringify({deviceHash:id})});await reloadWidgetDevices();}catch(ex){widgetConnectError=ex.message;render();}return;}
     if(action==='health-pair'){
@@ -6939,7 +6957,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('offline',render);
 for(const e of ['pointerdown','keydown','touchstart','wheel','touchmove','input'])document.addEventListener(e,()=>{lastActivity=Date.now();coreIdlePolicy.noteActivity(lastActivity);},{passive:true});
 let idleLockInProgress210=false;
-setInterval(async()=>{if(state&&!idleLockInProgress210&&vaultIdleElapsed163({now:Date.now(),lastActivity,minutes:vaultIdleMinutes163,activeRoutine:document.documentElement.dataset.compassRoutineActive==='yes',graceUntil:Number(document.documentElement.dataset.compassRoutineGraceUntil||0)})){idleLockInProgress210=true;try{await morningBeforeLock();feelingOverlayOpen=false;feelingDraft=newFeelingDraft();captureOverlayOpen=false;captureDraft={title:'',note:'',noteOpen:false};dashboardCaptureDraft='';captureSkipNextSnapshot=true;smartHubEntries=[];smartHubStage=null;smartHubFolders.health=null;smartHubFolders.finance=null;delete smartHubFolderStatus.health;delete smartHubFolderStatus.finance;clearTimeout(syncTimer);await editDraftGuard.flush().catch(()=>{});await vault.flushCoreWrites().catch(()=>{});editDraftGuard.reset();forgetCloudRecovery();researchWatchToken215='';healthDaysReady216=false;healthRequest216++;intelligence213.stop();vault.lock();state=null;healthDays=[];healthDevices=[];authToken='';currentUser='';calendarToken='';calendarEvents=[];calendarExpires=0;notice='Wegen Inaktivität automatisch gesperrt.';render();}finally{idleLockInProgress210=false;}}},60000);
+setInterval(async()=>{if(state&&!idleLockInProgress210&&vaultIdleElapsed163({now:Date.now(),lastActivity,minutes:vaultIdleMinutes163,activeRoutine:document.documentElement.dataset.compassRoutineActive==='yes',graceUntil:Number(document.documentElement.dataset.compassRoutineGraceUntil||0)})){idleLockInProgress210=true;try{await morningBeforeLock();feelingOverlayOpen=false;feelingDraft=newFeelingDraft();captureOverlayOpen=false;captureDraft={title:'',note:'',noteOpen:false};dashboardCaptureDraft='';captureSkipNextSnapshot=true;smartHubEntries=[];smartHubStage=null;smartHubFolders.health=null;smartHubFolders.finance=null;delete smartHubFolderStatus.health;delete smartHubFolderStatus.finance;clearTimeout(syncTimer);await editDraftGuard.flush().catch(()=>{});await vault.flushCoreWrites().catch(()=>{});editDraftGuard.reset();forgetCloudRecovery();researchWatchToken215='';healthDaysReady216=false;healthRequest216++;resetCalendars218();intelligence213.stop();vault.lock();state=null;healthDays=[];healthDevices=[];authToken='';currentUser='';calendarToken='';calendarEvents=[];calendarExpires=0;notice='Wegen Inaktivität automatisch gesperrt.';render();}finally{idleLockInProgress210=false;}}},60000);
 (async()=>{
   try{config=await fetch(`${import.meta.env.BASE_URL}runtime-config.json`,{cache:'no-store'}).then(r=>r.json());}
   catch{config={};}

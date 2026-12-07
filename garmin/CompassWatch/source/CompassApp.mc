@@ -2,6 +2,7 @@
 // Built from D4: one InputDelegate, String.equals() comparisons.
 // Preview build: compile and test with Garmin Connect IQ SDK 9.2.0.
 using Toybox.Application;
+using Toybox.ActivityMonitor;
 using Toybox.Application.Storage;
 using Toybox.Attention;
 using Toybox.Communications;
@@ -47,6 +48,7 @@ class CompassModel {
 
     var mode = "select"; // select / hub / today / forecast / detail / running / session-menu / pairing / syncing
     var hubIndex = 0;
+    var recoveryHours = null; var recoveryBattery = null; var recoveryStress = null; var recoveryReadAt = 0;
     var shoppingListIndex = 0;
     var shoppingListId = "";
     var peopleIndex = 0;
@@ -244,6 +246,7 @@ class CompassModel {
         else if (hubIndex == 3) { mode = "shopping-lists"; shoppingListIndex=0; refreshDashboardIfStale(); }
         else if (hubIndex == 4) { mode = "people"; peopleIndex=0; refreshDashboardIfStale(); }
         else if (hubIndex == 5) { mode = "select"; sync(false); return; }
+        else if (hubIndex == 6) { mode = "recovery"; refreshRecovery(); }
         redraw();
     }
     function refreshDashboardIfStale() {
@@ -501,6 +504,7 @@ class CompassModel {
     }
     function tick() as Void {
         refreshDay();
+        if (mode.equals("recovery") && now()-recoveryReadAt>=60) { refreshRecovery(); }
         // An on-demand read, not a permanent background heart-rate listener.
         if (now()-lastFaceHrAttemptAt>=15) { sampleFaceHeart(); }
         // Only a periodic sensor history query outside sessions.
@@ -628,6 +632,24 @@ class CompassModel {
                 if (hrPoints.size() < 180) { hrPoints.add([totalSec, hrLast]); }
             }
         } catch(ex) { }
+    }
+    function refreshRecovery() { recoveryHours=readRecoveryHours(); recoveryBattery=readBodyBattery(); recoveryStress=readRecoveryStress(); recoveryReadAt=now(); }
+    // Native Garmin estimate (hours), not a Compass score. Unsupported/null stays unavailable.
+    function readRecoveryHours() {
+        try { var info = ActivityMonitor.getInfo();
+            if (info != null && (info has :timeToRecovery) && info.timeToRecovery != null) {
+                var hours = info.timeToRecovery; if (hours >= 0) { return hours; }
+            }
+        } catch(ex) { }
+        return null;
+    }
+    function readRecoveryStress() {
+        try { var info = ActivityMonitor.getInfo();
+            if (info != null && (info has :stressScore) && info.stressScore != null) {
+                var score = info.stressScore; if (score >= 0 && score <= 100) { return score; }
+            }
+        } catch(ex) { }
+        return null;
     }
     function readBodyBattery() {
         try {
@@ -1840,6 +1862,7 @@ class CompassView extends WatchUi.View {
         if(n==2) { return "Deadlines"; }
         if(n==3) { return "Einkaufslisten"; }
         if(n==4) { return "Menschen"; }
+        if(n==6) { return "Recovery"; }
         return "Sync";
     }
     function hubIcon(n) {
@@ -1856,7 +1879,7 @@ class CompassView extends WatchUi.View {
         if(model.SIMULATOR_DEMO){uiText(dc,120,219,"DEMO / OFFLINE",false,GOLD);}
         pen(dc,GOLD);dc.drawLine(80,48,160,48);
         // Fixed-row menu, no decorative chronograph registers behind text.
-        var order=[0,1,2,3,4,5]; // Keep existing UP/DOWN navigation and safe START action
+        var order=model.hubIndex==6?[1,2,3,4,5,6]:[0,1,2,3,4,5]; // Keep existing UP/DOWN navigation and safe START action
         for(var i=0;i<6;i++) {
             var n=order[i],y=65+i*29;
             if(n==model.hubIndex) {
@@ -1866,6 +1889,17 @@ class CompassView extends WatchUi.View {
             uiIcon(dc,hubIcon(n),57,y);
             uiText(dc,131,y,hubItem(n),false,n==model.hubIndex?WHITE:PALE_GOLD);
         }
+    }
+    function drawRecoveryPage(dc,w,h){
+        dashboardBackdrop(dc,w,h);
+        uiText(dc,120,33,"RECOVERY",true,PALE_GOLD);
+        var hours=model.recoveryHours,bb=model.recoveryBattery,stress=model.recoveryStress;
+        uiText(dc,120,63,"Garmin Erholungszeit",false,PALE_GOLD);
+        uiText(dc,120,91,hours==null?"--":hours.toString()+" h",true,GOLD);
+        uiText(dc,120,124,"Body Battery",false,PALE_GOLD);
+        uiText(dc,120,147,bb==null?"--":bb.toString()+" / 100",true,bb==null?PALE_GOLD:(bb<=25?0xFF5555:bb>=76?0x55FFAA:GOLD));
+        uiText(dc,120,177,"Stress: "+(stress==null?"--":stress.toString()+" / 100"),false,PALE_GOLD);
+        uiText(dc,120,202,"Garmin Schätzung",false,PALE_GOLD);
     }
     function uiDate(dc){
         var d=Gregorian.info(Time.now(),Time.FORMAT_SHORT);
@@ -2244,6 +2278,7 @@ class CompassView extends WatchUi.View {
             return;
         }
         if(model.mode.equals("hub")){drawHub(dc,w,h);return;}
+        if(model.mode.equals("recovery")){drawRecoveryPage(dc,w,h);return;}
         if(model.mode.equals("today")){drawTodayPage(dc,w,h);return;}
         if(model.mode.equals("forecast")){drawDeadlinesPage(dc,w,h);return;}
         if(model.mode.equals("shopping-lists")){drawShoppingLists(dc,w,h);return;}
@@ -2348,10 +2383,13 @@ class CompassInput extends WatchUi.InputDelegate {
                 else if (k == WatchUi.KEY_ENTER || k == WatchUi.KEY_START) { model.nextDigit(); }
                 else if (k == WatchUi.KEY_ESC) { model.mode = "select"; }
             } else if (model.mode.equals("hub")) {
-                if (k == WatchUi.KEY_UP) { model.hubIndex = (model.hubIndex+5)%6; }
-                else if (k == WatchUi.KEY_DOWN) { model.hubIndex = (model.hubIndex+1)%6; }
+                if (k == WatchUi.KEY_UP) { model.hubIndex = (model.hubIndex+6)%7; }
+                else if (k == WatchUi.KEY_DOWN) { model.hubIndex = (model.hubIndex+1)%7; }
                 else if (k == WatchUi.KEY_ENTER || k == WatchUi.KEY_START) { model.openHubItem(); }
                 else if (k == WatchUi.KEY_ESC) { model.mode = "select"; }
+            } else if (model.mode.equals("recovery")) {
+                if (k == WatchUi.KEY_ESC) { model.mode="hub"; }
+                else if (k == WatchUi.KEY_ENTER || k == WatchUi.KEY_START) { model.refreshRecovery(); }
             } else if (model.mode.equals("today") || model.mode.equals("forecast")) {
                 if (k == WatchUi.KEY_UP || k == WatchUi.KEY_DOWN) { model.scrollList(k == WatchUi.KEY_DOWN ? 1 : -1); }
                 else if (k == WatchUi.KEY_ENTER || k == WatchUi.KEY_START) {

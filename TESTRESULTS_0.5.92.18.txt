@@ -1,0 +1,6 @@
+Compass 0.5.92.18 — verification against delivered 0.5.92.17 full source.
+Base archive verified byte-for-byte against extracted baseline: 2028 files.
+Full historical node suite: 2850 passed / 2932, 82 failed. Base 2841 passed / 2923, 82 failed. Compared multiset of failing test names: exactly equal; zero new or removed failures. 9 additional tests passed.
+Deployment: 33/33 passed; worker syntax checks passed; import graph 370 modules, no missing relative imports.
+Python Outlook tests (PYTHONPATH=tools python -m unittest discover -s tests -p '*outlook*.py'): 12/12 passed, including COM-free tests and config validation.
+Active JS and Python syntax checks passed. Production build attempted: exit 127, Vite not installed. Actual Windows scheduled task/COM, actual Google OAuth, browser/PWA devices and Garmin Connect IQ compilation not verified. Web repo watch project lacks original resources; watch delivery is source patch only.

@@ -157,6 +157,17 @@ export function saveIntelligenceSnapshot(snapshot){
 }
 /** Explicit source deletion: remove the encrypted derived record in the same write queue. */
 export function clearIntelligenceSnapshot(){const activeKey=key;if(!activeKey)return Promise.reject(Error('Tresor gesperrt.'));return serialVaultWrite(async()=>{if(key!==activeKey)throw Error('Tresor geändert.');await kvDelete(INTELLIGENCE_SNAPSHOT_RECORD);});}
+// Device-local Outlook credential, excluded from normal vault exports and sync.
+const OUTLOOK_BRIDGE_RECORD218='outlook_bridge_device_v1';
+export async function loadOutlookBridge218(){
+ const activeKey=key;if(!activeKey)throw Error('Tresor gesperrt.');const r=await kvGet(OUTLOOK_BRIDGE_RECORD218);if(!r||key!==activeKey)return null;
+ const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:from64(r.iv),additionalData:enc.encode(OUTLOOK_BRIDGE_RECORD218)},activeKey,from64(r.data));return key===activeKey?JSON.parse(dec.decode(plain)):null;
+}
+export function saveOutlookBridge218(value){
+ const activeKey=key;if(!activeKey)return Promise.reject(Error('Tresor gesperrt.'));
+ return serialVaultWrite(async()=>{if(key!==activeKey)throw Error('Tresor geändert.');if(value===null){await kvDelete(OUTLOOK_BRIDGE_RECORD218);return;}
+ const iv=crypto.getRandomValues(new Uint8Array(12)),data=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(OUTLOOK_BRIDGE_RECORD218)},activeKey,enc.encode(JSON.stringify(value)));if(key!==activeKey)throw Error('Tresor geändert.');await kvPut(OUTLOOK_BRIDGE_RECORD218,{iv:to64(iv),data:to64(new Uint8Array(data))});});
+}
 export function lock(){key=null;}
 export async function exportEncrypted() {
   await flushCoreWrites();

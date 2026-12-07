@@ -89,3 +89,8 @@ test('eager unlock restores the actual persisted health calculation and minimal 
   engine.stop();await vault.clearIntelligenceSnapshot();assert.equal(await vault.loadIntelligenceSnapshot(),null);
  }finally{vault.lock();globalThis.indexedDB=original;}
 });
+
+test('Outlook credential uses independent encrypted record, survives lock, and is excluded from backup',async()=>{
+ const original=globalThis.indexedDB,fake=fakeIndexedDB();globalThis.indexedDB=fake.api;const vault=await import('../client/src/vault.js');
+ try{const pass='outlook-local-test-passphrase';await vault.create(pass);const cfg={token:'secret-token-'.repeat(4),port:8765};await vault.saveOutlookBridge218(cfg);assert.doesNotMatch(JSON.stringify(fake.data.get('outlook_bridge_device_v1')),/secret-token/);assert.doesNotMatch(JSON.stringify(await vault.exportEncrypted()),/outlook_bridge_device_v1|secret-token/);vault.lock();await assert.rejects(vault.loadOutlookBridge218(),/gesperrt/);await vault.unlock(pass);assert.deepEqual(await vault.loadOutlookBridge218(),cfg);await vault.saveOutlookBridge218(null);assert.equal(await vault.loadOutlookBridge218(),null);}finally{vault.lock();globalThis.indexedDB=original;}
+});
