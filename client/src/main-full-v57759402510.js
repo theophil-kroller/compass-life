@@ -155,6 +155,8 @@ import {planHealthQueue,healthBatchResult} from './health-import-queue-v493.js';
 import './healthspan-v059191.css';
 import {parseLabArchive192,importLabArchive192,deleteLabArchive192} from './healthspan-lab-archive-v059192.js';
 import {createSnapshotEngine213} from './intelligence-snapshot-v059213.js';
+import {todayEarlyWarningMarkup214,refreshTodayEarlyWarning214} from './today-early-warning-v059214.js';
+import './today-early-warning-v059214.css';
 import {healthspanView191,saveHealthspanProfile191,addHealthspanMeasurement191,deleteHealthspanMeasurement191} from './healthspan-v059191.js';
 import {importedHealthDashboard,healthSourcesView,healthBodyView,healthConnectActivityView} from './health-dashboard.js';
 import {financeViewModel,financeReviewGroups,previewBankFiles,categorizeTransaction,merchantKey,validCategory,safeMerchantRule,classifyBankTransaction,updateBankSuggestions} from './finance-core.js';
@@ -317,7 +319,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.13';
+const COMPASS_CLIENT_VERSION='0.5.92.14';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -1031,11 +1033,13 @@ const intelligence213=createSnapshotEngine213({
  load:()=>vault.loadIntelligenceSnapshot(),save:v=>vault.saveIntelligenceSnapshot(v),
  visible:()=>document.visibilityState!=='hidden',
  defer:fn=>{if(typeof requestIdleCallback==='function')requestIdleCallback(fn,{timeout:2500});else setTimeout(fn,80);},
- onChange:result=>{const el=app.querySelector('[data-intelligence-status-213]');if(el)el.textContent=intelligenceStatus213(result);}
+ onChange:result=>{const el=app.querySelector('[data-intelligence-status-213]');if(el)el.textContent=intelligenceStatus213(result);refreshTodayEarlyWarning214(app,result,localDateString(new Date()));}
 });
 function intelligenceStatus213(r){return r.error?'Lokale Analyse ausstehend · wird beim nächsten Ereignis erneut geprüft.':r.stale?'Lokale Analyse wird aktualisiert.':`Lokal vorbereitet · ${new Date(r.snapshot.computedAt).toLocaleString('de-AT')} · ${r.snapshot.warning.status==='unknown'?'Baseline im Aufbau':'Frühwarnstatus berechnet'}`;}
 function readIntelligenceSnapshot213(){return intelligence213.read();}
-function resumeIntelligence213(){if(state&&document.visibilityState!=='hidden')intelligence213.resume();}
+function todayEarlyWarningHost214(){const day=localDateString(new Date());if(!state||selectedDay!==day)return '';return `<div data-early-warning-214="${day}">${todayEarlyWarningMarkup214(readIntelligenceSnapshot213(),day)}</div>`;}
+function refreshEarlyWarningIsland214(){if(state&&tab==='today')refreshTodayEarlyWarning214(app,readIntelligenceSnapshot213(),localDateString(new Date()));}
+function resumeIntelligence213(){if(state&&document.visibilityState!=='hidden'){intelligence213.resume();refreshEarlyWarningIsland214();}}
 window.addEventListener('focus',resumeIntelligence213,{passive:true});
 document.addEventListener('visibilitychange',resumeIntelligence213);
 function persist() {
@@ -1043,7 +1047,7 @@ function persist() {
   const snapshot=structuredClone(state);
   saveQueue=saveQueue.catch(()=>{}).then(()=>vault.save(snapshot)).finally(()=>performanceTrace.end('Tresor speichern',tab,measurement));
   scheduleCloudRecoveryBackup();
-  const saved=saveQueue; saved.then(()=>intelligence213.request(),()=>{});
+  const saved=saveQueue; saved.then(()=>intelligence213.request(),()=>{}); saved.then(()=>refreshEarlyWarningIsland214(),()=>{});
   return saved;
 }
 const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1798,7 +1802,7 @@ function yesterday710Panel(day){
  <div class="yesterday710-list">${open.slice(0,12).map(({task:t,canPlan})=>`<div class="yesterday710-row"><span><span class="yesterday710-label">Gestern</span> ${h(t.title)}</span><button class="text-link" type="button" data-action="task-select" data-id="${h(t.id)}">Ansehen</button>${canPlan?`<button class="secondary-btn" type="button" data-action="yesterday710-plan-today" data-id="${h(t.id)}">Heute +</button>`:''}</div>`).join('')}</div>
  ${open.length>12?`<small>Weitere ${open.length-12} Aufgaben unter Next Actions mit Kennzeichnung „Gestern geplant“.</small>`:''}</section>`;
 }
-function compass55InspectorContent(){return `${todayInspectorOpen&&state?.tasks?.[selectedTaskId]&&!state.tasks[selectedTaskId].archived?`<section class="work-card inspector-card today-focus-inspector"><div class="work-heading"><span>${ico('checkSquare',18)} Aufgabe bearbeiten</span><button type="button" class="today-inspector-close" data-action="today-inspector-close" title="Inspector schließen" aria-label="Inspector schließen – Was passt jetzt? anzeigen">${ico('x',17)}</button></div>${taskEditor()}</section>`:(compass56RecommendationMarkup&&compass56RecommendationDay===selectedDay?compass56RecommendationPanel():compass56RecommendationButton())}`;}
+function compass55InspectorContent(){return `${todayInspectorOpen&&state?.tasks?.[selectedTaskId]&&!state.tasks[selectedTaskId].archived?`<section class="work-card inspector-card today-focus-inspector"><div class="work-heading"><span>${ico('checkSquare',18)} Aufgabe bearbeiten</span><button type="button" class="today-inspector-close" data-action="today-inspector-close" title="Inspector schließen" aria-label="Inspector schließen – Was passt jetzt? anzeigen">${ico('x',17)}</button></div>${taskEditor()}</section>`:(compass56RecommendationMarkup&&compass56RecommendationDay===selectedDay?compass56RecommendationPanel():compass56RecommendationButton())+todayEarlyWarningHost214()}`;}
 let ctx40Expanded=false;
 function todayWork(locked=false){
  const selected=localDateString(new Date())===selectedDay;
@@ -3140,7 +3144,7 @@ async function reloadWidgetDevices(){
 }
 async function reloadHealth(){
  if(!authToken||!config.apiUrl)return;
- try{const [values,devices]=await Promise.all([request(config.apiUrl,authToken,'/api/health/days?days=90'),request(config.apiUrl,authToken,'/api/health/devices')]);healthDays=values.days||[];healthDevices=devices.devices||[];healthError='';healthLastUpdated=Date.now();intelligence213.request();if(['insights','progress','recovery'].includes(tab))render();}
+ try{const [values,devices]=await Promise.all([request(config.apiUrl,authToken,'/api/health/days?days=90'),request(config.apiUrl,authToken,'/api/health/devices')]);healthDays=values.days||[];healthDevices=devices.devices||[];healthError='';healthLastUpdated=Date.now();intelligence213.request();refreshEarlyWarningIsland214();if(['insights','progress','recovery'].includes(tab))render();}
  catch(ex){healthError=ex.status===404?'Health-Worker 0.5.1 noch nicht veröffentlicht.':ex.message;render();}
 }
 let watchHistoryLoading=null;

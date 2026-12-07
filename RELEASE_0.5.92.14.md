@@ -1,0 +1,8 @@
+# Compass Life 0.5.92.14 — Personal Early Warning / Today
+Base: pinned GitHub commit 9a09ba07c1ee0e0132adf93b423738d4e283eba2 (0.5.92.13).
+
+- Compact Today inspector card after the existing recommendations and nutrition area; only on the current local day and when the task editor is closed. No changes to calorie and protein calculation or UI.
+- Reuses the encrypted, precomputed local snapshot. Shows latest waking Body Battery with date, HRV seven-day median and difference from personal reference, 28-night observed sleep deficit with coverage, and Metabolic Capacity. Three compact sparklines with gaps for missing observations; no fabricated data. Details expose observation, warning contributors and comparison period. Status and recommendation use existing .11 rules; not a diagnosis or medical risk score.
+- Missing, stale, erroneous or other-day snapshot cannot show a current warning. Neutral placeholder until refresh. Changes update only the small card; no full render, new endpoint, new poll interval, new sync method or clinical threshold. No new persistent health records.
+- Research weekly goal and proactive notifications remain later work.
+- Verification on complete pinned source: 45 focused/integration tests passed, including 11 new tests; 33 deployment tests passed, Worker syntax check passed, import graph 365 modules. Full historical test suite: .13 2785 passed/82 failed (2867 total); .14 2796 passed/82 failed (2878 total). Failing test names and counts identical; no new failures. The historical suite is not entirely green. Production Vite build attempted but Vite is not installed (exit 127). Real devices and deployment not verified. Both ZIPs contain the same 11 changed/new files; no base file removed.

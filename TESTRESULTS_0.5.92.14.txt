@@ -1,0 +1,657 @@
+--check client/src/main-full-v57759402510.js
+
+exit=0
+
+--test tests/compass-059214-today-early-warning.test.mjs tests/compass-059213-intelligence-snapshot.test.mjs tests/compass-059202-visual-nutrition-metabolic.test.mjs tests/compass-059191-healthspan.test.mjs
+TAP version 13
+# Subtest: empty state never fabricates measurements or risk; rendering is read only
+ok 1 - empty state never fabricates measurements or risk; rendering is read only
+  ---
+  duration_ms: 76.12677
+  type: 'test'
+  ...
+# Subtest: 7/28 disjoint windows, unique valid dates, no future or missing-as-zero
+ok 2 - 7/28 disjoint windows, unique valid dates, no future or missing-as-zero
+  ---
+  duration_ms: 2.204972
+  type: 'test'
+  ...
+# Subtest: insufficient and stale samples with no implied normal state
+ok 3 - insufficient and stale samples with no implied normal state
+  ---
+  duration_ms: 0.319849
+  type: 'test'
+  ...
+# Subtest: Fitdays, HRV, health connect separated and zero steps retained
+ok 4 - Fitdays, HRV, health connect separated and zero steps retained
+  ---
+  duration_ms: 1.741248
+  type: 'test'
+  ...
+# Subtest: stress requires 12 unique timestamps, rejects invalid sample and uses median
+ok 5 - stress requires 12 unique timestamps, rejects invalid sample and uses median
+  ---
+  duration_ms: 3.474714
+  type: 'test'
+  ...
+# Subtest: clinical profile and historical measurements persist via state, units and sources explicit
+ok 6 - clinical profile and historical measurements persist via state, units and sources explicit
+  ---
+  duration_ms: 4.154592
+  type: 'test'
+  ...
+# Subtest: reject invalid values, unknown analyte, future date, absent source and reversed BP
+ok 7 - reject invalid values, unknown analyte, future date, absent source and reversed BP
+  ---
+  duration_ms: 0.711556
+  type: 'test'
+  ...
+# Subtest: rendered user-provided strings escaped; no localStorage or fetch in module
+ok 8 - rendered user-provided strings escaped; no localStorage or fetch in module
+  ---
+  duration_ms: 35.272876
+  type: 'test'
+  ...
+# Subtest: nav and actual frozen production entry wired to view and forms
+ok 9 - nav and actual frozen production entry wired to view and forms
+  ---
+  duration_ms: 4.627861
+  type: 'test'
+  ...
+# Subtest: nutrition only uses recorded energy and adjacent recorded meal gaps; no missing days treated as fast
+ok 10 - nutrition only uses recorded energy and adjacent recorded meal gaps; no missing days treated as fast
+  ---
+  duration_ms: 7.839711
+  type: 'test'
+  ...
+# Subtest: body battery uses own valid samples rather than stress values
+ok 11 - body battery uses own valid samples rather than stress values
+  ---
+  duration_ms: 1.062261
+  type: 'test'
+  ...
+# Subtest: focus line exactly crosses each sleep color boundary; colors are based on values not mean
+ok 12 - focus line exactly crosses each sleep color boundary; colors are based on values not mean
+  ---
+  duration_ms: 1.07506
+  type: 'test'
+  ...
+# Subtest: recovery debt shows actual 7 calendar tiles, four deficits and missing gray, no false green on incomplete reference
+ok 13 - recovery debt shows actual 7 calendar tiles, four deficits and missing gray, no false green on incomplete reference
+  ---
+  duration_ms: 0.629452
+  type: 'test'
+  ...
+# Subtest: strength e1RM graph plots actual dates, does not extrapolate; range clearly labelled
+ok 14 - strength e1RM graph plots actual dates, does not extrapolate; range clearly labelled
+  ---
+  duration_ms: 5.795981
+  type: 'test'
+  ...
+# Subtest: Makko Ho practice shows documented minutes and excludes duplicate sessions/outside dates
+ok 15 - Makko Ho practice shows documented minutes and excludes duplicate sessions/outside dates
+  ---
+  duration_ms: 1.997462
+  type: 'test'
+  ...
+# Subtest: own metabolic REE based on FFM, uses sex and age matched Schofield equations, no invented exact biological age
+ok 16 - own metabolic REE based on FFM, uses sex and age matched Schofield equations, no invented exact biological age
+  ---
+  duration_ms: 0.648772
+  type: 'test'
+  ...
+# Subtest: metabolic profile uses existing nutrition birth year/month and formula sex without synthesizing clinical birth date
+ok 17 - metabolic profile uses existing nutrition birth year/month and formula sex without synthesizing clinical birth date
+  ---
+  duration_ms: 0.239569
+  type: 'test'
+  ...
+# Subtest: segment visual displays real signed changes in selected period, not arbitrary potential
+ok 18 - segment visual displays real signed changes in selected period, not arbitrary potential
+  ---
+  duration_ms: 3.867021
+  type: 'test'
+  ...
+# Subtest: sexuality actual rendered comparison includes own and population bars and numeric weekly rate
+ok 19 - sexuality actual rendered comparison includes own and population bars and numeric weekly rate
+  ---
+  duration_ms: 0.348461
+  type: 'test'
+  ...
+# Subtest: count picker covers registered fruits, mango strips and supplements; nutrient and energy calculations scale with counts
+ok 20 - count picker covers registered fruits, mango strips and supplements; nutrient and energy calculations scale with counts
+  ---
+  duration_ms: 6.636299
+  type: 'test'
+  ...
+# Subtest: quick nutrition search precedes database and protein, quantity action wired and release version aligned
+ok 21 - quick nutrition search precedes database and protein, quantity action wired and release version aligned
+  ---
+  duration_ms: 4.378176
+  type: 'test'
+  ...
+# Subtest: production Healthspan render is read-only and no invalid numeric strings with synthetic data
+ok 22 - production Healthspan render is read-only and no invalid numeric strings with synthetic data
+  ---
+  duration_ms: 105.685394
+  type: 'test'
+  ...
+# Subtest: snapshot matches existing early warning and distinguishes latest battery from weekly median
+ok 23 - snapshot matches existing early warning and distinguishes latest battery from weekly median
+  ---
+  duration_ms: 23.460335
+  type: 'test'
+  ...
+# Subtest: missing inputs stay unknown, no invented zero or normal status
+ok 24 - missing inputs stay unknown, no invented zero or normal status
+  ---
+  duration_ms: 21.977554
+  type: 'test'
+  ...
+# Subtest: stale battery hidden and incomplete sleep debt trend suppressed
+ok 25 - stale battery hidden and incomplete sleep debt trend suppressed
+  ---
+  duration_ms: 5.345075
+  type: 'test'
+  ...
+# Subtest: signature detects same-length corrected imports, food quantity, and manual measurements, but not task edits
+ok 26 - signature detects same-length corrected imports, food quantity, and manual measurements, but not task edits
+  ---
+  duration_ms: 15.519312
+  type: 'test'
+  ...
+# Subtest: deferred work coalesces events and reads do not trigger work
+ok 27 - deferred work coalesces events and reads do not trigger work
+  ---
+  duration_ms: 12.903283
+  type: 'test'
+  ...
+# Subtest: unchanged inputs use saved cache, no recomputation or write
+ok 28 - unchanged inputs use saved cache, no recomputation or write
+  ---
+  duration_ms: 11.641244
+  type: 'test'
+  ...
+# Subtest: updated input and local day rollover refresh; stale old values labelled
+ok 29 - updated input and local day rollover refresh; stale old values labelled
+  ---
+  duration_ms: 21.551176
+  type: 'test'
+  ...
+# Subtest: hidden changes are deferred until visible; no recurring timer
+ok 30 - hidden changes are deferred until visible; no recurring timer
+  ---
+  duration_ms: 10.635628
+  type: 'test'
+  ...
+# Subtest: lock clears cache and cancels queued work from old session
+ok 31 - lock clears cache and cancels queued work from old session
+  ---
+  duration_ms: 4.56032
+  type: 'test'
+  ...
+# Subtest: events during in-flight hash are not lost
+ok 32 - events during in-flight hash are not lost
+  ---
+  duration_ms: 4.721321
+  type: 'test'
+  ...
+# Subtest: cache validation rejects wrong version or unrecognized warning
+ok 33 - cache validation rejects wrong version or unrecognized warning
+  ---
+  duration_ms: 4.211577
+  type: 'test'
+  ...
+# Subtest: active entry schedules after durability and unlock, clears on lock, no extra fetch or timer in engine
+ok 34 - active entry schedules after durability and unlock, clears on lock, no extra fetch or timer in engine
+  ---
+  duration_ms: 4.342684
+  type: 'test'
+  ...
+# Subtest: current snapshot displays four metrics and measured coverage
+ok 35 - current snapshot displays four metrics and measured coverage
+  ---
+  duration_ms: 13.674989
+  type: 'test'
+  ...
+# Subtest: stale or error cannot display old warning or measured values
+ok 36 - stale or error cannot display old warning or measured values
+  ---
+  duration_ms: 0.409443
+  type: 'test'
+  ...
+# Subtest: old snapshot cannot display current warning on another day
+ok 37 - old snapshot cannot display current warning on another day
+  ---
+  duration_ms: 0.138427
+  type: 'test'
+  ...
+# Subtest: missing values do not become zero and unknown is neutral
+ok 38 - missing values do not become zero and unknown is neutral
+  ---
+  duration_ms: 0.165478
+  type: 'test'
+  ...
+# Subtest: true zero morning battery is preserved, outdated battery is hidden
+ok 39 - true zero morning battery is preserved, outdated battery is hidden
+  ---
+  duration_ms: 0.737495
+  type: 'test'
+  ...
+# Subtest: details escape data and preserve open option
+ok 40 - details escape data and preserve open option
+  ---
+  duration_ms: 0.780139
+  type: 'test'
+  ...
+# Subtest: missing points produce separate path segments, no fabricated interpolation
+ok 41 - missing points produce separate path segments, no fabricated interpolation
+  ---
+  duration_ms: 0.396995
+  type: 'test'
+  ...
+# Subtest: refresh does not touch another selected day
+ok 42 - refresh does not touch another selected day
+  ---
+  duration_ms: 0.208162
+  type: 'test'
+  ...
+# Subtest: refresh changes only local host and preserves details open
+ok 43 - refresh changes only local host and preserves details open
+  ---
+  duration_ms: 0.5345
+  type: 'test'
+  ...
+# Subtest: renderer has no transport, timers, storage or snapshot recomputation
+ok 44 - renderer has no transport, timers, storage or snapshot recomputation
+  ---
+  duration_ms: 0.501872
+  type: 'test'
+  ...
+# Subtest: integration: actual Today inspector only, event-driven refresh, version
+ok 45 - integration: actual Today inspector only, event-driven refresh, version
+  ---
+  duration_ms: 2.360515
+  type: 'test'
+  ...
+1..45
+# tests 45
+# suites 0
+# pass 45
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 415.962077
+
+exit=0
+
+scripts/check-import-graph.mjs
+Import graph OK: 365 modules; no missing relative imports.
+
+exit=0
+
+
+## Verification against exact GitHub Actions source artifact
+Base commit: 9a09ba07c1ee0e0132adf93b423738d4e283eba2
+Artifact: 16085564721
+
+npm run check:deploy — exit 0
+
+> compass-personal-life-manager@0.5.92.14 check:deploy
+> node scripts/check-import-graph.mjs && npm run check -w worker && npm run test:release
+
+Import graph OK: 365 modules; no missing relative imports.
+
+> @compass/worker@0.5.90 check
+> node --check src/index.js && node --check src/validation.js && node --check src/watch.js && node --check src/schema.js && node --check src/health-daily.js && node --check src/widget-preview.js && node --check src/discovery-events.js && node --check src/weekly-review.js && node --check src/projects.js && node --check src/tasks.js && node --check src/private-device-mirror.js && node --check src/private-device-chunks-v552.js
+
+
+> compass-personal-life-manager@0.5.92.14 test:release
+> node --test tests/compass-fullsource-25-10-deploy.test.mjs tests/compass-057759402510-unified-focus.test.mjs tests/compass-057759402510-watch-sql.test.mjs tests/gtd-0410-worker-purge.test.mjs tests/watch-bridge.test.mjs tests/gtd-0511-productivity-health.test.mjs tests/gtd-0410-occasion-activity.test.mjs tests/compass-0579-mobile-finance.test.mjs
+
+TAP version 13
+# Subtest: Pomodoro checkpoints update a single immutable final session, replay is idempotent
+ok 1 - Pomodoro checkpoints update a single immutable final session, replay is idempotent
+  ---
+  duration_ms: 38.035706
+  type: 'test'
+  ...
+# Subtest: pagination returns every record with stable keyset cursor
+ok 2 - pagination returns every record with stable keyset cursor
+  ---
+  duration_ms: 1.788338
+  type: 'test'
+  ...
+# Subtest: historical generic exam stays reviewable; explicit correction keeps distinct category and project
+ok 3 - historical generic exam stays reviewable; explicit correction keeps distinct category and project
+  ---
+  duration_ms: 5.398255
+  type: 'test'
+  ...
+# Subtest: Garmin + quick work intervals count only once in journal totals, watch rows open Activity Inspector
+ok 4 - Garmin + quick work intervals count only once in journal totals, watch rows open Activity Inspector
+  ---
+  duration_ms: 2.94446
+  type: 'test'
+  ...
+# (node:1305) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: real SQL migration retains one row across interim revisions, freezes finalized records
+ok 5 - real SQL migration retains one row across interim revisions, freezes finalized records
+  ---
+  duration_ms: 51.362761
+  type: 'test'
+  ...
+# Subtest: discard creates a tombstone so prior in-flight checkpoints cannot resurrect the session
+ok 6 - discard creates a tombstone so prior in-flight checkpoints cannot resurrect the session
+  ---
+  duration_ms: 4.882943
+  type: 'test'
+  ...
+# Subtest: Mobile queue only writes a journal command, leaving finance mirror byte-for-byte untouched
+ok 7 - Mobile queue only writes a journal command, leaving finance mirror byte-for-byte untouched
+  ---
+  duration_ms: 1.610703
+  type: 'test'
+  ...
+# Subtest: Journal merge preserves mobile decisions across independent devices
+ok 8 - Journal merge preserves mobile decisions across independent devices
+  ---
+  duration_ms: 2.349789
+  type: 'test'
+  ...
+# Subtest: Outdated receiver correction never overwrites independently edited source record
+ok 9 - Outdated receiver correction never overwrites independently edited source record
+  ---
+  duration_ms: 0.243495
+  type: 'test'
+  ...
+# Subtest: A stale pending replica cannot resurrect a completed decision
+ok 10 - A stale pending replica cannot resurrect a completed decision
+  ---
+  duration_ms: 0.218367
+  type: 'test'
+  ...
+# Subtest: Invalid amount-category or flow cannot be queued even on receiver
+ok 11 - Invalid amount-category or flow cannot be queued even on receiver
+  ---
+  duration_ms: 0.27343
+  type: 'test'
+  ...
+# Subtest: Early mobile finance navigation links overview, booking lines, and open classifications
+ok 12 - Early mobile finance navigation links overview, booking lines, and open classifications
+  ---
+  duration_ms: 10.023071
+  type: 'test'
+  ...
+# Subtest: App integrates receiver queue and safe source reconciliation in its encrypted journal
+ok 13 - App integrates receiver queue and safe source reconciliation in its encrypted journal
+  ---
+  duration_ms: 9.203064
+  type: 'test'
+  ...
+# Subtest: Mobile review directly displays one responsive finance edit form and hides queued rows
+ok 14 - Mobile review directly displays one responsive finance edit form and hides queued rows
+  ---
+  duration_ms: 1.357944
+  type: 'test'
+  ...
+# Subtest: User-approved safe merchant rule is added only on the source after confirmation
+ok 15 - User-approved safe merchant rule is added only on the source after confirmation
+  ---
+  duration_ms: 0.551736
+  type: 'test'
+  ...
+# Subtest: complete web entry retains frozen fullsource imports and displays the package release
+ok 16 - complete web entry retains frozen fullsource imports and displays the package release
+  ---
+  duration_ms: 7.448266
+  type: 'test'
+  ...
+# Subtest: Vite full snapshot config routes the original HTML to compiled release and retains PWA precache
+ok 17 - Vite full snapshot config routes the original HTML to compiled release and retains PWA precache
+  ---
+  duration_ms: 0.646398
+  type: 'test'
+  ...
+# Subtest: complete release includes new Worker, migration, project classification and historical data
+ok 18 - complete release includes new Worker, migration, project classification and historical data
+  ---
+  duration_ms: 4.80055
+  type: 'test'
+  ...
+# Subtest: Vite full-release entry rewrites HTML to snapshot without duplicate scripts
+ok 19 - Vite full-release entry rewrites HTML to snapshot without duplicate scripts
+  ---
+  duration_ms: 1.986225
+  type: 'test'
+  ...
+# Subtest: Easter and Christmas use Gregorian recurring dates, including year rollover
+ok 20 - Easter and Christmas use Gregorian recurring dates, including year rollover
+  ---
+  duration_ms: 2.035658
+  type: 'test'
+  ...
+# Subtest: Birthday events opt-in and filter canceled/hidden entries; no unrelated events
+ok 21 - Birthday events opt-in and filter canceled/hidden entries; no unrelated events
+  ---
+  duration_ms: 119.245233
+  type: 'test'
+  ...
+# Subtest: Holiday suggestions have staged deadlines and become ordinary validated synced Next Actions only by explicit creation
+ok 22 - Holiday suggestions have staged deadlines and become ordinary validated synced Next Actions only by explicit creation
+  ---
+  duration_ms: 3.149577
+  type: 'test'
+  ...
+# Subtest: Garmin edits and manual sessions aggregate correctly, soft delete restorable, purged invisible
+ok 23 - Garmin edits and manual sessions aggregate correctly, soft delete restorable, purged invisible
+  ---
+  duration_ms: 6.851661
+  type: 'test'
+  ...
+# Subtest: Timeline separates deadlines, planned tasks, milestones and calendar recovery
+ok 24 - Timeline separates deadlines, planned tasks, milestones and calendar recovery
+  ---
+  duration_ms: 1.030773
+  type: 'test'
+  ...
+# (node:1355) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: authenticated purge leaves a D1 tombstone: delayed Garmin upload cannot resurrect permanent deletion
+ok 25 - authenticated purge leaves a D1 tombstone: delayed Garmin upload cannot resurrect permanent deletion
+  ---
+  duration_ms: 30.526709
+  type: 'test'
+  ...
+# Subtest: separate sources merged only by the same observed local day, no inferred work days
+ok 26 - separate sources merged only by the same observed local day, no inferred work days
+  ---
+  duration_ms: 4.567491
+  type: 'test'
+  ...
+# Subtest: calendar counts real timed meeting/teaching, excludes cancelled, all-day, routine blocks
+ok 27 - calendar counts real timed meeting/teaching, excludes cancelled, all-day, routine blocks
+  ---
+  duration_ms: 3.632982
+  type: 'test'
+  ...
+# Subtest: no all-calendar comparison outside its loaded range, missing sessions remain unknown
+ok 28 - no all-calendar comparison outside its loaded range, missing sessions remain unknown
+  ---
+  duration_ms: 0.516223
+  type: 'test'
+  ...
+# Subtest: scatter requires three actual pairs and labels observed points rather than fake trend ribbon
+ok 29 - scatter requires three actual pairs and labels observed points rather than fake trend ribbon
+  ---
+  duration_ms: 5.177594
+  type: 'test'
+  ...
+# Subtest: local productivity insights render both real health links and explicit coverage limitations
+ok 30 - local productivity insights render both real health links and explicit coverage limitations
+  ---
+  duration_ms: 4.599969
+  type: 'test'
+  ...
+# Subtest: script does not pass health or Google titles to server; tab is wired as live
+ok 31 - script does not pass health or Google titles to server; tab is wired as live
+  ---
+  duration_ms: 7.733853
+  type: 'test'
+  ...
+# Subtest: strict watch input validation protects health data and sessions
+ok 32 - strict watch input validation protects health data and sessions
+  ---
+  duration_ms: 1.131364
+  type: 'test'
+  ...
+# Subtest: user-controlled pairing and idempotent watch upload
+ok 33 - user-controlled pairing and idempotent watch upload
+  ---
+  duration_ms: 28.9775
+  type: 'test'
+  ...
+1..33
+# tests 33
+# suites 0
+# pass 33
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 385.794232
+
+
+Full historical npm test (baseline):
+
+1..2867
+# tests 2867
+# suites 0
+# pass 2785
+# fail 82
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19849.298766
+
+
+Full historical npm test (full):
+
+1..2878
+# tests 2878
+# suites 0
+# pass 2796
+# fail 82
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20151.276917
+
+Identical failing test names (including counts) on base and new version; no newly failing or resolved tests. Baseline failures are not waived or fixed by this release.
+
+1× .40.25 editorial has scientific references, emotional narratives and complete micronutrients
+1× .40.25 radar inspector respects private finance and relationship opt-in
+1× .40.25 the knowledge story precedes its personal chart in finished report
+1× .40.25.2 report respects explicit finance opt-in and category inputs
+1× 0.5.69.2 nutrition presets include user examples without calorie estimates
+1× 0.5.69.2 nutrition statistics, editing and HTML escaping
+1× 0.5.76 stress context: only one scrollbar, quick goal near top and version
+1× 0.5.77.15 integrates post-completion inspector, non-deadline Today queue and validation
+1× Actual full source pipeline still places one pin immediately after Today day navigation; later .40.3 compaction may swap the renderer
+1× After Garmin import, equivalent classified sets are counted once, not twice
+1× All four personal recipe presets have correctly exposed defaults
+1× Annual integrates documented stages, activity and energy
+1× Anti-Aging Eight runtime works with stubbed nutrition modules, does not infer fasting from one entry
+1× COMPLETE transformed Web app renders sticky archive/trash in real 3pane, task buttons and Today sort
+1× Coach planning tolerates legacy VM test contexts without importing health module
+1× Coach records outside 28-day planning window are omitted
+1× Copy plan does not mutate state or invent exercise weights
+1× Different reps or physical load do not get mistaken for exact same set
+1× End-to-end Vite transform chain provides smoothie kcal for old journal records and all health graphs
+1× Every registered historic and current plugin transforms the actual main source in order, and JavaScript parses
+1× Existing nutrition Insights tabs are extended, not replaced, and navigation uses targeted redraw
+1× Financial opt-in with zero approved rows reports why patterns cannot be shown, not silent omission
+1× Fresh Coach-only work adds real confirmed muscle sets even without Garmin data
+1× Gym strength defaults to intelligent mix, StrongLifts is explicitly opt-in
+1× Integrated full Vite source has staged acknowledgement and .40.10 version
+1× Merely previewing an exercise never enters the Coach muscle history
+1× Missing Garmin assignments are not interpreted as undertrained muscles
+1× Nutrition 2: defaults still have all nutrient icons; version and targeted panel navigation wired
+1× Nutrition 3: bridge upgrades exactly 0.5.77.26 without modifying original source
+1× Only selected body matrix visualization changes; transformation, configured height, release and original measurements remain
+1× Opt-in privacy: finance knowledge only when selected
+1× Partial sessions are accepted but unconfirmed or unknown exercises ignored
+1× Pipeline upgrades the actual main source to .40.3 and keeps one today picker hook
+1× Product inspector includes BRAINEFFECT source and explicit 1-EL conversion uncertainty
+1× Recent documented training triggers a caution without fake readiness metrics
+1× Release chain injects birthday view and performance phase measurement after full guarded transforms
+1× Release identifiers and asset paths updated for shoulder version without regressions
+1× Release numbers and PWA base paths are internally aligned
+1× Source snapshot is generated only after check + build and before Pages deploy
+1× StrongLifts gym remains opt-in and method alternation sees Coach-only logged A/B sets
+1× THE LIVE annualDocument export includes every patterns card, page title and release banner
+1× Terminal Vite plugin transforms complete .40.4 code to .40.5 without changing workout logic
+1× Unassigned Garmin summary does NOT suppress a confirmed Coach set
+1× V-Taper home selects equipment-specific hypertrophy exercise prescriptions
+1× Version and actual Vite transform chain both reach .40.6 with single location cycle
+1× Vite release integrates both UI and coach experiment persistence into the entire pipeline
+1× Without finance consent, no private category chart or empty-data teaser is exposed
+1× complete Vite chain transforms coach, guided set tracking and main to .40.7
+1× current release version consistent; original arm-photo series retains v0.5.91.31 metadata
+1× daily suggestion is deterministic and remains separate from prescribed main exercises
+1× deferred next actions stay hidden until date; context filter only includes available tasks
+1× existing .28 V-Taper bridge now wires adaptive dosage; guided player records RIR
+1× flax uses normal action repeatedly and generic nutrition editor supports any day
+1× food editing opens expanded journal and synced view remains available
+1× full production bridge chain transforms real main.js, and output parses
+1× guarded transform changes versions, removes global Daily Dozen preface, retains existing views
+1× gym-only extra, StrongLifts variant and exercise dose never auto changed
+1× habit uses a distinctive muscle icon; status is labeled and does not change writes
+1× inspector absent without selection and old journal has no duplicate edit form
+1× integration includes profile form and respects existing mirror and version
+1× lock and app share the current visible release label
+1× new plugin is registered after .37 and the complete source transforms and parses
+1× new release transforms the real complete Vite chain, retains old shortcuts and navigates dates
+1× no error for single work entry, single rest entry, no journals, and invalid-only sessions
+1× optional acceptance swaps in short session and appends only when explicitly permitted
+1× planned extra keeps existing Coach snapshot / confirmation storage
+1× raw source baseline versions remain consistent with legacy tests; deployed UI upgrades through Vite bridge
+1× real nutrition-history source directly renders kcal pill and preserves kcal estimation and recipe transform anchor
+1× receipt merge preserves data and deletion
+1× regression: work and leisure time journal monthly grouping never raises TypeError work
+1× release injects instant progress, selective checkpoints, synchronous move rendering before encrypted save
+1× release numbers are consistent
+1× release version and original photos stay fully compatible
+1× release versions are identical across the root package, client package and UI
+1× report with real journal and all opt-in chapters is isolated and renders
+1× solar annual cover is warm amber/yellow, not dark green, print-color-safe
+1× sources offer actual import control but not a duplicate health analytics chart
+1× updated bread recipe remains scalable and build versions are aligned
+1× version bumped consistently for photo integration on v0.5.91.35
+1× versions agree, reference portrait excluded and all original image roots preserved
+1× visible package and production release agree, no worker/vault migration is required
+1× visual release updates without altering actual training data logic
+
+npm run build — exit 127 (Vite unavailable; dependencies not installed in sandbox)
+
+> compass-personal-life-manager@0.5.92.14 build
+> npm run build -w client
+
+
+> @compass/client@0.5.92.14 build
+> vite build --config vite.fullsource.config.js
+
+sh: 1: vite: not found
+npm error Lifecycle script `build` failed with error:
+npm error code 127
+npm error path /tmp/compass214verify/client
+npm error workspace @compass/client@0.5.92.14
+npm error location /tmp/compass214verify/client
+npm error command failed
+npm error command sh -c vite build --config vite.fullsource.config.js
+
+Real-device/browser E2E and Cloudflare deployment not performed.
+
+Archive checks: all 2003 base files retained; 2009 files in full source, 11 changed/added files in patch, exact overlay equality verified; ZIP CRC verified. No GitHub changes made.
