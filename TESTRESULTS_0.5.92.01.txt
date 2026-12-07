@@ -1,0 +1,10 @@
+Compass-Life 0.5.92.01 — local verification
+Base 0.5.92.00 archive
+Healthspan targeted: 120/120 passed (109 existing + 11 new)
+Deployment: 33/33 passed
+Import graph: 351 modules, no missing relative imports
+Worker syntax: passed
+Synthetic full Healthspan HTML render: passed (no NaN/Infinity); no real vault used
+Full historical test suite: not run for .01; no verified comparison of historical failures.
+Vite production build: attempted, vite executable unavailable (exit 127).
+Chromium screenshot attempt: timed out; no verified browser/device layout in this release.
