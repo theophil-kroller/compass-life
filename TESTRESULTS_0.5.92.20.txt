@@ -1,0 +1,7 @@
+Compass Life 0.5.92.20 verification
+Base: delivered Compass_Life_0.5.92.19_FULL_SOURCE.zip.
+Node v22.16.0, Linux.
+61/61 targeted tests pass, including 3 new tests executing the actual Today fold branch with simulated dependencies. Four historical source assertions adjusted (three version checks and one expected placement).
+Full suite: 2942 tests, 2860 pass, 82 fail. Compared to .19 recorded results (2939 tests, 2857 pass, 82 fail), sorted failing test names are identical. Baseline .19 results were reused from the prior run, not rerun here.
+Deployment: npm run check:deploy exit 0; import graph 371 modules, Worker syntax, 33/33 release tests.
+Active main module syntax check passed. Production build attempted: exit 127, Vite not installed. No real PWA device or browser layout test. Outlook Python code and scheduler unchanged; no Windows reinstall required.

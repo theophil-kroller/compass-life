@@ -327,7 +327,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.19';
+const COMPASS_CLIENT_VERSION='0.5.92.20';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -1360,14 +1360,14 @@ function chrome(content,{todayMensaMarkup=''}={}){
    const folded=state?.uiPreferences?.todayTopCollapsed59===true;
    if(folded){
     core259FamilyKey=null;
-    content=todayTopToolbar59(true)+calendarStatusMarkup218()+'<div id="today59-top-content" hidden></div>'+content;
+    content=todayTopToolbar59(true)+'<div id="today59-top-content" hidden></div>'+content;
    }else{
     const birthdayStarted=performanceTrace.start();
     const birthdays=todayBirthdayHighlights(calendarBirthdayCandidates(calendarEvents,familyNow,7),e=>eventAppearance(e),familyPeople,familyNow);
     performanceTrace.end('Heute: Geburtstage sofort',tab,birthdayStarted);
     const key=core259FamilyKeyNow();core259FamilyKey=key;
     const fromWorker=core259FamilyCache.peek(key);
-    content=todayTopToolbar59(false)+calendarStatusMarkup218()+'<div id="today59-top-content" class="today59-top-content">'+teachingRadarPanel(teachingRadarEntries(calendarEvents,state,{today:familyNow}),{view:'today'})+todayBirthdayPanel(birthdays)+'<div data-core259-family style="display:contents">'+(fromWorker??'')+'</div>'+todayMensaMarkup+'</div>'+content;
+    content=todayTopToolbar59(false)+'<div id="today59-top-content" class="today59-top-content">'+calendarStatusMarkup218()+teachingRadarPanel(teachingRadarEntries(calendarEvents,state,{today:familyNow}),{view:'today'})+todayBirthdayPanel(birthdays)+'<div data-core259-family style="display:contents">'+(fromWorker??'')+'</div>'+todayMensaMarkup+'</div>'+content;
    }
    performanceTrace.end('Heute: Familien- und Geburtstagsradar',tab,familyStarted);
   }else{
