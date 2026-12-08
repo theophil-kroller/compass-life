@@ -159,6 +159,8 @@ import {parseLabArchive192,importLabArchive192,deleteLabArchive192} from './heal
 import {createSnapshotEngine213} from './intelligence-snapshot-v059213.js';
 import {researchBalance215,researchCard215,researchSummary215,setResearchGoal215,researchGoal215} from './research-balance-v059215.js';
 import './research-balance-v059215.css';
+import {researchCockpit221,researchCockpitModel221} from './research-cockpit-v059221.js';
+import {parseWeeklyFitness221,importWeeklyFitness221} from './fitness-age-weekly-v059221.js';
 import {todayEarlyWarningMarkup214,refreshTodayEarlyWarning214,preserveEarlyWarning214} from './today-early-warning-v059214.js';
 import './today-early-warning-v059214.css';
 import {proactiveHints216,proactiveMarkup216,refreshProactive216} from './proactive-intelligence-v059216.js';
@@ -327,7 +329,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.20';
+const COMPASS_CLIENT_VERSION='0.5.92.21';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -1083,7 +1085,7 @@ let researchWatchToken215='';
 function researchModel215(){const ready=!!authToken&&researchWatchToken215===authToken;return researchBalance215(state,{activities:activeActivities(ready?watchSessions:[],state),watchStatus:ready&&!watchError?(watchHistoryComplete?'complete':'recent'):'unavailable'});}
 function researchCardHost215(){return state?researchCard215(researchModel215()):'';}
 function todayResearchHost215(){return selectedDay===localDateString(new Date())?researchCardHost215():'';}
-function refreshResearch215(){if(!state)return;const host=app.querySelector('[data-research215-summary]');if(!host)return;const expanded=host.querySelector('details')?.open;const focused=host.ownerDocument?.activeElement===host.querySelector('summary');const html=researchSummary215(researchModel215());if(host.innerHTML===html)return;host.innerHTML=html;const detail=host.querySelector('details');if(detail)detail.open=Boolean(expanded);if(focused)detail?.querySelector('summary')?.focus({preventScroll:true});}
+function refreshResearch215(){if(!state)return;const cockpit=app.querySelector('[data-research221-hours]');if(cockpit)cockpit.textContent=(researchModel215().actual/60).toLocaleString('de-AT',{maximumFractionDigits:1})+' h';const host=app.querySelector('[data-research215-summary]');if(!host)return;const expanded=host.querySelector('details')?.open;const focused=host.ownerDocument?.activeElement===host.querySelector('summary');const html=researchSummary215(researchModel215());if(host.innerHTML===html)return;host.innerHTML=html;const detail=host.querySelector('details');if(detail)detail.open=Boolean(expanded);if(focused)detail?.querySelector('summary')?.focus({preventScroll:true});}
 function bindResearch215(root){root.querySelectorAll('[data-research215-goal]').forEach(form=>{form.onsubmit=async ev=>{ev.preventDefault();if(!state)return;const raw=new FormData(form).get('hours');try{await mutate(s=>setResearchGoal215(s,raw));toast('Forschungswochenziel gespeichert.');}catch(ex){toast(ex.message,true);}};});}
 function refreshEarlyWarningIsland214(){if(state&&tab==='today'){refreshTodayEarlyWarning214(app,readIntelligenceSnapshot213(),localDateString(new Date()));refreshProactiveIsland216();}}
 function resumeIntelligence213(){if(state&&document.visibilityState!=='hidden'){intelligence213.resume();refreshEarlyWarningIsland214();}}
@@ -2221,7 +2223,7 @@ function compass58ProjectLayout({treeIndex,selection,selectedTask,settings,activ
    (selection?.kind==='project'?'<button type="button" data-action="tree-add-task" data-id="'+h(selection.id)+'" aria-label="Aufgabe hinzufügen" title="Aufgabe hinzufügen">'+ico('plus',18)+'</button>':'<button type="button" data-action="tree-add-project" data-id="'+h(selection?.id||'')+'" aria-label="Projekt hinzufügen" title="Projekt hinzufügen">'+ico('plus',18)+'</button>')+
    (selection?'<button type="button" data-action="compass58-inspector-toggle" aria-label="Inspector '+(selectedDetails?'schließen':'öffnen')+'" title="Inspector">'+ico('layers',18)+'</button>':'')+'</div></div>'+ 
    '<details class="compass58-mobile-explorer"><summary>'+ico('folder',17)+' Ordner & Projekte</summary><div class="compass58-mobile-tree">'+tree+compass49VaultNavigation()+'</div></details>'+ 
-   compass58CreatePanel()+content+ 
+   compass58CreatePanel()+(!projectVaultView48&&selection&&researchCockpitModel221(state,localDate()).ids.has(selection.id)?researchCockpit221(state,localDate(),researchModel215()):'')+content+ 
    '<button type="button" class="compass58-tools-button" data-action="compass58-tools" aria-expanded="'+compass58ToolsOpen+'">'+ico('settings',15)+' Projektwerkzeuge</button>'+ 
    (compass58ToolsOpen?'<section class="compass58-extra">'+projectExchangePanel()+'<details class="tree-secondary"><summary>Lebensziele & Projektgesundheit</summary>'+lifeGoalsPanel()+gtdProjectHealthPanel()+'</details></section>':'')+
    '</section>'+inspectorMarkup+'</div>');
@@ -2313,6 +2315,7 @@ function compass56TodayWorkspace(){
  return `<div class="today-layout compass56-today">
   ${calendarRail()}
   <div class="today-center compass56-main">
+   ${actual?researchCockpit221(state,day,researchModel215()):''}
    ${actual?proactiveTodayHost216():''}
    <section class="work-card today-tasks compass56-primary" aria-label="Tagesaufgaben">
     <div class="work-heading compass56-title"><div><span class="compass56-title-main">${actual?'Heute':h(formatted)}</span><small>${h(formatted)}</small></div><span class="quiet-tag">${completed} / ${tasks.length} erledigt</span></div>
@@ -3493,6 +3496,8 @@ function compass55FastTaskPaint(id){
 
 function bind() {
  bindResearch215(app);
+ app.querySelectorAll('[data-research221-project]').forEach(form=>form.onsubmit=async ev=>{ev.preventDefault();const id=String(new FormData(form).get('project')||'');if(!researchCockpitModel221(state,localDate()).active.some(p=>p.id===id)){toast('Bitte ein aktives Projekt auswählen.',true);return;}try{await mutate(s=>{s.uiPreferences??={};s.uiPreferences.researchProject221=id;});toast('Forschungsprojekt zugeordnet.');}catch(ex){toast(ex.message,true);}});
+ app.querySelectorAll('[data-research221-phase]').forEach(form=>form.onsubmit=async ev=>{ev.preventDefault();const raw=String(new FormData(form).get('phase')??''),phase=raw===''?null:Number(raw);if(phase!==null&&(!Number.isInteger(phase)||phase<0||phase>=6))return;try{await mutate(s=>{s.uiPreferences??={};s.uiPreferences.researchPhase221=phase;});toast('Forschungsmeilenstein gespeichert.');}catch(ex){toast(ex.message,true);}});
  if(tab==='insights'&&insightTab==='healthspan'){
   app.querySelectorAll('input[name="hs205-tab"]').forEach(el=>el.onchange=()=>{if(el.checked)healthspanTab205=el.value;});
   app.querySelectorAll('a[href="#hs191-profile"]').forEach(el=>el.addEventListener("click",()=>{const form=app.querySelector("#hs191-profile");for(let detail=form?.closest("details");detail;detail=detail.parentElement?.closest("details"))detail.open=true;}));
@@ -3509,6 +3514,7 @@ function bind() {
   bindHealthspan('hs191-bp',(st,input,today)=>addHealthspanMeasurement191(st,{...input,kind:'bp'},today));
   bindHealthspan('hs191-lab',addHealthspanMeasurement191);
   bindHealthspan('hs208-grip',(st,input,today)=>addHealthspanMeasurement191(st,{...input,kind:'handgripStrength',source:'Dynamometer · Bestwert beider Hände'},today));
+  const weekly221=app.querySelector('#hs221-weekly-fitness');if(weekly221)weekly221.onsubmit=async ev=>{ev.preventDefault();try{const file=weekly221.querySelector('input[type=file]').files[0];if(!file||file.size>2e6)throw Error('Bitte JSON-Datei bis 2 MB auswählen.');const today=localDate(),rows=parseWeeklyFitness221(JSON.parse(await file.text()),today);if(!confirm(rows.length+' Garmin Fitness Age Wochenwerte lokal importieren?'))return;let result;await mutate(st=>{result=importWeeklyFitness221(st,rows,today,addHealthspanMeasurement191);});toast('Fitness Age · '+result.added+' neu, '+result.skipped+' bereits vorhanden.');}catch(ex){toast(ex.message,true);}};
   bindHealthspan('hs203-garmin-age',(st,input,today)=>addHealthspanMeasurement191(st,{...input,kind:'garminFitnessAge',source:'Garmin · Uhr / Connect (manuell)'},today));
   const archiveForm=app.querySelector('#hs192-archive-import');if(archiveForm)archiveForm.onsubmit=async ev=>{ev.preventDefault();try{const file=archiveForm.querySelector('input[type="file"]').files[0];if(!file||file.size>10*1024*1024)throw Error('Bitte eine JSON-Datei bis 10 MB auswählen.');const input=JSON.parse(await file.text());const today=localDate();const rows=parseLabArchive192(input,today);if(!confirm(rows.length+' historische Messwerte lokal importieren? Vorhandene identische Import-IDs werden übersprungen.'))return;let result;await mutate(st=>{result=importLabArchive192(st,input,today);});toast('Laborarchiv · '+result.added+' neu, '+result.skipped+' bereits vorhanden.');}catch(ex){toast(ex.message,true);}};
   app.querySelectorAll('[data-hs192-delete]').forEach(btn=>btn.onclick=async()=>{if(!confirm('Diesen historischen Laborwert löschen?'))return;try{await mutate(st=>deleteLabArchive192(st,btn.dataset.hs192Delete));toast('Laborarchiv · Eintrag gelöscht.');}catch(ex){toast(ex.message,true);}});
@@ -4735,6 +4741,9 @@ async function placeInDailyPlan(taskId,start,moveId=null){
  toast('Arbeitsblock im lokalen Tagesplan gespeichert – kein Google-Termin erstellt.');
 }
 async function runAction(action,id,stepId=null,plannerDay=null) {
+ if(action==='research221-project'){if(!researchCockpitModel221(state,localDate()).active.some(p=>p.id===id))return;compass55Mode='extended';try{localStorage.setItem(COMPASS55_MODE_KEY,'extended');}catch{}tab='projects';selectedProjectId=id;selectedTaskId=null;compass58InspectorHidden=true;projectVaultView48=null;render();return;}
+ if(action==='research221-open-task'||action==='research221-plan'){const day=localDate(),t=researchCockpitModel221(state,day).actions.find(t=>t.id===id);if(!t)return;if(action==='research221-plan'){await mutate(s=>{s.tasks[id].plannedDate=day;s.tasks[id].updatedAt=stamp();s.taskPending[id]=true;});toast('Forschungsaufgabe für heute eingeplant.');return;}tab='today';selectedDay=day;selectedTaskId=id;todayInspectorOpen=true;render();return;}
+
  if(action==='family219-organized'){if(!state||!['done','open'].includes(stepId))return;const hint=familyAbsence217(calendarEvents,state,localDate(),{coverage:calendarCoverage,updatedAt:calendarUpdatedAt}).find(h=>h.id===id&&h.organizable);if(!hint)return;await mutate(s=>{if(!setFamilyOrganized219(s,hint,stepId==='done',stamp()))throw Error('Planung konnte nicht gespeichert werden.');});return;}
 
  if(action==='research215-time'){if(!state)return;compass55Mode='extended';try{localStorage.setItem(COMPASS55_MODE_KEY,'extended');}catch{}tab='insights';insightTab='timejournal';calmNavGroup='insights';render();if(authToken)reloadWatchSessions().catch(()=>{});return;}

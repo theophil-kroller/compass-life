@@ -1,0 +1,7 @@
+Compass Life 0.5.92.21 verification
+Base: Compass_Life_0.5.92.20_FULL_SOURCE.zip; Node 22.16.0, Linux.
+62/62 targeted tests passed (9 new), covering existing task eligibility, research phase and project selection, weekly parser, deduplication, chart missing-week breaks, Healthspan and journal merge, active integration and previous calendar reliability.
+33/33 release tests passed via npm run check:deploy; Worker check and import graph (373 modules) passed. Active main and new modules syntax checked.
+Full npm test: 2951 tests, 2869 pass, 82 fail. Previous .20 documented 2942 tests, 2860 pass, 82 fail; equal failure counts, individual failures not compared in this run. Three existing release-version assertions advanced to .21.
+Actual private input exercised through parser, import, existing Healthspan and longevity model: 51 added, repeat 51 skipped, 51 visible model rows, missing week detected. No private values packaged.
+Production build attempted, exit 127 (Vite unavailable). No real browser/device deployment or end-to-end remote sync verification. Existing Outlook Python and Watch code unchanged.
