@@ -22,7 +22,7 @@ export function proactiveHints216(result,research,day){
 export function proactiveMarkup216(hints){
  if(!hints.length)return '';
  const active=hints.filter(h=>!h.organized),done=hints.filter(h=>h.organized);
- const hint=h=>`<div class="pi216-hint pi216-${h.organized?'organized':esc(h.kind)}"><strong>${esc(h.title)}</strong>${h.organized?'<p>✓ Bereits organisiert · von dir bestätigt</p>':`<p>${esc(h.text)}</p>${h.detail?`<small>${esc(h.detail)}</small>`:''}`}${h.organizable?`<div><button type="button" class="secondary-btn pi219-decision" data-action="family219-organized" data-id="${esc(h.id)}" data-step="${h.organized?'open':'done'}">${h.organized?'Wieder öffnen':'Bereits organisiert'}</button></div>`:''}</div>`;
+ const hint=h=>`<div class="pi216-hint pi216-${h.organized?'organized':esc(h.kind)}"><strong>${esc(h.title)}</strong>${h.organized?'<p>✓ Bereits organisiert · von dir bestätigt</p>':`<p>${esc(h.text)}</p>${h.detail?`<details><summary>Warum dieser Hinweis?</summary><small>${esc(h.detail)}</small></details>`:''}`}${h.organizable?`<div><button type="button" class="secondary-btn pi219-decision" data-action="family219-organized" data-id="${esc(h.id)}" data-step="${h.organized?'open':'done'}">${h.organized?'Wieder öffnen':'Bereits organisiert'}</button></div>`:''}</div>`;
  return `<section class="pi216-card" aria-label="Proactive Intelligence"><header><span>PROACTIVE INTELLIGENCE</span><small>Lokale Hinweise · keine automatischen Aufgaben</small></header>${active.map(hint).join('')}${done.length?`<details class="pi219-organized"><summary>✓ Bereits organisiert (${done.length})</summary>${done.map(hint).join('')}</details>`:''}</section>`;
 }
 const last=new WeakMap();

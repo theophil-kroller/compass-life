@@ -1,3 +1,9 @@
+## 0.5.92.24 · Clarity & Research First (2026-12-09)
+- Compact Today, collapsible calendar and colleague filter; Outlook flag notice; confirmed rolling planning proposals.
+- Six Healthspan sections, direct long-term charts, explicit HRV legend, nocturnal and selectable recovery charts.
+- Three-step Research Dialogue with optional configuration and compact checkpoints.
+- Eight new passing tests, 72/72 targeted, 33/33 deployment checks; 82 historical failures; Vite unavailable. See release notes.
+
 ## 0.5.92.23 · Research Continuity & Physiological Resilience (2026-12-09)
 - Research Dialogue, editable master prompt/chat link, project-scoped context export, incremental previewed action/checkpoint import, local research continuity log.
 - HRV responsive chart size, multi-horizon interpretation and shared dual-reference early warning.

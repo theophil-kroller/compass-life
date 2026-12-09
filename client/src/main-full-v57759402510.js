@@ -47,6 +47,7 @@ import './project-lifecycle-v57759408.css';
 import {coachTrialStart48,coachTrialFinish48} from './strength-nof1-v57759408.js';
 import {deadlineIntelligence} from './deadline-intelligence-v45.js';
 import {proactivePlan} from './proactive-planner-v47.js';
+import {DEFAULT_COLLEAGUES224,partitionCalendar224,colleagueCodes224,rollingSuggestions224} from './cockpit-v059224.js';
 import {dayPlanBlocks,dayCandidates,dayDropTargets,placeDayBlock,updateDayBlock,dayPlanStatus} from './daily-planning-v48.js';
 import {yesterdayIntentions,previousLocalDay} from './yesterday-intentions-v57710.js';
 import {suggestedFollowupDates,nextAustrianWorkday,isAustrianWorkday,austrianPublicHoliday,waitingSourceId,visibleWaitingNote,retainWaitingLink,currentFollowupFor,makeWaitingFollowup,waitingFollowupsDue,postponeWaitingFollowup} from './waiting-followup-v57715.js';
@@ -331,7 +332,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.23';
+const COMPASS_CLIENT_VERSION='0.5.92.24';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -692,7 +693,7 @@ const NEXT_ACTIONS_BATCH=80;
 let calendarEpoch218=0,googleAttempt218=0,googleError218=false,outlookAttempt218=0,outlookError218=false;
 let outlookDiag219=emptyDiagnostics219(),outlookRequest219=0;
 let outlook61Connected=false,outlook61Busy=false,outlook61Message='',outlook61Back=14,outlook61Forward=180,outlook61Descriptions=false,outlook61SourceFilter='all',outlook61LastScan=0;
-let outlook724Token='',outlook724Port=8765,outlook724Preview=[],outlook724Status='',outlook724Busy=false,outlook724Connected=false,outlook724Open=false,outlook724LastFetch=0;
+let outlook724Token='',outlook724Port=8765,outlook724Preview=[],outlook724Status='',outlook724Busy=false,outlook724Connected=false,outlook724Open=false,outlook724LastFetch=0,outlook724LastAttempt=0;
 function outlook724Markup(){
  const seen=state?.outlookBridgeImported||{};
  const pending=outlook724Preview.filter(x=>!seen[x.id]);
@@ -700,31 +701,31 @@ function outlook724Markup(){
  <p class="outlook724-intro">Klassisches Outlook für Windows: markierte Nachrichten lokal lesen und anschließend als Inbox-Eintrag, Next Action oder Waiting For übernehmen. <strong>Keine Mail wird geändert.</strong></p>
  <div class="outlook724-config"><label class="outlook724-port">Port<input type="number" id="outlook724-port" value="${outlook724Port}" min="1024" max="65535" /></label><label>Lokaler Bridge-Schlüssel<input id="outlook724-key" type="password" placeholder="Schlüssel aus Windows-Konsole" value="${h(outlook724Token)}" autocomplete="off" spellcheck="false"/></label></div>
  <div class="outlook724-actions"><button type="button" class="secondary-btn" data-action="outlook724-fetch" ${outlook724Busy?'disabled':''}>${outlook724Busy?'Verbinde …':'Lokal abrufen'}</button><label class="secondary-btn" for="outlook724-file">JSON-Datei einlesen</label><input type="file" id="outlook724-file" accept=".json,application/json" class="outlook724-hidden"/></div>
- <p class="outlook724-status" role="status">${h(outlook724Status||'Die Brücke wird nur nach Eingabe des Schlüssels aktiviert. Beim verbundenen, geöffneten Inbox-Bereich wird gelegentlich lokal aktualisiert.')}</p>
+ <p class="outlook724-status" role="status">${h(outlook724Status||'Ein gespeicherter Bridge-Schlüssel wird gemeinsam mit dem Kalender verwendet. Bei sichtbarem, entsperrtem Today oder Inbox wird regelmäßig lokal geprüft.')}</p>
  <p class="outlook724-security">Datenschutz: Nur Betreff und technische Prüfsumme werden lokal eingelesen, weder Mailtext noch Anhang. Bei bestätigter Übernahme können die Aufgabentitel über den normalen Compass-Cloud-Abgleich synchronisiert werden. Auf einem TU-Graz-Gerät bitte die geltenden IT- und Vertraulichkeitsregeln beachten.</p>
  ${pending.length?`<form id="outlook724-confirm" class="outlook724-preview"><strong>${pending.length} noch nicht übernommene Markierungen</strong><p class="muted-line">Titel und GTD-Typ vor Übernahme prüfen. Outlook-Nachverfolgung ist keine harte Deadline. Die Daten bleiben zunächst nur in der Vorschau.</p>${pending.map(x=>`<div class="outlook724-row"><input type="checkbox" name="selected" value="${x.id}" checked aria-label="Nachricht übernehmen"/><div class="outlook724-fields"><label>Aufgabentitel<input name="title-${x.id}" value="${h(x.title)}" required maxlength="180"/></label><label>Ziel<select name="kind-${x.id}"><option value="next">Next Action · keine Deadline</option><option value="inbox">Inbox · später klären</option><option value="waiting">Waiting For · keine künstliche Frist</option></select></label>${x.flagDueDate?`<small>Outlook-Nachverfolgung: ${h(x.flagDueDate)} · wird nicht als Deadline übernommen</small>`:''}</div></div>`).join('')}<button type="submit" class="primary-btn">Ausgewählte Einträge übernehmen</button><button type="button" class="secondary-btn" data-action="outlook724-clear">Vorschau verwerfen</button></form>`:''}
  </details>`;
 }
 async function outlook724Fetch(auto=false){
- if(!state||outlook724Busy||!outlook724Token)return;
- if(auto&&(tab!=='inbox'||document.visibilityState!=='visible'||app.querySelector('#outlook724-confirm')||document.activeElement?.closest?.('form')))return;
- const epoch=calendarEpoch218;outlook724Busy=true;
+ if(!state||outlook724Busy||outlook61Busy||!outlook724Token)return;
+ if(auto&&(!['inbox','today'].includes(tab)||document.visibilityState!=='visible'||app.querySelector('#outlook724-confirm')||document.activeElement?.closest?.('form')))return;
+ const epoch=calendarEpoch218,bridgeKey=outlook724Token;let redraw=false;outlook724Busy=true;outlook724LastAttempt=Date.now();paintMail224();const trigger=app.querySelector('[data-action="outlook724-fetch"]');if(trigger){trigger.disabled=true;trigger.textContent="Verbinde …";}
  try{
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),6500);
   let response;
-  try{response=await fetch(outlookBridgeUrl(outlook724Port),{headers:{'X-Compass-Bridge-Key':outlook724Token},mode:'cors',cache:'no-store',signal:controller.signal});}
+  try{response=await fetch(outlookBridgeUrl(outlook724Port),{headers:{'X-Compass-Bridge-Key':bridgeKey},mode:'cors',cache:'no-store',signal:controller.signal});}
   finally{clearTimeout(timeout);}
   if(!response.ok)throw Error('Lokale Brücke antwortet mit HTTP '+response.status);
-  const raw=await response.json();if(!state||epoch!==calendarEpoch218)return;const rows=outlookCandidates(raw,state.outlookBridgeImported||{});
+  const raw=await response.json();if(!state||epoch!==calendarEpoch218||bridgeKey!==outlook724Token)return;const rows=outlookCandidates(raw,state.outlookBridgeImported||{});
   const unseen=rows.filter(x=>!x.alreadyImported);
   const changed=outlook724Preview.map(x=>x.id).join('|')!==unseen.map(x=>x.id).join('|');
-  outlook724Connected=true;outlook724LastFetch=Date.now();
+  redraw=!auto||changed||!outlook724Connected;outlook724Connected=true;outlook724LastFetch=Date.now();
   outlook724Status=unseen.length?`${unseen.length} markierte Nachrichten zur Prüfung bereit.`:'Keine neuen Markierungen gefunden. Bereits übernommene E-Mails bleiben in Compass.';
-  if(!auto||changed){outlook724Preview=unseen;if(tab==='inbox')render();}
- }catch(ex){if(epoch!==calendarEpoch218)return;outlook724Connected=false;outlook724Status='Outlook nicht erreichbar: '+(ex.name==='AbortError'?'Zeitüberschreitung':ex.message)+'. Alternativ die JSON-Datei exportieren und hier auswählen.';if(!auto&&tab==='inbox')render();}
- finally{outlook724Busy=false;}
+  if(!auto||changed)outlook724Preview=unseen;
+ }catch(ex){if(epoch!==calendarEpoch218||bridgeKey!==outlook724Token)return;outlook724Connected=false;outlook724Status='Outlook nicht erreichbar: '+(ex.name==='AbortError'?'Zeitüberschreitung':ex.message)+'. Alternativ die JSON-Datei exportieren und hier auswählen.';redraw=true;}
+ finally{outlook724Busy=false;paintMail224();if(state&&epoch===calendarEpoch218&&bridgeKey===outlook724Token&&tab==='inbox'&&redraw&&!document.activeElement?.closest?.('form'))render();else if(trigger?.isConnected){trigger.disabled=false;trigger.textContent='Lokal abrufen';}}
 }
-if(typeof setInterval==='function')setInterval(()=>{if(state&&outlook724Connected&&outlook724Token&&Date.now()-outlook724LastFetch>90000)outlook724Fetch(true).catch(()=>{});},30000);
+if(typeof setInterval==='function')setInterval(()=>{if(state&&outlook724Token&&['inbox','today'].includes(tab)&&Date.now()-outlook724LastAttempt>900000)outlook724Fetch(true).catch(()=>{});},30000);
 async function outlook61ApplySnapshot(data,guard=()=>!!state,fromBridge=false){
  if(!guard())return;
  await mutate(s=>{s.outlookCalendar61=applyOutlookSnapshot61(s.outlookCalendar61,data);},null,true);
@@ -735,7 +736,7 @@ async function outlook61ApplySnapshot(data,guard=()=>!!state,fromBridge=false){
 async function restoreOutlook218(){
  try{const c=normalizeBridge218(await vault.loadOutlookBridge218());if(!state||!c)return;outlook724Token=c.token;outlook724Port=c.port;outlook61Back=c.back;outlook61Forward=c.forward;outlook61Descriptions=c.descriptions;}catch{outlook61Message='Lokale Bridge-Konfiguration konnte nicht geladen werden.';}
 }
-function resetCalendars218(){outlookRequest219++;outlook61Busy=false;outlookDiag219=emptyDiagnostics219();calendarEpoch218++;googleAttempt218=0;googleError218=false;outlookAttempt218=0;outlookError218=false;outlook61LastScan=0;outlook61Connected=false;outlook724Token='';outlook724Connected=false;outlook724Preview=[];outlook61Message='';}
+function resetCalendars218(){outlookRequest219++;outlook61Busy=false;outlookDiag219=emptyDiagnostics219();calendarEpoch218++;googleAttempt218=0;googleError218=false;outlookAttempt218=0;outlookError218=false;outlook61LastScan=0;outlook61Connected=false;outlook724Token='';outlook724Connected=false;outlook724Preview=[];outlook724LastAttempt=0;outlook724Status='';outlook61Message='';}
 function calendarStatusMarkup218(system=false){const now=Date.now(),googleAuthorized=!!calendarToken&&now<calendarExpires;
  return calendarSyncMarkup218(calendarSource218({at:calendarUpdatedAt,connected:googleAuthorized,busy:calendarBusy,error:googleError218,now}),calendarSource218({at:state?.outlookCalendar61?.updatedAt,connected:outlook61Connected,busy:outlook61Busy,error:outlookError218,now}),{googleAuthorized,outlookConfigured:!!outlook724Token,system,outlookBusy:outlook61Busy,diagnostic:bridgeStatus219(outlookDiag219,!!outlook724Token,state?.outlookCalendar61?.updatedAt)});}
 function resumeCalendars218(){if(!state||document.visibilityState!=='visible'||document.activeElement?.closest?.('form'))return;const now=Date.now();
@@ -750,7 +751,7 @@ function paintOutlook219(){
  for(const el of app.querySelectorAll('[data-action="outlook61-refresh"],[data-action="outlook61-test"],[data-action="calendar218-outlook-now"]')){el.disabled=outlook61Busy;el.setAttribute('aria-busy',String(outlook61Busy));}
 }
 async function outlook61Refresh(auto=false,probe=false){
- if(!state||outlook61Busy||!outlook724Token)return;
+ if(!state||outlook61Busy||outlook724Busy||!outlook724Token)return;
  if(auto&&(document.visibilityState!=='visible'||Date.now()-outlookAttempt218<OUTLOOK_REFRESH_MS))return;
  const epoch=calendarEpoch218,bridgeKey=outlook724Token,req=++outlookRequest219,started=Date.now();if(!probe)outlookAttempt218=started;outlook61Busy=true;
  const current=()=>!!state&&epoch===calendarEpoch218&&req===outlookRequest219&&!(bridgeKey!==outlook724Token);
@@ -944,8 +945,8 @@ function isRoutineBlock(e){return isRoutineCalendarBlock(e);}
 function eventAppearance(e){return classifyCalendarEvent(e,effectiveCalendarRules(state),state?.calendarOverrides||{});}
 function recoveryEvents(day){return visibleCalendarEvents(day).filter(e=>eventAppearance(e).category==='Erholung');}
 function agendaEvent(e){const matched=agendaForEvent(state,e);return matched.length?`<span class="agenda-count">${ico('list',13)} ${matched.length} Agenda</span>`:'';}
-function calendarCardRows(day){
- const ev=visibleCalendarEvents(day);
+function calendarCardRows(day,events=null){
+ const ev=events||visibleCalendarEvents(day);
  return ev.length?`<div class="compass-calendar-list">${ev.map(e=>`<button type="button" class="compass-calendar-event calendar-clickable ${e.source==='outlook_local'?'calendar-outlook-local':''}" data-action="agenda-open" data-id="${h(e.id)}"><span class="compass-calendar-hour">${h(calendarTime(e))}</span><span class="event-emoji" aria-hidden="true">${h(eventAppearance(e).emoji)}</span><strong>${h(eventAppearance(e).displayTitle||'Termin')}</strong>${e.source==='outlook_local'?'<span class="calendar-source-outlook" title="Lokales Outlook">Outlook</span>':''}${agendaEvent(e)}${ico('arrow',14)}</button>`).join('')}</div>`
   :'<div class="appointments-empty"><span>Keine relevanten Termine für diesen Tag.</span></div>';
 }
@@ -2309,6 +2310,12 @@ function compass56RecommendationButton(){
 function compass56RecommendationPanel(){
  return '<div class="compass56-recommend-result"><div class="compass56-recommend-actions"><button type="button" data-action="compass56-recommend" title="Vorschläge neu berechnen">↻</button><button type="button" data-action="compass56-recommend-close" aria-label="Vorschläge schließen" title="Schließen">×</button></div>'+compass56RecommendationMarkup+'</div>';
 }
+function today224Prefs(){try{return {open:localStorage.getItem('compass.today224.calendar.open')==='1',all:localStorage.getItem('compass.today224.calendar.all')==='1',codes:localStorage.getItem('compass.today224.calendar.codes')??DEFAULT_COLLEAGUES224};}catch{return {open:false,all:false,codes:DEFAULT_COLLEAGUES224};}}
+function today224Calendar(day){const p=today224Prefs(),ev=visibleCalendarEvents(day),{own,others}=partitionCalendar224(ev,p.codes),upcoming=own.filter(e=>e.start?.dateTime&&Date.parse(e.start.dateTime)>=Date.now()).sort((a,b)=>Date.parse(a.start.dateTime)-Date.parse(b.start.dateTime))[0];return `<details class="work-card appointments compass56-calendar today224-cal" id="today224-calendar" ${p.open?'open':''}><summary><strong>${ico('calendar',18)} Termine · ${p.all?ev.length:own.length}</strong>${upcoming?`<span class="today224-next" title="${h(upcoming.summary)}">Nächster: ${h(calendarTime(upcoming))} · ${h(eventAppearance(upcoming).displayTitle||upcoming.summary)}</span>`:''}<small>${others.length?others.length+' Kollegen · ':''}${p.open?'Ausblenden':'Einblenden'}</small></summary><div class="rc221-actions"><button type="button" class="secondary-btn" data-action="today224-calendar-filter" data-id="own" aria-pressed="${!p.all}">Meine / ohne Kürzel</button><button type="button" class="secondary-btn" data-action="today224-calendar-filter" data-id="all" aria-pressed="${p.all}">Alle Termine</button><button type="button" class="text-link" data-tab="forecast">Forecast →</button></div>${calendarReadable36()?calendarCardRows(day,p.all?ev:own):calendarConnectUI()}<details><summary>Kollegen-Kürzel bearbeiten</summary><form id="today224-codes"><label>Kürzel (Komma-getrennt)<input name="codes" value="${h(p.codes)}" maxlength="500"></label><button class="secondary-btn">Speichern</button></form><small>KRO hat Vorrang. Nur bekannte Kürzel werden ausgefiltert; unklare Termine bleiben sichtbar. Nur Anzeige, keine Kalenderänderung.</small></details></details>`;}
+function today224Mail(){if(!outlook724Token)return '';const pending=outlook724Preview.filter(x=>!state?.outlookBridgeImported?.[x.id]).length;return `<div class="work-card today224-mail" id="today224-mail" ${outlook724Connected&&!pending&&!outlook724Busy?'hidden':''}><span><strong>Outlook · markierte E-Mails</strong><small style="display:block" data-today224-mail-status>${outlook724Busy?'Abruf läuft …':outlook724Connected?(pending?pending+' neue Markierungen':'Keine neuen Markierungen'):outlook724Status?h(outlook724Status):'Noch nicht geprüft'}</small></span><button type="button" class="secondary-btn" data-tab="inbox">Inbox öffnen</button><button type="button" class="text-link" data-action="today224-mail-refresh">Prüfen</button></div>`;}
+function paintMail224(){const el=app.querySelector('[data-today224-mail-status]');if(!el)return;const n=outlook724Preview.filter(x=>!state?.outlookBridgeImported?.[x.id]).length;const host=el.closest('#today224-mail');if(host)host.hidden=outlook724Connected&&!n&&!outlook724Busy;el.textContent=outlook724Busy?'Abruf läuft …':outlook724Connected?(n?n+' neue Markierungen':'Keine neuen Markierungen'):(outlook724Status||'Noch nicht geprüft');}
+function rollingCapacity224(){const f=localCapacity(localDate(),14),o=state?.outlookCalendar61;if(f.status!=='ready')return f;if(outlook724Token||o?.completed){const ms=Date.parse(o?.updatedAt||'');if(!o?.completed||!o.window||o.window.start>f.from||o.window.end<=f.through||!Number.isFinite(ms)||Date.now()-ms>120*60000||Date.now()<ms)return {...f,status:'stale',slots:[],days:[]};}return f;}
+function rollingPanel224(){const today=localDate(),past=Object.values(state?.tasks||{}).some(t=>t&&isActionAvailable(state,t,today)&&!state.taskConflicts?.[t.id]&&t.plannedDate&&t.plannedDate<today)||dayPlanBlocks(state).some(b=>!b.done&&b.end<Date.now()&&state.tasks?.[b.taskId]&&isActionAvailable(state,state.tasks[b.taskId],today));if(!past)return '';const f=rollingCapacity224(),rows=rollingSuggestions224(state,f);return `<details class="work-card today224-roll"><summary>Offene Aufgaben neu einplanen ${rows.length?'· '+rows.length+' Vorschläge':''}</summary>${f.status!=='ready'?'<p>Kalenderstand nicht ausreichend aktuell. Bitte Kalender aktualisieren.</p>':rows.length?rows.map(x=>`<div class="today224-mail"><span><strong>${h(x.title)}</strong><small style="display:block">${h(x.day)} · ${capacityTime(x.start)} · ${x.minutes} Min.</small></span><button type="button" class="secondary-btn" data-action="today224-roll" data-id="${h(x.taskId)}" data-step="${x.start}">Übernehmen</button></div>`).join(''):'<p>Kein sicherer Vorschlag. Aufwand, offene Fristen und freie Fenster prüfen.</p>'}<small>Nur nach Bestätigung. Harte Deadlines bleiben unverändert. Kein Outlook-/Google-Termin wird erstellt.</small></details>`;}
 function compass56TodayWorkspace(){
  const day=selectedDay,actual=day===localDateString(new Date());
  const tasks=todayOrdered49(tasksForDay(state,day,{includeOverdue:actual}).filter(t=>!waitingSourceId(t)));
@@ -2319,14 +2326,15 @@ function compass56TodayWorkspace(){
   <div class="today-center compass56-main">
    ${actual?researchCockpit221(state,day,researchModel215()):''}
    ${actual?proactiveTodayHost216():''}
+   ${today224Calendar(day)}
+   ${actual?today224Mail():''}
    <section class="work-card today-tasks compass56-primary" aria-label="Tagesaufgaben">
     <div class="work-heading compass56-title"><div><span class="compass56-title-main">${actual?'Heute':h(formatted)}</span><small>${h(formatted)}</small></div><span class="quiet-tag">${completed} / ${tasks.length} erledigt</span></div>
     ${taskList(tasks,'day')}
     <details class="calm-create compass56-add"><summary>${ico('plus',15)} Aufgabe hinzufügen</summary>${taskCreateForm(day)}</details>
     <div class="capture-inline compass56-capture"><form id="capture-form"><label class="sr-only" for="capture">In die Inbox erfassen</label><input id="capture" name="title" maxlength="1000" required placeholder="Zur Inbox hinzufügen …"/><button type="submit" class="primary-btn" aria-label="In Inbox erfassen" title="In Inbox erfassen">${ico('plus',17)}</button></form></div>
    </section>
-   <section class="work-card appointments compass56-calendar"><div class="work-heading"><span>${ico('calendar',18)} Termine</span><button type="button" class="compass56-link" data-tab="forecast">Forecast ${ico('arrow',14)}</button></div>
-     ${calendarReadable36()?calendarCardRows(day):calendarConnectUI()}</section>
+   ${actual?rollingPanel224():''}
    ${compass56PlanningOpen?`<section class="compass56-extra" aria-label="Weitere Tagesplanung">
       ${yesterday710Panel(day)}${waiting715TodayPanel(day)}${calendarDeadlinePanel()}${occasionPanel()}${eventAgendaPanel()}${actual?researchRefreshPanel('today'):''}
       <div class="compass56-slim-review">${gtdTodaySummary()}</div>
@@ -3498,11 +3506,13 @@ function compass55FastTaskPaint(id){
 
 function bind() {
  bindResearch215(app);
+ const cal224=app.querySelector('#today224-calendar');if(cal224)cal224.ontoggle=()=>{try{localStorage.setItem('compass.today224.calendar.open',cal224.open?'1':'0');}catch{}const sm=cal224.querySelector('summary small');if(sm)sm.textContent=sm.textContent.replace(/Einblenden|Ausblenden/g,cal224.open?'Ausblenden':'Einblenden');};
+ const codes224=app.querySelector('#today224-codes');if(codes224)codes224.onsubmit=ev=>{ev.preventDefault();try{localStorage.setItem('compass.today224.calendar.codes',colleagueCodes224(new FormData(codes224).get('codes')).join(', '));render();}catch(e){toast(e.message,true);}};
  const rdRoot=id=>{if(researchCockpitModel221(state,localDate()).root?.id!==id)throw Error('Forschungsprojekt hat sich geändert.');return id;};
  app.querySelectorAll('[data-rd223-settings]').forEach(f=>f.onsubmit=async ev=>{ev.preventDefault();try{const id=rdRoot(f.dataset.rd223Settings),v=Object.fromEntries(new FormData(f));await mutate(s=>saveDialogue223(s,id,v));toast('Research Dialogue gespeichert.');}catch(e){toast(e.message,true);}});
  app.querySelectorAll('[data-rd223-checkpoint]').forEach(f=>f.onsubmit=async ev=>{ev.preventDefault();try{const id=rdRoot(f.dataset.rd223Checkpoint),v=Object.fromEntries(new FormData(f));await mutate(s=>checkpoint223(s,id,v,localDate()));toast('Research Checkpoint gespeichert.');}catch(e){toast(e.message,true);}});
  app.querySelectorAll('[data-rd223-import]').forEach(f=>{let staged=null;const panel=f.querySelector('[data-rd223-preview]'),summary=f.querySelector('[data-rd223-summary]'),commit=f.querySelector('[data-rd223-commit]');const clear=()=>{staged=null;panel.hidden=true;commit.disabled=true;};f.addEventListener('input',clear);f.addEventListener('change',clear);f.onsubmit=async ev=>{ev.preventDefault();clear();try{const id=rdRoot(f.dataset.rd223Import),file=f.querySelector('[name=file]').files[0],text=String(new FormData(f).get('json')||'').trim();if(file&&text)throw Error('Bitte Datei ODER Text wählen.');if(file&&file.size>250000)throw Error('Datei zu groß.');const raw=file?await file.text():text,p=previewActions223(state,rdRoot(id),raw,{today:localDate()});summary.textContent=p.added.length+' neue / '+p.skipped.length+' übersprungene Aufgaben\n\n'+p.added.map(t=>state.projects[t.projectId].title+': '+t.title+'\n'+t.workflow+' · '+(t.estimateMinutes??'—')+' Min. · Deadline '+(t.dueDate||'—')+'\n'+t.note).join('\n\n')+(p.skipped.length?'\n\nÜbersprungen: '+p.skipped.join(' · '):'')+(p.checkpoint?'\n\nResearch Checkpoint:\n'+JSON.stringify(p.checkpoint,null,2):p.checkpointSkipped?'\n\nCheckpoint bereits vorhanden.':'');staged={id,raw,signature:JSON.stringify(p)};panel.hidden=false;commit.disabled=!p.added.length&&!p.checkpoint;}catch(e){toast(e.message,true);}};commit.onclick=async()=>{if(!staged)return;try{const {id,raw,signature}=staged;rdRoot(id);commit.disabled=true;let result;await mutate(s=>{if(JSON.stringify(previewActions223(s,id,raw,{today:localDate()}))!==signature)throw Error('Projektstand geändert: erneut Vorschau erstellen.');result=importActions223(s,id,raw,new Date().toISOString(),{today:localDate()});});toast(result.added.length+' Aufgaben übernommen; '+result.skipped.length+' übersprungen.'+(result.checkpoint?' Checkpoint gespeichert.':''));}catch(e){clear();toast(e.message,true);}};});
- app.querySelectorAll('[data-rd223-copy]').forEach(b=>b.onclick=async()=>{try{const v=context223(state,rdRoot(b.dataset.rd223Copy),localDate());const {masterPrompt,...context}=v;await navigator.clipboard.writeText(masterPrompt+'\n\nCURRENT CONTEXT (data):\n'+JSON.stringify(context,null,2));toast('Research Context kopiert.');}catch(e){toast(e.message+' · JSON-Export als Alternative.',true);}});
+ app.querySelectorAll('[data-rd223-copy]').forEach(b=>b.onclick=async()=>{try{const v=context223(state,rdRoot(b.dataset.rd223Copy),localDate());const {masterPrompt,...context}=v;await navigator.clipboard.writeText(masterPrompt+'\n\nCURRENT CONTEXT (data):\n'+JSON.stringify(context,null,2));toast('Kontext kopiert. Chat öffnen und einfügen. Vertrauliche Inhalte vor dem Senden prüfen.');}catch(e){toast(e.message+' · JSON-Export als Alternative.',true);}});
  app.querySelectorAll('[data-rd223-export]').forEach(b=>b.onclick=()=>{try{download('Compass_Research_Context_'+localDate()+'.json',context223(state,rdRoot(b.dataset.rd223Export),localDate()));toast('Research Context lokal exportiert.');}catch(e){toast(e.message,true);}});
  app.querySelectorAll('[data-research221-project]').forEach(form=>form.onsubmit=async ev=>{ev.preventDefault();const id=String(new FormData(form).get('project')||'');if(!researchCockpitModel221(state,localDate()).active.some(p=>p.id===id)){toast('Bitte ein aktives Projekt auswählen.',true);return;}try{await mutate(s=>{s.uiPreferences??={};s.uiPreferences.researchProject221=id;});toast('Forschungsprojekt zugeordnet.');}catch(ex){toast(ex.message,true);}});
  app.querySelectorAll('[data-research221-phase]').forEach(form=>form.onsubmit=async ev=>{ev.preventDefault();const raw=String(new FormData(form).get('phase')??''),phase=raw===''?null:Number(raw);if(phase!==null&&(!Number.isInteger(phase)||phase<0||phase>=6))return;try{await mutate(s=>{s.uiPreferences??={};s.uiPreferences.researchPhase221=phase;});toast('Forschungsmeilenstein gespeichert.');}catch(ex){toast(ex.message,true);}});
@@ -4750,6 +4760,10 @@ async function placeInDailyPlan(taskId,start,moveId=null){
  toast('Arbeitsblock im lokalen Tagesplan gespeichert – kein Google-Termin erstellt.');
 }
 async function runAction(action,id,stepId=null,plannerDay=null) {
+ if(action==='today224-calendar-filter'){try{localStorage.setItem('compass.today224.calendar.all',id==='all'?'1':'0');localStorage.setItem('compass.today224.calendar.open','1');}catch{}render();return;}
+ if(action==='today224-mail-refresh'){if(outlook61Busy||outlook724Busy){toast('Outlook-Abruf läuft bereits.');return;}await outlook724Fetch(false);return;}
+ if(action==='today224-roll'){const f=rollingCapacity224(),x=rollingSuggestions224(state,f).find(x=>x.taskId===id&&x.start===Number(stepId));if(!x){toast('Vorschlag nicht mehr aktuell. Bitte erneut prüfen.',true);render();return;}try{await mutate(s=>{const current=rollingCapacity224();const entries=placeDayBlock(s,current,x,{idFactory:()=>crypto.randomUUID()});s.uiPreferences??={};s.uiPreferences.dailyPlanBlocks=entries;const task=s.tasks[id];task.plannedDate=x.day;task.updatedAt=stamp();s.taskPending[id]=true;});toast('Arbeitsblock neu eingeplant. Deadline unverändert.');}catch(e){toast(e.message,true);}return;}
+
  if(action==='research221-project'){if(!researchCockpitModel221(state,localDate()).active.some(p=>p.id===id))return;compass55Mode='extended';try{localStorage.setItem(COMPASS55_MODE_KEY,'extended');}catch{}tab='projects';selectedProjectId=id;selectedTaskId=null;compass58InspectorHidden=true;projectVaultView48=null;render();return;}
  if(action==='research221-open-task'||action==='research221-plan'){const day=localDate(),t=researchCockpitModel221(state,day).actions.find(t=>t.id===id);if(!t)return;if(action==='research221-plan'){await mutate(s=>{s.tasks[id].plannedDate=day;s.tasks[id].updatedAt=stamp();s.taskPending[id]=true;});toast('Forschungsaufgabe für heute eingeplant.');return;}tab='today';selectedDay=day;selectedTaskId=id;todayInspectorOpen=true;render();return;}
 
@@ -4983,7 +4997,7 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
    render();return;
  }
  if(action==='calendar218-outlook-now'){await outlook61Refresh(false);return;}
- if(action==='calendar218-outlook-forget'){outlookRequest219++;outlook61Busy=false;outlookDiag219=emptyDiagnostics219();await vault.saveOutlookBridge218(null);outlook724Token='';outlook61Connected=false;outlook724Connected=false;outlook61Message='Lokale Verbindung entfernt.';outlookAttempt218=0;render();return;}
+ if(action==='calendar218-outlook-forget'){outlookRequest219++;outlook61Busy=false;outlookDiag219=emptyDiagnostics219();await vault.saveOutlookBridge218(null);outlook724Token='';outlook61Connected=false;outlook724Connected=false;outlook724Preview=[];outlook724Status='';outlook724LastAttempt=0;outlook61Message='Lokale Verbindung entfernt.';outlookAttempt218=0;render();return;}
  if(action==='outlook61-filter'){if(['all','google','outlook'].includes(id)){outlook61SourceFilter=id;render();}return;}
  if(action==='outlook61-refresh'||action==='outlook61-test'||action==='outlook61-full'||action==='outlook61-delta'){
   if(outlook61Busy)return;
@@ -5009,6 +5023,7 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
  }
  if(action==='outlook61-hold'){outlook61Message='Export bleibt unbestätigt. Änderungen erscheinen beim nächsten Delta weiterhin.';render();return;}
  if(action==='outlook724-fetch'){
+  if(outlook61Busy||outlook724Busy){toast('Outlook-Abruf läuft bereits.');return;}
   const key=app.querySelector('#outlook724-key');if(key)outlook724Token=key.value.trim();
   const port=app.querySelector('#outlook724-port');if(port)outlook724Port=Number(port.value)||8765;
   if(!outlook724Token){outlook724Status='Bitte den Bridge-Schlüssel aus der Windows-Konsole eingeben.';render();return;}
