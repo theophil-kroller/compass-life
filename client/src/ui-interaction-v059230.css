@@ -1,0 +1,17 @@
+/* Only dialog lifecycle/layout; Today content and ordering are untouched. */
+.quick-panel-backdrop[data-action="pj92-food-close-backdrop"]{box-sizing:border-box;overflow:hidden;padding:clamp(8px,8vh,72px) 16px 16px;z-index:1501}
+.quick-panel.pj92-food-panel{box-sizing:border-box;width:min(560px,100%);min-width:0;max-width:100%;max-height:calc(100vh - 100px);max-height:calc(100dvh - clamp(8px,8vh,72px) - 16px);overflow:auto;overscroll-behavior:contain}
+.pj92-food-panel .quick-panel-head,.ni81-inspector .ni81-inspector-heading{position:sticky;top:0;z-index:3;flex:none;background:var(--surface,#fff);padding-bottom:8px;align-items:flex-start}
+.pj92-food-panel .quick-panel-head>div,.ni81-inspector .ni81-inspector-heading>div{min-width:0;overflow-wrap:anywhere}
+.pj92-food-panel .capture-modal-close,.ni81-inspector .ni81-inspector-close,.today-focus-inspector .today-inspector-close{flex:none;min-width:44px;min-height:44px;touch-action:manipulation}
+.ni81-inspector-host .ni81-inspector{box-sizing:border-box;max-width:100%;min-width:0;max-height:100dvh;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+.ni81-inspector .ni81-inspector-actions{bottom:0;z-index:2;flex-wrap:wrap;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.ni81-inspector .ni81-inspector-actions button{min-width:100px;min-height:44px}
+.ui230-feedback{position:fixed;z-index:2200;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:calc(100vw - 32px);width:max-content;padding:10px 16px;border:1px solid #377f64;border-radius:12px;background:#193f35;color:#fff;box-shadow:0 6px 24px #0003;font:600 .85rem/1.4 system-ui,sans-serif;overflow-wrap:anywhere;pointer-events:none}
+.ui230-feedback.is-error{background:#762d35;border-color:#a34e58}.ui230-feedback[hidden]{display:none}
+.ui230-write-status{margin:0 0 6px;font-size:.8rem;color:inherit;opacity:.8}
+@media(max-width:650px){.quick-panel-backdrop[data-action="pj92-food-close-backdrop"]{align-items:flex-end;justify-content:center;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))}.quick-panel.pj92-food-panel{max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));width:100%;padding:12px}.ni81-inspector-host .ni81-inspector{width:100%;max-width:430px;padding:12px 12px max(12px,env(safe-area-inset-bottom))}}
+/* The legacy sticky search header (z-index 4) otherwise intercepts taps on X
+   after scrolling. Keep only the dialog title sticky; search remains in flow. */
+.pj92-food-panel .quick-panel-head,.ni81-inspector .ni81-inspector-heading{z-index:10}
+.pj92-food-panel .pj148-search-header{position:static;z-index:auto}

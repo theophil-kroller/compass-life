@@ -1,0 +1,9 @@
+Baseline original .29: 3015 tests, 2933 passed, 82 failed.
+Final .30 JavaScript suite: 3022 tests, 2940 passed, 82 failed; all seven new tests pass. Failed test names compared exactly to .29 (no difference).
+Deployment: 33/33 passed.
+Main JS syntax: node --check passed. Relative import graph: 381 modules, no missing imports.
+Vite production build: not run successfully (vite: not found).
+Complete Chromium app navigation: blocked by environment (ERR_BLOCKED_BY_ADMINISTRATOR). Not a production end-to-end test.
+1400x900: quick panel and inspector fit; close, duplicate gate, error stays open and success dismisses verified
+390x844: quick panel and inspector fit; close, duplicate gate, error stays open and success dismisses verified
+320x480: quick panel and inspector fit; close, duplicate gate, error stays open and success dismisses verified

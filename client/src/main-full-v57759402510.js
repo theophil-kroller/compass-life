@@ -1,3 +1,5 @@
+import {deferUiRender230,createUiWriteGate230,publishUiFeedback230} from './ui-interaction-v059230.js';
+import './ui-interaction-v059230.css';
 import {context223,saveDialogue223,checkpoint223,previewActions223,importActions223} from './research-dialogue-v059223.js';
 import {saveHrvAnchor222} from './healthspan-hrv-v059222.js';
 import {stampHealthspanChanges212} from './healthspan-sync-v059212.js';
@@ -334,7 +336,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.29';
+const COMPASS_CLIENT_VERSION='0.5.92.30';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -1124,9 +1126,19 @@ const editDraftGuard=createEditDraftGuard({root:app,getState:()=>state,
   if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>requestAnimationFrame(()=>performanceTrace.end(name,tab,started)));
   else performanceTrace.end(name,tab,started);
  }});
-function editRenderSignature(){return [tab,selectedProjectId||'',selectedTaskId||'',treeCreateKind||'',treeCreateParent||'',treeTaskParent||'',selectedDay||'',todayInspectorOpen?'1':'0'].join('|');}
+function editRenderSignature(){return JSON.stringify([!!state,tab,insightTab,financePane,selectedProjectId,selectedTaskId,treeCreateKind,treeCreateParent,treeTaskParent,selectedDay,todayInspectorOpen,forecastInspectorOpen401,compass58InspectorHidden,nutritionQuickOpen,nutritionEditId,nutritionView712,timeJournalEditId,timeJournalShowForm,touchEditingId,worktimeQuickOpen,habitQuickOpen,feelingOverlayOpen,captureOverlayOpen,touchQuickOpen,morningPlayerOpen,selectedInboxId,selectedPersonId,selectedAgendaEventId]);}
 let lastEditRenderSignature='';
-function toast(s,isError=false) {if(isError){error=s;notice='';}else{notice=s;error='';}render();}
+let ui230FeedbackTimer=null;
+function uiFeedback230(message,isError=false){const node=publishUiFeedback230(app,message,{error:isError});clearTimeout(ui230FeedbackTimer);if(node)ui230FeedbackTimer=setTimeout(()=>{node.hidden=true;},isError?8000:4500);}
+function toast(s,isError=false,interactive=false) {if(isError){error=s;notice='';}else{notice=s;error='';}const painted=render(interactive);if(interactive||painted===false)uiFeedback230(s,isError);}
+const nutritionWriteGate230=createUiWriteGate230();
+function nutritionWriteStatus230(busy){for(const host of app.querySelectorAll('.pj92-food-panel,.ni81-inspector')){host.setAttribute('aria-busy',String(busy));const prev=host.querySelector('.ui230-write-status');if(!busy){prev?.remove();continue;}if(!prev){const node=document.createElement('p');node.className='ui230-write-status';node.setAttribute('role','status');node.textContent='Wird lokal gespeichert …';(host.querySelector('.quick-panel-head,.ni81-inspector-heading')||host).after(node);}}}
+function guardedNutritionWrite230(work){return nutritionWriteGate230.run(work,()=>uiFeedback230('Speichern läuft bereits …'),()=>nutritionWriteStatus230(true),()=>nutritionWriteStatus230(false));}
+function dismissNutritionQuick230(){nutritionQuickOpen=false;nutritionQuickQuantityId180='';app.querySelector('.pj92-food-panel')?.closest('.quick-panel-backdrop')?.remove();}
+function dismissNutritionInspector230(){nutritionEditId='';app.querySelector('[data-nutrition-inspector]')?.remove();}
+function nutritionSaved230(message,isError=false){dismissNutritionQuick230();try{toast(message,isError,true);}catch(ex){console.error('Compass: Nahrung gespeichert, Anzeige fehlgeschlagen',ex);uiFeedback230(message+' · Lokal gespeichert. Anzeige bitte neu laden.',true);}}
+function nutritionInspectorSaved230(message){dismissNutritionInspector230();try{toast(message,false,true);}catch(ex){console.error('Compass: Eintrag gespeichert, Anzeige fehlgeschlagen',ex);uiFeedback230(message+' · Lokal gespeichert. Anzeige bitte neu laden.',true);}}
+
 function download(filename,obj) {
   const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.click();
@@ -3323,20 +3335,16 @@ function compass59FocusDreamField(){
  field.scrollIntoView?.({block:'center'});
  return true;
 }
-function render(){
+function render(interactive=false){
  refreshCurrentDayIfNeeded();
  if(tab!=='shopping')compass57ShoppingTab='list';
  if(state&&compass55Mode==='focus'&&((tab==='insights'&&insightTab!=='dreamworld')||['finance','activity','recovery','progress'].includes(tab))){tab='today';todayInspectorOpen=false;calmNavGroup='';}
- // Mobile modal must remain mounted while open: background sync/health reloads must
- // not reset scroll, keyboard, touch focus or rebuild hundreds of unrelated nodes.
- // Opening/closing remains explicit: nutritionQuickOpen false immediately enables render.
- if(nutritionQuickOpen&&state&&app.querySelector('.pj92-food-panel'))return;
+ // Only background updates on the same unlocked screen may defer a paint.
+ // A close/open, a changed inspector, navigation or the lock transition always wins.
  const renderMeasurement=performanceTrace.start();
- if(editDraftGuard.shouldDefer(editRenderSignature()===lastEditRenderSignature))return;
  const editingContact=document.activeElement?.closest?.('#person-contact-form');
- if(tab==='people'&&!contactSaving&&editingContact&&['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))return;
- // Background health/sync updates must not recreate the mobile textarea mid-dictation.
- if((tab==='insights'&&insightTab==='habits'&&document.activeElement?.id==='mm571-journal-text')||(morningPlayerOpen&&document.activeElement?.id==='mm570-journal'))return;
+ const sameView=editRenderSignature()===lastEditRenderSignature;
+ if(deferUiRender230({interactive:interactive===true,sameView,unlocked:!!state,nutritionMounted:!!app.querySelector('.pj92-food-panel'),nutritionOpen:nutritionQuickOpen,editDeferred:editDraftGuard.shouldDefer(sameView),contactEditing:tab==='people'&&!contactSaving&&!!editingContact&&['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName),journalEditing:(tab==='insights'&&insightTab==='habits'&&document.activeElement?.id==='mm571-journal-text')||(morningPlayerOpen&&document.activeElement?.id==='mm570-journal')}))return false;
  const editDraftFocus=editDraftGuard.beforeRender();
  const scrollBeforeRender=rememberPeopleScroll();
  const feelingFocused=feelingOverlayOpen&&typeof document!=='undefined'&&document.activeElement?.closest?.('#fw65-dialog')?{id:document.activeElement.id||'',name:document.activeElement.dataset?.id||'',intensity:document.activeElement.dataset?.feelingIntensity||'',start:document.activeElement.selectionStart,end:document.activeElement.selectionEnd}:null;
@@ -3344,7 +3352,7 @@ function render(){
  const feelingScrollBefore=feelingOverlayOpen?app.querySelector('#fw65-dialog')?.scrollTop||0:0;
  const captureFocus=snapshotCaptureDraft();
  morningSaveNoteFromScreen();
- if(!state){prep226Open.clear();prep226Open.add('health');core259FamilyCache.clear();core259FamilyKey=null;app.innerHTML=vaultScreen()+(feelingOverlayOpen?feelingOverlay({...feelingDraft,locked:true},[],{inputMode:feelingInputMode,captureReady:sealedCaptureAvailable}):'')+(nutritionQuickOpen?nutritionQuickOverlay():'')+(worktimeQuickOpen?worktimeQuickOverlay():'')+(habitQuickOpen?habitQuickOverlay():'')+(morningPlayerOpen?morningRenderOverlay():'');bind();restoreCaptureDraft(captureFocus);editDraftGuard.afterRender(editDraftFocus);lastEditRenderSignature=editRenderSignature();return;}
+ if(!state){const feedback=document.getElementById('ui230-feedback');if(feedback){feedback.textContent='';feedback.hidden=true;}prep226Open.clear();prep226Open.add('health');core259FamilyCache.clear();core259FamilyKey=null;app.innerHTML=vaultScreen()+(feelingOverlayOpen?feelingOverlay({...feelingDraft,locked:true},[],{inputMode:feelingInputMode,captureReady:sealedCaptureAvailable}):'')+(nutritionQuickOpen?nutritionQuickOverlay():'')+(worktimeQuickOpen?worktimeQuickOverlay():'')+(habitQuickOpen?habitQuickOverlay():'')+(morningPlayerOpen?morningRenderOverlay():'');bind();restoreCaptureDraft(captureFocus);editDraftGuard.afterRender(editDraftFocus);lastEditRenderSignature=editRenderSignature();return;}
  try{sessionStorage.setItem('compass.calm.lastView',JSON.stringify({tab,insight:insightTab,finance:financePane}));}catch{}
  app.querySelectorAll('[data-prep226-group]').forEach(el=>{if(el.open)prep226Open.add(el.dataset.prep226Group);else prep226Open.delete(el.dataset.prep226Group);});
  const screenMeasurement=performanceTrace.start();
@@ -3360,7 +3368,7 @@ function render(){
  performanceTrace.end('Ansicht berechnen',tab,screenMeasurement);
  const domMeasurement=performanceTrace.start();
  const reopen225=tab==='today'&&!!app.querySelector('#rc225-dialog[open]');
- preserveEarlyWarning214(app,()=>{app.innerHTML=html;});refreshEarlyWarningIsland214();bind();if(reopen225)app.querySelector('#rc225-dialog')?.showModal();if(tab==='today'&&state){ctx42BindHover();ctx39ScheduleAuto();}void mountPremiumAnatomy(app).catch(err=>console.warn('Compass Anatomiekarte konnte nicht geladen werden:',err));
+ preserveEarlyWarning214(app,()=>{app.innerHTML=html;});compass55BindDataActions(app);bind();try{refreshEarlyWarningIsland214();}catch(ex){console.warn('Compass: Hinweis-Aktualisierung fehlgeschlagen',ex);}if(reopen225)app.querySelector('#rc225-dialog')?.showModal();if(tab==='today'&&state){ctx42BindHover();ctx39ScheduleAuto();}void mountPremiumAnatomy(app).catch(err=>console.warn('Compass Anatomiekarte konnte nicht geladen werden:',err));
  performanceTrace.end('DOM + Events',tab,domMeasurement);
  editDraftGuard.afterRender(editDraftFocus);lastEditRenderSignature=editRenderSignature();restoreCaptureDraft(captureFocus);restorePeopleScroll(scrollBeforeRender);if(insightScrollBefore){const target=app.querySelector('.fw681-full-log');if(target)target.scrollTop=insightScrollBefore.log;const content=app.querySelector('.content');if(content)content.scrollTop=insightScrollBefore.content;requestAnimationFrame(()=>window.scrollTo?.({top:insightScrollBefore.page,behavior:'instant'}));}if(feelingOverlayOpen){const modal=app.querySelector('#fw65-dialog');if(modal)modal.scrollTop=feelingScrollBefore;}
  if(feelingFocused){let field=feelingFocused.id?app.querySelector('#'+feelingFocused.id):null;if(!field&&feelingFocused.name)field=app.querySelector('.fw65-emotion[data-id="'+feelingFocused.name+'"]');if(field?.focus){field.focus({preventScroll:true});if(Number.isInteger(feelingFocused.start)&&Number.isInteger(feelingFocused.end)&&typeof field.setSelectionRange==='function')try{field.setSelectionRange(feelingFocused.start,feelingFocused.end);}catch{}}}
@@ -3484,7 +3492,7 @@ function compass55BindDataActions(root){
       field.focus();return;
     }
     if(el.dataset.action==='person-quick-log')quickContactType=el.dataset.kind||'call';
-    runAction(el.dataset.action,el.dataset.id,el.dataset.step,el.dataset.day);
+    Promise.resolve(runAction(el.dataset.action,el.dataset.id,el.dataset.step,el.dataset.day)).catch(ex=>{console.error('Compass: Aktion fehlgeschlagen',ex);uiFeedback230(ex?.message||'Aktion fehlgeschlagen.',true);});
   };if(el.classList?.contains('bm918-map-target'))el.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();runAction(el.dataset.action,el.dataset.id);}};});}
 
 function compass55RefreshInspector(){
@@ -3492,7 +3500,7 @@ function compass55RefreshInspector(){
  const rail=app.querySelector('.today-context-rail');if(!rail)return false;
  const measured=performanceTrace.start();
  const health=rail.querySelector('[data-prep226-group="health"]');if(health){if(health.open)prep226Open.add('health');else prep226Open.delete('health');}
- preserveEarlyWarning214(rail,()=>{rail.innerHTML=compass55InspectorContent();});refreshEarlyWarningIsland214();
+ preserveEarlyWarning214(rail,()=>{rail.innerHTML=compass55InspectorContent();});compass55BindDataActions(rail);try{refreshEarlyWarningIsland214();}catch(ex){console.warn('Compass: Hinweis-Aktualisierung fehlgeschlagen',ex);}
  rail.setAttribute('aria-label',todayInspectorOpen?'Aufgaben-Inspector':'Was passt jetzt?');
  app.querySelectorAll('.today-tasks .task-row').forEach(row=>{
   const button=row.querySelector('[data-action="task-select"]');
@@ -3697,8 +3705,8 @@ function bind() {
      if(!mealComposeModel?.ingredients?.length)return toast('Zuerst Zutaten erkennen oder GPT-Vorschlag übernehmen.',true);
      const fd=new FormData(mealCompose);
      const rows=mealComposeModel.ingredients.map(row=>({...row,grams:String(fd.get('meal723-grams-'+row.id)||'')}));
-     try{const start=performanceTrace.start();const send=ev.submitter;if(send)send.disabled=true;journalSyncStatus='lokal';await mutate(st=>saveMeal(st,{description:mealComposeText,title:mealComposeText.slice(0,80),ingredients:rows,unknown:mealComposeModel.unknown}),mealCompose);
-       performanceTrace.end('Ernährung: Mahlzeit speichern',tab,start);mealComposeText='';mealComposeModel=null;nutritionQuickOpen=false;toast('🍽️ Mahlzeit verschlüsselt erfasst und als Kachel gemerkt.');
+     try{const start=performanceTrace.start();const send=ev.submitter;if(send)send.disabled=true;journalSyncStatus='lokal';await mutate(st=>saveMeal(st,{description:mealComposeText,title:mealComposeText.slice(0,80),ingredients:rows,unknown:mealComposeModel.unknown}),mealCompose,true);
+       performanceTrace.end('Ernährung: Mahlzeit speichern',tab,start);mealComposeText='';mealComposeModel=null;nutritionSaved230('🍽️ Mahlzeit verschlüsselt erfasst und als Kachel gemerkt.');
      }catch(ex){const button=mealCompose.querySelector('[data-meal-save]');if(button)button.disabled=false;toast('Mahlzeit nicht gespeichert: '+ex.message,true);}
    };
  }
@@ -3711,7 +3719,7 @@ function bind() {
   }catch(ex){toast(ex.message,true);}};
  const macroForm=app.querySelector('#meal723-macro-form');
  if(macroForm)macroForm.onsubmit=async ev=>{ev.preventDefault();if(!state)return;const fd=new FormData(macroForm);try{await mutate(st=>{ensureJournal(st).nutritionJournal.macroPrefs=normalizedMacroPreferences({mode:fd.get('mode'),enabled:fd.get('enabled')==='on',updatedAt:stamp()});});toast('Makroorientierung gespeichert.');}catch(ex){toast(ex.message,true);}};
- const foodDetail=app.querySelector('#pj92-food-detail-form');if(foodDetail)foodDetail.onsubmit=async ev=>{ev.preventDefault();try{const fd=new FormData(foodDetail);journalSyncStatus='lokal';await mutate(s=>{ensureJournal(s);const item=s.nutritionJournal.entries.find(e=>e.id===fd.get('id'));if(!item)throw Error('Eintrag fehlt.');item.at=new Date(String(fd.get('at'))).toISOString();item.amount=String(fd.get('amount')||'').slice(0,60);item.note=String(fd.get('note')||'').slice(0,500);if(item.foodSnapshot?.nutrientBasis==='perPortion'||s.nutritionJournal.customFoods?.some(f=>f.id===item.foodId&&f.nutrientBasis==='perPortion')){const f=item.foodSnapshot||s.nutritionJournal.customFoods.find(f=>f.id===item.foodId),nutrients={...f.nutrients};for(const k of ['protein','kcal','carbs','fat']){const raw=fd.get('ci88-'+k);if(raw===null)continue;if(String(raw).trim()===''){delete nutrients[k];continue;}const n=Number(raw);if(!Number.isFinite(n)||n<0||n>10000)throw Error('Ungültiger Makrowert '+k);nutrients[k]=n;}f.nutrients=nutrients;f.updatedAt=stamp();}if(item.foodId==='smoothie-personal')item.recipe=readSmoothieForm(fd);if(PERSONAL_RECIPE_IDS.includes(item.foodId))item.recipe=readPersonalRecipe(item.foodId,fd);item.updatedAt=stamp();});nutritionEditId='';render();toast('Ernährungseintrag gespeichert.');}catch(ex){toast(ex.message,true);}};
+ const foodDetail=app.querySelector('#pj92-food-detail-form');if(foodDetail)foodDetail.onsubmit=async ev=>{ev.preventDefault();try{const fd=new FormData(foodDetail);journalSyncStatus='lokal';await mutate(s=>{ensureJournal(s);const item=s.nutritionJournal.entries.find(e=>e.id===fd.get('id'));if(!item)throw Error('Eintrag fehlt.');item.at=new Date(String(fd.get('at'))).toISOString();item.amount=String(fd.get('amount')||'').slice(0,60);item.note=String(fd.get('note')||'').slice(0,500);if(item.foodSnapshot?.nutrientBasis==='perPortion'||s.nutritionJournal.customFoods?.some(f=>f.id===item.foodId&&f.nutrientBasis==='perPortion')){const f=item.foodSnapshot||s.nutritionJournal.customFoods.find(f=>f.id===item.foodId),nutrients={...f.nutrients};for(const k of ['protein','kcal','carbs','fat']){const raw=fd.get('ci88-'+k);if(raw===null)continue;if(String(raw).trim()===''){delete nutrients[k];continue;}const n=Number(raw);if(!Number.isFinite(n)||n<0||n>10000)throw Error('Ungültiger Makrowert '+k);nutrients[k]=n;}f.nutrients=nutrients;f.updatedAt=stamp();}if(item.foodId==='smoothie-personal')item.recipe=readSmoothieForm(fd);if(PERSONAL_RECIPE_IDS.includes(item.foodId))item.recipe=readPersonalRecipe(item.foodId,fd);item.updatedAt=stamp();},null,true);nutritionInspectorSaved230('Ernährungseintrag gespeichert.');}catch(ex){toast(ex.message,true);}};
  const touchEditForm=app.querySelector('#t577-edit-form');if(touchEditForm)touchEditForm.onsubmit=async ev=>{ev.preventDefault();try{const fd=new FormData(touchEditForm);const dateValue=new Date(String(fd.get('at')));if(!Number.isFinite(dateValue.getTime()))throw Error('Ungültiges Datum.');const personId=String(fd.get('personId')||'');if(personId&&!state?.people?.[personId])throw Error('Person nicht vorhanden.');await mutate(s=>putTouch(s,{id:String(fd.get('id')),kinds:fd.getAll('kinds'),at:dateValue.toISOString(),personId,person:state?.people?.[personId]?.name||'',note:String(fd.get('note')||''),experience:String(fd.get('experience')||'')}));touchEditingId='';toast('Nähe-Eintrag verschlüsselt gespeichert.');}catch(ex){toast(ex.message,true);}};
  const touchCaptureForm=app.querySelector('#t577-capture-form');if(touchCaptureForm)touchCaptureForm.onsubmit=async ev=>{ev.preventDefault();try{
   const fd=new FormData(touchCaptureForm),personId=String(fd.get('personId')||''),when=new Date(String(fd.get('at')));
@@ -3721,15 +3729,18 @@ function bind() {
   touchQuickOpen=false;touchDefaultPersonId=personId;toast('Begegnung gespeichert.');
  }catch(ex){toast(ex.message,true);}};
  const ciProtein=app.querySelector('#ci88-protein-settings');if(ciProtein)ciProtein.onsubmit=async ev=>{ev.preventDefault();try{const fd=new FormData(ciProtein);await mutate(s=>saveProteinSettings88(s,Object.fromEntries(fd)));render();toast('Proteinziel und Körpermaße gespeichert.');}catch(e){toast(e.message,true);}};
- const ciFood=app.querySelectorAll('#ci88-open-food-form');ciFood.forEach(form=>form.onsubmit=async ev=>{ev.preventDefault();try{const fd=new FormData(form),nutrients={};for(const key of ['kcal','protein','carbs','fat'])if(String(fd.get(key)||'').trim())nutrients[key]=Number(fd.get(key));const at=fd.get('at')?new Date(String(fd.get('at'))).toISOString():undefined;await mutate(s=>addOpenFood88(s,{title:fd.get('title'),amount:fd.get('amount'),at,nutrients,assumptions:fd.get('assumptions'),source:fd.get('assumptions')?'Manuelle Angabe · Quelle siehe Annahmen':'Noch keine verifizierte Quelle',estimated:true,saveAsFood:fd.get('saveAsFood')==='on'}));nutritionQuickOpen=false;render();toast('Mahlzeit erfasst · fehlende Werte bleiben unbekannt.');}catch(e){toast(e.message,true);}});
- app.querySelectorAll('#ci88-food-json-form').forEach(form=>form.onsubmit=async ev=>{ev.preventDefault();try{const fd=new FormData(form),entry=parseOpenFoodEstimate88(fd.get('json'));if(!confirm('GPT-Schätzwerte prüfen und als Nahrungseintrag übernehmen? Keine verifizierte Nährwertmessung.'))return;await mutate(s=>addOpenFood88(s,{...entry,saveAsFood:fd.get('saveAsFood')==='on'}));nutritionQuickOpen=false;render();toast('GPT-Nährwertschätzung gespeichert.');}catch(e){toast(e.message,true);}});
- const catalog189=app.querySelector('#fc189-manual-form');if(catalog189)catalog189.onsubmit=async ev=>{ev.preventDefault();try{const input=foodFormInput189(new FormData(catalog189));let saved;journalSyncStatus='lokal';await mutate(s=>{ensureJournal(s);saved=saveFoodCatalog189(s,input,nutritionFoods(s));});nutritionQuickOpen=false;scheduleJournalSync(0);render();toast('✅ '+saved.title+' ist im normalen Menü verfügbar · Cloud-Abgleich ausstehend.');}catch(ex){toast(ex.message,true);}};
- const catalogJson189=app.querySelector('#fc189-json-form');if(catalogJson189)catalogJson189.onsubmit=async ev=>{ev.preventDefault();try{const input=parseFoodCatalogJson189(new FormData(catalogJson189).get('json'));const pairs=Object.entries(input.nutrients).map(([k,v])=>k+': '+v).join(' · ');if(!confirm('Produkt prüfen und in die persönliche Datenbank übernehmen?\n'+input.title+' · '+input.defaultAmount+'\nPro 100 '+input.unit+': '+pairs+'\nQuelle: '+input.source+'\nSchätzwerte: '+(input.estimated?'ja':'nein')+'\nNoch KEIN Tagebucheintrag.'))return;let saved;journalSyncStatus='lokal';await mutate(s=>{ensureJournal(s);saved=saveFoodCatalog189(s,input,nutritionFoods(s));});nutritionQuickOpen=false;scheduleJournalSync(0);render();toast('✅ '+saved.title+' im Menü gespeichert · Cloud-Abgleich ausstehend.');}catch(ex){toast(ex.message,true);}};
+ const ciFood=app.querySelectorAll('#ci88-open-food-form');ciFood.forEach(form=>form.onsubmit=async ev=>{ev.preventDefault();try{const fd=new FormData(form),nutrients={};for(const key of ['kcal','protein','carbs','fat'])if(String(fd.get(key)||'').trim())nutrients[key]=Number(fd.get(key));const at=fd.get('at')?new Date(String(fd.get('at'))).toISOString():undefined;await mutate(s=>addOpenFood88(s,{title:fd.get('title'),amount:fd.get('amount'),at,nutrients,assumptions:fd.get('assumptions'),source:fd.get('assumptions')?'Manuelle Angabe · Quelle siehe Annahmen':'Noch keine verifizierte Quelle',estimated:true,saveAsFood:fd.get('saveAsFood')==='on'}),null,true);nutritionSaved230('Mahlzeit erfasst · fehlende Werte bleiben unbekannt.');}catch(e){toast(e.message,true);}});
+ app.querySelectorAll('#ci88-food-json-form').forEach(form=>form.onsubmit=async ev=>{ev.preventDefault();try{const fd=new FormData(form),entry=parseOpenFoodEstimate88(fd.get('json'));if(!confirm('GPT-Schätzwerte prüfen und als Nahrungseintrag übernehmen? Keine verifizierte Nährwertmessung.'))return;await mutate(s=>addOpenFood88(s,{...entry,saveAsFood:fd.get('saveAsFood')==='on'}),null,true);nutritionSaved230('GPT-Nährwertschätzung gespeichert.');}catch(e){toast(e.message,true);}});
+ const catalog189=app.querySelector('#fc189-manual-form');if(catalog189)catalog189.onsubmit=async ev=>{ev.preventDefault();try{const input=foodFormInput189(new FormData(catalog189));let saved;journalSyncStatus='lokal';await mutate(s=>{ensureJournal(s);saved=saveFoodCatalog189(s,input,nutritionFoods(s));},null,true);scheduleJournalSync(0);nutritionSaved230('✅ '+saved.title+' ist im normalen Menü verfügbar · Cloud-Abgleich ausstehend.');}catch(ex){toast(ex.message,true);}};
+ const catalogJson189=app.querySelector('#fc189-json-form');if(catalogJson189)catalogJson189.onsubmit=async ev=>{ev.preventDefault();try{const input=parseFoodCatalogJson189(new FormData(catalogJson189).get('json'));const pairs=Object.entries(input.nutrients).map(([k,v])=>k+': '+v).join(' · ');if(!confirm('Produkt prüfen und in die persönliche Datenbank übernehmen?\n'+input.title+' · '+input.defaultAmount+'\nPro 100 '+input.unit+': '+pairs+'\nQuelle: '+input.source+'\nSchätzwerte: '+(input.estimated?'ja':'nein')+'\nNoch KEIN Tagebucheintrag.'))return;let saved;journalSyncStatus='lokal';await mutate(s=>{ensureJournal(s);saved=saveFoodCatalog189(s,input,nutritionFoods(s));},null,true);scheduleJournalSync(0);nutritionSaved230('✅ '+saved.title+' im Menü gespeichert · Cloud-Abgleich ausstehend.');}catch(ex){toast(ex.message,true);}};
  const foodCustom=app.querySelector('#pj92-add-food-form');if(foodCustom)foodCustom.onsubmit=async ev=>{ev.preventDefault();try{const fd=new FormData(foodCustom);journalSyncStatus='lokal';await mutate(s=>addCustomFood(s,fd.get('title'),'🍴',{defaultAmount:fd.get('defaultAmount'),kcalLow:fd.get('kcalLow'),kcalHigh:fd.get('kcalHigh')}));toast('Lebensmittel hinzugefügt.');}catch(ex){toast(ex.message,true);}};
 
-
-
-
+ // All nutrition form writes share the same gate as the food tiles. An analysis-only
+ // composer submit is not a write. Keep form controls enabled for FormData.
+ for(const form of app.querySelectorAll('#meal723-compose-form,#pj92-food-detail-form,#ci88-open-food-form,#ci88-food-json-form,#fc189-manual-form,#fc189-json-form,#pj92-add-food-form')){
+  const submit=form.onsubmit;if(!submit)continue;
+  form.onsubmit=ev=>{ev.preventDefault();if(form.id==='meal723-compose-form'&&ev.submitter?.dataset?.mealSave!=='1')return submit(ev);return guardedNutritionWrite230(()=>submit(ev));};
+ }
  const recPanel=app.querySelector('#rec554-panel');if(recPanel)recPanel.addEventListener('toggle',()=>{if(recPanel.isConnected)timeoffOpen=recPanel.open;});
  const plannerElement=app.querySelector('#v47-plan');if(plannerElement)plannerElement.addEventListener('toggle',()=>{plannerExpanded=plannerElement.open;});
  if(state)wireSmartTags(app,()=>state);
@@ -4782,12 +4793,17 @@ async function placeInDailyPlan(taskId,start,moveId=null){
  toast('Arbeitsblock im lokalen Tagesplan gespeichert – kein Google-Termin erstellt.');
 }
 async function runAction(action,id,stepId=null,plannerDay=null) {
+ const write=action==='pj180-qty-confirm'||action==='pj92-food-delete'||action==='fc189-archive'||(action==='pj92-food-tap'&&!quantityFood180(id));
+ if(write)return guardedNutritionWrite230(()=>runActionImpl230(action,id,stepId,plannerDay));
+ return runActionImpl230(action,id,stepId,plannerDay);
+}
+async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
  if(action==='today224-calendar-filter'){try{localStorage.setItem('compass.today224.calendar.all',id==='all'?'1':'0');localStorage.setItem('compass.today224.calendar.open','1');}catch{}render();return;}
  if(action==='today224-mail-refresh'){if(outlook61Busy||outlook724Busy){toast('Outlook-Abruf läuft bereits.');return;}await outlook724Fetch(false);return;}
  if(action==='today224-roll'){const f=rollingCapacity224(),x=rollingSuggestions224(state,f).find(x=>x.taskId===id&&x.start===Number(stepId));if(!x){toast('Vorschlag nicht mehr aktuell. Bitte erneut prüfen.',true);render();return;}try{await mutate(s=>{const current=rollingCapacity224();const entries=placeDayBlock(s,current,x,{idFactory:()=>crypto.randomUUID()});s.uiPreferences??={};s.uiPreferences.dailyPlanBlocks=entries;const task=s.tasks[id];task.plannedDate=x.day;task.updatedAt=stamp();s.taskPending[id]=true;});toast('Arbeitsblock neu eingeplant. Deadline unverändert.');}catch(e){toast(e.message,true);}return;}
 
  if(action==='research221-project'){app.querySelector('#rc225-dialog[open]')?.close();if(!researchCockpitModel221(state,localDate()).active.some(p=>p.id===id))return;compass55Mode='extended';try{localStorage.setItem(COMPASS55_MODE_KEY,'extended');}catch{}tab='projects';selectedProjectId=id;selectedTaskId=null;compass58InspectorHidden=true;projectVaultView48=null;render();return;}
- if(action==='research221-open-task'||action==='research221-plan'){if(action==='research221-open-task')app.querySelector('#rc225-dialog[open]')?.close();const day=localDate(),t=researchCockpitModel221(state,day).actions.find(t=>t.id===id);if(!t)return;if(action==='research221-plan'){await mutate(s=>{s.tasks[id].plannedDate=day;s.tasks[id].updatedAt=stamp();s.taskPending[id]=true;});toast('Forschungsaufgabe für heute eingeplant.');return;}tab='today';selectedDay=day;selectedTaskId=id;todayInspectorOpen=true;render();return;}
+ if(action==='research221-open-task'||action==='research221-plan'){if(action==='research221-open-task')app.querySelector('#rc225-dialog[open]')?.close();const day=localDate(),t=researchCockpitModel221(state,day).actions.find(t=>t.id===id);if(!t)return;if(action==='research221-plan'){await mutate(s=>{s.tasks[id].plannedDate=day;s.tasks[id].updatedAt=stamp();s.taskPending[id]=true;});toast('Forschungsaufgabe für heute eingeplant.');return;}tab='today';selectedDay=day;selectedTaskId=id;todayInspectorOpen=true;render(true);return;}
 
  if(action==='family219-organized'){if(!state||!['done','open'].includes(stepId))return;const hint=familyAbsence217(calendarEvents,state,localDate(),{coverage:calendarCoverage,updatedAt:calendarUpdatedAt}).find(h=>h.id===id&&h.organizable);if(!hint)return;await mutate(s=>{if(!setFamilyOrganized219(s,hint,stepId==='done',stamp()))throw Error('Planung konnte nicht gespeichert werden.');});return;}
 
@@ -4845,7 +4861,7 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
   await mutate(s=>{s.locationContext39??={};s.locationContext39.mode='manual';s.locationContext39.manual=next;});
   return;
  }
- if(action==='forecast-inspector-close'){forecastInspectorOpen401=false;selectedTaskId=null;render();return;}
+ if(action==='forecast-inspector-close'){forecastInspectorOpen401=false;selectedTaskId=null;render(true);return;}
  if(action==='ctx40-toggle'){ctx40Expanded=!ctx40Expanded;if(ctx40Expanded&&selectedDay!==localDate())selectedDay=localDate();render();return;}
  if(action==='ctx40-minutes'){
   if(!state||!MINUTES40.includes(Number(id)))return;
@@ -5086,7 +5102,7 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
    if(!morningSession||morningSession.finishedAt)morningSession=newMorningSession(id==='quick'?MORNING_PRESETS.quick:morningConfig.durations);
    morningPublicWrite();habitQuickOpen=false;nutritionQuickOpen=false;captureOverlayOpen=false;feelingOverlayOpen=false;worktimeQuickOpen=false;morningPlayerOpen=true;render();return;
  }
- if(action==='mm570-close'){morningCloseOverlay();render();return;}
+ if(action==='mm570-close'){morningCloseOverlay();render(true);return;}
  if(action==='mm570-restart'){if(!confirm('Bisherigen Ablauf verwerfen und neue Morgenroutine starten?'))return;morningSession=newMorningSession(morningConfig.durations);morningPublicWrite();render();return;}
  if(action==='mm570-go-step'){if(!morningSession)return;const i=Number(id);if(Number.isInteger(i)&&i===morningSession.stepIndex){render();}return;}
  if(action==='mm570-start'||action==='mm570-pause'||action==='mm570-finish'||action==='mm570-skip'){
@@ -5115,17 +5131,17 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
    touchQuickOpen=false;render();return;
  }
  if(action==='t577-show-history'){touchQuickOpen=false;tab='insights';insightTab='touch';calmNavGroup='insights';render();return;}
- if(action==='t577-close'){touchQuickOpen=false;render();return;}
+ if(action==='t577-close'){touchQuickOpen=false;render(true);return;}
  if(action==='t577-quick'){if(!state)return toast('Bitte Tresor entsperren.',true);if(!TOUCH_KINDS.some(k=>k.id===id))return;touchQuickOpen=true;render();return;}
  if(action==='t577-period'){touchPeriod=[7,30,90].includes(Number(id))?Number(id):30;touchEditingId='';render();return;}
  if(action==='t577-edit'){touchEditingId=id;render();return;}
  if(action==='t577-cancel'){touchEditingId='';render();return;}
- if(action==='t577-delete'){if(!state||!confirm('Diesen Nähe-Eintrag entfernen?'))return;try{await mutate(s=>deleteTouch(s,id));touchEditingId='';toast('Eintrag entfernt.');}catch(ex){toast(ex.message,true);}return;}
+ if(action==='t577-delete'){if(!state||!confirm('Diesen Nähe-Eintrag entfernen?'))return;try{await mutate(s=>deleteTouch(s,id),null,true);touchEditingId='';toast('Eintrag entfernt.',false,true);}catch(ex){toast(ex.message,true);}return;}
  if(action==='ci163-dozen-open'){tab='insights';insightTab='nutrition';calmNavGroup='insights';nutritionView712='daily-dozen';dailyDozenDay733=selectedDay;render();return;}
- if(action==='ci88-food-open'){if(tab==='today'){tab='insights';insightTab='nutrition';calmNavGroup='insights';}nutritionQuickOpen=true;render();requestAnimationFrame(()=>{const panel=app.querySelector('.ci88-open-food');if(panel){panel.open=true;panel.scrollIntoView?.({block:'center'});panel.querySelector('[name=title]')?.focus?.({preventScroll:true});}});return;}
+ if(action==='ci88-food-open'){if(tab==='today'){tab='insights';insightTab='nutrition';calmNavGroup='insights';}nutritionQuickOpen=true;render(true);requestAnimationFrame(()=>{const panel=app.querySelector('.ci88-open-food');if(panel){panel.open=true;panel.scrollIntoView?.({block:'center'});panel.querySelector('[name=title]')?.focus?.({preventScroll:true});}});return;}
  if(action==='ci88-copy-food-prompt'){const title=app.querySelector('#ci88-open-food-form [name=title]')?.value||'[Mahlzeit eingeben]';try{await navigator.clipboard.writeText(OPEN_FOOD_PROMPT88+title);toast('GPT-Schätzprompt kopiert.');}catch{toast('Zwischenablage nicht verfügbar.',true);}return;}
  if(action==='ci57-deficit-open'){coachDeficitOpen57=true;render();return;}
- if(action==='ci57-deficit-close'){coachDeficitOpen57=false;coachDeficitLevel57=null;render();return;}
+ if(action==='ci57-deficit-close'){coachDeficitOpen57=false;coachDeficitLevel57=null;render(true);return;}
  if(action==='ci57-deficit-stage'){
   if(id==='observed'){coachDeficitLevel57=null;render();return;}
   const n=Number(id);if([0,200,300,400,500,600,700,800,900].includes(n)){
@@ -5133,15 +5149,15 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
   }return;
  }
  if(action==='ci88-horizon'){if([3,6,12,24].includes(Number(id))){coachHorizon88=Number(id);render();}return;}
- if(action==='pj180-protein-solutions'){proteinSolutionsOpen180=!proteinSolutionsOpen180;render();return;}
- if(action==='pj180-protein-close'){proteinSolutionsOpen180=false;render();return;}
+ if(action==='pj180-protein-solutions'){proteinSolutionsOpen180=!proteinSolutionsOpen180;render(true);return;}
+ if(action==='pj180-protein-close'){proteinSolutionsOpen180=false;render(true);return;}
  if(action==='fc189-prompt-copy'){const title=app.querySelector('#fc189-manual-form [name=title]')?.value||'';try{await navigator.clipboard.writeText(FOOD_CATALOG_PROMPT_189+(title||'[Lebensmittel und Marke nennen]'));toast('GPT-Etikettprompt kopiert. Du kannst Fotos in ChatGPT anhängen.');}catch(ex){toast('Bitte Zwischenablage-Zugriff erlauben.',true);}return;}
  if(action==='fc189-edit'){const f=state?.nutritionJournal?.customFoods?.find(x=>x.id===id&&!x.deleted&&x.nutrientBasis==='per100');const form=app.querySelector('#fc189-manual-form');if(!f||!form)return;for(const key of ['id','title','group','unit','defaultAmount','source']){const el=form.elements.namedItem(key);if(el)el.value=f[key]??'';}for(const key of FOOD_CATALOG_FIELDS_189){const el=form.elements.namedItem(key);if(el)el.value=Number.isFinite(f.nutrients?.[key])?String(f.nutrients[key]):'';}form.elements.namedItem('estimated').checked=!!f.estimated;const btn=form.querySelector('[data-action=fc189-archive]');if(btn)btn.hidden=false;app.querySelector('#fc189-panel').open=true;form.scrollIntoView?.({block:'start'});form.elements.namedItem('title').focus?.();toast('Eigenes Produkt bearbeiten · mit Speichern übernehmen.');return;}
- if(action==='fc189-archive'){const id=app.querySelector('#fc189-manual-form [name=id]')?.value;if(!id)return toast('Zuerst ein eigenes Lebensmittel zum Bearbeiten auswählen.',true);const food=state?.nutritionJournal?.customFoods?.find(x=>x.id===id);if(!confirm('Produkt '+(food?.title||'')+' aus dem Menü ausblenden? Bereits erfasste Mahlzeiten bleiben erhalten.'))return;try{journalSyncStatus='lokal';await mutate(s=>archiveFoodCatalog189(s,id));nutritionQuickOpen=false;scheduleJournalSync(0);render();toast('Produkt aus dem Menü ausgeblendet. Alte Einträge bleiben erhalten.');}catch(ex){toast(ex.message,true);}return;}
+ if(action==='fc189-archive'){const id=app.querySelector('#fc189-manual-form [name=id]')?.value;if(!id)return toast('Zuerst ein eigenes Lebensmittel zum Bearbeiten auswählen.',true);const food=state?.nutritionJournal?.customFoods?.find(x=>x.id===id);if(!confirm('Produkt '+(food?.title||'')+' aus dem Menü ausblenden? Bereits erfasste Mahlzeiten bleiben erhalten.'))return;try{journalSyncStatus='lokal';await mutate(s=>archiveFoodCatalog189(s,id),null,true);scheduleJournalSync(0);nutritionSaved230('Produkt aus dem Menü ausgeblendet. Alte Einträge bleiben erhalten.');}catch(ex){toast(ex.message,true);}return;}
  if(action==='fc189-form-reset'){const form=app.querySelector('#fc189-manual-form');if(form){form.reset();form.elements.namedItem('id').value='';const btn=form.querySelector('[data-action=fc189-archive]');if(btn)btn.hidden=true;}return;}
- if(action==='pj92-food-open'){nutritionQuickQuantityId180='';if(!state&&!sealedCaptureAvailable)return toast('Bitte zuerst einmal den Tresor entsperren.',true);nutritionQuickOpen=true;habitQuickOpen=false;worktimeQuickOpen=false;feelingOverlayOpen=false;captureOverlayOpen=false;render();return;}
- if(action==='pj92-food-close'||action==='pj92-food-close-backdrop'){nutritionQuickQuantityId180='';nutritionQuickOpen=false;render();return;}
- if(action==='pj92-food-insights'){nutritionView712='journal';nutritionQuickOpen=false;if(!state)return toast('Zum Ansehen der Ernährungshistorie bitte Tresor entsperren.',true);tab='insights';insightTab='nutrition';calmNavGroup='insights';render();return;}
+ if(action==='pj92-food-open'){nutritionQuickQuantityId180='';if(!state&&!sealedCaptureAvailable)return toast('Bitte zuerst einmal den Tresor entsperren.',true);nutritionQuickOpen=true;habitQuickOpen=false;worktimeQuickOpen=false;feelingOverlayOpen=false;captureOverlayOpen=false;render(true);return;}
+ if(action==='pj92-food-close'||action==='pj92-food-close-backdrop'){dismissNutritionQuick230();render(true);return;}
+ if(action==='pj92-food-insights'){nutritionView712='journal';dismissNutritionQuick230();if(!state)return toast('Zum Ansehen der Ernährungshistorie bitte Tresor entsperren.',true);compass55Mode='extended';try{localStorage.setItem(COMPASS55_MODE_KEY,'extended');}catch{}tab='insights';insightTab='nutrition';calmNavGroup='insights';render(true);return;}
  if(action==='meal723-add-ingredient'){
   if(!mealComposeModel||!['oil','dressing'].includes(id)||mealComposeModel.ingredients.some(x=>x.id===id))return;
   mealComposeModel.ingredients.push({id,grams:id==='oil'?10:20,assumed:true});
@@ -5167,8 +5183,8 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
    const count=app.querySelector('#pj180-qty-count')?.value;
    const amount=quantityAmount180(nutritionQuickQuantityId180,count);
    const item={id:crypto.randomUUID(),foodId:amount.foodId,at:stamp(),amount:amount.amount};
-   if(!state){await vault.appendSealedNutrition(item);foodQueuedCount++;nutritionQuickOpen=false;nutritionQuickQuantityId180='';render();toast('Menge verschlüsselt vorgemerkt.');}
-   else{journalSyncStatus='lokal';await mutate(st=>addNutrition(st,item));nutritionQuickOpen=false;nutritionQuickQuantityId180='';render();toast(`${amount.quantity} ${quantityFood180(amount.foodId).plural} erfasst.`);}
+   if(!state){await vault.appendSealedNutrition(item);foodQueuedCount++;nutritionSaved230('Menge verschlüsselt vorgemerkt.');}
+   else{journalSyncStatus='lokal';await mutate(st=>addNutrition(st,item),null,true);nutritionSaved230(`${amount.quantity} ${quantityFood180(amount.foodId).plural} erfasst.`);}
   }catch(ex){toast(ex.message,true);}return;
  }
  if(action==='pj92-food-tap'&&quantityFood180(id)){
@@ -5185,22 +5201,23 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
   if(!state)return toast('Bitte Tresor entsperren, damit der Study-Teller eindeutig erfasst wird.',true);
   try{const {day,offer}=mensaQuickStatus();if(!offer)return toast('Heute kein Mensa-Menü gespeichert. Unter Insights → Ernährung → Mensa recherchieren und importieren.',true);
    let result;await mutate(st=>{result=logMensaMeal(st,day);},null,true);
-   nutritionQuickOpen=false;render();toast(result.added?'Study-Teller für heute erfasst.':'Study-Teller ist heute bereits erfasst.');return;
+   nutritionSaved230(result.added?'Study-Teller für heute erfasst.':'Study-Teller ist heute bereits erfasst.');return;
   }catch(ex){toast('Mensa-Teller: '+ex.message,true);return;}
  }
  if(action==='pj92-food-tap'){
   try{
    const isFlax=id==='spar-bio-flaxseed';
    const item={id:crypto.randomUUID(),foodId:id,at:stamp(),...(isFlax?{amount:'1 TL (3 g)',note:'Vor dem Schlucken gekaut (roh). Packungswarnung: nur zum Kochen/Backen.'}:{})};
-   if(!state){await vault.appendSealedNutrition(item);foodQueuedCount++;nutritionQuickOpen=false;toast('Ernährung verschlüsselt vorgemerkt.');}
-   else{journalSyncStatus='lokal';await mutate(s=>addNutrition(s,item));nutritionQuickOpen=false;
-     const goal=dayEnergyStatus(state,{foods:nutritionFoods(state),estimate:nutritionKcalEstimate});
-     toast(goal.message||'Ernährung erfasst.',Boolean(goal.message&&goal.status==='over'));
+   if(!state){await vault.appendSealedNutrition(item);foodQueuedCount++;nutritionSaved230('Ernährung verschlüsselt vorgemerkt.');}
+   else{journalSyncStatus='lokal';await mutate(s=>addNutrition(s,item),null,true);
+     // A committed food entry is confirmed even if the optional energy calculation fails.
+     let goal;try{goal=dayEnergyStatus(state,{foods:nutritionFoods(state),estimate:nutritionKcalEstimate});}catch(ex){console.warn('Compass: Energiebilanz nach Erfassung nicht verfügbar',ex);}
+     nutritionSaved230('Ernährung erfasst.'+(goal?.message?' '+goal.message:''));
     }
   }catch(ex){toast(ex.message,true);}return;
  }
- if(action==='pj92-open-timejournal'){tab='insights';insightTab='timejournal';calmNavGroup='insights';render();if(state?.privateDeviceMirror?.key&&authToken)syncPersonalJournal().catch(ex=>toast('Journal-Abgleich: '+ex.message,true));return;}
- if(action==='pj92-period'){timeJournalPeriod=Number(id)||7;render();return;}
+ if(action==='pj92-open-timejournal'){tab='insights';insightTab='timejournal';calmNavGroup='insights';render(true);if(state?.privateDeviceMirror?.key&&authToken)syncPersonalJournal().catch(ex=>toast('Journal-Abgleich: '+ex.message,true));return;}
+ if(action==='pj92-period'){timeJournalPeriod=Number(id)||7;render(true);return;}
  if(action==='mensa-open-insights'){
   // User-initiated navigation: switch mode and destination in one render.
   // Do not preload the Mensa catalog (or trigger a sync) while Today loads.
@@ -5334,15 +5351,15 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
   render();return;
  }
  if(action==='ni712-profile'){nutritionProduct712=id;render();return;}
- if(action==='pj92-nutrition-period'){nutritionPeriod=Number(id)||30;render();return;}
- if(action==='pj92-time-add'){timeJournalEditId='';timeJournalShowForm=true;render();return;}
- if(action==='pj92-time-edit'){timeJournalEditId=id;timeJournalShowForm=true;render();return;}
- if(action==='pj92-time-cancel'){timeJournalEditId='';timeJournalShowForm=false;render();return;}
- if(action==='pj92-time-delete'){if(!state||!confirm('Dieses Zeitintervall wirklich entfernen?'))return;try{journalSyncStatus='lokal';await mutate(s=>deleteTimeEntry(s,id));timeJournalEditId='';timeJournalShowForm=false;toast('Eintrag entfernt.');}catch(ex){toast(ex.message,true);}return;}
- if(action==='pj92-nutrition-add'){nutritionQuickOpen=true;render();return;}
- if(action==='pj92-food-edit'){nutritionEditId=id;nutritionView712='journal';render();return;}
- if(action==='pj92-food-edit-cancel'){nutritionEditId='';render();return;}
- if(action==='pj92-food-delete'){if(!state||!confirm('Ernährungseintrag entfernen?'))return;try{journalSyncStatus='lokal';await mutate(s=>{ensureJournal(s);const item=s.nutritionJournal.entries.find(e=>e.id===id);if(item){item.deleted=true;item.updatedAt=stamp();}});nutritionEditId='';toast('Eintrag entfernt.');}catch(ex){toast(ex.message,true);}return;}
+ if(action==='pj92-nutrition-period'){nutritionPeriod=Number(id)||30;render(true);return;}
+ if(action==='pj92-time-add'){timeJournalEditId='';timeJournalShowForm=true;render(true);return;}
+ if(action==='pj92-time-edit'){timeJournalEditId=id;timeJournalShowForm=true;render(true);return;}
+ if(action==='pj92-time-cancel'){timeJournalEditId='';timeJournalShowForm=false;render(true);return;}
+ if(action==='pj92-time-delete'){if(!state||!confirm('Dieses Zeitintervall wirklich entfernen?'))return;try{journalSyncStatus='lokal';await mutate(s=>deleteTimeEntry(s,id),null,true);timeJournalEditId='';timeJournalShowForm=false;toast('Eintrag entfernt.',false,true);}catch(ex){toast(ex.message,true);}return;}
+ if(action==='pj92-nutrition-add'){nutritionQuickOpen=true;render(true);return;}
+ if(action==='pj92-food-edit'){nutritionEditId=id;nutritionView712='journal';render(true);return;}
+ if(action==='pj92-food-edit-cancel'){dismissNutritionInspector230();render(true);return;}
+ if(action==='pj92-food-delete'){if(!state||!confirm('Ernährungseintrag entfernen?'))return;try{journalSyncStatus='lokal';await mutate(s=>{ensureJournal(s);const item=s.nutritionJournal.entries.find(e=>e.id===id);if(!item||item.deleted)throw Error('Eintrag nicht mehr verfügbar.');item.deleted=true;item.updatedAt=stamp();},null,true);nutritionInspectorSaved230('Eintrag entfernt.');}catch(ex){toast(ex.message,true);}return;}
  if(action==='str742-sync-now'){
   const check=privateSyncReadiness177({unlocked:!!state,online:navigator.onLine,configured:configured(),authenticated:!!authToken,hasKey:!!state?.privateDeviceMirror?.key,mode:state?.privateDeviceMirror?.mode});
   if(!check.ready){toast(check.help,true);if(check.reason==='login'||check.reason==='key'||check.reason==='configured')openSyncSetup177(check.reason);return;}
@@ -5409,9 +5426,9 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
 
  if(action==='feeling-open'){nutritionQuickOpen=false;feelingEditingId='';captureOverlayOpen=false;worktimeQuickOpen=false;habitQuickOpen=false;feelingOverlayOpen=true;render();app.querySelector(feelingInputMode==='words'?'#fw705-search-input':'#fw65-dialog .fw65-emotion')?.focus({preventScroll:true});return;}
  if(action==='worktime-quick-open'){nutritionQuickOpen=false;if(!state&&!sealedCaptureAvailable){toast('Bitte einmal entsperren und die verschlüsselte Schnellerfassung aktivieren.',true);return;}captureOverlayOpen=false;feelingOverlayOpen=false;habitQuickOpen=false;worktimeQuickOpen=true;render();if(state?.privateDeviceMirror?.key&&authToken)syncPersonalJournal().catch(ex=>toast('Arbeitszeit-Abgleich: '+ex.message,true));return;}
- if(action==='worktime-quick-close'||action==='worktime-quick-close-backdrop'){worktimeQuickOpen=false;render();return;}
+ if(action==='worktime-quick-close'||action==='worktime-quick-close-backdrop'){worktimeQuickOpen=false;render(true);return;}
  if(action==='habit-quick-open'){nutritionQuickOpen=false;if(!state&&!sealedCaptureAvailable){toast('Bitte einmal entsperren und die verschlüsselte Schnellerfassung aktivieren.',true);return;}captureOverlayOpen=false;feelingOverlayOpen=false;worktimeQuickOpen=false;habitQuickOpen=true;render();return;}
- if(action==='habit-quick-close'||action==='habit-quick-close-backdrop'){habitQuickOpen=false;render();return;}
+ if(action==='habit-quick-close'||action==='habit-quick-close-backdrop'){habitQuickOpen=false;render(true);return;}
  if(action==='habit-open-insights'){habitQuickOpen=false;tab='insights';insightTab='habits';calmNavGroup='insights';render();return;}
  if(action==='worktime-quick-start'||action==='worktime-quick-stop'){
    const entry={type:action==='worktime-quick-start'?'start':'stop',at:stamp(),category:worktimeSelectedCategory,id:crypto.randomUUID()};
@@ -5515,7 +5532,7 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
  }
  if(action==='feeling-mode'){if(['wheel','words'].includes(id)){chooseFeelingInputMode(id);render();if(id==='words')app.querySelector('#fw705-search-input')?.focus({preventScroll:true});}return;}
  if(action==='feeling-network-term'){try{const modal=app.querySelector('#fw65-dialog');const scroll=modal?.scrollTop||0;feelingDraft=toggleNetworkTerm(feelingDraft,id);render();const next=app.querySelector('#fw65-dialog');if(next)next.scrollTop=scroll;}catch(ex){toast(ex.message,true);}return;}
- if(action==='feeling-close'){feelingEditingId='';feelingOverlayOpen=false;render();app.querySelector('.fw65-top-trigger')?.focus({preventScroll:true});return;}
+ if(action==='feeling-close'){feelingEditingId='';feelingOverlayOpen=false;render(true);app.querySelector('.fw65-top-trigger')?.focus({preventScroll:true});return;}
  if(action==='feeling-toggle'){try{feelingDraft=chooseFeeling(feelingDraft,id);render();}catch(ex){toast(ex.message,true);}return;}
  if(action==='feeling-family'||action==='feeling-nuance'||action==='feeling-observation'){
    try{const modal=app.querySelector('#fw65-dialog'),scroll=modal?.scrollTop||0;
@@ -6119,13 +6136,13 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
 
 
     if(action==='agenda-open'||action==='uko228-event-details'){const e=calendarEvents.find(x=>x.id===id);if(e){selectedDay=calendarDate(e);tab='today';}if(action==='agenda-open'&&isUko228(e)&&ukoEvent228(selectedDay)){selectedAgendaEventId=null;render();requestAnimationFrame(()=>{const panel=app.querySelector('#uko228-agenda');if(panel){panel.open=true;panel.scrollIntoView({block:'nearest'});panel.querySelector('summary')?.focus();}});return;}selectedAgendaEventId=id;compass56PlanningOpen=true;render();requestAnimationFrame(()=>{const panel=app.querySelector('#agenda-details');if(panel){panel.focus({preventScroll:true});panel.scrollIntoView({block:'nearest',behavior:'smooth'});}});return;}
-    if(action==='agenda-close'){selectedAgendaEventId=null;render();return;}
+    if(action==='agenda-close'){selectedAgendaEventId=null;render(true);return;}
     if(action==='folder-icon-open'){if(state?.projects?.[id]?.kind!=='folder')return;selectedTaskId=null;selectedProjectId=id;render();const e=app.querySelector('.project-properties');if(e){e.open=true;e.scrollIntoView?.({block:'nearest'});}return;}
-    if(action==='tree-inspector-close'){if(tab==='projects'){compass58InspectorHidden=true;render();return;}selectedTaskId=null;selectedProjectId=null;render();return;}
+    if(action==='tree-inspector-close'){if(tab==='projects'){compass58InspectorHidden=true;render(true);return;}selectedTaskId=null;selectedProjectId=null;render(true);return;}
     if(action==='compass58-folder-expand'){if(compass58Collapsed.has(id)){compass58Collapsed.delete(id);compass58Expanded.add(id);}else{compass58Collapsed.add(id);compass58Expanded.delete(id);}render();return;}
-    if(action==='compass58-inspector-toggle'){compass58InspectorHidden=!compass58InspectorHidden;render();return;}
+    if(action==='compass58-inspector-toggle'){compass58InspectorHidden=!compass58InspectorHidden;render(true);return;}
     if(action==='compass58-tools'){compass58ToolsOpen=!compass58ToolsOpen;render();return;}
-    if(action==='tree-create-close'){treeCreateKind='';treeCreateParent=null;treeTaskParent=null;render();return;}
+    if(action==='tree-create-close'){treeCreateKind='';treeCreateParent=null;treeTaskParent=null;render(true);return;}
     if(action==='tree-add-folder'||action==='tree-add-project'||action==='tree-add-task'||action==='tree-add-subtask'){
       if(action==='tree-add-task'&&state.projects?.[id]?.kind!=='project'){toast('Bitte zuerst ein gültiges Projekt auswählen.',true);return;}
       if(action==='tree-add-subtask'&&(!state.tasks?.[id]||state.projects?.[state.tasks[id].projectId]?.kind!=='project')){toast('Die übergeordnete Aufgabe ist keinem gültigen Projekt zugeordnet.',true);return;}
@@ -6293,7 +6310,7 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
       captureNeedsInitialFocus=!captureOverlayOpen;
       captureOverlayOpen=true;render();return;
     }
-    if(action==='capture-close'||action==='capture-close-backdrop'){captureOverlayOpen=false;render();return;}
+    if(action==='capture-close'||action==='capture-close-backdrop'){captureOverlayOpen=false;render(true);return;}
     if(action==='select-day'){if(!/^\d{4}-\d{2}-\d{2}$/.test(id||''))return;selectedDay=id;manuallyChosenDay=id!==localDateString(new Date());todayInspectorOpen=false;calendarMonth=new Date(`${id}T12:00:00`);render();return;}
     if(action==='reset-today'){selectedDay=localDateString(new Date());todayInspectorOpen=false;calendarMonth=new Date();render();return;}
     if(action==='month-prev'||action==='month-next'){calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+(action==='month-next'?1:-1),1);render();return;}
@@ -6335,7 +6352,7 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
     if(action==='finance-cycle-clear'){financeCycleSelected='';render();return;}
     if(action==='finance-viz-mode'){financeVisualMode=id;render();return;}
     if(action==='finance-merchant-select'){financeMerchantSelected=id;render();app.querySelector('.fin-merchant-inspector')?.scrollIntoView?.({behavior:'smooth',block:'nearest'});return;}
-    if(action==='finance-merchant-close'){financeMerchantSelected='';render();return;}
+    if(action==='finance-merchant-close'){financeMerchantSelected='';render(true);return;}
     if(action==='finance-subcategory-select'){financePane='Buchungen';financeLedgerQuery=id;financeLedgerFilter='all';financeLedgerPage=0;render();return;}
     if(action==='finance-day-select'){financePane='Buchungen';financeLedgerQuery=id;financeLedgerFilter='all';financeLedgerPage=0;render();return;}
     if(action==='finance-category-select'){financeCategorySelected=id;financePane='Ausgaben';render();return;}
@@ -6641,7 +6658,7 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
       if(!confirm('Alle lokal importierten Garmin- und Fitdays-Messungen auf diesem Gerät löschen? Health-Connect-Daten in der Cloud bleiben unverändert.'))return;
       await mutate(s=>{delete s.healthImports;});selectedGarminNight='';healthFilePreview=null;toast('Lokale Garmin- und Fitdays-Daten gelöscht.');return;
     }
-    if(action==='lock'){await morningBeforeLock();feelingOverlayOpen=false;feelingDraft=newFeelingDraft();captureOverlayOpen=false;captureSkipNextSnapshot=true;captureDraft={title:'',note:'',noteOpen:false};dashboardCaptureDraft='';smartHubEntries=[];smartHubStage=null;smartHubFolders.health=null;smartHubFolders.finance=null;delete smartHubFolderStatus.health;delete smartHubFolderStatus.finance;healthFilePreview=null;selectedGarminNight='';clearTimeout(syncTimer);calendarToken='';calendarEvents=[];calendarExpires=0;healthDays=[];healthDevices=[];healthPairCode='';healthError='';widgetPairCode='';widgetDevices=[];await editDraftGuard.flush().catch(()=>{});await vault.flushCoreWrites().catch(()=>{});editDraftGuard.reset();forgetCloudRecovery();researchWatchToken215='';healthDaysReady216=false;healthRequest216++;resetCalendars218();intelligence213.stop();vault.lock();state=null;outlook724Token='';outlook724Connected=false;outlook61Connected=false;outlook724Preview=[];authToken='';currentUser='';notice='';error='';render();return;}
+    if(action==='lock'){await morningBeforeLock();feelingOverlayOpen=false;feelingDraft=newFeelingDraft();captureOverlayOpen=false;captureSkipNextSnapshot=true;captureDraft={title:'',note:'',noteOpen:false};dashboardCaptureDraft='';smartHubEntries=[];smartHubStage=null;smartHubFolders.health=null;smartHubFolders.finance=null;delete smartHubFolderStatus.health;delete smartHubFolderStatus.finance;healthFilePreview=null;selectedGarminNight='';clearTimeout(syncTimer);calendarToken='';calendarEvents=[];calendarExpires=0;healthDays=[];healthDevices=[];healthPairCode='';healthError='';widgetPairCode='';widgetDevices=[];await editDraftGuard.flush().catch(()=>{});await vault.flushCoreWrites().catch(()=>{});editDraftGuard.reset();forgetCloudRecovery();researchWatchToken215='';healthDaysReady216=false;healthRequest216++;resetCalendars218();intelligence213.stop();vault.lock();state=null;outlook724Token='';outlook724Connected=false;outlook61Connected=false;outlook724Preview=[];authToken='';currentUser='';notice='';error='';render(true);return;}
     if(action==='widget-pair'){if(!authToken)return;try{const out=await request(config.apiUrl,authToken,'/api/widget/pair/start',{method:'POST'});widgetPairCode=out.code;widgetConnectError='';render();}catch(ex){widgetConnectError=ex.message;render();}return;}
     if(action==='widget-revoke'){if(!authToken||!confirm('Widget-Gerät wirklich trennen? Der Widget-Zugang wird sofort ungültig.'))return;try{await request(config.apiUrl,authToken,'/api/widget/device/revoke',{method:'POST',body:JSON.stringify({deviceHash:id})});await reloadWidgetDevices();}catch(ex){widgetConnectError=ex.message;render();}return;}
     if(action==='health-pair'){
@@ -6719,8 +6736,8 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
       if(title!==existing.title){await mutate(s=>{s.tasks[id].title=title;s.tasks[id].updatedAt=stamp();s.taskPending[id]=true;},null,true,{fastGtd:true,fastPlanning:true,singleTaskId:id});render();}
       inlineEditingTaskId=null;render();return;
     }
-    if(action==='task-select'){if(!state?.tasks?.[id])return;if(tab==='forecast')forecastInspectorOpen401=true;selectedTaskId=id;if(tab==='today')todayInspectorOpen=true;if(!compass55RefreshInspector())render();if(tab==='today'&&window.matchMedia?.('(max-width:800px)')?.matches)requestAnimationFrame(()=>app.querySelector('.today-focus-inspector')?.scrollIntoView?.({behavior:'smooth',block:'start'}));return;}
-    if(action==='today-inspector-close'){todayInspectorOpen=false;selectedTaskId=null;if(!compass55RefreshInspector())render();return;}
+    if(action==='task-select'){if(!state?.tasks?.[id])return;if(tab==='forecast')forecastInspectorOpen401=true;selectedTaskId=id;if(tab==='today')todayInspectorOpen=true;if(!compass55RefreshInspector())render(true);if(tab==='today'&&window.matchMedia?.('(max-width:800px)')?.matches)requestAnimationFrame(()=>app.querySelector('.today-focus-inspector')?.scrollIntoView?.({behavior:'smooth',block:'start'}));return;}
+    if(action==='today-inspector-close'){todayInspectorOpen=false;selectedTaskId=null;render(true);return;}
     if(action==='flag-existing'){if(!state?.tasks?.[id])return;await mutate(s=>{s.tasks[id].flagged=true;s.taskPending??={};s.taskPending[id]=true;});return;}
     if(action==='inbox-flag'){const r=state?.records?.[id];if(!r||r.deleted||r.tags?.includes('dreams'))return;let tags;try{tags=setInboxFlag(r.tags,!inboxFlagged(r));}catch(ex){toast(ex.message,true);return;}selectedInboxId=id;await mutate(s=>{const record=s.records[id];record.tags=tags;record.updatedAt=stamp();s.pending.push(makeMutation(record));});return;}
     if(action==='task-progress-plus'||action==='task-progress-minus'){
@@ -6771,7 +6788,7 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
       await mutate(s=>{s.tasks[id]={...s.tasks[id],completed:!s.tasks[id].completed,updatedAt:stamp()};s.taskPending[id]=true;},null,fast,{fastGtd:true,fastPlanning:true,singleTaskId:id,...(fast?{fastTodayVisual:true,onApplied:()=>{compass55FastTaskPaint(id);if(todayInspectorOpen&&selectedTaskId===id)compass55RefreshInspector();}}:{})});
       if(newlyCompleted&&state?.tasks?.[id]?.completed){inspirationRatingTask23=ratingCandidate;render();}
       return;}
-    if(action==='task-archive'){if(!confirm('Aufgabe archivieren?'))return;await mutate(s=>{s.tasks[id].archived=true;s.tasks[id].updatedAt=stamp();s.taskPending[id]=true;},null,false,{fastGtd:true,fastPlanning:true,singleTaskId:id});selectedTaskId=null;todayInspectorOpen=false;return;}
+    if(action==='task-archive'){if(!confirm('Aufgabe archivieren?'))return;await mutate(s=>{s.tasks[id].archived=true;s.tasks[id].updatedAt=stamp();s.taskPending[id]=true;},null,false,{fastGtd:true,fastPlanning:true,singleTaskId:id});selectedTaskId=null;todayInspectorOpen=false;render(true);uiFeedback230('Aufgabe archiviert.');return;}
     if(action==='task-conflict-local'||action==='task-conflict-remote'){
        const conflict=state.taskConflicts[id];if(!conflict)return;
        await mutate(s=>{if(action==='task-conflict-remote'&&conflict.remote){s.tasks[id]=conflict.remote;s.taskVersions[id]=conflict.remote.version;delete s.taskPending[id];}
@@ -6787,7 +6804,7 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
     }
     if(action==='remove'){
       if(!confirm('Diesen Inbox-Eintrag archivieren?'))return;
-      await mutate(s=>{const r=s.records[id];r.deleted=true;r.updatedAt=stamp();s.pending.push(makeMutation(r));});return;
+      await mutate(s=>{const r=s.records[id];r.deleted=true;r.updatedAt=stamp();s.pending.push(makeMutation(r));},null,true);selectedInboxId=null;toast('Inbox-Eintrag archiviert.',false,true);return;
     }
     if(action==='vault-backup-now'){try{await cloudRecoveryBackup(true);toast('Cloud-Tresor erfolgreich gesichert.');}catch(ex){toast(ex.message,true);}return;}
     if(action==='export-encrypted'){download(`compass-vault-${new Date().toISOString().slice(0,10)}.json`,await vault.exportEncrypted());toast('Verschlüsseltes Backup erstellt.');return;}
@@ -7004,10 +7021,13 @@ document.addEventListener('keydown',ev=>{
     ev.preventDefault();runAction('capture-focus');return;
   }
   if(ev.key==='Tab'&&feelingOverlayOpen){const modal=app.querySelector('#fw65-dialog');const focusables=[...(modal?.querySelectorAll('button:not([disabled]),input:not([disabled]),textarea:not([disabled])')||[])];if(focusables.length){const i=focusables.indexOf(document.activeElement);if(ev.shiftKey&&(i<=0)){ev.preventDefault();focusables.at(-1).focus();}else if(!ev.shiftKey&&(i===focusables.length-1||i===-1)){ev.preventDefault();focusables[0].focus();}}return;}
+  if(ev.key==='Escape'&&nutritionQuickOpen){ev.preventDefault();dismissNutritionQuick230();render(true);return;}
   if(ev.key==='Escape'&&morningPlayerOpen){ev.preventDefault();morningCloseOverlay();render();return;}
   if(ev.key==='Escape'&&feelingOverlayOpen){ev.preventDefault();feelingOverlayOpen=false;render();return;}
   if(ev.key==='Escape'&&captureOverlayOpen){ev.preventDefault();captureOverlayOpen=false;render();return;}
-  if(ev.key==='Escape'&&nutritionEditId&&tab==='insights'&&insightTab==='nutrition'){ev.preventDefault();nutritionEditId='';render();return;}
+  if(ev.key==='Escape'&&nutritionEditId&&tab==='insights'&&insightTab==='nutrition'){ev.preventDefault();dismissNutritionInspector230();render(true);return;}
+  if(ev.key==='Escape'&&todayInspectorOpen&&tab==='today'){ev.preventDefault();todayInspectorOpen=false;selectedTaskId=null;render(true);return;}
+  if(ev.key==='Escape'&&forecastInspectorOpen401&&tab==='forecast'){ev.preventDefault();forecastInspectorOpen401=false;selectedTaskId=null;render(true);return;}
   if(!typing&&!ev.ctrlKey&&!ev.altKey&&!ev.metaKey&&ev.key.toLowerCase()==='n'&&state){ev.preventDefault();runAction('capture-focus');}
 });
 window.addEventListener('online',()=>{render();if(authToken)scheduleSync(0);});
