@@ -31,3 +31,20 @@
 .prep226-status[data-priority=high]{color:#b86d29}
 .prep226-status[hidden]{display:none}
 @media(max-width:650px){.prep226-status{flex-basis:100%;padding-left:25px}.prep226-group>summary small{display:inline-block}.prep226-group>summary small:empty{display:none}}
+
+/* .27: calm top preparation; health remains in right rail. */
+.prep227-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:12px;container-type:inline-size}
+.prep227-column{min-width:0;overflow-wrap:anywhere;border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:10px;padding:10px 12px}
+.prep227-column>h3{font-size:.84rem;margin:0 0 9px;font-weight:650}
+.prep227-column .tr919-radar,.prep227-column .cs218,.prep227-column .pi226-embedded{margin:0;border:0;padding:0;background:none;box-shadow:none}
+.prep227-column .tr919-row{grid-template-columns:minmax(58px,auto) minmax(0,1fr);gap:6px}
+.prep227-column .tr919-actions{grid-column:2;justify-content:flex-start}
+.prep227-column .tr919-head{flex-wrap:wrap}
+.prep227-column .cs227-compact .cs218-row{display:grid;grid-template-columns:17px 9px minmax(0,1fr) auto;gap:6px;align-items:center}
+.prep227-column .cs227-compact .cs218-row button{max-width:none;min-width:0;padding:5px 7px;font-size:.72rem;overflow-wrap:anywhere}
+.prep227-column .cs227-compact .cs218-row strong{font-size:.8rem}
+.prep227-column .cs227-compact .cs218-row small{font-size:.72rem}
+.today-context-rail [data-prep226-group="health"]{margin:0 0 10px}
+.today-context-rail [data-prep226-group="health"]>.prep226-body{padding:0 6px 6px}
+@container (max-width:950px){.prep227-column .cs227-compact .cs218-row button{grid-column:3/5;justify-self:start}}
+@media(max-width:1100px){.prep227-grid{grid-template-columns:1fr}}

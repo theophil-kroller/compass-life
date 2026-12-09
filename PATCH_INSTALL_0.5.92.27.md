@@ -1,0 +1,2 @@
+# Update .26 → .27
+Back up source and encrypted data. Extract patch over root of .26, overwrite matching files; no deletions. Alternatively use full source in a fresh directory. Deploy using existing workflow and confirm 0.5.92.27. No Outlook Bridge or Garmin Watch reinstall. Open Hinweise & Vorbereitung to see three columns. Health & Regeneration is independent in the right rail (open by default in each unlocked session). Rolling proposals remain under Weitere Planung. See release notes for test limitations.

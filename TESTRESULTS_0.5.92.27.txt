@@ -1,0 +1,51 @@
+  duration_ms: 0.153557
+  type: 'test'
+  ...
+1..99
+# tests 99
+# suites 0
+# pass 99
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1021.430172
+  duration_ms: 46.363641
+  type: 'test'
+  ...
+1..33
+# tests 33
+# suites 0
+# pass 33
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 634.583457
+  duration_ms: 1.252099
+  type: 'test'
+  ...
+1..3002
+# tests 3002
+# suites 0
+# pass 2920
+# fail 82
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 24632.577121
+1600x900: three preparation columns / mobile stack, calendar actions, family action, health initially open and independent fold, tasks visible OK
+390x844: three preparation columns / mobile stack, calendar actions, family action, health initially open and independent fold, tasks visible OK
+Failure names: identical to /tmp/26allfinal.log (82).
+
+> @compass/client@0.5.92.27 build
+> vite build --config vite.fullsource.config.js
+
+sh: 1: vite: not found
+npm error Lifecycle script `build` failed with error:
+npm error code 127
+npm error path /tmp/c27/client
+npm error workspace @compass/client@0.5.92.27
+npm error location /tmp/c27/client
+npm error command failed
+npm error command sh -c vite build --config vite.fullsource.config.js

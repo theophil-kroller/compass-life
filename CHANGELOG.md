@@ -1,3 +1,7 @@
+## 0.5.92.27 · Balanced Today (2026-12-09)
+- Three preparation columns; independent, initially expanded health rail; compact calendar controls; optional rolling planning moved to Weitere Planung.
+- 99 targeted, 33 deployment, 2920 total passing tests; same 82 failures. Isolated browser layout passed; Vite unavailable.
+
 ## 0.5.92.26 · Unified Preparation (2026-12-09)
 - One top-level preparation area for teaching, family, health, planning, sync and Mensa; remove separate Proactive Intelligence/rolling/early warning surfaces from Today.
 - Active proactive count survives folding; existing organized history and task actions retained.

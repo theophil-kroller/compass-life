@@ -23,7 +23,7 @@ export function preparationCount226(hints=[]){const n=hints.filter(h=>!h.organiz
 const last=new WeakMap();
 /** Always update the small top status even when the whole preparation area is folded. */
 export function refreshPreparation226(root,day,hints=[]){
- const toolbar=root?.querySelector('[data-prep226-status]');const status=preparationStatus226(hints);
+ const toolbar=root?.querySelector('[data-prep226-status]');const status=preparationStatus226(preparationHints226(hints).family);
  if(toolbar){if(toolbar.textContent!==status.text)toolbar.textContent=status.text;toolbar.hidden=!status.count;toolbar.dataset.priority=status.urgent?'high':'normal';}
  const groups=preparationHints226(hints);
  for(const kind of preparationKinds226){
@@ -33,3 +33,6 @@ export function refreshPreparation226(root,day,hints=[]){
   if(host.innerHTML!==html){const expanded=!!host.querySelector('.pi219-organized')?.open;host.innerHTML=html;if(expanded){const details=host.querySelector('.pi219-organized');if(details)details.open=true;}}
  }
 }
+
+/** Three-column top preparation, separate from the health rail. */
+export function preparationColumn227(id,title,body){return `<section class="prep227-column" data-prep227-column="${esc(id)}" aria-label="${esc(title)}"><h3>${esc(title)}</h3>${body||'<small class="prep227-empty">Keine Einträge</small>'}</section>`;}

@@ -47,7 +47,7 @@ test('Entire header can be toggled; default displays all reminders and tasks rem
  const main=readFileSync(new URL('../client/src/main-full-v57759402510.js',import.meta.url),'utf8');
  assert.match(main,/todayTopCollapsed59===true/);
  assert.match(main,/s\.uiPreferences\.todayTopCollapsed59=/);
- assert.match(main,/group\('mensa','Mensa',todayMensaMarkup\)\+'<\/div>'\+content/);
+ assert.match(main,/preparationGroup226\('mensa','Mensa',todayMensaMarkup/);
  assert.match(main,/const html=chrome\(workspace,\{todayMensaMarkup:mensaTodayCompact\(\)\}\)/);
  assert.match(main,/data-core259-family/);
  assert.match(main,/overdueTask59\(t,localDate\(\)\)/);
