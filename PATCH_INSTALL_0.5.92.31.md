@@ -1,0 +1,2 @@
+# .30 → .31
+Back up your current source and encrypted vault using the existing backup function if accessible. Do not clear browser data or reset the vault. Extract patch over .30 source root (overwrite matching files, no deletions), deploy as usual and reload on both devices. Confirm version .31, test synchronization, food inspector close, and one saved entry. No Outlook Bridge or Garmin update required. If the error persists, capture a sanitized browser console stack trace (no private data or tokens).

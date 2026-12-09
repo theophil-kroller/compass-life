@@ -12,8 +12,10 @@ const PROTECTED_FORMS=new Set([
 ]);
 export const EDIT_DRAFT_VAULT_KEY='localEditDraftsV57716';
 export function editorKey(form,context={}){
- if(!form?.id||(!PROTECTED_FORMS.has(form.id)&&form.id!=='uko228-add-form'&&!form.id.startsWith('uko228-note-')))return '';
- const id=form.id;
+ // HTMLFormElement named properties can shadow .id (e.g. hidden input name="id").
+ // Read the attribute, not the named property; the fallback supports plain test objects.
+ const id=typeof form?.getAttribute==='function'?form.getAttribute('id'):form?.id;
+ if(typeof id!=='string'||!id||(!PROTECTED_FORMS.has(id)&&id!=='uko228-add-form'&&!id.startsWith('uko228-note-')))return '';
  const entity=String(form.dataset?.id||'');
  // New-task and new-project forms can appear in multiple separate contexts.
  const creation=id==='task-create-form'||id==='project-create-form'||id==='person-project-create-form';
@@ -110,7 +112,7 @@ export function createEditDraftGuard({root,getState,getContext,persist,traceInpu
    const track=()=>{
     const started=traceInputStart?.();
     keep(form);status.hidden=false;status.textContent='Entwurf wird gesichert …';
-    if(started!=null)traceInputEnd?.(form.id,started);
+    if(started!=null)traceInputEnd?.(id.split('|',1)[0],started);
    };
    form.addEventListener('input',track);
    form.addEventListener('change',track);
