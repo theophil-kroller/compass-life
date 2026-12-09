@@ -19,3 +19,15 @@
 .shell .task-row.is-overdue:not(.completed) .task-title-button strong{color:#b52835}
 .task-overdue-badge59{display:inline-flex;vertical-align:middle;margin-left:6px;padding:2px 6px;border-radius:5px;background:#ba2a3c;color:#fff;font-size:.65rem;letter-spacing:.02em;font-weight:750}
 @media(max-width:650px){.tr919-radar .tr919-row{grid-template-columns:65px minmax(0,1fr)}.tr919-radar .tr919-actions{grid-column:2}.tr919-radar .tr919-effort-button{padding:5px 7px}.today59-top-title small{flex-basis:100%;padding-left:25px}.today59-top-toggle{padding:10px}}
+/* One preparation surface; no new global layout or task styling. */
+.prep226-content{display:grid;gap:6px;margin-bottom:10px}
+.prep226-group{border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:9px;min-width:0;background:color-mix(in srgb,currentColor 2%,transparent)}
+.prep226-group>summary{cursor:pointer;padding:9px 12px;line-height:1.4;font-size:.83rem}
+.prep226-group>summary small{font-weight:400;opacity:.8;margin-left:9px;font-size:.75rem}
+.prep226-group>summary small:empty{display:none}
+.prep226-body{padding:0 10px 9px;min-width:0;overflow-wrap:anywhere}
+.prep226-body .pi226-embedded{border:0;background:none;margin:0;padding:0}
+.prep226-status{font-size:.72rem;font-weight:600;color:inherit}
+.prep226-status[data-priority=high]{color:#b86d29}
+.prep226-status[hidden]{display:none}
+@media(max-width:650px){.prep226-status{flex-basis:100%;padding-left:25px}.prep226-group>summary small{display:inline-block}.prep226-group>summary small:empty{display:none}}

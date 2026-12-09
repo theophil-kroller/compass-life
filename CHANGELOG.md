@@ -1,3 +1,8 @@
+## 0.5.92.26 · Unified Preparation (2026-12-09)
+- One top-level preparation area for teaching, family, health, planning, sync and Mensa; remove separate Proactive Intelligence/rolling/early warning surfaces from Today.
+- Active proactive count survives folding; existing organized history and task actions retained.
+- 6 new passing tests, 72 targeted tests, 33 deployment tests; 82 unchanged existing failures; Vite unavailable. See release notes.
+
 ## 0.5.92.25 · Today KISS (2026-12-09)
 - Personal calendar membership plus strict KRO-prefix group filter; retain calendar metadata.
 - Compact next research action with separate full cockpit dialog.

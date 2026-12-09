@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
+import {preparationHints226,preparationStatus226,preparationHost226,preparationGroup226,preparationCount226} from '../client/src/preparation-v059226.js';
 import {todayTopToolbar59} from '../client/src/today-clarity-v059159.js';
 import {calendarSource218,calendarSyncMarkup218} from '../client/src/calendar-sync-v059218.js';
 const main=readFileSync(new URL('../client/src/main-full-v57759402510.js',import.meta.url),'utf8');
@@ -14,7 +15,7 @@ function render(folded){
  let calls=0;
  const result=runInNewContext(branch+'\ncontent;',{
  tab:'today',state:{uiPreferences:{todayTopCollapsed59:folded}}, content:'<main>Aufgaben und Termine</main>',core259FamilyKey:'',
- todayTopToolbar59,calendarStatusMarkup218:()=>{calls++;return calendarSyncMarkup218(calendarSource218(),calendarSource218(),{googleAuthorized:true,outlookConfigured:true});},
+ todayTopToolbar59,preparationHints226,preparationStatus226,preparationHost226,preparationGroup226,preparationCount226,prep226Open:new Set(),proactiveTodayHints216:()=>[],selectedDay:'2026-12-07',todayEarlyWarningHost214:()=>'<section>Health warning</section>',rollingPanel224:()=>'<section>Rolling</section>',calendarStatusMarkup218:()=>{calls++;return calendarSyncMarkup218(calendarSource218(),calendarSource218(),{googleAuthorized:true,outlookConfigured:true});},
  performanceTrace:{start:()=>0,end:()=>{}},eventAppearance:()=>({}),todayBirthdayHighlights:()=>[],calendarBirthdayCandidates:()=>[],calendarEvents:[],familyNow:'2026-12-07',familyPeople:{},
  core259FamilyKeyNow:()=> 'key',core259FamilyCache:{peek:()=>'<section>Familie</section>'},teachingRadarPanel:()=>'<section>Lehre</section>',teachingRadarEntries:()=>[],todayBirthdayPanel:()=>'<section>Geburtstage</section>',todayMensaMarkup:'<section>Mensa</section>'
  });return {html:result,calls};

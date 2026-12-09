@@ -166,7 +166,8 @@ import {researchCockpit221,researchCockpitModel221,researchCompact225} from './r
 import {parseWeeklyFitness221,importWeeklyFitness221} from './fitness-age-weekly-v059221.js';
 import {todayEarlyWarningMarkup214,refreshTodayEarlyWarning214,preserveEarlyWarning214} from './today-early-warning-v059214.js';
 import './today-early-warning-v059214.css';
-import {proactiveHints216,proactiveMarkup216,refreshProactive216} from './proactive-intelligence-v059216.js';
+import {proactiveHints216} from './proactive-intelligence-v059216.js';
+import {preparationHints226,preparationStatus226,preparationHost226,preparationGroup226,preparationCount226,refreshPreparation226} from './preparation-v059226.js';
 import {emptyDiagnostics219,bridgeFailure219,bridgeStatus219,bridgeDiagnosticsMarkup219,snapshotDiagnostics219} from './outlook-diagnostics-v059219.js';
 import {familyAbsence217,setFamilyOrganized219} from './family-absence-v059217.js';
 import './proactive-intelligence-v059216.css';
@@ -332,7 +333,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.25';
+const COMPASS_CLIENT_VERSION='0.5.92.26';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -1080,8 +1081,7 @@ function proactiveTodayHints216(result=readIntelligenceSnapshot213()){
  const research=researchGoal215(state)?.minutes&&![1,2,3].includes(new Date().getDay())?researchModel215():null;
  return [...familyAbsence217(calendarEvents,state,day,{coverage:calendarCoverage,updatedAt:calendarUpdatedAt}),...proactiveHints216(result,research,day)];
 }
-function proactiveTodayHost216(){const day=localDateString(new Date());return state&&selectedDay===day?`<div data-proactive-216="${day}" aria-live="polite">${proactiveMarkup216(proactiveTodayHints216())}</div>`:'';}
-function refreshProactiveIsland216(result=readIntelligenceSnapshot213()){if(state&&tab==='today'&&selectedDay===localDateString(new Date())){refreshProactive216(app,selectedDay,proactiveTodayHints216(result));const host=app.querySelector('[data-proactive-216]');if(host)compass55BindDataActions(host);}}
+function refreshProactiveIsland216(result=readIntelligenceSnapshot213()){if(state&&tab==='today'&&selectedDay===localDateString(new Date())){refreshPreparation226(app,selectedDay,proactiveTodayHints216(result));app.querySelectorAll('[data-prep226-hints]').forEach(host=>compass55BindDataActions(host));}}
 function todayEarlyWarningHost214(){const day=localDateString(new Date());if(!state||selectedDay!==day)return '';return `<div data-early-warning-214="${day}">${todayEarlyWarningMarkup214(readIntelligenceSnapshot213(),day)}</div>`;}
 // Use only Garmin sessions confirmed for this authenticated session; manual activities remain local.
 let researchWatchToken215='';
@@ -1349,6 +1349,7 @@ function ctx39ScheduleAuto(){
  }).catch(()=>{});}catch{}
 }
 let familyRadarJumpPersonId401=null;
+const prep226Open=new Set();
 function chrome(content,{todayMensaMarkup=''}={}){
  if(state&&tab==='forecast'){
   const today=localDate();
@@ -1363,16 +1364,23 @@ function chrome(content,{todayMensaMarkup=''}={}){
   if(tab==='today'){
    const familyStarted=performanceTrace.start();
    const folded=state?.uiPreferences?.todayTopCollapsed59===true;
+   const prepHints=proactiveTodayHints216(),prepStatus=preparationStatus226(prepHints);
    if(folded){
     core259FamilyKey=null;
-    content=todayTopToolbar59(true)+'<div id="today59-top-content" hidden></div>'+content;
+    content=todayTopToolbar59(true,prepStatus)+'<div id="today59-top-content" hidden></div>'+content;
    }else{
     const birthdayStarted=performanceTrace.start();
     const birthdays=todayBirthdayHighlights(calendarBirthdayCandidates(calendarEvents,familyNow,7),e=>eventAppearance(e),familyPeople,familyNow);
     performanceTrace.end('Heute: Geburtstage sofort',tab,birthdayStarted);
     const key=core259FamilyKeyNow();core259FamilyKey=key;
     const fromWorker=core259FamilyCache.peek(key);
-    content=todayTopToolbar59(false)+'<div id="today59-top-content" class="today59-top-content">'+calendarStatusMarkup218()+teachingRadarPanel(teachingRadarEntries(calendarEvents,state,{today:familyNow}),{view:'today'})+todayBirthdayPanel(birthdays)+'<div data-core259-family style="display:contents">'+(fromWorker??'')+'</div>'+todayMensaMarkup+'</div>'+content;
+    const groups=preparationHints226(prepHints),actual=selectedDay===familyNow;
+    const group=(id,title,body,summary='')=>preparationGroup226(id,title,body,{open:prep226Open.has(id),summary});
+    const teaching=teachingRadarEntries(calendarEvents,state,{today:familyNow});
+    const family=todayBirthdayPanel(birthdays)+'<div data-core259-family style="display:contents">'+(fromWorker??'')+'</div>'+(actual?preparationHost226('family',familyNow,groups.family):'');
+    const health=actual?preparationHost226('health',familyNow,groups.health)+todayEarlyWarningHost214():'';
+    const planning=actual?preparationHost226('planning',familyNow,groups.planning)+rollingPanel224():'';
+    content=todayTopToolbar59(false,prepStatus)+'<div id="today59-top-content" class="today59-top-content prep226-content">'+group('teaching','Lehre & Veranstaltungen',teachingRadarPanel(teaching,{view:'today'}),teaching.length?teaching.length+' Vorbereitungen':'')+group('family','Familie & Geburtstage',family,preparationCount226(groups.family))+group('health','Gesundheit & Regeneration',health,preparationCount226(groups.health))+group('planning','Planung & Neuplanung',planning,preparationCount226(groups.planning))+group('calendar','Kalender & Synchronisation',calendarStatusMarkup218())+group('mensa','Mensa',todayMensaMarkup)+'</div>'+content;
    }
    performanceTrace.end('Heute: Familien- und Geburtstagsradar',tab,familyStarted);
   }else{
@@ -1854,7 +1862,7 @@ function yesterday710Panel(day){
  <div class="yesterday710-list">${open.slice(0,12).map(({task:t,canPlan})=>`<div class="yesterday710-row"><span><span class="yesterday710-label">Gestern</span> ${h(t.title)}</span><button class="text-link" type="button" data-action="task-select" data-id="${h(t.id)}">Ansehen</button>${canPlan?`<button class="secondary-btn" type="button" data-action="yesterday710-plan-today" data-id="${h(t.id)}">Heute +</button>`:''}</div>`).join('')}</div>
  ${open.length>12?`<small>Weitere ${open.length-12} Aufgaben unter Next Actions mit Kennzeichnung „Gestern geplant“.</small>`:''}</section>`;
 }
-function compass55InspectorContent(){return `${todayInspectorOpen&&state?.tasks?.[selectedTaskId]&&!state.tasks[selectedTaskId].archived?`<section class="work-card inspector-card today-focus-inspector"><div class="work-heading"><span>${ico('checkSquare',18)} Aufgabe bearbeiten</span><button type="button" class="today-inspector-close" data-action="today-inspector-close" title="Inspector schließen" aria-label="Inspector schließen – Was passt jetzt? anzeigen">${ico('x',17)}</button></div>${taskEditor()}</section>`:(compass56RecommendationMarkup&&compass56RecommendationDay===selectedDay?compass56RecommendationPanel():compass56RecommendationButton())+todayEarlyWarningHost214()+todayResearchHost215()}`;}
+function compass55InspectorContent(){return `${todayInspectorOpen&&state?.tasks?.[selectedTaskId]&&!state.tasks[selectedTaskId].archived?`<section class="work-card inspector-card today-focus-inspector"><div class="work-heading"><span>${ico('checkSquare',18)} Aufgabe bearbeiten</span><button type="button" class="today-inspector-close" data-action="today-inspector-close" title="Inspector schließen" aria-label="Inspector schließen – Was passt jetzt? anzeigen">${ico('x',17)}</button></div>${taskEditor()}</section>`:(compass56RecommendationMarkup&&compass56RecommendationDay===selectedDay?compass56RecommendationPanel():compass56RecommendationButton())+todayResearchHost215()}`;}
 let ctx40Expanded=false;
 function todayWork(locked=false){
  const selected=localDateString(new Date())===selectedDay;
@@ -2325,7 +2333,6 @@ function compass56TodayWorkspace(){
   ${calendarRail()}
   <div class="today-center compass56-main">
    ${actual?researchCompact225(state,day,researchModel215()):''}
-   ${actual?proactiveTodayHost216():''}
    ${today224Calendar(day)}
    ${actual?today224Mail():''}
    <section class="work-card today-tasks compass56-primary" aria-label="Tagesaufgaben">
@@ -2334,7 +2341,6 @@ function compass56TodayWorkspace(){
     <details class="calm-create compass56-add"><summary>${ico('plus',15)} Aufgabe hinzufügen</summary>${taskCreateForm(day)}</details>
     <div class="capture-inline compass56-capture"><form id="capture-form"><label class="sr-only" for="capture">In die Inbox erfassen</label><input id="capture" name="title" maxlength="1000" required placeholder="Zur Inbox hinzufügen …"/><button type="submit" class="primary-btn" aria-label="In Inbox erfassen" title="In Inbox erfassen">${ico('plus',17)}</button></form></div>
    </section>
-   ${actual?rollingPanel224():''}
    ${compass56PlanningOpen?`<section class="compass56-extra" aria-label="Weitere Tagesplanung">
       ${yesterday710Panel(day)}${waiting715TodayPanel(day)}${calendarDeadlinePanel()}${occasionPanel()}${eventAgendaPanel()}${actual?researchRefreshPanel('today'):''}
       <div class="compass56-slim-review">${gtdTodaySummary()}</div>
@@ -3332,8 +3338,9 @@ function render(){
  const feelingScrollBefore=feelingOverlayOpen?app.querySelector('#fw65-dialog')?.scrollTop||0:0;
  const captureFocus=snapshotCaptureDraft();
  morningSaveNoteFromScreen();
- if(!state){core259FamilyCache.clear();core259FamilyKey=null;app.innerHTML=vaultScreen()+(feelingOverlayOpen?feelingOverlay({...feelingDraft,locked:true},[],{inputMode:feelingInputMode,captureReady:sealedCaptureAvailable}):'')+(nutritionQuickOpen?nutritionQuickOverlay():'')+(worktimeQuickOpen?worktimeQuickOverlay():'')+(habitQuickOpen?habitQuickOverlay():'')+(morningPlayerOpen?morningRenderOverlay():'');bind();restoreCaptureDraft(captureFocus);editDraftGuard.afterRender(editDraftFocus);lastEditRenderSignature=editRenderSignature();return;}
+ if(!state){prep226Open.clear();core259FamilyCache.clear();core259FamilyKey=null;app.innerHTML=vaultScreen()+(feelingOverlayOpen?feelingOverlay({...feelingDraft,locked:true},[],{inputMode:feelingInputMode,captureReady:sealedCaptureAvailable}):'')+(nutritionQuickOpen?nutritionQuickOverlay():'')+(worktimeQuickOpen?worktimeQuickOverlay():'')+(habitQuickOpen?habitQuickOverlay():'')+(morningPlayerOpen?morningRenderOverlay():'');bind();restoreCaptureDraft(captureFocus);editDraftGuard.afterRender(editDraftFocus);lastEditRenderSignature=editRenderSignature();return;}
  try{sessionStorage.setItem('compass.calm.lastView',JSON.stringify({tab,insight:insightTab,finance:financePane}));}catch{}
+ app.querySelectorAll('[data-prep226-group]').forEach(el=>{if(el.open)prep226Open.add(el.dataset.prep226Group);else prep226Open.delete(el.dataset.prep226Group);});
  const screenMeasurement=performanceTrace.start();
  let html;
  try{html=tab==='activity'?activityScreen():tab==='people'?peopleScreen():tab==='progress'?progressScreen():tab==='finance'?financeScreen():tab==='insights'?insightsScreen():tab==='recovery'?recoveryScreen():tab==='system'?systemScreen():tab==='inbox'?inboxScreen():tab==='overview'?homeScreen():tab==='forecast'?forecastScreen():tab==='radar'?radarScreen():tab==='someday'?somedayScreen():tab==='review'?reviewScreen():tab==='shopping'?shoppingScreen():['projects','templates'].includes(tab)?projectScreen():['next','flagged','hold'].includes(tab)?workflowScreen(tab):todayScreen();}

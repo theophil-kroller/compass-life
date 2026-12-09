@@ -1,0 +1,7 @@
+Base .25: 2994 tests, 2912 passed, 82 failed (saved actual .25 TAP log).
+Final .26: 3000 tests, 2918 passed, 82 failed, 0 skipped.
+New failures by exact test name/multiplicity: 0. Resolved failures: 0. Six new tests passed.
+Targeted suites: 72/72 (preparation, calendar folding, proactive intelligence, early warning, research balance, .25 Today KISS, .24 cockpit, teaching clarity); additional calendar sync and reliability tests: 14/14.
+Deployment: 33/33; import graph 379 modules, worker syntax checks passed.
+Chromium isolated component test: 1600x900 and 390x844, actual top chrome branch with mock data and fixture renderers; six categories, native category toggles, visible priority count when folded, retained family button, visible task list, no page horizontal overflow. Outer button binding simulated; not full PWA integration.
+Production npm run build: exit 127, vite not found. Not deployed. Real encrypted vault, actual calendar/health data, and live cross-device behavior not tested.
