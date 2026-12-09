@@ -334,7 +334,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.28';
+const COMPASS_CLIENT_VERSION='0.5.92.29';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -2339,14 +2339,14 @@ function compass56TodayWorkspace(){
   <div class="today-center compass56-main">
    ${actual?researchCompact225(state,day,researchModel215()):''}
    ${todayUko228(day)}
-   ${today224Calendar(day)}
-   ${actual?today224Mail():''}
    <section class="work-card today-tasks compass56-primary" aria-label="Tagesaufgaben">
     <div class="work-heading compass56-title"><div><span class="compass56-title-main">${actual?'Heute':h(formatted)}</span><small>${h(formatted)}</small></div><span class="quiet-tag">${completed} / ${tasks.length} erledigt</span></div>
     ${taskList(tasks,'day')}
     <details class="calm-create compass56-add"><summary>${ico('plus',15)} Aufgabe hinzufügen</summary>${taskCreateForm(day)}</details>
     <div class="capture-inline compass56-capture"><form id="capture-form"><label class="sr-only" for="capture">In die Inbox erfassen</label><input id="capture" name="title" maxlength="1000" required placeholder="Zur Inbox hinzufügen …"/><button type="submit" class="primary-btn" aria-label="In Inbox erfassen" title="In Inbox erfassen">${ico('plus',17)}</button></form></div>
    </section>
+   ${today224Calendar(day)}
+   ${actual?today224Mail():''}
    ${compass56PlanningOpen?`<section class="compass56-extra" aria-label="Weitere Tagesplanung">
       ${yesterday710Panel(day)}${waiting715TodayPanel(day)}${calendarDeadlinePanel()}${occasionPanel()}${eventAgendaPanel()}${actual?researchRefreshPanel('today'):''}${actual?preparationHost226('planning',day,preparationHints226(proactiveTodayHints216()).planning)+rollingPanel224():''}
       <div class="compass56-slim-review">${gtdTodaySummary()}</div>

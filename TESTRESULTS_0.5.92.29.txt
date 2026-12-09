@@ -1,0 +1,5 @@
+Targeted Node tests: 65/65 (62 prior + 3 new)
+Full suite: 2933 pass, 82 fail, 3015 total; failing names match .28 log exactly.
+Deployment: 33/33; import graph 380; worker checks pass.
+Chromium isolated components: 1600x900, 1024x768, 390x844; premium order corrected; closed family row 40/40/50 px; full details disclosure and confirmation present. Prior preparation and UKO/checklist component browser tests pass on desktop and phone.
+Production Vite build unavailable: vite not found. No full application or live vault data test.

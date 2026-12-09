@@ -1,0 +1,2 @@
+# Update .28 → .29
+Back up the source and encrypted data. Extract patch over root of .28, overwrite matching files; no deletions. Alternatively use full source in a fresh directory. Deploy using existing workflow and confirm 0.5.92.29. No Outlook Bridge or Garmin Watch reinstall. Open Today and verify Research First above tasks, compact family rows with expandable details, and unchanged calendar icons.
