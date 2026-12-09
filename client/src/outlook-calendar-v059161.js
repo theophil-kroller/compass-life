@@ -8,8 +8,9 @@ const idOK=s=>typeof s==='string'&&/^outlook-local-[a-f0-9]{64}$/.test(s);
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clean=(s,max=300)=>String(s??'').trim().slice(0,max);
 function canonical(row){return JSON.stringify([row.source_id,row.title,row.start,row.end,row.all_day,row.location,row.description??'',row.status,row.availability,row.last_modified,row.original_start]);}
+function calendarMetadata225(rows){const out=new Map();for(const c of Array.isArray(rows)?rows.slice(0,200):[]){if(typeof c?.id!=='string'||!c.id.trim()||typeof c.name!=='string')continue;out.set(clean(c.id),{id:clean(c.id),name:clean(c.name,120)});}return [...out.values()];}
 export function emptyOutlookCalendar61(){return {events:[],acknowledged:{},googleLinks:{},pendingExport:null,updatedAt:'',confirmedAt:'',window:null,completed:false};}
-export function normalizeOutlookCalendar61(v){const x=v&&typeof v==='object'?v:{};return {...emptyOutlookCalendar61(),events:Array.isArray(x.events)?x.events.filter(r=>idOK(r?.source_id)).slice(0,20000):[],acknowledged:x.acknowledged&&typeof x.acknowledged==='object'?x.acknowledged:{},googleLinks:x.googleLinks&&typeof x.googleLinks==='object'?x.googleLinks:{},pendingExport:x.pendingExport&&typeof x.pendingExport==='object'?x.pendingExport:null,updatedAt:dt(x.updatedAt)?x.updatedAt:'',confirmedAt:dt(x.confirmedAt)?x.confirmedAt:'',window:x.window&&day(x.window.start)&&day(x.window.end)?x.window:null,completed:x.completed===true};}
+export function normalizeOutlookCalendar61(v){const x=v&&typeof v==='object'?v:{};return {...emptyOutlookCalendar61(),...(Array.isArray(x.calendars)?{calendars:calendarMetadata225(x.calendars)}:{}),events:Array.isArray(x.events)?x.events.filter(r=>idOK(r?.source_id)).slice(0,20000):[],acknowledged:x.acknowledged&&typeof x.acknowledged==='object'?x.acknowledged:{},googleLinks:x.googleLinks&&typeof x.googleLinks==='object'?x.googleLinks:{},pendingExport:x.pendingExport&&typeof x.pendingExport==='object'?x.pendingExport:null,updatedAt:dt(x.updatedAt)?x.updatedAt:'',confirmedAt:dt(x.confirmedAt)?x.confirmedAt:'',window:x.window&&day(x.window.start)&&day(x.window.end)?x.window:null,completed:x.completed===true};}
 export function parseOutlookSnapshot61(value){
  const x=typeof value==='string'?JSON.parse(value):value;
  if(!x||x.schema_version!=='1.0'||x.source!=='compass-outlook-bridge'||x.complete!==true||x.snapshot_type!=='complete'||!day(x.window?.start)||!day(x.window?.end)||x.window.end<=x.window.start||!dt(x.generated_at)||!Array.isArray(x.events)||!Array.isArray(x.deleted)||x.events.length>20000||x.deleted.length>20000)throw Error('Unvollständiger oder ungültiger Outlook-Kalendersnapshot. Gespeicherte Termine bleiben unverändert.');
@@ -33,10 +34,10 @@ export function applyOutlookSnapshot61(existing,raw){
   const attempts=(Number(row.absentScans)||0)+1;
   if(attempts>=2){const deleted={...row,status:'cancelled',absentScans:attempts,recordedAt:now};deleted.revision=canonical(deleted);byId.set(id,deleted);}else byId.set(id,{...row,absentScans:attempts});
  }
- return {...old,events:[...byId.values()].sort((a,b)=>String(a.start).localeCompare(String(b.start))||a.source_id.localeCompare(b.source_id)),updatedAt:now,window:snapshot.window,completed:true};
+ return {...old,...(Array.isArray(snapshot.calendars)?{calendars:calendarMetadata225(snapshot.calendars)}:{}),events:[...byId.values()].sort((a,b)=>String(a.start).localeCompare(String(b.start))||a.source_id.localeCompare(b.source_id)),updatedAt:now,window:snapshot.window,completed:true};
 }
 export function outlookToGoogleShape61(row){
- return {id:'outlook:'+row.source_id,source:'outlook_local',source_id:row.source_id,
+ return {id:'outlook:'+row.source_id,source:'outlook_local',source_id:row.source_id,calendar_id:row.calendar_id,
   summary:row.title,location:row.location,description:row.description,
   start:row.all_day?{date:row.start.slice(0,10)}:{dateTime:row.start},
   end:row.all_day?{date:row.end.slice(0,10)}:{dateTime:row.end},
@@ -94,7 +95,7 @@ export function mergeOutlookCalendars61(a,b){
  const newest=String(left.updatedAt)>=String(right.updatedAt)?left:right;
  const acknowledged={...left.acknowledged,...right.acknowledged};
  const pendingExport=newest.pendingExport;
- return {...newest,events:[...rows.values()],acknowledged,googleLinks:{...left.googleLinks,...right.googleLinks},pendingExport};
+ return {...newest,...(Array.isArray(newest.calendars)?{}:Array.isArray((newest===left?right:left).calendars)?{calendars:(newest===left?right:left).calendars}:{}),events:[...rows.values()],acknowledged,googleLinks:{...left.googleLinks,...right.googleLinks},pendingExport};
 }
 export function outlookExport61(v,{type='delta',start,end,descriptions=false,exportId,at=new Date().toISOString()}={}){
  const x=normalizeOutlookCalendar61(v);if(!['full','delta'].includes(type)||!day(start)||!day(end)||end<=start||!exportId||!dt(at))throw Error('Exportparameter ungültig');

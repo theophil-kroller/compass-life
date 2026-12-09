@@ -1,3 +1,9 @@
+## 0.5.92.25 · Today KISS (2026-12-09)
+- Personal calendar membership plus strict KRO-prefix group filter; retain calendar metadata.
+- Compact next research action with separate full cockpit dialog.
+- Red flag and pending count at the top of Inbox; existing manual approval preserved.
+- 6 new passing tests, 57 unique targeted tests passed, 33/33 deployment checks; 82 unchanged historical failures; Vite unavailable. See release notes.
+
 ## 0.5.92.24 · Clarity & Research First (2026-12-09)
 - Compact Today, collapsible calendar and colleague filter; Outlook flag notice; confirmed rolling planning proposals.
 - Six Healthspan sections, direct long-term charts, explicit HRV legend, nocturnal and selectable recovery charts.
