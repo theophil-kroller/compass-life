@@ -1,3 +1,5 @@
+import {bpMetadata222} from './healthspan-bp-metadata-v059222.js';
+import {hrvView222} from './healthspan-hrv-v059222.js';
 import {earlyWarningView211,healthIcon211} from './healthspan-early-warning-v059211.js';
 import {coachPrefs206} from './healthspan-coach-v059206.js';
 import {nutrientReviewView210} from './healthspan-consolidation-v059210.js';
@@ -46,7 +48,7 @@ export function addHealthspanMeasurement191(state,input,today,{id=globalThis.cry
  const kind=String(input.kind||''),day=checkDate(String(input.day||''),today);if(!id)throw Error('Messungs-ID fehlt.');
  const row={id,kind,day,source:String(input.source||'').trim().slice(0,160),note:String(input.note||'').trim().slice(0,240),createdAt:now};
  if(!row.source)throw Error('Bitte Messquelle / Labor angeben.');
- if(kind==='bp'){row.systolic=field(input.systolic,30,350);row.diastolic=field(input.diastolic,15,250);if(row.systolic<=row.diastolic)throw Error('Systolisch muss größer als diastolisch sein.');row.unit='mmHg';if(input.context){if(!['home','office','unknown'].includes(input.context))throw Error('Ungültiger Messkontext.');row.context=input.context;row.method='measured';}if(input.measurementTime){if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(input.measurementTime))throw Error('Ungültige Messzeit.');row.measurementTime=input.measurementTime;}}
+ if(kind==='bp'){row.systolic=field(input.systolic,30,350);row.diastolic=field(input.diastolic,15,250);if(row.systolic<=row.diastolic)throw Error('Systolisch muss größer als diastolisch sein.');row.unit='mmHg';row.method='measured';Object.assign(row,bpMetadata222(input));if(input.context){if(!['home','office','unknown'].includes(input.context))throw Error('Ungültiger Messkontext.');row.context=input.context;row.method='measured';}if(input.measurementTime){if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(input.measurementTime))throw Error('Ungültige Messzeit.');row.measurementTime=input.measurementTime;}}
  else {const def=Object.hasOwn(CLINICAL_191,kind)?CLINICAL_191[kind]:null;if(!def)throw Error('Unbekannter Biomarker.');row.value=field(input.value,def[2],def[3]);row.unit=def[1];const ref=String(input.reference||'').trim();if(ref){const text='Originalbefund: '+ref;if(!labReference198(text))throw Error('Referenzbereich bitte als zwei Zahlen, z. B. 13–17, eingeben.');row.reference=text;}}
  const b=editable(state);if(b.measurements.some(x=>x.id===id))throw Error('Messungs-ID existiert bereits.');b.measurements.push(row);return row;
 }
@@ -114,7 +116,7 @@ function chart(points,label,trend,id,period){return premiumChart195(points,label
 const opt=(v,label,selected)=>`<option value="${esc(v)}"${v===selected?' selected':''}>${esc(label)}</option>`;
 const displayRow=r=>r.kind==='bp'?`${fmt(r.systolic)}/${fmt(r.diastolic)} mmHg`:`${fmt(r.value,3)} ${esc(CLINICAL_191[r.kind]?.[1]||'')}`;
 export function healthspanView191(state,options={}){
- const m=healthspanModel191(state,options),p=m.profile,body=bodySnapshot195(state?.healthImports?.fitdays,m.today,m.span,m.profile.birthDate);const card=r=>periodCard197(r,m,chart,status198,linearTrend198);
+ const m=healthspanModel191(state,options),p=m.profile,body=bodySnapshot195(state?.healthImports?.fitdays,m.today,m.span,m.profile.birthDate);const card=r=>r.id==='hrv'?hrvView222(m):periodCard197(r,m,chart,status198,linearTrend198);
  return `<section class="hs191" aria-label="Compass Healthspan"><header class="hs191-hero"><span>COMPASS · HEALTHSPAN / 13</span><h2>Longevity &amp; Health Intelligence</h2><small>Auswertung: ${esc(m.today)} · Methode ${HEALTHSPAN_METHOD_191}</small></header>
  <div class="hs205-tabs" role="group" aria-label="Healthspan Bereiche"><input type="radio" name="hs205-tab" id="hs205-health" value="health" ${!['chronic','labs','experiments'].includes(options.healthTab)?'checked':''}><label for="hs205-health">${healthIcon211('chart')} Healthspan &amp; Report</label><input type="radio" name="hs205-tab" id="hs205-chronic" value="chronic" ${options.healthTab==='chronic'?'checked':''}><label for="hs205-chronic">${healthIcon211('heart')} Chronic Illness</label><input type="radio" name="hs205-tab" id="hs206-labs" value="labs" ${options.healthTab==='labs'?'checked':''}><label for="hs206-labs">${healthIcon211('lab')} Laborwerte</label><input type="radio" name="hs205-tab" id="hs210-experiments" value="experiments" ${options.healthTab==='experiments'?'checked':''}><label for="hs210-experiments">${healthIcon211('experiment')} Experiments</label>
  <div class="hs205-health-panel">${reportView205(m,state?.healthImports?.garminFitness)}${earlyWarningView211(m,coachPrefs206(state))}${coachView206(state,m,state?.healthImports?.garminFitness,{separateSettings:true})}

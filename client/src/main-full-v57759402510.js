@@ -1,3 +1,4 @@
+import {saveHrvAnchor222} from './healthspan-hrv-v059222.js';
 import {stampHealthspanChanges212} from './healthspan-sync-v059212.js';
 import {saveInterheart209,parseBP209,importBP209} from './healthspan-cardio-v059209.js';
 import {startExperiment207,checkExperiment207,stopExperiment207} from './healthspan-experiments-v059207.js';
@@ -329,7 +330,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.21';
+const COMPASS_CLIENT_VERSION='0.5.92.22';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -3503,6 +3504,7 @@ function bind() {
   app.querySelectorAll('a[href="#hs191-profile"]').forEach(el=>el.addEventListener("click",()=>{const form=app.querySelector("#hs191-profile");for(let detail=form?.closest("details");detail;detail=detail.parentElement?.closest("details"))detail.open=true;}));
   const bindHealthspan=(id,save)=>{const form=app.querySelector('#'+id);if(form)form.onsubmit=async ev=>{ev.preventDefault();try{const input=Object.fromEntries(new FormData(form));await mutate(st=>save(st,input,localDate()));toast('Healthspan · im verschlüsselten Tresor gespeichert.');}catch(ex){toast(ex.message,true);}};};
   bindHealthspan('hs191-profile',saveHealthspanProfile191);
+  bindHealthspan('hs222-hrv-anchor',saveHrvAnchor222);
   bindHealthspan('hs206-coach',saveCoach206);
   bindHealthspan('hs206-screen',saveScreen206);
   bindHealthspan('hs207-start',startExperiment207);

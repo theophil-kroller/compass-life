@@ -1,0 +1,6 @@
+Compass Life 0.5.92.22 verification, Node 22.16.0, Linux.
+Base: actual Compass_Life_0.5.92.21_FULL_SOURCE.zip.
+14/14 new tests included in 69/69 targeted tests: HRV historical vs dynamic, fixed anchor, invalid/stale/missing, trend coverage, outlier, high readings, gaps, persistence via journal merge, BP metadata, normalized import, context mismatch and unit rejection, duplicate import, derived values and momentum, acute symptom guidance, health dashboard and regression tests (BP, sync, early warning, family, research and fitness).
+33/33 deployment tests passed; npm run check:deploy exit 0. Import graph 375 modules, Worker syntax checks passed. Active main syntax check passed.
+Full npm test: 2965 tests, 2883 passed, 82 failed (exit 1). Previous .21 documented 2951, 2869 passed, 82 failed; same count, individual failure identities not compared. 14 additional passing tests; three version assertions updated.
+Production build attempted; exit 127 vite not found. No actual browser, live device, Health Connect/O​​MRON export, clinical validation, actual remote sync or Windows test. Tests use synthetic health observations, not the user's actual HRV/BP records. Existing files not claimed clinically validated. ZIP integrity and patch equivalence checked by comparing per-file SHA256 against .21 archive.
