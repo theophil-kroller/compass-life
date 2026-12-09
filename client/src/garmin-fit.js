@@ -100,7 +100,7 @@ export function garminSleepJson(input){
    for(const k of Object.keys(totals))totals[k]=Math.round(totals[k]);
   }
   // Vendor-labelled sleep summary fields; no estimation from pulse or sleep stages.
-  const nightMetrics={};for(const [key,v,lo,hi] of [['sleepSpO2Mean',dto.averageSpO2Value,50,100],['sleepSpO2Min',dto.lowestSpO2Value,50,100],['sleepRespirationMean',dto.averageRespirationValue,2,80]])if(typeof v==='number'&&Number.isFinite(v)&&v>=lo&&v<=hi)nightMetrics[key]=v;
+  const nightMetrics={};for(const [key,v,lo,hi] of [['sleepHeartRateMean',dto.averageHeartRate,15,250],['sleepSpO2Mean',dto.averageSpO2Value,50,100],['sleepSpO2Min',dto.lowestSpO2Value,50,100],['sleepRespirationMean',dto.averageRespirationValue,2,80]])if(typeof v==='number'&&Number.isFinite(v)&&v>=lo&&v<=hi)nightMetrics[key]=v;
   nights.push({day,start:start||stages[0]?.start||null,end:end||stages.at(-1)?.end||null,stages,totals,source:'garmin-account-export',...nightMetrics});
  }
  return nights;

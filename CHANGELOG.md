@@ -1,3 +1,9 @@
+## 0.5.92.23 · Research Continuity & Physiological Resilience (2026-12-09)
+- Research Dialogue, editable master prompt/chat link, project-scoped context export, incremental previewed action/checkpoint import, local research continuity log.
+- HRV responsive chart size, multi-horizon interpretation and shared dual-reference early warning.
+- Nocturnal observed pulse, 365-day physiological/context timeline, historical low-HRV episodes and descriptive recovery.
+- 15 new passing tests, 135/135 targeted, 33/33 deployment checks, 82 unchanged historical failures; Vite production build unavailable. See release notes for methods and limitations.
+
 ## 0.5.91.24 · Wim-Hof-Kontinuität, GTD-Schnellpfad & Mensa per E-Mail (2026-11-06)
 - Wim-Hof-Wiedergabe verhindert den internen 15-Minuten-Inaktivitätslock solange Audio tatsächlich spielt; Screen Wake Lock bleibt Best-Effort des OS. Unterbrechungen und Navigationswechsel erhalten einen lokalen Wiedergabe-Zwischenstand; keine automatische Vollendungsbehauptung bei Abbruch.
 - Dauer verwendet echte Audio-Abspielposition statt Wanduhrdifferenz bei OS-Unterbrechungen. Nach tatsächlichem abgeschlossenen Abspielen wird über den bestehenden verschlüsselten Vault gebucht.

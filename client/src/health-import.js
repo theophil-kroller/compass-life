@@ -84,7 +84,7 @@ export async function parseHealthTableFile(bytes){
  return tape?{fitdays:[],bodyTape:tape}:{fitdays:parseFitdaysRows(rows),bodyTape:[]};
 }
 // Preserve explicitly imported nocturnal oxygen/respiration summaries even if FIT supplies more phase samples.
-export function mergeNight204(a,b){if(!a)return {...b};const preferred=(b.stages?.length||0)>=(a.stages?.length||0)?b:a;const out={...preferred};for(const k of ['sleepSpO2Mean','sleepSpO2Min','sleepRespirationMean']){const v=Number.isFinite(b[k])?b[k]:a[k];if(Number.isFinite(v))out[k]=v;}return out;}
+export function mergeNight204(a,b){if(!a)return {...b};const preferred=(b.stages?.length||0)>=(a.stages?.length||0)?b:a;const out={...preferred};for(const k of ['sleepSpO2Mean','sleepSpO2Min','sleepRespirationMean','sleepHeartRateMean']){const v=Number.isFinite(b[k])?b[k]:a[k];if(Number.isFinite(v))out[k]=v;}return out;}
 function mergeGarmin(records){
  const nights=new Map(),hrvs=new Map(),wellness=new Map(),fitness=new Map(),sessions=new Map();
  for(const rows of records){const r=garminWellnessFromRecords(rows);

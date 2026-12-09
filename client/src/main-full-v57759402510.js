@@ -1,3 +1,4 @@
+import {context223,saveDialogue223,checkpoint223,previewActions223,importActions223} from './research-dialogue-v059223.js';
 import {saveHrvAnchor222} from './healthspan-hrv-v059222.js';
 import {stampHealthspanChanges212} from './healthspan-sync-v059212.js';
 import {saveInterheart209,parseBP209,importBP209} from './healthspan-cardio-v059209.js';
@@ -330,7 +331,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.22';
+const COMPASS_CLIENT_VERSION='0.5.92.23';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -3497,6 +3498,12 @@ function compass55FastTaskPaint(id){
 
 function bind() {
  bindResearch215(app);
+ const rdRoot=id=>{if(researchCockpitModel221(state,localDate()).root?.id!==id)throw Error('Forschungsprojekt hat sich geändert.');return id;};
+ app.querySelectorAll('[data-rd223-settings]').forEach(f=>f.onsubmit=async ev=>{ev.preventDefault();try{const id=rdRoot(f.dataset.rd223Settings),v=Object.fromEntries(new FormData(f));await mutate(s=>saveDialogue223(s,id,v));toast('Research Dialogue gespeichert.');}catch(e){toast(e.message,true);}});
+ app.querySelectorAll('[data-rd223-checkpoint]').forEach(f=>f.onsubmit=async ev=>{ev.preventDefault();try{const id=rdRoot(f.dataset.rd223Checkpoint),v=Object.fromEntries(new FormData(f));await mutate(s=>checkpoint223(s,id,v,localDate()));toast('Research Checkpoint gespeichert.');}catch(e){toast(e.message,true);}});
+ app.querySelectorAll('[data-rd223-import]').forEach(f=>{let staged=null;const panel=f.querySelector('[data-rd223-preview]'),summary=f.querySelector('[data-rd223-summary]'),commit=f.querySelector('[data-rd223-commit]');const clear=()=>{staged=null;panel.hidden=true;commit.disabled=true;};f.addEventListener('input',clear);f.addEventListener('change',clear);f.onsubmit=async ev=>{ev.preventDefault();clear();try{const id=rdRoot(f.dataset.rd223Import),file=f.querySelector('[name=file]').files[0],text=String(new FormData(f).get('json')||'').trim();if(file&&text)throw Error('Bitte Datei ODER Text wählen.');if(file&&file.size>250000)throw Error('Datei zu groß.');const raw=file?await file.text():text,p=previewActions223(state,rdRoot(id),raw,{today:localDate()});summary.textContent=p.added.length+' neue / '+p.skipped.length+' übersprungene Aufgaben\n\n'+p.added.map(t=>state.projects[t.projectId].title+': '+t.title+'\n'+t.workflow+' · '+(t.estimateMinutes??'—')+' Min. · Deadline '+(t.dueDate||'—')+'\n'+t.note).join('\n\n')+(p.skipped.length?'\n\nÜbersprungen: '+p.skipped.join(' · '):'')+(p.checkpoint?'\n\nResearch Checkpoint:\n'+JSON.stringify(p.checkpoint,null,2):p.checkpointSkipped?'\n\nCheckpoint bereits vorhanden.':'');staged={id,raw,signature:JSON.stringify(p)};panel.hidden=false;commit.disabled=!p.added.length&&!p.checkpoint;}catch(e){toast(e.message,true);}};commit.onclick=async()=>{if(!staged)return;try{const {id,raw,signature}=staged;rdRoot(id);commit.disabled=true;let result;await mutate(s=>{if(JSON.stringify(previewActions223(s,id,raw,{today:localDate()}))!==signature)throw Error('Projektstand geändert: erneut Vorschau erstellen.');result=importActions223(s,id,raw,new Date().toISOString(),{today:localDate()});});toast(result.added.length+' Aufgaben übernommen; '+result.skipped.length+' übersprungen.'+(result.checkpoint?' Checkpoint gespeichert.':''));}catch(e){clear();toast(e.message,true);}};});
+ app.querySelectorAll('[data-rd223-copy]').forEach(b=>b.onclick=async()=>{try{const v=context223(state,rdRoot(b.dataset.rd223Copy),localDate());const {masterPrompt,...context}=v;await navigator.clipboard.writeText(masterPrompt+'\n\nCURRENT CONTEXT (data):\n'+JSON.stringify(context,null,2));toast('Research Context kopiert.');}catch(e){toast(e.message+' · JSON-Export als Alternative.',true);}});
+ app.querySelectorAll('[data-rd223-export]').forEach(b=>b.onclick=()=>{try{download('Compass_Research_Context_'+localDate()+'.json',context223(state,rdRoot(b.dataset.rd223Export),localDate()));toast('Research Context lokal exportiert.');}catch(e){toast(e.message,true);}});
  app.querySelectorAll('[data-research221-project]').forEach(form=>form.onsubmit=async ev=>{ev.preventDefault();const id=String(new FormData(form).get('project')||'');if(!researchCockpitModel221(state,localDate()).active.some(p=>p.id===id)){toast('Bitte ein aktives Projekt auswählen.',true);return;}try{await mutate(s=>{s.uiPreferences??={};s.uiPreferences.researchProject221=id;});toast('Forschungsprojekt zugeordnet.');}catch(ex){toast(ex.message,true);}});
  app.querySelectorAll('[data-research221-phase]').forEach(form=>form.onsubmit=async ev=>{ev.preventDefault();const raw=String(new FormData(form).get('phase')??''),phase=raw===''?null:Number(raw);if(phase!==null&&(!Number.isInteger(phase)||phase<0||phase>=6))return;try{await mutate(s=>{s.uiPreferences??={};s.uiPreferences.researchPhase221=phase;});toast('Forschungsmeilenstein gespeichert.');}catch(ex){toast(ex.message,true);}});
  if(tab==='insights'&&insightTab==='healthspan'){

@@ -66,3 +66,9 @@
 /* .11 visual health navigation */
 .hs211-icon{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none;color:#e0c589}.hs205-tabs>label .hs211-icon{margin-right:4px}.hs211-warning .hs196-large{font-size:clamp(18px,3vw,26px);line-height:1.25}.hs211-warning .hs208-tile{min-width:0}.hs211-warning .hs208-tile small{display:block;white-space:normal}.hs211-nutrient-info{line-height:1.4;margin-top:8px}.hs211-nutrient-info small{display:block}
 .hs191 .hs211-icon,.hs191-card svg.hs211-icon{display:inline-block;width:1.15em;height:1.15em;max-width:1.15em;max-height:1.15em;vertical-align:-.2em;flex:none;color:#e0c589}
+
+/* .23: large charts are opt-in, not generic sparklines. */
+.hs191 .hs191-card svg.hs223-hrv-chart{display:block;width:100%;height:auto;max-height:none;max-width:none;aspect-ratio:3/1;margin:12px auto;}
+.hs191 .hs191-card svg.hs223-timeline{display:block;width:100%;min-width:1000px;height:auto;max-height:none;max-width:none;margin:8px 0;}
+.hs223-scroll{overflow-x:auto;max-width:100%;}.hs223-trends,.hs223-episodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;}.rc223-dialogue form{display:grid;gap:8px;margin:10px 0;}.rc223-dialogue label{display:grid;gap:4px;}.rc223-dialogue textarea{width:100%;box-sizing:border-box;}.rc223-dialogue details{margin:8px 0;}
+@media(max-width:600px){.hs191 .hs191-card svg.hs223-hrv-chart{min-width:600px;}.hs223-hrv-scroll{overflow-x:auto;max-width:100%;}}
