@@ -1,0 +1,52 @@
+Compass Life 0.5.92.28 – test summary
+  ...
+1..67
+# tests 67
+# suites 0
+# pass 67
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 446.119294
+  ...
+1..33
+# tests 33
+# suites 0
+# pass 33
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 343.138845
+  ...
+1..3012
+# tests 3012
+# suites 0
+# pass 2930
+# fail 82
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 23344.466424
+1600x900: two preparation columns and toolbar icons / mobile stack, calendar actions, family action, health initially open and independent fold, tasks visible OK
+390x844: two preparation columns and toolbar icons / mobile stack, calendar actions, family action, health initially open and independent fold, tasks visible OK
+1600x900: Research first, future UKO agenda, note input, dynamic checklist add/check/remove and draft restore OK
+390x844: Research first, future UKO agenda, note input, dynamic checklist add/check/remove and draft restore OK
+
+> compass-personal-life-manager@0.5.92.28 build
+> npm run build -w client
+
+
+> @compass/client@0.5.92.28 build
+> vite build --config vite.fullsource.config.js
+
+sh: 1: vite: not found
+npm error Lifecycle script `build` failed with error:
+npm error code 127
+npm error path /tmp/c28/client
+npm error workspace @compass/client@0.5.92.28
+npm error location /tmp/c28/client
+npm error command failed
+npm error command sh -c vite build --config vite.fullsource.config.js
+Baseline failure names match exactly: 82

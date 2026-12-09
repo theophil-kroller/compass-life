@@ -1,4 +1,4 @@
-""".27: actual top branch and health fold, mock snapshot and actual calendar markup. Not a full PWA test."""
+""".28: two-column top branch, independent toolbar icons and health fold. Not a full PWA test."""
 from pathlib import Path
 import subprocess, shutil
 from playwright.sync_api import sync_playwright
@@ -11,22 +11,23 @@ with sync_playwright() as p:
  for w,h in [(1600,900),(390,844)]:
   page=b.new_page(viewport={'width':w,'height':h})
   page.set_content('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>*{box-sizing:border-box}body{margin:12px;font:14px sans-serif;color:#14263a}.fixture-today{display:grid;grid-template-columns:1fr minmax(0,280px);gap:12px}@media(max-width:650px){.fixture-today{grid-template-columns:1fr}}'+css+'\n[hidden]{display:none!important}</style>'+html)
-  assert page.locator('#today59-top-content [data-prep227-column]').count()==3
+  assert page.locator('#today59-top-content [data-prep227-column]').count()==2
   boxes=[e.bounding_box() for e in page.locator('[data-prep227-column]').all()]
-  if w>1000: assert boxes[0]['x']<boxes[1]['x']<boxes[2]['x'] and abs(boxes[0]['y']-boxes[2]['y'])<1
-  else: assert boxes[0]['y']<boxes[1]['y']<boxes[2]['y']
+  if w>1000: assert boxes[0]['x']<boxes[1]['x'] and abs(boxes[0]['y']-boxes[1]['y'])<1
+  else: assert boxes[0]['y']<boxes[1]['y']
   assert page.locator('[data-prep226-status]').inner_text()=='1 vorausschauender Hinweis · 1 mit Priorität'
-  assert page.get_by_role('button',name='Google-Freigabe').is_visible()
-  assert page.get_by_role('button',name='Aktualisieren').is_visible()
+  assert page.locator('.cs228-icons [data-action=calendar-connect]').is_visible()
+  assert page.locator('.cs228-icons [data-action=calendar218-outlook-now]').is_visible()
   assert page.get_by_role('button',name='Bereits organisiert').is_visible()
   assert page.locator('.today-context-rail').get_by_text('Personal Early Warning',exact=True).is_visible()
   page.evaluate('''()=>{const t=document.querySelector('[data-action="today59-top-toggle"]');t.onclick=()=>{const d=document.querySelector('#today59-top-content');d.hidden=!d.hidden;t.setAttribute('aria-expanded',String(!d.hidden));};}''')
   page.locator('[data-action="today59-top-toggle"]').click()
   assert page.get_by_text('Personal Early Warning',exact=True).is_visible()
+  assert page.locator('.cs228-icons').is_visible()
   page.locator('[data-prep226-group="health"] > summary').click()
   assert not page.get_by_text('Personal Early Warning',exact=True).is_visible()
   assert page.locator('#tasks').is_visible()
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
-  print(f'{w}x{h}: three preparation columns / mobile stack, calendar actions, family action, health initially open and independent fold, tasks visible OK')
+  print(f'{w}x{h}: two preparation columns and toolbar icons / mobile stack, calendar actions, family action, health initially open and independent fold, tasks visible OK')
   page.close()
  b.close()

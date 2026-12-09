@@ -1,0 +1,2 @@
+# Update .27 → .28
+Back up source and encrypted data. Extract patch over root of .27, overwrite matching files; no deletions. Alternatively use full source in a fresh directory. Deploy using existing workflow and confirm 0.5.92.28. No Outlook Bridge or Garmin Watch reinstall. Select a day with a UKO/UCO calendar event to see the agenda; add points, use the checkbox and save notes. Add checklist points through the existing task-create or task-edit form, then Add/Save. See release notes for storage details and test limitations.

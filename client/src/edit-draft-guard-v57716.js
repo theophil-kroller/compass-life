@@ -1,3 +1,4 @@
+import {checklistFromForm228,restoreChecklistDraft228} from './contextual-productivity-v059228.js';
 /**
  * Compass 0.5.77.16: vault-backed unsaved editor drafts.
  * No localStorage/sessionStorage, no API upload. The parent app persists only
@@ -11,7 +12,7 @@ const PROTECTED_FORMS=new Set([
 ]);
 export const EDIT_DRAFT_VAULT_KEY='localEditDraftsV57716';
 export function editorKey(form,context={}){
- if(!form?.id||!PROTECTED_FORMS.has(form.id))return '';
+ if(!form?.id||(!PROTECTED_FORMS.has(form.id)&&form.id!=='uko228-add-form'&&!form.id.startsWith('uko228-note-')))return '';
  const id=form.id;
  const entity=String(form.dataset?.id||'');
  // New-task and new-project forms can appear in multiple separate contexts.
@@ -29,10 +30,11 @@ export function captureFormDraft(form){
  const values={};
  for(const {el,key} of draftControls(form))values[key]=(['checkbox','radio'].includes(el.type)?!!el.checked:el.value);
  const expanded=[...form.querySelectorAll('details')].map((x,i)=>x.open?i:null).filter(x=>x!==null);
- return {values,expanded,at:Date.now()};
+ return {values,expanded,at:Date.now(),...(form.querySelector?.('.check228')?{checklist:checklistFromForm228(form)}:{})};
 }
 export function restoreFormDraft(form,draft){
  if(!draft||typeof draft!=='object'||!draft.values)return false;
+ if(Array.isArray(draft.checklist))restoreChecklistDraft228(form,draft.checklist);
  for(const {el,key} of draftControls(form))if(Object.prototype.hasOwnProperty.call(draft.values,key)){
   if(['checkbox','radio'].includes(el.type))el.checked=!!draft.values[key];
   else el.value=String(draft.values[key]??'');

@@ -33,6 +33,7 @@ export function proteinBudgetModel180(state,{now=new Date()}={}){
 export function proteinBudgetAlert180(state,{now=new Date(),compact=false,showSolutions=false}={}){
  const m=proteinBudgetModel180(state,{now});
  if(!['alert','critical','notice'].includes(m.level))return '';
+ if(compact){const missing=fmt(m.gap,1);return `<section class="pj180-protein-alert pj228-compact" role="status" aria-label="Proteinbudget-Hinweis"><strong>Protein rechtzeitig einplanen</strong><p>Noch <b>${missing} g Protein</b> bis zum persönlichen Trainingsziel.${m.availableLow===0?' Kalorienbudget rechnerisch ausgeschöpft.':''}</p><button type="button" class="pj180-solutions-trigger" data-action="pj180-protein-solutions" aria-expanded="${showSolutions}">Wie komme ich zu den verbleibenden Proteinen? ${showSolutions?'▴':'▾'}</button>${showSolutions?proteinBudgetSolutionsMarkup180(state,m):''}</section>`;}
  const remaining=m.availableLow===null?'–':fmt(m.availableLow),missing=fmt(m.gap,1);
  const title=m.level==='critical'?'Protein-Ziel bei ausgeschöpftem kcal-Budget':m.level==='alert'?'💪 Protein rechtzeitig einplanen':'💪 Protein und Kalorien im Blick';
  const content=m.level==='critical'

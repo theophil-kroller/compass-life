@@ -1,3 +1,4 @@
+import {checklistMarkup228} from '../client/src/contextual-productivity-v059228.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -49,7 +50,7 @@ for(const {name,code} of sources){
     const start=code.indexOf('function taskCreateForm('),end=code.indexOf('function taskProgressInline(',start);
     assert.ok(start>=0&&end>start);
     const script=code.slice(start,end)+'\ntaskCreateForm("","projA","")';
-    const sandbox={state:{projects},h:x=>String(x),dateControl:()=>'',categoryOptions:()=>'',workflowOptions:()=>'',projectOptions:()=>'<option value="lv">LV</option>',taskParentOptions:()=>'',ico:()=>''};
+    const sandbox={checklistMarkup228,state:{projects},h:x=>String(x),dateControl:()=>'',categoryOptions:()=>'',workflowOptions:()=>'',projectOptions:()=>'<option value="lv">LV</option>',taskParentOptions:()=>'',ico:()=>''};
     const html=vm.runInNewContext(script,sandbox);
     assert.match(html,/data-context-project-id="projA"/);
     assert.match(html,/Projekt: <strong>Projekt A<\/strong> · fest zugeordnet/);
@@ -59,7 +60,7 @@ for(const {name,code} of sources){
   test(`${name}: global create still offers project picker`,()=>{
     const start=code.indexOf('function taskCreateForm('),end=code.indexOf('function taskProgressInline(',start);
     const script=code.slice(start,end)+'\ntaskCreateForm("", "", "")';
-    const sandbox={state:{projects},h:x=>String(x),dateControl:()=>'',categoryOptions:()=>'',workflowOptions:()=>'',projectOptions:()=>'<option value="lv">LV</option>',taskParentOptions:()=>'',ico:()=>''};
+    const sandbox={checklistMarkup228,state:{projects},h:x=>String(x),dateControl:()=>'',categoryOptions:()=>'',workflowOptions:()=>'',projectOptions:()=>'<option value="lv">LV</option>',taskParentOptions:()=>'',ico:()=>''};
     const html=vm.runInNewContext(script,sandbox);
     assert.match(html,/<select name="projectId">/);
     assert.doesNotMatch(html,/data-context-project-id/);

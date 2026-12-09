@@ -32,3 +32,4 @@
 .pj180-solutions-total b{color:#1b684f}
 .pj180-solutions>small{margin-top:12px;font-size:.72rem;color:#586a5f}
 @media(max-width:580px){.pj180-solutions-row{grid-template-columns:minmax(0,1fr) auto}.pj180-solutions-row>small{grid-column:1/-1}.pj180-solutions{padding:9px}}
+.pj228-compact{padding:8px 9px;margin:6px 0}.pj228-compact>p{margin:3px 0}.pj228-compact>.pj180-solutions-trigger{padding:5px 7px;margin:4px 0 0;min-height:30px;font-weight:650;font-size:.74rem;line-height:1.3}
