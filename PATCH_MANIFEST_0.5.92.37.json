@@ -1,0 +1,50 @@
+{
+  "base_version": "0.5.92.36",
+  "version": "0.5.92.37",
+  "files": [
+    {
+      "path": "package.json",
+      "sha256": "243a463681a2d9bb20aa8b6b888cec10c5e6516662b223b1121162037b6d11fd"
+    },
+    {
+      "path": "client/package.json",
+      "sha256": "898229b4994cbcd0f2bcf43ea3a80ac31161af59519c1c97c911cf7b43fa5cee"
+    },
+    {
+      "path": "client/src/main-full-v57759402510.js",
+      "sha256": "e223417b482dd8ac00f4dd67e7b686c6eb60e7586782eec4655f765fbdb5aa45"
+    },
+    {
+      "path": "client/src/daily-planning-v48.js",
+      "sha256": "ba9125d6ca687c9e9026beb5aafc5f61dc6d0f267cd477ef2fec5b01b32ca767"
+    },
+    {
+      "path": "client/src/workday-v059237.js",
+      "sha256": "fcac2b785e680840bb8c4deb0d8df1d4dc6b7344579ad254359fb3be7b6e0d06"
+    },
+    {
+      "path": "client/src/workday-v059237.css",
+      "sha256": "f65af28b71ba65b6e43269df43fb7baed250cd483f5a35e18692d52372085804"
+    },
+    {
+      "path": "tests/compass-059237-workday.test.mjs",
+      "sha256": "9bf22a7296c35af227c2f4b4ee9510943c1272dc4effb98d842789f2487af64b"
+    },
+    {
+      "path": "RELEASE_0.5.92.37.md",
+      "sha256": "b210fee64e293c1da1a0921025cc29ea3e277637ba5f7c5406ef99913aeadeb8"
+    },
+    {
+      "path": "PATCH_INSTALL_0.5.92.37.md",
+      "sha256": "3a63b8ada3643da821eb59dc3213ba5e9a0db6f2daafab32868e005d3a477b6f"
+    },
+    {
+      "path": "TESTRESULTS_0.5.92.37.txt",
+      "sha256": "397fb6f9b2377277ea295733145c9b5f3e519ac85c4ddda5dea6b62af4ad525f"
+    },
+    {
+      "path": "BUILD_BASE_0.5.92.37.json",
+      "sha256": "8e3a51a44cfdb5112c6b40c09339e01a3bb6928e496162b529983f12c98c7922"
+    }
+  ]
+}

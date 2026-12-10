@@ -1,0 +1,18 @@
+{
+  "version": "0.5.92.37",
+  "base_version": "0.5.92.36",
+  "base_artifact": "Compass_Life_0.5.92.36_Full_Source.zip",
+  "base_sha256": "4c4b4bcbbced44686532308a2ea2ce2d72bc5b0ae07e40af78bea5c280d77bf8",
+  "scope": "Persistent Today workday mode, chronological timeline, drag/drop, validated carry-over proposals",
+  "data_migration": false,
+  "worker_change": false,
+  "verification": {
+    "focused_tests": "23/23 passed",
+    "deployment_tests": "47/47 passed",
+    "import_graph": "384 modules; no missing relative imports",
+    "worker_syntax": "passed",
+    "vite_build": "not completed: npm registry unreachable, vite unavailable",
+    "browser_e2e": "not run",
+    "deployment": "not deployed"
+  }
+}

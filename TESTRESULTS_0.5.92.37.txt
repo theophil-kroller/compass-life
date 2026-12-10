@@ -1,0 +1,10 @@
+Compass Life 0.5.92.37
+node --test tests/compass-059237-workday.test.mjs tests/gtd-0548-daily-drag-plan.test.mjs: 23/23 passed
+npm run check:deploy: 47/47 passed; 384 modules, no missing relative imports; Worker syntax passed
+node --check client/src/main-full-v57759402510.js: passed
+node --check client/src/workday-v059237.js: passed
+node --check client/src/daily-planning-v48.js: passed
+npm install --offline: ENOTCACHED (body-muscles)
+npm install --no-audit --no-fund --fetch-retries=0 --fetch-timeout=10000: EAI_AGAIN registry.npmjs.org
+VITE_BASE_PATH=/compass-life/ npm run build: exit 127, vite not found
+Browser E2E: not run. Full historical test suite: not run. Deployment: not performed.
