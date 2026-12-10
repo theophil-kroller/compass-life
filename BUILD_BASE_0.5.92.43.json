@@ -1,0 +1,20 @@
+{
+  "version": "0.5.92.43",
+  "base_version": "0.5.92.42",
+  "base_artifact": "Compass_Life_0.5.92.42_Full_Source.zip",
+  "base_sha256": "46d51268b53e8e8122a8a2d81b36098f0de0547fc8533ca126fcdf9c189b19d5",
+  "scope": "Weekly Planning: 7-day view, per-day capacity, cross-day task placement, dissertation plan vs budget, responsive calendar",
+  "data_migration": false,
+  "worker_change": false,
+  "verification": {
+    "release_tests": "178/178",
+    "import_graph": "389 modules",
+    "worker_syntax": "passed",
+    "changed_js_syntax": "passed",
+    "chromium_component_tests": "passed at 320, 390, 600, 1024, 1440px; .41 and .42 component regressions passed",
+    "vienna_timezone_tests": "9/9",
+    "vite_build": "blocked: vite missing, npm offline cache missing body-muscles",
+    "full_suite": "not run",
+    "live_deployment": "not deployed"
+  }
+}

@@ -18,10 +18,10 @@ export function workdayFree237(forecast,day,blocks,now=new Date()){
  }
  return result.map(s=>({...s,start:Math.ceil(s.start/(5*M))*5*M})).filter(s=>s.end-s.start>=5*M);
 }
-export function workdayModel237(state,forecast,day,events=[],now=new Date(),ownIds=null){
+export function workdayModel237(state,forecast,day,events=[],now=new Date(),ownIds=null,{skipCarry=false}={}){
  const all=dayPlanBlocks(state),blocks=all.filter(b=>b.day===day),free=workdayFree237(forecast,day,blocks,now);
  const available=t=>t&&!state?.taskConflicts?.[t.id]&&isActionAvailable(state,t,day);
- const past=all.filter(b=>b.day<day&&b.end<now.getTime()&&!b.done&&available(state.tasks?.[b.taskId]));
+ const past=skipCarry?[]:all.filter(b=>b.day<day&&b.end<now.getTime()&&!b.done&&available(state.tasks?.[b.taskId]));
  const carry=past.sort((a,b)=>a.start-b.start);
  const candidates=dayCandidates(state,day,150,{forecast}).map(x=>{
   const reserved=all.filter(b=>b.taskId===x.task.id&&!b.done).reduce((n,b)=>n+b.minutes,0);
@@ -82,7 +82,7 @@ export function workdayMarkup237(state,model,{h,time,duration,selection=null,min
  const overdue=t=>t?.dueDate&&t.dueDate<today;
  const filtered=candidates.filter(x=>area==='all'||x.area===area);
  return `<section class="wd37-shell" aria-label="Mein Arbeitstag"><header class="wd37-header"><div><small>RELAXED CONTROL</small><h2>Mein Arbeitstag</h2><p>${h(new Intl.DateTimeFormat('de-AT',{weekday:'long',day:'numeric',month:'long'}).format(new Date(day+'T12:00:00')))}</p></div><button type="button" class="wd37-exit" data-action="workday37-toggle">× Beenden</button></header>
- <div class="wd37-nav"><button type="button" data-action="workday37-day" data-id="-1" aria-label="Vorheriger Tag">‹</button><button type="button" data-action="reset-today">Heute</button><button type="button" data-action="workday37-day" data-id="1" aria-label="Nächster Tag">›</button><span>${model.done}/${model.blocks} Blöcke erledigt</span></div>
+ <div class="wd37-nav"><button type="button" data-action="workday37-day" data-id="-1" aria-label="Vorheriger Tag">‹</button><button type="button" data-action="reset-today">Heute</button><button type="button" data-action="workday37-day" data-id="1" aria-label="Nächster Tag">›</button><button type="button" class="wd37-mini" data-action="workday37-view" data-id="day" aria-pressed="true">Tag</button><button type="button" data-action="workday37-view" data-id="week" aria-pressed="false">Woche</button><span>${model.done}/${model.blocks} Blöcke erledigt</span></div>
  <div class="wd37-metrics"><div><small>${model.workday?.provisional?'Noch frei · vorläufig':'Noch frei'}</small><strong>${ready?duration(model.freeMinutes):'–'}</strong></div><div><small>Eingeplant</small><strong>${duration(model.plannedMinutes)}</strong></div></div>
  ${model.workday?`<div class="wd38-work-summary"><strong>${model.workday.explicit?h(model.workday.marker)+' · Arbeitszeit':'Standard-Arbeitszeit'}</strong><span>${model.workday.windows.map(([a,b])=>`${h(time(a))}–${h(time(b))}`).join(' · ')||'Kein Arbeitsfenster'}</span><small>${model.workday.sources.map(x=>`${h(x.name)}: ${x.covered?(x.fresh?'aktuell':'gespeichert'):'keine Tagesabdeckung'}`).join(' · ')}</small></div>`:''}
  ${model.workday?.flexible?`<details class="wd239-schedule"><summary><strong>${model.workday.flexible.clockIn!==null?'Clock-in '+h(time(model.workday.flexible.clockIn)):'Arbeitsrahmen anpassen'}</strong>${model.workday.flexible.home!==null?`<span>Zu Hause 19:00${model.workday.flexible.commuteMinutes===null?' · Heimfahrt noch einstellen':' · Abfahrt '+h(time(model.workday.flexible.cutoff))}</span>`:''}</summary><form id="wd239-schedule" data-day="${h(day)}"><label>Arbeitsende (optional)<input type="time" name="end" value="${h(model.workday.flexible.endTime)}"/></label><label>Heimfahrt (Min.)<input type="number" name="commute" min="0" max="180" step="1" placeholder="offen" value="${model.workday.flexible.commuteMinutes??''}"/></label><button type="submit" class="wd37-mini">Speichern</button><small>Leere Endzeit = Kalender + Clock-in. Mo–Do spätestens 19:00 abzüglich Heimfahrt. Fixe Termine bleiben sichtbar.</small></form></details>`:''}

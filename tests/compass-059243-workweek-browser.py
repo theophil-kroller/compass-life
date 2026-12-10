@@ -1,0 +1,95 @@
+"""Chromium component/integration harness: production modules, CSS and workday handlers.
+Synthetic calendar and in-memory mutation adapter; not the live encrypted vault."""
+from pathlib import Path
+from datetime import datetime, timezone
+import re, shutil
+from playwright.sync_api import sync_playwright
+root=Path(__file__).resolve().parents[1]
+main=(root/'client/src/main-full-v57759402510.js').read_text()
+css='\n'.join((root/'client/src'/p).read_text() for p in re.findall(r"^import ['\"]\./([^'\"]+\.css)['\"];",main,re.M))
+context=main[main.index('let workday37Active='):main.index('function compass56RecommendationButton()')]
+handlers=main[main.index(" if(action==='workday37-toggle')"):main.index(" if(action==='today224-calendar-filter')")]
+bind=main[main.index(" const wdDuration=app.querySelector('#wd37-duration')"):main.index('\n}\nasync function placeInDailyPlan')]
+# Blob modules preserve actual ES-module semantics without a network or HTTP server.
+modules={}
+def collect(name):
+ if name in modules:return
+ src=(root/'client/src'/name).read_text();modules[name]=src
+ for dep in re.findall(r"(?:from\s*|import\s*)['\"]\./([^'\"]+)['\"]",src):collect(dep)
+for name in ['workday-v059237.js','workweek-v059243.js','workday-capacity-v059238.js','workday-schedule-v059239.js','research-cockpit-v059221.js','daily-planning-v48.js','next-action-organization-v059235.js','tasks.js','dissertation-first-v059242.js']:collect(name)
+imports=r'''
+const load=name=>import(window.module43(name));
+const {workdayModel237,workdayMarkup237}=await load('workday-v059237.js');
+const {workweekModel43,workweekMarkup43,weekDays43,weekTargetDay43,shiftWeekDay43}=await load('workweek-v059243.js');
+const {workdayCapacity238,workdayOwnEvents238}=await load('workday-capacity-v059238.js');
+const {firstWorkClockIn239}=await load('workday-schedule-v059239.js');
+const {researchCockpitModel221}=await load('research-cockpit-v059221.js');
+const {dayPlanBlocks,placeDayBlock,updateDayBlock}=await load('daily-planning-v48.js');
+const {NEXT_ACTION_AREAS_235}=await load('next-action-organization-v059235.js');
+const {isActionAvailable}=await load('tasks.js');
+const {localDay42:localDateString}=await load('dissertation-first-v059242.js');
+const app=document.getElementById('app'),localDate=()=>localDateString(new Date());
+const h=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const capacityTime=x=>new Date(x).toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'}),capacityDuration=n=>`${Math.floor(n/60)} h ${n%60} min`;
+let selectedDay='2026-12-14',tab='today',manuallyChosenDay=true,calendarMonth=new Date(2026,11,1),dailyPlanDuration=60,outlook724Token=null;
+const ts=(d,t)=>+new Date(d+'T'+t+':00');
+const task=(id,title,extra={})=>({id,title,workflow:'next',category:'Forschung',estimateMinutes:120,...extra});
+const state={tasks:{a:task('a','Ethics Guideline',{projectId:'d'}),b:task('b','Korrekturen',{category:'Lehre'}),c:task('c','Interviews',{projectId:'d'}),d:task('d','Später',{deferUntil:'2026-12-17'})},projects:{d:{id:'d',title:'Dissertation',status:'active'}},uiPreferences:{capacity:{startHour:9,endHour:17,bufferMinutes:0,weekends:false},dailyPlanBlocks:[{id:'old',taskId:'a',day:'2026-12-14',start:ts('2026-12-14','09:00'),end:ts('2026-12-14','10:00'),minutes:60,done:false}]}};
+const event=(summary,day,a,b)=>({id:summary,summary,start:{dateTime:day+'T'+a+':00'},end:{dateTime:day+'T'+b+':00'}});
+const calendarEvents=[event('Work','2026-12-14','09:00','17:00'),event('Meeting','2026-12-14','11:00','12:00'),event('Lehre spät','2026-12-16','19:00','20:00'),{id:'all',summary:'Nathanael: Frist',start:{date:'2026-12-15'},end:{date:'2026-12-16'}}];
+const calendarCoverage={complete:true,start:'2026-12-14',end:'2026-12-28'},calendarUpdatedAt=+new Date();
+const timeEntries=()=>[],worktimeSource=()=>({}),messages=[],toast=(message,error=false)=>messages.push({message,error});
+async function mutate(fn){fn(state);render(true);}
+'''
+body=imports+context+r'''
+workday37Active=true;setWorkday43View('week');
+async function runAction(action,id,stepId,plannerDay){
+'''+handlers+r'''
+if(action==='reset-today'){selectedDay=localDate();render(true);return;}
+if(action==='daily-plan-done'||action==='daily-plan-remove'){state.uiPreferences.dailyPlanBlocks=updateDayBlock(state,id,action==='daily-plan-done'?'toggleDone':'remove');render(true);}
+}
+function bind(){
+'''+bind+r'''
+}
+function render(){const scroll=app.querySelector('.ww43-scroll')?.scrollLeft??0;app.innerHTML=workday37Panel();app.querySelectorAll('[data-action]').forEach(el=>el.onclick=()=>runAction(el.dataset.action,el.dataset.id,el.dataset.step,el.dataset.day));bind();const sc=app.querySelector('.ww43-scroll');if(sc)sc.scrollLeft=scroll;}
+window.test43={state,messages,ts,render,get selectedDay(){return selectedDay},get view(){return workday43View}};render();
+'''
+try:
+ with sync_playwright() as p:
+  browser=p.chromium.launch(executable_path=shutil.which('chromium'),args=['--no-sandbox'])
+  for w in [320,390,600,1024,1440]:
+   page=browser.new_page(viewport={'width':w,'height':900},timezone_id='Europe/Vienna')
+   page.clock.set_fixed_time(datetime(2026,12,10,11,tzinfo=timezone.utc))
+   page.set_content('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><div id="app" class="today-center compass56-main" style="width:100%;max-width:100%;box-sizing:border-box"></div>')
+   page.add_style_tag(content=css)
+   page.evaluate(r"""(sources)=>{const urls={};window.module43=function make(name){if(urls[name])return urls[name];const src=sources[name].replace(/((?:from\s*|import\s*)['"])\.\/([^'"]+)(['"])/g,(_,a,b,c)=>a+make(b)+c);return urls[name]=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));};const mem=new Map();Object.defineProperty(window,'localStorage',{value:{getItem:k=>mem.get(k)??null,setItem:(k,v)=>mem.set(k,String(v))}});if(!crypto.randomUUID)crypto.randomUUID=()=> 'test-'+Math.random().toString(36).slice(2);}""",modules)
+   page.evaluate('(code)=>new Function("return (async()=>{"+code+"})()")()',body)
+   shell=page.locator('.ww43-shell');sc=page.locator('.ww43-scroll');tracks=page.locator('[data-ww43-track]')
+   assert tracks.count()==7
+   assert shell.evaluate('e=>e.scrollWidth<=e.clientWidth+2'),(w,'shell overflow')
+   assert page.locator('body').evaluate('e=>e.scrollWidth<=innerWidth+2'),(w,'body overflow')
+   assert sc.evaluate('e=>e.scrollWidth>e.clientWidth')==(w<756+40),(w,'scroll')
+   ys=[tracks.nth(i).bounding_box()['y'] for i in range(7)];assert max(ys)-min(ys)<1,(w,'aligned')
+   assert page.locator('.wd37-fixed').count()==2
+   assert page.locator('.ww43-allday').count()==7
+   # Native picker selects an actual destination day, not the selected anchor day.
+   page.locator('[data-action="workday37-pick"][data-id="b"]').click()
+   select=page.locator('#ww43-place select');target=page.evaluate('test43.ts("2026-12-15","10:00")');select.select_option(str(target));page.locator('#ww43-place button').click()
+   assert page.evaluate('test43.state.uiPreferences.dailyPlanBlocks.some(b=>b.taskId==="b"&&b.day==="2026-12-15")')
+   # Move existing block by click and native picker, preserving original identity.
+   page.locator('[data-action="workday37-move"][data-id="old"]').click()
+   target=page.evaluate('test43.ts("2026-12-16","10:00")');page.locator('#ww43-place select').select_option(str(target));page.locator('#ww43-place button').click()
+   assert page.evaluate('test43.state.uiPreferences.dailyPlanBlocks.some(b=>b.id==="old"&&b.day==="2026-12-16"&&b.firstPlannedDay==="2026-12-14")')
+   # Desktop drag and drop, then a conflicting click is rejected by production validation.
+   if w==1440:
+    source=page.locator('[data-action="workday37-pick"][data-id="c"]');target=page.evaluate('test43.ts("2026-12-17","09:00")');dest=page.locator(f'[data-day-drop="{target}"]');source.drag_to(dest)
+    assert page.evaluate('test43.state.uiPreferences.dailyPlanBlocks.some(b=>b.taskId==="c"&&b.day==="2026-12-17")')
+    page.locator('[data-action="workday37-pick"][data-id="c"]').click();target=page.evaluate('test43.ts("2026-12-14","10:30")');page.locator(f'[data-day-drop="{target}"]').click();assert page.evaluate('test43.messages.at(-1).error') is True
+   page.locator('[data-action="workday37-open-day"][data-id="2026-12-16"]').click();assert page.evaluate('test43.view')=='day';assert page.evaluate('test43.selectedDay')=='2026-12-16';assert page.locator('.wd38-calendar').count()==1
+   page.locator('[data-action="workday37-view"][data-id="week"]').click();assert page.evaluate('localStorage.getItem("compass.workday43.view")')=='week'
+   page.locator('[data-action="workday37-day"][data-id="1"]').click();assert page.evaluate('test43.selectedDay')=='2026-12-23';assert page.locator('[data-ww43-track="2026-12-21"]').count()==1
+   print(f'{w}px: 7 aligned columns, contained scroll, native picker, cross-day move, day/week navigation and persistence OK'+('; desktop drag/drop and collision rejection OK' if w==1440 else ''))
+   page.close()
+  browser.close()
+finally:
+ pass

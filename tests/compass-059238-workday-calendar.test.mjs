@@ -47,5 +47,5 @@ test('calendar geometry uses independent overlap columns, hour grid, real event 
  assert.ok(!html.includes('hut: anwesend'));assert.ok(!html.includes('Belegter Kalenderblock'));
 });
 test('active entry uses selected-day context for model and placement',()=>{
- const source=readFileSync(new URL('../client/src/main-full-v57759402510.js',import.meta.url),'utf8');assert.match(source,/workdayCapacity238\(\{day:selectedDay/);assert.match(source,/function workday37Place[\s\S]*?\{forecast\}=workday38Context\(\)/);assert.match(source,/workdayModel237\(state,forecast,selectedDay,own,now\)/);
+ const source=readFileSync(new URL('../client/src/main-full-v57759402510.js',import.meta.url),'utf8');assert.match(source,/workdayCapacity238\(\{day,/);assert.match(source,/function workday37Place[\s\S]*?context=workday38Context\(day\),\{forecast\}=context/);assert.match(source,/workdayModel237\(state,forecast,day,own,now,null,/);
 });
