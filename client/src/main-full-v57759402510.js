@@ -330,14 +330,14 @@ import {ACTIVITY_CATEGORIES,isoLocal,validActivityEdit,validManualActivity,proje
 import {OCCASION_STEPS,OCCASION_LEAD_DAYS,daysUntil,occasionStepKey,occasionTaskTag,relatedOccasionTask,occasionTask,validCustomStep,shiftDay} from './occasion-planning.js';
 import {occasionsWithPeople,validPersonBirthday} from './people-occasions.js';
 import {contextChoices,filterContextTasks} from './context-perspectives.js';
-import {NEXT_ACTION_AREAS_235,nextActionArea235,nextActionAreaLabel235,nextActionAreaCounts235,nextActionFlags235,nextActionStatusCounts235,nextActionSearchText235,normalizeNextActionSearch235,matchesNextActionFilters235} from './next-action-organization-v059235.js';
+import {NEXT_ACTION_AREAS_235,nextActionArea235,nextActionAreaLabel235,nextActionAreaCounts235,nextActionFlags235,nextActionStatusCounts235,nextActionSearchText235,normalizeNextActionSearch235,matchesNextActionFilters235,nextActionCategoryForArea235} from './next-action-organization-v059235.js';
 import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sameTask,localDate,tasksForDay,dueTasks,mergeTaskSnapshot,parseTags,dateIsValid,advanceTaskCounter,nextActions,isActionAvailable,isTemplateTask,flaggedTasks,heldTasks,projectTasks,validProject,projectPlain,sameProject,mergeProjectSnapshot,agendaForEvent,projectNeedsReview,contextsFor,blockedByProject,isDreamRecord,dreamRecords,inboxRecords,childProjects,projectDescendantIds,validProjectParent,validTaskParent,hierarchicalProjectTasks,taskChildren,ordered} from './tasks.js';
 
 
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.35';
+const COMPASS_CLIENT_VERSION='0.5.92.36';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -2031,6 +2031,7 @@ function taskEditor(){const t=state?.tasks?.[selectedTaskId];if(!t||t.archived)r
  ${template?`<label class="shopping713-master-title">Vorlageneintrag bearbeiten<input name="title" maxlength="180" required value="${h(t.title)}"/></label>`: ''}
  <div class="v559-progress-row"><span>Stückfortschritt</span><span class="v559-progress-actions">${progress?`<strong>${current}/${t.progressTarget}</strong><button type="button" data-action="task-progress-minus" data-id="${h(t.id)}" ${locked||current<=0?'disabled':''} aria-label="Ein Stück zurücknehmen">−1</button><button type="button" data-action="task-progress-plus" data-id="${h(t.id)}" ${locked||current>=t.progressTarget?'disabled':''} aria-label="Ein Stück hinzufügen">+1</button>`:'<small>Kein Zählziel</small>'}</span></div>
  <div class="v559-main-dates" aria-label="Aufgabenplanung">${compactInspectorDate('deferUntil','Defer',t.deferUntil,'Frühestens verfügbar; keine Deadline')}${compactInspectorDate('plannedDate','Geplant',t.plannedDate,'Gewünschter Planungstag; keine Deadline')}${compactInspectorDate('dueDate','Due',t.dueDate,'Tatsächliche Fälligkeit')}</div>
+ <div class="next35-area-assign" data-next-area-drop><label for="next35-task-area">Bereich</label><select id="next35-task-area" name="category">${categoryOptions(t.category)}</select><small>Direkt auswählen oder einen Bereichsfilter hierher ziehen · anschließend Speichern. „Allgemein“ übernimmt ggf. den Projektbereich.</small></div>
  <div class="v559-compact-field"><label for="v559-task-duration">${ico('clock',15)} Dauer (Min.)</label><input id="v559-task-duration" name="estimateMinutes" type="number" min="5" max="1440" step="5" value="${t.estimateMinutes??''}" placeholder="Optional"/></div>
  <div class="v559-compact-field"><label for="v559-task-context">${ico('tag',15)} Kontexte</label><input id="v559-task-context" name="contextTags" data-smart-tags maxlength="300" value="${h((t.contextTags||[]).join(', '))}" placeholder="@büro, @laptop"/></div>
  <details class="v559-note" ${taskMemo?'open':''}><summary>${ico('pencil',15)} Notiz ${taskMemo?`<span class="v559-note-preview">${h(taskMemo.slice(0,42))}${taskMemo.length>42?'…':''}</span>`:'<span class="v559-note-preview">Hinzufügen</span>'}</summary><textarea name="note" maxlength="3000" rows="3" placeholder="Optional">${h(taskMemo)}</textarea></details>
@@ -2042,7 +2043,7 @@ function taskEditor(){const t=state?.tasks?.[selectedTaskId];if(!t||t.archived)r
  <small>Nur du vergibst diese Einschätzung. Sie wird mit der Aufgabennotiz gespeichert und wie diese synchronisiert. Die GPT-Hilfe berücksichtigt sie erst, wenn du den Prompt bewusst kopierst.</small>
  </details>
  <details class="v42-progress-editor v559-progress-options"><summary>${ico('settings',14)} Fortschrittsziel festlegen ${progress?'· '+current+'/'+t.progressTarget:''}</summary><div class="v42-progress-edit-grid"><label>Gesamtzahl (Max.)<input name="progressTarget" type="number" min="1" max="100000" step="1" value="${t.progressTarget??''}" placeholder="z. B. 36"/></label><label>Bereits erledigt<input name="progressCurrent" type="number" min="0" max="${t.progressTarget??100000}" step="1" value="${current}"/></label></div><small class="v42-progress-help">Fortschritt zählt Stücke, schließt die Aufgabe aber nicht automatisch ab.</small></details>
- <details class="inspector-extra v559-metadata"><summary>${ico('settings',14)} Titel, Projekt & GTD-Status</summary><div class="v559-meta-fields">${template?'':`<label>Titel<input required name="title" maxlength="180" value="${h(t.title)}"/></label>`}<label>Projekt<select name="projectId">${projectOptions(t.projectId)}</select></label><label>GTD-Status<select name="workflow">${workflowOptions(t.workflow)}</select></label><label>Bereich<select name="category">${categoryOptions(t.category)}</select></label>${t.projectId?`<label>Unteraufgabe von<select name="parentTaskId">${taskParentOptions(t.projectId,t.parentTaskId,t.id)}</select></label>`:''}<label>Agenda-Tags<input name="tags" data-smart-tags maxlength="300" value="${h((t.tags||[]).join(', '))}" placeholder="UKO, Martin"/></label><label class="flag-check"><input type="checkbox" name="flagged" ${t.flagged?'checked':''}/> Flagged</label></div></details>
+ <details class="inspector-extra v559-metadata"><summary>${ico('settings',14)} Titel, Projekt & GTD-Status</summary><div class="v559-meta-fields">${template?'':`<label>Titel<input required name="title" maxlength="180" value="${h(t.title)}"/></label>`}<label>Projekt<select name="projectId">${projectOptions(t.projectId)}</select></label><label>GTD-Status<select name="workflow">${workflowOptions(t.workflow)}</select></label>${t.projectId?`<label>Unteraufgabe von<select name="parentTaskId">${taskParentOptions(t.projectId,t.parentTaskId,t.id)}</select></label>`:''}<label>Agenda-Tags<input name="tags" data-smart-tags maxlength="300" value="${h((t.tags||[]).join(', '))}" placeholder="UKO, Martin"/></label><label class="flag-check"><input type="checkbox" name="flagged" ${t.flagged?'checked':''}/> Flagged</label></div></details>
  <div class="task-edit-actions v559-sticky-actions"><button class="primary-btn" type="submit">Speichern</button><button class="secondary-btn" type="button" data-action="task-archive" data-id="${h(t.id)}">${template?'Aus Vorlage entfernen':'Archivieren'}</button>${!template?`<button type="button" class="secondary-btn p49-trash-button" data-action="task49-trash" data-id="${h(t.id)}">${ico('trash',14)} Papierkorb</button>`:''}${t.completed?`<button type="button" class="secondary-btn" data-action="gtd-repeat-task" data-id="${h(t.id)}">${ico('sync',15)} Erneut anlegen</button>`:''}</div></form>${state.taskConflicts?.[t.id]?`<div class="task-conflict"><strong>Änderungskonflikt</strong><p>Die Aufgabe wurde auf einem anderen Gerät bearbeitet. Beide Fassungen bleiben erhalten.</p><button type="button" data-action="task-conflict-local" data-id="${h(t.id)}">Meine Änderungen übernehmen</button><button type="button" data-action="task-conflict-remote" data-id="${h(t.id)}">Cloud-Version übernehmen</button></div>`:''}`;
 }
 
@@ -2080,7 +2081,7 @@ function workflowScreen(which){
  const allowNextReorder=!activeNextFilters;
  if(!perspectiveItems.some(t=>t.id===selectedTaskId))selectedTaskId=null;
  const noActions=which==='next'&&!searchShown.length?`<div class="task-empty perspective-empty"><strong>${tasks.length?'Keine Treffer für diese Filter.':'Keine verfügbaren Next Actions.'}</strong><p>${tasks.length?'Suche oder Filter lockern, um weitere Aufgaben zu sehen.':'Prüfe die Inbox, kläre deine nächsten Schritte im Review oder lege eine konkrete Aufgabe an. Verschobene und pausierte Aufgaben erscheinen hier nicht.'}</p>${tasks.length?'<button type="button" class="secondary-btn" data-action="next-filters-reset">Filter zurücksetzen</button>':'<button type="button" class="secondary-btn" data-tab="review">Inbox im Review klären</button> <button type="button" class="secondary-btn" data-tab="inbox">Inbox öffnen</button>'}</div>`:'';
- const areaFilters=which==='next'?`<div class="next35-filter-group" role="group" aria-label="Lebensbereich filtern"><span class="next35-filter-label">Bereich</span><button type="button" class="next35-filter-chip ${nextAreaFilter235==='all'?'is-active':''}" data-action="next-area-filter" data-id="all" aria-pressed="${nextAreaFilter235==='all'}">Alle <small>${contextTasks.length}</small></button>${NEXT_ACTION_AREAS_235.map(a=>`<button type="button" class="next35-filter-chip ${nextAreaFilter235===a.id?'is-active':''}" data-action="next-area-filter" data-id="${a.id}" aria-pressed="${nextAreaFilter235===a.id}">${h(a.label)} <small>${areaCounts[a.id]}</small></button>`).join('')}</div>`:'';
+ const areaFilters=which==='next'?`<div class="next35-filter-group" role="group" aria-label="Lebensbereich filtern"><span class="next35-filter-label">Bereich</span><button type="button" class="next35-filter-chip ${nextAreaFilter235==='all'?'is-active':''}" data-action="next-area-filter" data-id="all" aria-pressed="${nextAreaFilter235==='all'}">Alle <small>${contextTasks.length}</small></button>${NEXT_ACTION_AREAS_235.map(a=>`<button type="button" draggable="true" class="next35-filter-chip ${nextAreaFilter235===a.id?'is-active':''}" data-next-area-drag="${a.id}" title="Klicken zum Filtern · ziehen zur Aufgaben-Zuordnung" data-action="next-area-filter" data-id="${a.id}" aria-pressed="${nextAreaFilter235===a.id}">${h(a.label)} <small>${areaCounts[a.id]}</small></button>`).join('')}</div>`:'';
  const statusFilters=which==='next'?`<div class="next35-filter-group next35-status-filters" role="group" aria-label="Planungsstatus filtern"><span class="next35-filter-label">Status</span>${[['all','Alle',statusCounts.all],['carried','Liegengeblieben',statusCounts.carried],['today','Heute geplant',statusCounts.today],['overdue','Deadline überfällig',statusCounts.overdue],['other','Weitere',statusCounts.other]].filter(([id,label,count])=>id==='all'||count>0).map(([id,label,count])=>`<button type="button" class="next35-filter-chip ${nextStatusFilter235===id?'is-active':''} ${id==='carried'?'is-carried':id==='overdue'?'is-overdue':id==='today'?'is-today':''}" data-action="next-status-filter" data-id="${id}" aria-pressed="${nextStatusFilter235===id}">${label} <small>${count}</small></button>`).join('')}</div>`:'';
  return chrome(`<div class="workflow-layout"><section class="work-card"><div class="work-heading"><span>${ico(which==='flagged'?'flag':which==='hold'?'pause':'target',20)} ${titles[which]}</span><span class="quiet-tag">${perspectiveItems.length} offen</span></div>
  ${which==='next'?`<p class="next38-hint">Finde eine passende nächste Handlung. Liegengebliebene Planungen werden amber markiert; echte überfällige Deadlines bleiben rot. Filter verändern keine Aufgaben oder Termine.</p>
@@ -3488,7 +3489,38 @@ function compass55BindWaitingForm(){
 
 function compass55BindTaskEditForm(){
  bindChecklist228(app);
- const taskEditForm=app.querySelector('#task-edit-form');if(taskEditForm)taskEditForm.onsubmit=async ev=>{
+ // Area filter chips remain clickable filters; dragging one onto the visible
+ // task-area field selects the matching stored task category.
+ app.querySelectorAll('[data-next-area-drag]').forEach(chip=>{
+  chip.ondragstart=ev=>{
+   const area=chip.dataset.nextAreaDrag;
+   if(!area||!ev.dataTransfer)return;
+   ev.dataTransfer.setData('text/plain','compass-next-area:'+area);
+   ev.dataTransfer.effectAllowed='copy';
+   chip.classList.add('is-dragging');
+  };
+  chip.ondragend=()=>chip.classList.remove('is-dragging');
+ });
+ const taskEditForm=app.querySelector('#task-edit-form');
+ const areaDrop=taskEditForm?.querySelector('[data-next-area-drop]');
+ if(areaDrop){
+  areaDrop.ondragover=ev=>{
+   if(Array.from(ev.dataTransfer?.types||[]).includes('text/plain')){
+    ev.preventDefault();if(ev.dataTransfer)ev.dataTransfer.dropEffect='copy';areaDrop.classList.add('is-drop-ready');
+   }
+  };
+  areaDrop.ondragleave=ev=>{if(!areaDrop.contains(ev.relatedTarget))areaDrop.classList.remove('is-drop-ready');};
+  areaDrop.ondrop=ev=>{
+   ev.preventDefault();areaDrop.classList.remove('is-drop-ready');
+   const match=String(ev.dataTransfer?.getData('text/plain')||'').match(/^compass-next-area:(research|teaching|admin|private|general)$/);
+   if(!match)return;
+   const field=areaDrop.querySelector('select[name="category"]'),category=nextActionCategoryForArea235(match[1]);
+   if(!field||![...field.options].some(option=>option.value===category))return;
+   field.value=category;field.dispatchEvent(new Event('change',{bubbles:true}));
+   toast(`${nextActionAreaLabel235(match[1])} ausgewählt. Bitte Speichern, um die Zuordnung zu übernehmen.`);
+  };
+ }
+ if(taskEditForm)taskEditForm.onsubmit=async ev=>{
     ev.preventDefault();const id=taskEditForm.dataset.id,fd=new FormData(taskEditForm);const existing=state.tasks[id];if(!existing)return;
     const t={...existing,title:String(fd.get('title')||'').trim(),note:retainWaitingLink(existing.note,taskNoteWithFriction(String(fd.get('note')||'').trim(),{overcoming:String(fd.get('taskOvercoming')||''),effort:String(fd.get('taskEffort')||''),blocker:String(fd.get('taskBlocker')||'')})),plannedDate:fd.get('plannedDate')||null,dueDate:fd.get('dueDate')||null,category:fd.get('category')||'Allgemein',workflow:fd.get('workflow')||'next',flagged:fd.has('flagged'),projectId:fd.get('projectId')||null,parentTaskId:(fd.get('projectId')===existing.projectId?fd.get('parentTaskId')||null:null),tags:parseTags(fd.get('tags')),deferUntil:fd.get('deferUntil')||null,contextTags:parseTags(fd.get('contextTags')),estimateMinutes:fd.get('estimateMinutes')?Number(fd.get('estimateMinutes')):null,progressTarget:fd.get('progressTarget')?Number(fd.get('progressTarget')):null,progressCurrent:fd.get('progressTarget')?Number(fd.get('progressCurrent')||0):0,updatedAt:stamp()};
     try{const unchanged=String(fd.get('note')||'').trim()===ukoVisibleNote228(existing).trim()&&JSON.stringify(taskFriction(existing.note))===JSON.stringify(taskFriction(t.note));t.note=withChecklist228(unchanged?existing.note:t.note,taskEditForm.querySelector('.check228')?checklistFromForm228(taskEditForm):checklist228(existing.note));}catch(e){toast(e.message,true);return;}

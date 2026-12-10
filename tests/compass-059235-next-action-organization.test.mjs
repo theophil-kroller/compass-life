@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {
  NEXT_ACTION_AREAS_235,nextActionArea235,nextActionAreaCounts235,nextActionFlags235,
- nextActionStatusCounts235,nextActionSearchText235,matchesNextActionFilters235
+ nextActionStatusCounts235,nextActionSearchText235,matchesNextActionFilters235,nextActionCategoryForArea235
 } from '../client/src/next-action-organization-v059235.js';
 
 const state={projects:{research:{id:'research',title:'Low-Carbon Business Models',category:'Forschung'},teaching:{id:'teaching',title:'Entrepreneurship',category:'Lehre'}}};
@@ -57,4 +57,27 @@ test('Next Actions UI exposes search and filters while disabling manual reorder 
  assert.match(source,/data-next-search=/);
  assert.match(source,/const allowNextReorder=!activeNextFilters/);
  assert.match(source,/if\(action==='next-filters-reset'\)/);
+});
+
+test('broad area assignments map to valid stored task categories',()=>{
+ assert.equal(nextActionCategoryForArea235('research'),'Forschung');
+ assert.equal(nextActionCategoryForArea235('teaching'),'Lehre');
+ assert.equal(nextActionCategoryForArea235('admin'),'Verwaltung');
+ assert.equal(nextActionCategoryForArea235('private'),'Familie');
+ assert.equal(nextActionCategoryForArea235('general'),'Allgemein');
+ assert.equal(nextActionCategoryForArea235('unknown'),'Allgemein');
+});
+
+test('task inspector exposes one visible area field and accepts dragged area filters',()=>{
+ const source=readFileSync(new URL('../client/src/main-full-v57759402510.js',import.meta.url),'utf8');
+ const start=source.indexOf('function taskEditor()'),end=source.indexOf('\nfunction ',start+10);
+ const editor=source.slice(start,end);
+ assert.match(editor,/class="next35-area-assign" data-next-area-drop/);
+ assert.match(editor,/id="next35-task-area" name="category"/);
+ assert.equal((editor.match(/name="category"/g)||[]).length,1,'category must be submitted only once');
+ assert.ok(editor.indexOf('class="next35-area-assign"')<editor.indexOf('<details class="inspector-extra v559-metadata">'),'area field must be outside collapsed metadata');
+ assert.match(source,/draggable="true" class="next35-filter-chip[\s\S]*data-next-area-drag=/);
+ assert.match(source,/compass-next-area:/);
+ assert.match(source,/areaDrop\.ondrop=/);
+ assert.match(source,/nextActionCategoryForArea235\(match\[1\]\)/);
 });

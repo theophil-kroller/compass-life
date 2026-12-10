@@ -1,3 +1,10 @@
+## 0.5.92.36 · Next Actions: visible area assignment (2026-12-10)
+- Move the task's Bereich selector out of the collapsed metadata panel so it is immediately visible in the inspector.
+- Allow a Forschung/Lehre/Administration/Privat/Allgemein filter chip to be dragged onto the task's Bereich field; keyboard/touch users can simply select the category.
+- A dropped area selects a valid existing task category; the normal Speichern action persists it and the existing area filters/counts update on render.
+- No new task properties, schema changes, migrations or automatic category changes.
+- Verification and limitations: see `RELEASE_0.5.92.36.md`.
+
 ## 0.5.92.35 · Next Actions & Mensa Today (2026-12-10)
 - Next Actions: quick search, area filters (Forschung/Lehre/Administration/Privat/Allgemein), planning-state filters and amber carry-over highlighting. Uses existing task/project categories; no data migration or automatic rescheduling.
 - Mensa: restore a compact Today menu strip independent of collapsed preparation panels; one-click explicit consumption, visible confirmation, and no-menu link. No automatic menu lookup or consumption.

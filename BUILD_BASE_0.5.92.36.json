@@ -1,0 +1,26 @@
+{
+  "version": "0.5.92.36",
+  "base_version": "0.5.92.35",
+  "base_commit": "c0e5a1c0f8014c1021a4d58c0d30d561e58f6abe",
+  "base_branch": "main",
+  "base_main_full_blob": "b199dfca559bb7ce048d4d894c643233b46e6d75",
+  "created_on": "2026-12-10",
+  "scope": [
+    "Expose Next Actions area selector in task inspector outside collapsed metadata",
+    "Allow dragging area filter chips into the visible task area field",
+    "Map broad areas to existing task categories without adding persisted fields",
+    "Preserve explicit save and existing area/project inheritance behavior"
+  ],
+  "data_migration": false,
+  "worker_change": false,
+  "verification": {
+    "focused_tests": "6/6 passed",
+    "deployment_tests": "39/39 passed",
+    "import_graph": "383 modules; no missing relative imports",
+    "worker_syntax": "passed",
+    "full_test_suite": "not run",
+    "vite_build": "not completed: npm install exceeded 300-second execution limit; vite unavailable",
+    "repository_commit": "not committed: GitHub integration returned HTTP 403 for write operations",
+    "deployment": "not deployed"
+  }
+}

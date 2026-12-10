@@ -19,6 +19,14 @@ const AREA_BY_CATEGORY_235=Object.freeze({
  Beziehungsdynamiken:'private',
  Allgemein:'general',
 });
+const CATEGORY_BY_AREA_235=Object.freeze({
+ research:'Forschung',
+ teaching:'Lehre',
+ admin:'Verwaltung',
+ private:'Familie',
+ general:'Allgemein',
+});
+export function nextActionCategoryForArea235(area){return CATEGORY_BY_AREA_235[area]||'Allgemein';}
 const DAY_235=/^\d{4}-\d{2}-\d{2}$/;
 export function nextActionArea235(task,state){
  const direct=String(task?.category||'Allgemein');

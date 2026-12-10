@@ -1,0 +1,25 @@
+Compass 0.5.92.36 · Next Actions area assignment
+
+Base: 0.5.92.35, commit c0e5a1c0f8014c1021a4d58c0d30d561e58f6abe
+
+Focused feature tests:
+- node --test tests/compass-059235-next-action-organization.test.mjs
+- 6/6 passed.
+- Covers existing area/project inheritance, area-to-category mapping, visible non-collapsed inspector field, single category form control, draggable area chips and drop handler wiring.
+
+Deployment validation:
+- npm run check:deploy
+- Import graph: 383 modules, no missing relative imports.
+- Worker syntax checks: passed.
+- Release test set: 39/39 passed.
+
+Build validation:
+- npm install --no-audit --no-fund exceeded the 300-second execution limit in this environment; dependencies were not installed.
+- npm run build was attempted and stopped with `vite: not found`.
+- Therefore no local compiled Vite bundle or browser end-to-end run is claimed.
+
+Repository/deployment status:
+- GitHub connector rejected branch/blob writes with HTTP 403 (Resource not accessible by integration).
+- This source package is a locally prepared 0.5.92.36 patch based on the verified 0.5.92.35 source artifact. It has not been committed to the repository or deployed to GitHub Pages.
+
+Full historical test suite was not run; the release gate and focused tests above are the verified test scope.

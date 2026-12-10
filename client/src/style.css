@@ -3325,3 +3325,15 @@ button.sleep550-cal-dot{cursor:pointer}button.sleep550-cal-dot:focus-visible{out
  .next35-filter-group{gap:5px}
  .next35-filter-chip{min-height:30px;padding:6px 9px}
 }
+
+
+/* Compass 0.5.92.36 · Make Next Actions area assignment visible and droppable. */
+.next35-filter-chip[draggable="true"]{cursor:grab}
+.next35-filter-chip[draggable="true"]:active{cursor:grabbing}
+.next35-filter-chip.is-dragging{opacity:.55}
+.next35-area-assign{display:grid;gap:5px;margin:7px 0 9px;padding:9px 10px;border:1px dashed #b9cec0;border-radius:10px;background:#f7faf7;transition:border-color .15s,background .15s,box-shadow .15s}
+.next35-area-assign>label{font-size:11px;font-weight:700;color:#496553}
+.next35-area-assign select{margin:0;padding:7px 9px;min-height:34px;border:1px solid #d5e2d9;border-radius:8px;background:#fff;color:#2e4837;font:inherit;font-size:12px;width:100%;min-width:0}
+.next35-area-assign>small{font-size:10px;line-height:1.35;color:#74867a}
+.next35-area-assign.is-drop-ready{border-color:#548d72;border-style:solid;background:#eaf4ed;box-shadow:0 0 0 3px rgba(84,141,114,.13)}
+@media(max-width:640px){.next35-area-assign{margin:6px 0 8px;padding:8px}.next35-area-assign>small{font-size:10px}}
