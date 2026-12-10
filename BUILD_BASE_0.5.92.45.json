@@ -1,0 +1,20 @@
+{
+  "version": "0.5.92.45",
+  "base_version": "0.5.92.44",
+  "base_artifact": "Compass_Life_0.5.92.44_Full_Source.zip",
+  "base_sha256": "8b2d942daa1791a901573726523b6b4442f02f07ec783ba0569d4c467a05d4a5",
+  "scope": "Rolling Planning & Deadline Intelligence: 14-day shared capacity, explicit recovery proposals, protected themes, deadline radar, research gap, reschedule history",
+  "data_migration": false,
+  "worker_change": false,
+  "verification": {
+    "release_tests": "202/202 standard and Europe/Vienna; 13 new tests",
+    "import_graph": "391 modules",
+    "worker_syntax": "passed",
+    "changed_js_syntax": "passed",
+    "chromium_component_tests": "passed at 320, 390, 600, 1024, 1440px; .41/.42 regression components passed",
+    "vite_build": "blocked: vite missing, npm offline cache missing body-muscles",
+    "full_suite": "not run",
+    "live_deployment": "not deployed",
+    "live_vault_sync": "not tested"
+  }
+}

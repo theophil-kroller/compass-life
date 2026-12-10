@@ -16,11 +16,12 @@ def collect(name):
  if name in modules:return
  src=(root/'client/src'/name).read_text();modules[name]=src
  for dep in re.findall(r"(?:from\s*|import\s*)['\"]\./([^'\"]+)['\"]",src):collect(dep)
-for name in ['workday-v059237.js','workweek-v059243.js','workday-capacity-v059238.js','workday-schedule-v059239.js','research-cockpit-v059221.js','daily-planning-v48.js','next-action-organization-v059235.js','tasks.js','dissertation-first-v059242.js']:collect(name)
+for name in ['workday-v059237.js','workweek-v059243.js','workday-capacity-v059238.js','workday-schedule-v059239.js','research-cockpit-v059221.js','daily-planning-v48.js','next-action-organization-v059235.js','tasks.js','dissertation-first-v059242.js','rolling-planning-v059245.js']:collect(name)
 imports=r'''
 const load=name=>import(window.module43(name));
 const {THEMES44,enabled44,setEnabled44,preset44,saveDayThemes44,dayThemes44,parseWall44,conflicts44}=await load('time-theming-v059244.js');
 const {workdayModel237,workdayMarkup237}=await load('workday-v059237.js');
+const {rollingModel45,rollingMarkup45,acceptRolling45}=await load('rolling-planning-v059245.js');
 const {workweekModel43,workweekMarkup43,weekDays43,weekTargetDay43,shiftWeekDay43}=await load('workweek-v059243.js');
 const {workdayCapacity238,workdayOwnEvents238}=await load('workday-capacity-v059238.js');
 const {firstWorkClockIn239}=await load('workday-schedule-v059239.js');
@@ -39,6 +40,7 @@ const state={tasks:{a:task('a','Ethics Guideline',{projectId:'d'}),b:task('b','K
 const event=(summary,day,a,b)=>({id:summary,summary,start:{dateTime:day+'T'+a+':00'},end:{dateTime:day+'T'+b+':00'}});
 const calendarEvents=[event('Work','2026-12-14','09:00','17:00'),event('Meeting','2026-12-14','11:00','12:00'),event('Lehre spät','2026-12-16','19:00','20:00'),{id:'all',summary:'Nathanael: Frist',start:{date:'2026-12-15'},end:{date:'2026-12-16'}}];
 const calendarCoverage={complete:true,start:'2026-12-14',end:'2026-12-28'},calendarUpdatedAt=+new Date();
+const researchModel215=()=>({dissertation:{actual:0}});
 const timeEntries=()=>[],worktimeSource=()=>({}),messages=[],toast=(message,error=false)=>messages.push({message,error});
 async function mutate(fn){fn(state);render(true);}
 '''
@@ -136,6 +138,27 @@ try:
    assert page.evaluate('test43.state.uiPreferences.dailyPlanBlocks.some(b=>b.taskId==="b"&&b.start===test43.ts("2026-12-14","09:00"))')
    page.locator('[data-action="workday37-open-day"][data-id="2026-12-14"]').click()
    assert page.locator('.tt44-zone.tt44-dissertation').count()==1
+   # .45: real handlers, cross-day recovery, explicit provisional confirmation, no writes before click.
+   page.evaluate("""()=>{const s=test43.state;s.tasks.roll={id:'roll',title:'Versäumte Korrektur',workflow:'next',category:'Lehre',estimateMinutes:60,dueDate:'2026-12-15'};s.uiPreferences.dailyPlanBlocks.push({id:'roll-old',taskId:'roll',day:'2026-12-09',start:test43.ts('2026-12-09','09:00'),end:test43.ts('2026-12-09','10:00'),minutes:60,done:false});test43.render();}""")
+   assert page.locator('.rp45-panel h3').count()==0
+   page.locator('[data-action="workday37-review"]').click()
+   proposal=page.locator('[data-action="workday37-roll45"][data-id="roll-old"]')
+   assert proposal.count()==1
+   assert page.evaluate('test43.state.uiPreferences.dailyPlanBlocks.find(b=>b.id==="roll-old").day')=='2026-12-09'
+   assert page.locator('.rp45-panel').evaluate('e=>e.scrollWidth<=e.clientWidth+2'),(w,'review overflow')
+   assert page.locator('body').evaluate('e=>e.scrollWidth<=innerWidth+2'),(w,'review body overflow')
+   # Source coverage starts 14 Dec, proposals never use uncovered days; fixed clock keeps it deterministic.
+   page.on('dialog',lambda dialog:dialog.accept())
+   proposal.click()
+   assert page.evaluate('test43.state.uiPreferences.dailyPlanBlocks.find(b=>b.id==="roll-old").day') in ['2026-12-14','2026-12-15']
+   assert page.evaluate('test43.state.uiPreferences.dailyPlanBlocks.find(b=>b.id==="roll-old").firstPlannedDay')=='2026-12-09'
+   assert page.evaluate('test43.state.tasks.roll.dueDate')=='2026-12-15'
+   assert page.locator('[data-action="workday37-roll45"][data-id="roll-old"]').count()==0
+   page.locator('[data-action="workday37-view"][data-id="week"]').click()
+   assert page.locator('.rp45-panel h3').count()==2
+   page.locator('[data-action="workday37-review"]').click()
+   assert page.locator('.rp45-panel h3').count()==0
+   print(f'{w}px: .45 collapsed review, real accept handler, preserved original day and deadline, day/week switch, no overflow OK')
    print(f'{w}px: .44 preset, graphical prefill, edit/reset override, filter, explicit exception and daily layer OK')
    print(f'{w}px: 7 aligned columns, contained scroll, native picker, cross-day move, day/week navigation and persistence OK'+('; desktop drag/drop and collision rejection OK' if w==1440 else ''))
    page.close()

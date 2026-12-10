@@ -71,7 +71,9 @@ export function placeDayBlock(state,forecast,proposal,{now=new Date(),idFactory=
  if(remaining===null&&others.some(b=>b.taskId===taskId))throw Error('Für weitere Blöcke bitte zunächst den Aufgabenaufwand schätzen.');
  const id=moveId||idFactory?.()||globalThis.crypto?.randomUUID?.();
  if(typeof id!=='string'||!id||id.length>=100)throw Error('Block-ID fehlt.');
- const block={id,taskId,day,start,end,minutes,done:false,estimateUnknown:remaining===null,createdAt:current?.createdAt||now.toISOString(),...(current?.rescheduleCount?{rescheduleCount:current.rescheduleCount,firstPlannedDay:current.firstPlannedDay,previousPlannedDay:current.previousPlannedDay}:{}),...(current&&current.day!==day?{rescheduleCount:(current.rescheduleCount||0)+1,firstPlannedDay:current.firstPlannedDay||current.day,previousPlannedDay:current.day}:{})};
+ const history=current?Object.fromEntries(['rescheduleCount','firstPlannedDay','previousPlannedDay','firstPlannedStart','previousPlannedStart','rescheduleHistory'].filter(k=>current[k]!==undefined).map(k=>[k,current[k]])):{ };
+ if(current&&(current.day!==day||current.start!==start))Object.assign(history,{rescheduleCount:(current.rescheduleCount||0)+1,firstPlannedDay:current.firstPlannedDay||current.day,previousPlannedDay:current.day,firstPlannedStart:current.firstPlannedStart||current.start,previousPlannedStart:current.start,rescheduleHistory:[...(Array.isArray(current.rescheduleHistory)?current.rescheduleHistory:[]),{day:current.day,start:current.start,end:current.end,movedAt:now.toISOString()}].slice(-30)});
+ const block={id,taskId,day,start,end,minutes,done:false,estimateUnknown:remaining===null,createdAt:current?.createdAt||now.toISOString(),...history};
  return [...others,block].sort((a,b)=>a.start-b.start||a.id.localeCompare(b.id));
 }
 export function updateDayBlock(state,blockId,action){
