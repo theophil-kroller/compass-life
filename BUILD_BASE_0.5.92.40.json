@@ -1,0 +1,18 @@
+{
+  "version": "0.5.92.40",
+  "base_version": "0.5.92.39",
+  "base_artifact": "Compass_Life_0.5.92.39_Full_Source.zip",
+  "base_sha256": "e56450820ea8413dd8ce1bb7c03b4a637e9581e2fec39f3cd8a94d49aa05b82f",
+  "scope": "Five areas, labels, progressive disclosure",
+  "data_migration": false,
+  "worker_change": true,
+  "verification": {
+    "release_tests": "69/69",
+    "additional_tests": "36/36",
+    "import_graph": "386 modules",
+    "worker_syntax": "passed",
+    "vite_build": "not completed: vite not installed",
+    "full_suite": "timeout with failures",
+    "deployment": "not deployed"
+  }
+}

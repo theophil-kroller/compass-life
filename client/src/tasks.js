@@ -1,5 +1,5 @@
 import {validFolderIcon} from './folder-icons-v35.js';
-export const TASK_CATEGORIES=['Allgemein','Forschung','Lehre','Pruefungen','Verwaltung','Meeting','Weiterbildung','Familie','Beziehungsdynamiken'];
+export const TASK_CATEGORIES=['Allgemein','Forschung','Lehre','Pruefungen','Verwaltung','Meeting','Weiterbildung','Familie','Beziehungsdynamiken','Privat'];
 export const CATEGORY_LABELS={Pruefungen:'Prüfungen',Beziehungsdynamiken:'Counseling'};
 export const WORKFLOWS=['next','waiting','hold'];
 export const PROJECT_STATUSES=['active','hold','completed','archived','trash','deleted'];

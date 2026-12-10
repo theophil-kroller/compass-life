@@ -16,14 +16,14 @@ const tasks=[
 ];
 const today='2026-12-10',yesterdayIds=new Set(['a']);
 
-test('area perspectives reuse existing task category and fall back to project category only for Allgemein',()=>{
- assert.deepEqual(NEXT_ACTION_AREAS_235.map(x=>x.id),['general','research','teaching','exams','admin','meeting','training','private','counseling']);
+test('five area perspectives map legacy categories and inherit project area',()=>{
+ assert.deepEqual(NEXT_ACTION_AREAS_235.map(x=>x.id),['research','teaching','admin','counseling','private','general']);
  assert.equal(nextActionArea235(tasks[0],state),'research');
- assert.equal(nextActionArea235(tasks[1],state),'exams');
- assert.equal(nextActionArea235(tasks[2],state),'meeting');
+ assert.equal(nextActionArea235(tasks[1],state),'teaching');
+ assert.equal(nextActionArea235(tasks[2],state),'admin');
  assert.equal(nextActionArea235(tasks[3],state),'private');
  assert.equal(nextActionArea235(tasks[4],state),'general');
- assert.deepEqual(nextActionAreaCounts235(tasks,state),{general:1,research:1,teaching:0,exams:1,admin:0,meeting:1,training:0,private:1,counseling:0});
+ assert.deepEqual(nextActionAreaCounts235(tasks,state),{general:1,research:1,teaching:1,admin:1,private:1,counseling:0});
 });
 
 test('planned yesterday is distinct from a hard overdue deadline and today planning',()=>{
@@ -40,7 +40,7 @@ test('area, status and text filters combine without changing task data',()=>{
  const original=structuredClone(tasks);
  assert.equal(matchesNextActionFilters235(tasks[0],state,{area:'research',status:'carried',today,yesterdayIds}),true);
  assert.equal(matchesNextActionFilters235(tasks[0],state,{area:'teaching',status:'carried',today,yesterdayIds}),false);
- assert.equal(matchesNextActionFilters235(tasks[1],state,{area:'exams',status:'today',today,yesterdayIds}),true);
+ assert.equal(matchesNextActionFilters235(tasks[1],state,{area:'teaching',status:'today',today,yesterdayIds}),true);
  assert.equal(matchesNextActionFilters235(tasks[2],state,{status:'overdue',today,yesterdayIds}),true);
  assert.equal(nextActionSearchText235(tasks[0],state).includes('low-carbon business models'),true);
  assert.equal(matchesNextActionFilters235(tasks[0],state,{query:'feedback der ethikkommission',today,yesterdayIds}),true);
@@ -63,7 +63,7 @@ test('exact area assignments map to valid stored task categories',()=>{
  assert.equal(nextActionCategoryForArea235('research'),'Forschung');
  assert.equal(nextActionCategoryForArea235('teaching'),'Lehre');
  assert.equal(nextActionCategoryForArea235('admin'),'Verwaltung');
- assert.equal(nextActionCategoryForArea235('private'),'Familie');
+ assert.equal(nextActionCategoryForArea235('private'),'Privat');
  assert.equal(nextActionCategoryForArea235('general'),'Allgemein');
  assert.equal(nextActionCategoryForArea235('unknown'),'Allgemein');
 });

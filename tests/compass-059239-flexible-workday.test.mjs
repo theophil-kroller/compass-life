@@ -30,10 +30,10 @@ test('capacity uses actual clock-in and departure; fixed appointments still bloc
  assert.deepEqual(f.slots.map(s=>[s.start,s.end]),[[ts('13:00'),ts('15:00')],[ts('16:00'),ts('18:30')]]);assert.equal(f.totalMinutes,270);
 });
 test('every area filter has exactly the same category and label as the inspector',()=>{
- assert.deepEqual(NEXT_ACTION_AREAS_235.map(x=>x.category),TASK_CATEGORIES);
- for(const a of NEXT_ACTION_AREAS_235){assert.equal(a.label,CATEGORY_LABELS[a.category]||a.category);assert.equal(nextActionCategoryForArea235(a.id),a.category);assert.equal(nextActionArea235({category:a.category},{}),a.id);assert.equal(parseAreaDrag239('compass-next-area:'+a.id),a.id);}
+ assert.deepEqual(NEXT_ACTION_AREAS_235.map(x=>x.category),['Forschung','Lehre','Verwaltung','Beziehungsdynamiken','Privat','Allgemein']);
+ for(const a of NEXT_ACTION_AREAS_235){assert.ok(TASK_CATEGORIES.includes(a.category));assert.equal(a.label,a.id==='general'?'Ohne Bereich':CATEGORY_LABELS[a.category]||a.category);assert.equal(nextActionCategoryForArea235(a.id),a.category);assert.equal(nextActionArea235({category:a.category},{}),a.id);assert.equal(parseAreaDrag239('compass-next-area:'+a.id),a.id);}
  assert.equal(parseAreaDrag239('ordinary task ID'),null);assert.equal(parseAreaDrag239('compass-next-area:unknown'),null);
 });
 test('active entry connects schedule form and clock-in, area drop does not change contexts',()=>{
- const s=readFileSync(new URL('../client/src/main-full-v57759402510.js',import.meta.url),'utf8');assert.match(s,/firstWorkClockIn239\(selectedDay,timeEntries\(state\),worktimeSource\(state\),now\)/);assert.match(s,/wd239-schedule/);assert.match(s,/t\.category=category;t\.updatedAt=stamp\(\);st\.taskPending\[taskId\]=true/);assert.match(s,/application\/x-compass-area/);
+ const s=readFileSync(new URL('../client/src/main-full-v57759402510.js',import.meta.url),'utf8');assert.match(s,/firstWorkClockIn239\(selectedDay,timeEntries\(state\),worktimeSource\(state\),now\)/);assert.match(s,/wd239-schedule/);assert.match(s,/Object\.assign\(t,assignArea240\(t,area\)\);t\.updatedAt=stamp\(\);st\.taskPending\[taskId\]=true/);assert.match(s,/application\/x-compass-area/);
 });

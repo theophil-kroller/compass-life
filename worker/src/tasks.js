@@ -11,7 +11,7 @@ const validCounter=t=>{
  return target==null?current===0:Number.isSafeInteger(target)&&target>=1&&target<=100000&&Number.isSafeInteger(current)&&current>=0&&current<=target;
 };
 const tagOk=t=>Array.isArray(t)&&t.length<=12&&t.every(x=>typeof x==='string'&&x.length>0&&x.length<=32&&/^[\p{L}\p{N}][\p{L}\p{N} _-]*$/u.test(x));
-const categories=new Set(['Allgemein','Forschung','Lehre','Pruefungen','Verwaltung','Meeting','Weiterbildung','Familie','Beziehungsdynamiken']);
+const categories=new Set(['Allgemein','Forschung','Lehre','Pruefungen','Verwaltung','Meeting','Weiterbildung','Familie','Beziehungsdynamiken','Privat']);
 export function validTask(t){return Boolean(t&&typeof t==='object'&&/^[0-9a-f-]{36}$/i.test(t.id||'')&&
  typeof t.title==='string'&&t.title.trim().length>0&&t.title.length<=180&&
  typeof t.note==='string'&&t.note.length<=3000&&isDate(t.plannedDate)&&isDate(t.dueDate)&&

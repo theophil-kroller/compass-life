@@ -1,7 +1,7 @@
 import {validTask} from './tasks.js';
 const out=(v,code=200)=>new Response(JSON.stringify(v),{status:code,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
 const re=/^[0-9a-f-]{36}$/i;
-const categories=new Set(['Allgemein','Forschung','Lehre','Pruefungen','Verwaltung','Meeting','Weiterbildung','Familie','Beziehungsdynamiken']);
+const categories=new Set(['Allgemein','Forschung','Lehre','Pruefungen','Verwaltung','Meeting','Weiterbildung','Familie','Beziehungsdynamiken','Privat']);
 const statuses=new Set(['active','hold','completed','archived','trash','deleted']);
 const kinds=new Set(['folder','project']);
 const types=new Set(['parallel','sequential','single']);

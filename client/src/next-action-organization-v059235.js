@@ -1,20 +1,56 @@
 /** Compass 0.5.92.35 · Lightweight Next Actions perspectives.
  * Pure presentation helpers: no task mutation, no inferred deadlines, no new persisted fields.
  */
-import {TASK_CATEGORIES,CATEGORY_LABELS} from './tasks.js';
-const IDS_235={Allgemein:'general',Forschung:'research',Lehre:'teaching',Pruefungen:'exams',Verwaltung:'admin',Meeting:'meeting',Weiterbildung:'training',Familie:'private',Beziehungsdynamiken:'counseling'};
-export const NEXT_ACTION_AREAS_235=Object.freeze(TASK_CATEGORIES.map(category=>({id:IDS_235[category],label:CATEGORY_LABELS[category]||category,category})));
-const AREA_BY_CATEGORY_235=IDS_235;
+import {parseTags} from './tasks.js';
+import {taskFriction} from './task-friction-v57715.js';
+// Five areas; general is an unassigned/inherit sentinel, not a sixth area.
+export const NEXT_ACTION_AREAS_235=Object.freeze([
+ {id:'research',label:'Forschung',category:'Forschung'},
+ {id:'teaching',label:'Lehre',category:'Lehre'},
+ {id:'admin',label:'Verwaltung',category:'Verwaltung'},
+ {id:'counseling',label:'Counseling',category:'Beziehungsdynamiken'},
+ {id:'private',label:'Privat',category:'Privat'},
+ {id:'general',label:'Ohne Bereich',category:'Allgemein'},
+]);
+const LEGACY_LABELS={Pruefungen:'prüfungen',Meeting:'meeting',Weiterbildung:'weiterbildung',Familie:'familie'};
+const DIRECT={Forschung:'research',Lehre:'teaching',Pruefungen:'teaching',Verwaltung:'admin',Familie:'private',Privat:'private',Beziehungsdynamiken:'counseling'};
+const DAY_235=/^\d{4}-\d{2}-\d{2}$/;
 export function nextActionCategoryForArea235(area){return NEXT_ACTION_AREAS_235.find(x=>x.id===area)?.category||'Allgemein';}
 export function parseAreaDrag239(value){const id=String(value||'').replace(/^compass-next-area:/,'');return String(value||'').startsWith('compass-next-area:')&&NEXT_ACTION_AREAS_235.some(x=>x.id===id)?id:null;}
-const DAY_235=/^\d{4}-\d{2}-\d{2}$/;
-export function nextActionArea235(task,state){
- const direct=String(task?.category||'Allgemein');
- const inherited=String(state?.projects?.[task?.projectId]?.category||'Allgemein');
- const category=direct==='Allgemein'&&inherited!=='Allgemein'?inherited:direct;
- return AREA_BY_CATEGORY_235[category]||'general';
+export function projectArea240(projectId,state){
+ const seen=new Set();let id=projectId;
+ while(id&&!seen.has(id)){seen.add(id);const p=state?.projects?.[id];if(!p)break;
+  if(DIRECT[p.category])return DIRECT[p.category];if(p.category==='Meeting')return 'admin';id=p.parentId;
+ }return 'general';
 }
-export function nextActionAreaLabel235(area){return NEXT_ACTION_AREAS_235.find(x=>x.id===area)?.label||'Allgemein';}
+export function nextActionArea235(task,state){
+ const direct=DIRECT[task?.category];if(direct)return direct;
+ const inherited=projectArea240(task?.projectId,state);if(inherited!=='general')return inherited;
+ return task?.category==='Meeting'?'admin':'general';
+}
+export function nextActionAreaLabel235(area){return NEXT_ACTION_AREAS_235.find(x=>x.id===area)?.label||'Ohne Bereich';}
+// Keep old category information readable without a bulk rewrite of synced tasks.
+export function nextActionLabels240(task){
+ const tags=Array.isArray(task?.tags)?task.tags:[];const legacy=LEGACY_LABELS[task?.category];
+ return [...new Set([...tags,...(legacy?[legacy]:[])])];
+}
+export function nextActionLabelChoices240(tasks=[]){return [...new Set(tasks.flatMap(nextActionLabels240))].sort((a,b)=>a.localeCompare(b,'de'));}
+export function editCategory240(task,state){
+ if(task?.category==='Allgemein'||task?.category==='Weiterbildung')return 'Allgemein';
+ if(task?.category==='Meeting'&&projectArea240(task.projectId,state)!=='general')return 'Allgemein';
+ return nextActionCategoryForArea235(nextActionArea235(task,state));
+}
+// The editor may deliberately remove a legacy label. Never silently truncate a 13th label.
+export function checkedLabels240(value){
+ const raw=Array.isArray(value)?value:String(value||'').split(/[;,\n]+/);
+ const normalized=[...new Set(raw.map(x=>String(x||'').trim().replace(/^#/,'').toLocaleLowerCase('de')).filter(Boolean))];
+ if(normalized.length>12)throw Error('Maximal 12 Labels pro Aufgabe. Bitte ein Label entfernen.');
+ const tags=parseTags(normalized);if(tags.length!==normalized.length)throw Error('Bitte gültige Labels eingeben (max. 32 Zeichen).');return tags;
+}
+export function assignArea240(task,area){
+ const tags=checkedLabels240(nextActionLabels240(task));
+ return {...task,category:nextActionCategoryForArea235(area),tags};
+}
 export function nextActionAreaCounts235(tasks=[],state){
  const counts=Object.fromEntries(NEXT_ACTION_AREAS_235.map(x=>[x.id,0]));
  for(const task of tasks)counts[nextActionArea235(task,state)]++;
@@ -47,12 +83,15 @@ export function nextActionSearchText235(task,state){
  const project=state?.projects?.[task?.projectId]?.title||'';
  return normalizeNextActionSearch235([
   task?.title,task?.note,task?.category,project,
-  ...(Array.isArray(task?.tags)?task.tags:[]),
+  nextActionAreaLabel235(nextActionArea235(task,state)),
+  ...nextActionLabels240(task),
   ...(Array.isArray(task?.contextTags)?task.contextTags:[]),
  ].filter(Boolean).join(' '));
 }
-export function matchesNextActionFilters235(task,state,{area='all',status='all',query='',today,yesterdayIds=new Set()}={}){
+export function matchesNextActionFilters235(task,state,{area='all',status='all',query='',label='',energy='',today,yesterdayIds=new Set()}={}){
  if(area!=='all'&&nextActionArea235(task,state)!==area)return false;
+ if(label&&!nextActionLabels240(task).includes(label))return false;
+ if(energy&&taskFriction(task?.note||'').effort!==energy)return false;
  if(!nextActionStatusMatches235(task,status,today,yesterdayIds))return false;
  const needle=normalizeNextActionSearch235(query);
  return !needle||nextActionSearchText235(task,state).includes(needle);

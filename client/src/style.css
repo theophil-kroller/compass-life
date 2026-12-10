@@ -3339,3 +3339,8 @@ button.sleep550-cal-dot{cursor:pointer}button.sleep550-cal-dot:focus-visible{out
 @media(max-width:640px){.next35-area-assign{margin:6px 0 8px;padding:8px}.next35-area-assign>small{font-size:10px}}
 
 .next35-area-assign>small strong{display:block;color:#365b47;font-size:12px;margin-bottom:2px}.next38-row.next239-area-over{outline:2px solid #548d72;outline-offset:-2px;background:#eaf4ed!important}.next35-filter-chip[data-next-area-drag]{cursor:grab}.next35-filter-chip[data-next-area-drag]:active{cursor:grabbing}
+
+/* .40: compact area perspectives */
+.next40-more{border:1px solid var(--line,#e2e8e4);border-radius:10px;padding:8px 10px;margin:8px 0;background:var(--surface,#fafbf9)}
+.next40-more summary{cursor:pointer;font-size:12px;font-weight:650;display:list-item}.next40-more summary span{float:right;color:#a34848;font-weight:500;font-size:11px}
+.next40-selects{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.next40-selects label{display:flex;align-items:center;gap:6px;flex:1;min-width:145px}.next40-selects select{min-width:0;flex:1}.next35-area-tag-counseling{background:#f4eadf;color:#855e3d}
