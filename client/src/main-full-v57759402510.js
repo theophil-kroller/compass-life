@@ -22,7 +22,7 @@ import {capacityForecast,capacitySettings} from './capacity-engine-v44.js';
 import {familyEvents,familySuggestions,familyRules,familyPersonPanel,familyTodayPanel,familyTodayObservations,familyAccept,familyAcceptProject,familyChoose} from './family-radar-v5775931.js';
 import {teachingRadarEntries,teachingRadarPanel,teachingRadarAccept,teachingRadarSnooze,teachingRadarSetEffort} from './teaching-preparation-radar-v05919.js';
 import './teaching-preparation-radar-v05919.css';
-import {checklist228,stripChecklist228,withChecklist228,checklistMarkup228,checklistFromForm228,bindChecklist228,isUko228,ukoTask228,agendaRows228,meetingContext228,ukoAgendaMarkup228,discussed228,toggleUkoPoint228} from './contextual-productivity-v059228.js';
+import {checklist228,stripChecklist228,withChecklist228,checklistMarkup228,checklistFromForm228,bindChecklist228,isUko228,ukoTask228,agendaRows228,meetingContext228,ukoAgendaMarkup228,discussed228,toggleUkoPoint228,ukoFields232,ukoHistoryMarkup232,bindUkoHistory232,bindUkoEdit232} from './contextual-productivity-v059228.js';
 import {overdueTask59,todayTopToolbar59} from './today-clarity-v059159.js';
 import './today-clarity-v059159.css';
 import {todayBirthdayHighlights,todayBirthdayPanel} from './today-birthdays-v5775940255.js';
@@ -336,7 +336,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.31';
+const COMPASS_CLIENT_VERSION='0.5.92.32';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -2360,7 +2360,7 @@ function compass56TodayWorkspace(){
    ${today224Calendar(day)}
    ${actual?today224Mail():''}
    ${compass56PlanningOpen?`<section class="compass56-extra" aria-label="Weitere Tagesplanung">
-      ${yesterday710Panel(day)}${waiting715TodayPanel(day)}${calendarDeadlinePanel()}${occasionPanel()}${eventAgendaPanel()}${actual?researchRefreshPanel('today'):''}${actual?preparationHost226('planning',day,preparationHints226(proactiveTodayHints216()).planning)+rollingPanel224():''}
+      ${yesterday710Panel(day)}${waiting715TodayPanel(day)}${calendarDeadlinePanel()}${occasionPanel()}${eventAgendaPanel()}${!ukoEvent228(day)?ukoHistoryMarkup232(state,ukoVisibleNote228):''}${actual?researchRefreshPanel('today'):''}${actual?preparationHost226('planning',day,preparationHints226(proactiveTodayHints216()).planning)+rollingPanel224():''}
       <div class="compass56-slim-review">${gtdTodaySummary()}</div>
    </section>`:''}
    <button type="button" class="compass56-expand" data-action="compass56-planning" aria-expanded="${compass56PlanningOpen}">${compass56PlanningOpen?'Weniger anzeigen':'Weitere Planung'} ${ico(compass56PlanningOpen?'arrow':'plus',14)}</button>
@@ -3531,8 +3531,9 @@ function compass55FastTaskPaint(id){
 
 function bind() {
  bindChecklist228(app);
- for(const f of app.querySelectorAll('[data-uko228-add]'))f.onsubmit=async ev=>{ev.preventDefault();try{const day=f.dataset.uko228Add,title=String(new FormData(f).get('title')||'').trim();if(day!==selectedDay||!ukoEvent228(day))throw Error('UKO-Termin nicht verfügbar.');const t={id:crypto.randomUUID(),title,note:'',category:'Meeting',plannedDate:null,dueDate:null,workflow:'next',flagged:false,projectId:null,tags:['uko'],contextTags:meetingContext228({contextTags:['uko-point']},day),completed:false,archived:false,updatedAt:stamp()};if(!validLocalTask(t))throw Error('Gesprächspunkt prüfen.');await mutate(s=>{s.tasks[t.id]=t;s.taskPending[t.id]=true;rememberTag(s,'uko');},f);toast('Gesprächspunkt gespeichert.');}catch(e){toast(e.message,true);}};
- for(const f of app.querySelectorAll('[data-uko228-note]'))f.onsubmit=async ev=>{ev.preventDefault();try{const id=f.dataset.uko228Note,t=state.tasks[id];if(!t||!ukoTask228(t)||t.archived||state.taskConflicts?.[id])throw Error('Aufgabe nicht verfügbar oder Änderungskonflikt.');const visible=String(new FormData(f).get('note')||'').trim();if(visible===ukoVisibleNote228(t).trim()){toast('Gesprächsnotiz unverändert.');return;}if(visible.length>2550)throw Error('Gesprächsnotiz darf höchstens 2.550 Zeichen haben.');const note=withChecklist228(retainWaitingLink(t.note,taskNoteWithFriction(visible,taskFriction(t.note))),checklist228(t.note));await mutate(s=>{s.tasks[id]={...s.tasks[id],note,updatedAt:stamp()};s.taskPending[id]=true;},f);toast('Gesprächsnotiz gespeichert.');}catch(e){toast(e.message,true);}};
+ bindUkoHistory232(app);bindUkoEdit232(app);
+ for(const f of app.querySelectorAll('[data-uko228-add]'))f.onsubmit=async ev=>{ev.preventDefault();if(f.dataset.saving232)return;f.dataset.saving232='1';try{const day=f.dataset.uko228Add,fd=new FormData(f),fields=ukoFields232(fd.get('title'),fd.get('note'));if(day!==selectedDay||!ukoEvent228(day))throw Error('UKO-Termin nicht verfügbar.');const t={id:crypto.randomUUID(),...fields,category:'Meeting',plannedDate:null,dueDate:null,workflow:'next',flagged:false,projectId:null,tags:['uko'],contextTags:meetingContext228({contextTags:['uko-point']},day),completed:false,archived:false,updatedAt:stamp()};if(!validLocalTask(t))throw Error('Gesprächspunkt prüfen.');await mutate(s=>{s.tasks[t.id]=t;s.taskPending[t.id]=true;rememberTag(s,'uko');},f);toast('Gesprächspunkt gespeichert.');}catch(e){toast(e.message,true);}finally{delete f.dataset.saving232;}};
+ for(const f of app.querySelectorAll('[data-uko228-note]'))f.onsubmit=async ev=>{ev.preventDefault();if(f.dataset.saving232)return;f.dataset.saving232='1';try{const id=f.dataset.uko228Note,t=state.tasks[id];if(!t||!ukoTask228(t)||t.archived||state.taskConflicts?.[id])throw Error('Aufgabe nicht verfügbar oder Änderungskonflikt.');const fd=new FormData(f),fields=ukoFields232(fd.get('title'),fd.get('note')),visible=fields.note;const note=visible===ukoVisibleNote228(t).trim()?t.note:withChecklist228(retainWaitingLink(t.note,taskNoteWithFriction(visible,taskFriction(t.note))),checklist228(t.note));const next={...t,title:fields.title,note,updatedAt:stamp()};if(!validLocalTask(next))throw Error('Gesprächspunkt überschreitet das Aufgabenlimit.');await mutate(s=>{s.tasks[id]=next;s.taskPending[id]=true;},f);toast('Gesprächspunkt gespeichert.');}catch(e){toast(e.message,true);}finally{delete f.dataset.saving232;}};
  bindResearch215(app);
  const cal224=app.querySelector('#today224-calendar');if(cal224)cal224.ontoggle=()=>{try{localStorage.setItem('compass.today224.calendar.open',cal224.open?'1':'0');}catch{}const sm=cal224.querySelector('summary small');if(sm)sm.textContent=sm.textContent.replace(/Einblenden|Ausblenden/g,cal224.open?'Ausblenden':'Einblenden');};
  const cal225=app.querySelector('#today225-calendars');if(cal225)cal225.onsubmit=async ev=>{ev.preventDefault();const valid=new Set(calendarChoices225(state?.outlookCalendar61).map(c=>c.id)),ids=new FormData(cal225).getAll('personal').filter(id=>valid.has(id));try{await mutate(s=>{s.uiPreferences??={};s.uiPreferences.personalOutlookCalendars225=ids;});toast('Eigene Kalender gespeichert.');}catch(e){toast(e.message,true);}};

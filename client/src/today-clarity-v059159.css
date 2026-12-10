@@ -74,3 +74,6 @@
 @media(max-width:1100px){.prep227-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}}
 @media(max-width:850px){.prep227-grid{grid-template-columns:minmax(0,1fr);gap:7px}.prep227-column+.prep227-column{padding:10px 6px 4px}}
 @media(max-width:420px){.prep227-column .pi229-family-hint{grid-template-columns:minmax(0,1fr) auto;gap:5px}.pi229-family-hint>.pi219-decision{max-width:105px}}
+
+/* .32 UKO: compact edit affordance, details and searchable history. */
+.uko228-line .uko232-pencil{margin-left:auto;flex:none;min-width:32px;min-height:32px;font-size:1.15rem}.uko232-add{display:block}.uko232-add-line{display:flex;align-items:center;gap:7px}.uko232-add details{margin-top:5px}.uko232-add textarea,.uko228-note input,.uko228-note textarea,.uko232-history input{width:100%;box-sizing:border-box;min-width:0}.uko228-note label{display:block;margin:6px 0}.uko232-history{margin-top:5px}.uko232-history>summary{cursor:pointer}.uko232-history-body{display:grid;gap:8px;margin-top:8px}.uko232-history-body article{display:grid;gap:3px;border-top:1px solid color-mix(in srgb,currentColor 15%,transparent);padding-top:7px;overflow-wrap:anywhere}.uko232-history-body article[hidden]{display:none}.uko232-history-note{white-space:pre-wrap;font-size:.85rem}.uko232-history-body small{opacity:.75}

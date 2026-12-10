@@ -1,0 +1,2 @@
+# .31 → .32
+Back up the current source and existing vault using Compass backup. Extract patch over the .31 source root, overwrite matching files, no deletions. Deploy as usual. Reload and verify version .32. Test editing an existing UKO point and saving a new one with details, then search UKO-Verlauf. No browser data reset, worker deployment, Garmin or Outlook Bridge update needed. On non-UKO days the history is under Heute → Weitere Planung. Only locally available tasks are searchable; no guarantee of full multi-device history.

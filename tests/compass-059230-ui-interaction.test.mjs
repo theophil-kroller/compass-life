@@ -49,5 +49,5 @@ test('all nutrition writes use the gate, explicit close and Escape bypass deferr
  assert.match(src,/if\(ev.key==='Escape'&&nutritionQuickOpen\)\{ev.preventDefault\(\);dismissNutritionQuick230\(\);render\(true\);/);
  assert.match(src,/if\(action==='today-inspector-close'\)\{todayInspectorOpen=false;selectedTaskId=null;render\(true\);/);
  assert.match(src,/selectedTaskId=null;todayInspectorOpen=false;render\(true\);uiFeedback230\('Aufgabe archiviert\.'\)/);
- assert.match(src,/COMPASS_CLIENT_VERSION='0.5.92.31'/);
+ assert.match(src,/COMPASS_CLIENT_VERSION='0.5.92.32'/);
 });
