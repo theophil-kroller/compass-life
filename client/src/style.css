@@ -3280,3 +3280,48 @@ button.sleep550-cal-dot{cursor:pointer}button.sleep550-cal-dot:focus-visible{out
 .pj148-menu .pj92-food-group h3{position:relative;font-size:.83rem;color:#2d6354;letter-spacing:normal;text-transform:none;margin:5px 0 9px}
 .pj148-menu .pj92-food-grid{gap:12px}
 @media(max-width:520px){.pj148-filter{font-size:.66rem;padding:7px 8px}.pj148-search-header{padding:7px 1px 9px}}
+
+/* Compass 0.5.92.35 · Next Actions: find by area, intent and text without mutating GTD data. */
+.next35-search-row{display:flex;align-items:center;gap:10px;margin:10px 0 8px;min-width:0}
+.next35-search{display:flex;align-items:center;gap:9px;min-width:0;flex:1;border:1px solid var(--border,#d9e3e5);border-radius:10px;background:var(--surface,#fff);padding:0 10px;color:var(--text-muted,#65727b)}
+.next35-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text,#24352f);font:inherit;font-size:13px;padding:10px 0}
+.next35-search input:focus-visible{outline:0}
+.next35-search:focus-within{border-color:#6e9d8b;box-shadow:0 0 0 2px rgba(80,145,116,.12)}
+.next35-results{flex:0 0 auto;color:var(--text-muted,#65727b);font-size:11px;white-space:nowrap}
+.next35-filter-group{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:8px 0}
+.next35-filter-label{flex:0 0 62px;color:var(--text-muted,#65727b);font-size:11px;font-weight:650}
+.next35-filter-chip{display:inline-flex;align-items:center;gap:6px;min-height:29px;padding:5px 9px;border:1px solid var(--border,#d9e3e5);border-radius:999px;background:var(--surface,#fff);color:var(--text,#34443d);font:600 11px/1.2 system-ui,sans-serif;cursor:pointer}
+.next35-filter-chip small{font-size:10px;opacity:.72;font-variant-numeric:tabular-nums}
+.next35-filter-chip:hover{border-color:#8eaa9b;background:rgba(84,145,113,.06)}
+.next35-filter-chip.is-active{border-color:#548d72;background:#e8f2eb;color:#245a42}
+.next35-filter-chip.is-carried{border-color:#e4c98c;color:#805b1f}
+.next35-filter-chip.is-carried.is-active{background:#fbf0d7;border-color:#c99a3f;color:#704b13}
+.next35-filter-chip.is-overdue{border-color:#e5b7b7;color:#9b3030}
+.next35-filter-chip.is-overdue.is-active{background:#faeaea;border-color:#c94c4c;color:#8f2929}
+.next35-filter-chip.is-today{border-color:#b7d8c3;color:#347453}
+.next35-filter-chip.is-today.is-active{background:#e8f4ec;border-color:#70a987;color:#245b3f}
+.next35-status-filters{margin-top:5px;padding-bottom:7px;border-bottom:1px solid color-mix(in srgb,currentColor 10%,transparent)}
+.next35-status-filters .next35-filter-label{flex-basis:62px}
+.next35-filter-note{margin:4px 0 8px;color:var(--text-muted,#65727b);font-size:10px}
+.next35-empty-search{margin:12px 0;padding:12px;border:1px dashed var(--border,#d9e3e5);border-radius:9px;color:var(--text-muted,#65727b);font-size:12px;text-align:center}
+.next35-empty-search[hidden]{display:none}
+.next38-row[hidden]{display:none!important}
+.next38-row.next35-carried{border-left:3px solid #d2a044;background:rgba(226,177,76,.09)}
+.next38-row.next35-today-planned{border-left:3px solid #65a27d;background:rgba(88,163,116,.055)}
+.next38-row.next35-carried.is-overdue{border-left-color:#c94c4c;background:rgba(201,76,76,.07)}
+.next35-status-label{display:inline-flex;align-items:center;width:max-content;max-width:100%;margin:4px 5px 0 0;padding:2px 6px;border-radius:5px;font:650 10px/1.35 system-ui,sans-serif}
+.next35-status-carried{background:#fbefd5;color:#79551a}
+.next35-status-today{background:#e7f2eb;color:#2e6b49}
+.next35-area-tag{display:inline-flex;width:max-content;max-width:100%;margin:4px 5px 0 0;padding:2px 6px;border-radius:5px;font:600 9px/1.35 system-ui,sans-serif}
+.next35-area-tag-research{background:#e7f0fa;color:#315d8b}
+.next35-area-tag-teaching{background:#f8efdc;color:#8c6428}
+.next35-area-tag-admin{background:#e9f2ec;color:#426c50}
+.next35-area-tag-private{background:#f1eaf5;color:#74558a}
+.next35-area-tag-general{background:#eef0ef;color:#5e6b65}
+@media(max-width:700px){
+ .next35-search-row{align-items:stretch;flex-direction:column;gap:5px}
+ .next35-results{align-self:flex-end}
+ .next35-filter-label{flex-basis:100%;margin-bottom:1px}
+ .next35-filter-group{gap:5px}
+ .next35-filter-chip{min-height:30px;padding:6px 9px}
+}

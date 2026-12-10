@@ -45,11 +45,11 @@ export function mensaResearchReminder(state,today=viennaDay()){
  const missing=weekdays.filter(d=>!mensaOffer(state,d));return {missing,needsResearch:missing.length>0};
 }
 export function mensaTodayButton(state,now=new Date()){
- const day=viennaDay(now),hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Vienna',hour:'2-digit',hourCycle:'h23'}).format(now)),offer=mensaOffer(state,day);
- if(!isAustrianWorkday(day))return ''; // On Saturdays, Sundays and public holidays, no Mensa reminder.
- const eaten=mensaConsumed(state,day);if(eaten)return '';const reminder=mensaResearchReminder(state,day);
- // Compact GTD-safe markup. No imports, no network requests, no automatic journal entries.
- if(hour>=11&&hour<14&&offer)return `<div class="mensa-today-chip" aria-label="Mensa Rooftop Mittagessen"><span>🥗 <b>Mensa heute</b> · ${esc(offer.title)}</span><button type="button" data-action="mensa-eat-today">Study-Teller gegessen ✓</button></div>`;
- if(reminder.needsResearch)return `<div class="mensa-today-chip mensa-today-reminder"><span>🍽️ Mensa Rooftop · Speisepläne ${reminder.missing.length} Werktag(e) offen</span><button type="button" data-action="mensa-open-insights">Menü-Recherche →</button></div>`;
- return '';
+ const day=viennaDay(now),offer=mensaOffer(state,day);
+ if(!isAustrianWorkday(day))return ''; // No campus-lunch prompt on weekends or Austrian public holidays.
+ const eaten=mensaConsumed(state,day);
+ if(offer&&eaten)return `<section class="mensa-today-chip is-consumed" aria-label="Mensa Rooftop Mittagessen"><span><b>🥗 Mensa heute</b> · ${esc(offer.title)}</span><span class="mensa-today-consumed">✓ Bereits als gegessen erfasst</span></section>`;
+ if(offer)return `<section class="mensa-today-chip" aria-label="Mensa Rooftop Mittagessen"><span><b>🥗 Mensa heute</b> · ${esc(offer.title)}</span><button type="button" data-action="mensa-eat-today">Als gegessen eintragen ✓</button></section>`;
+ const reminder=mensaResearchReminder(state,day);
+ return `<section class="mensa-today-chip mensa-today-reminder" aria-label="Mensa-Menü für heute"><span><b>🍽️ Mensa heute</b> · Für heute ist noch kein Menü gespeichert.${reminder.needsResearch?` ${reminder.missing.length} der nächsten Werktage ohne Menü.`:''}</span><button type="button" data-action="mensa-open-insights">Menü anzeigen</button></section>`;
 }

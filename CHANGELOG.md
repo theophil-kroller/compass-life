@@ -1,3 +1,8 @@
+## 0.5.92.35 · Next Actions & Mensa Today (2026-12-10)
+- Next Actions: quick search, area filters (Forschung/Lehre/Administration/Privat/Allgemein), planning-state filters and amber carry-over highlighting. Uses existing task/project categories; no data migration or automatic rescheduling.
+- Mensa: restore a compact Today menu strip independent of collapsed preparation panels; one-click explicit consumption, visible confirmation, and no-menu link. No automatic menu lookup or consumption.
+- Tests and limitations: see `RELEASE_0.5.92.35.md`.
+
 ## 0.5.92.27 · Balanced Today (2026-12-09)
 - Three preparation columns; independent, initially expanded health rail; compact calendar controls; optional rolling planning moved to Weitere Planung.
 - 99 targeted, 33 deployment, 2920 total passing tests; same 82 failures. Isolated browser layout passed; Vite unavailable.

@@ -8,3 +8,15 @@
 .mensa-email form{display:grid;gap:8px;min-width:0}
 .mensa-email form button{justify-self:start;max-width:100%;white-space:normal;text-align:left}
 .mensa-email small{color:var(--text-muted,#65727b);font-size:.76rem;line-height:1.5}
+
+/* Compass 0.5.92.35 · visible, compact Mensa quick-log on Today. */
+.mensa-today-slot{margin:0 10px 9px;min-width:0}
+.mensa-today-chip{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;padding:9px 13px;border:1px solid #a9d3bd;background:#eef7ed;color:#263d35;border-radius:11px;margin:0;font-size:.8rem;min-width:0}
+.mensa-today-chip>span:first-child{flex:1 1 240px;min-width:0;line-height:1.45}
+.mensa-today-chip button{flex:0 0 auto;border:1px solid #74a28c;border-radius:8px;padding:7px 10px;background:#fff;color:#245640;font-size:.77rem;font-weight:650;cursor:pointer;white-space:nowrap}
+.mensa-today-chip button:hover{background:#e1f0e5}
+.mensa-today-chip.is-consumed{background:#f0f6f1;border-color:#c5d9c9}
+.mensa-today-consumed{flex:0 0 auto;color:#347453;font-weight:650;font-size:.75rem}
+.mensa-today-reminder{background:#faf8f1;border-color:#ded2af;color:#51462d}
+.mensa-today-reminder button{border-color:#c7b27c;color:#6b5425}
+@media(max-width:600px){.mensa-today-slot{margin:0 6px 8px}.mensa-today-chip{align-items:flex-start;flex-direction:column;gap:7px;padding:9px 10px}.mensa-today-chip button{align-self:flex-start;white-space:normal}}

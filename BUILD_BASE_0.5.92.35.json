@@ -1,0 +1,23 @@
+{
+  "version": "0.5.92.35",
+  "base_version": "0.5.92.34",
+  "base_commit": "cd1ef9d03595955407fc203d69462337e7bc5898",
+  "base_branch": "main",
+  "base_main_full_blob": "cf740221470a98341c52cc15196746034ee3f609",
+  "created_on": "2026-12-10",
+  "scope": [
+    "Next Actions area perspectives using existing task/project categories",
+    "Next Actions planning-state filters and carry-over highlighting",
+    "Next Actions local search across title, note, tags, context and project title",
+    "Mensa Today visible quick-log strip independent of collapsed preparation area"
+  ],
+  "data_migration": false,
+  "worker_change": false,
+  "verification": {
+    "focused_tests": "66/66 passed",
+    "deployment_tests": "33/33 passed",
+    "import_graph": "383 modules; no missing relative imports",
+    "full_test_suite": "timed out after 300 seconds at test 1656; two older nutrition recipe tests failed before timeout",
+    "vite_build": "not run: vite dependency unavailable in environment"
+  }
+}
