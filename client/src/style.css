@@ -3337,3 +3337,5 @@ button.sleep550-cal-dot{cursor:pointer}button.sleep550-cal-dot:focus-visible{out
 .next35-area-assign>small{font-size:10px;line-height:1.35;color:#74867a}
 .next35-area-assign.is-drop-ready{border-color:#548d72;border-style:solid;background:#eaf4ed;box-shadow:0 0 0 3px rgba(84,141,114,.13)}
 @media(max-width:640px){.next35-area-assign{margin:6px 0 8px;padding:8px}.next35-area-assign>small{font-size:10px}}
+
+.next35-area-assign>small strong{display:block;color:#365b47;font-size:12px;margin-bottom:2px}.next38-row.next239-area-over{outline:2px solid #548d72;outline-offset:-2px;background:#eaf4ed!important}.next35-filter-chip[data-next-area-drag]{cursor:grab}.next35-filter-chip[data-next-area-drag]:active{cursor:grabbing}

@@ -142,6 +142,7 @@ import './people-agenda-v57717.css';
 import './people-scope-v57720.css';
 import './style.css';
 import {workdayModel237,workdayMarkup237} from './workday-v059237.js';
+import {firstWorkClockIn239} from './workday-schedule-v059239.js';
 import {workdayCapacity238,workdayOwnEvents238} from './workday-capacity-v059238.js';
 import './workday-v059237.css';
 import './quick-utility-colors-v57759402514.css';
@@ -333,14 +334,14 @@ import {ACTIVITY_CATEGORIES,isoLocal,validActivityEdit,validManualActivity,proje
 import {OCCASION_STEPS,OCCASION_LEAD_DAYS,daysUntil,occasionStepKey,occasionTaskTag,relatedOccasionTask,occasionTask,validCustomStep,shiftDay} from './occasion-planning.js';
 import {occasionsWithPeople,validPersonBirthday} from './people-occasions.js';
 import {contextChoices,filterContextTasks} from './context-perspectives.js';
-import {NEXT_ACTION_AREAS_235,nextActionArea235,nextActionAreaLabel235,nextActionAreaCounts235,nextActionFlags235,nextActionStatusCounts235,nextActionSearchText235,normalizeNextActionSearch235,matchesNextActionFilters235,nextActionCategoryForArea235} from './next-action-organization-v059235.js';
+import {NEXT_ACTION_AREAS_235,nextActionArea235,nextActionAreaLabel235,nextActionAreaCounts235,nextActionFlags235,nextActionStatusCounts235,nextActionSearchText235,normalizeNextActionSearch235,matchesNextActionFilters235,nextActionCategoryForArea235,parseAreaDrag239} from './next-action-organization-v059235.js';
 import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sameTask,localDate,tasksForDay,dueTasks,mergeTaskSnapshot,parseTags,dateIsValid,advanceTaskCounter,nextActions,isActionAvailable,isTemplateTask,flaggedTasks,heldTasks,projectTasks,validProject,projectPlain,sameProject,mergeProjectSnapshot,agendaForEvent,projectNeedsReview,contextsFor,blockedByProject,isDreamRecord,dreamRecords,inboxRecords,childProjects,projectDescendantIds,validProjectParent,validTaskParent,hierarchicalProjectTasks,taskChildren,ordered} from './tasks.js';
 
 
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.38';
+const COMPASS_CLIENT_VERSION='0.5.92.39';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -2034,7 +2035,7 @@ function taskEditor(){const t=state?.tasks?.[selectedTaskId];if(!t||t.archived)r
  ${template?`<label class="shopping713-master-title">Vorlageneintrag bearbeiten<input name="title" maxlength="180" required value="${h(t.title)}"/></label>`: ''}
  <div class="v559-progress-row"><span>Stückfortschritt</span><span class="v559-progress-actions">${progress?`<strong>${current}/${t.progressTarget}</strong><button type="button" data-action="task-progress-minus" data-id="${h(t.id)}" ${locked||current<=0?'disabled':''} aria-label="Ein Stück zurücknehmen">−1</button><button type="button" data-action="task-progress-plus" data-id="${h(t.id)}" ${locked||current>=t.progressTarget?'disabled':''} aria-label="Ein Stück hinzufügen">+1</button>`:'<small>Kein Zählziel</small>'}</span></div>
  <div class="v559-main-dates" aria-label="Aufgabenplanung">${compactInspectorDate('deferUntil','Defer',t.deferUntil,'Frühestens verfügbar; keine Deadline')}${compactInspectorDate('plannedDate','Geplant',t.plannedDate,'Gewünschter Planungstag; keine Deadline')}${compactInspectorDate('dueDate','Due',t.dueDate,'Tatsächliche Fälligkeit')}</div>
- <div class="next35-area-assign" data-next-area-drop><label for="next35-task-area">Bereich</label><select id="next35-task-area" name="category">${categoryOptions(t.category)}</select><small>Direkt auswählen oder einen Bereichsfilter hierher ziehen · anschließend Speichern. „Allgemein“ übernimmt ggf. den Projektbereich.</small></div>
+ <div class="next35-area-assign" data-next-area-drop><label for="next35-task-area">Bereich</label><select id="next35-task-area" name="category">${categoryOptions(t.category)}</select><small><strong>Bereich hierher ziehen</strong> oder auswählen · danach Speichern. „Allgemein“ übernimmt ggf. den Projektbereich.${t.category==='Allgemein'&&nextActionArea235(t,state)!=='general'?` Aktuell: ${h(nextActionAreaLabel235(nextActionArea235(t,state)))} (Projekt).`: ''}</small></div>
  <div class="v559-compact-field"><label for="v559-task-duration">${ico('clock',15)} Dauer (Min.)</label><input id="v559-task-duration" name="estimateMinutes" type="number" min="5" max="1440" step="5" value="${t.estimateMinutes??''}" placeholder="Optional"/></div>
  <div class="v559-compact-field"><label for="v559-task-context">${ico('tag',15)} Kontexte</label><input id="v559-task-context" name="contextTags" data-smart-tags maxlength="300" value="${h((t.contextTags||[]).join(', '))}" placeholder="@büro, @laptop"/></div>
  <details class="v559-note" ${taskMemo?'open':''}><summary>${ico('pencil',15)} Notiz ${taskMemo?`<span class="v559-note-preview">${h(taskMemo.slice(0,42))}${taskMemo.length>42?'…':''}</span>`:'<span class="v559-note-preview">Hinzufügen</span>'}</summary><textarea name="note" maxlength="3000" rows="3" placeholder="Optional">${h(taskMemo)}</textarea></details>
@@ -2084,10 +2085,10 @@ function workflowScreen(which){
  const allowNextReorder=!activeNextFilters;
  if(!perspectiveItems.some(t=>t.id===selectedTaskId))selectedTaskId=null;
  const noActions=which==='next'&&!searchShown.length?`<div class="task-empty perspective-empty"><strong>${tasks.length?'Keine Treffer für diese Filter.':'Keine verfügbaren Next Actions.'}</strong><p>${tasks.length?'Suche oder Filter lockern, um weitere Aufgaben zu sehen.':'Prüfe die Inbox, kläre deine nächsten Schritte im Review oder lege eine konkrete Aufgabe an. Verschobene und pausierte Aufgaben erscheinen hier nicht.'}</p>${tasks.length?'<button type="button" class="secondary-btn" data-action="next-filters-reset">Filter zurücksetzen</button>':'<button type="button" class="secondary-btn" data-tab="review">Inbox im Review klären</button> <button type="button" class="secondary-btn" data-tab="inbox">Inbox öffnen</button>'}</div>`:'';
- const areaFilters=which==='next'?`<div class="next35-filter-group" role="group" aria-label="Lebensbereich filtern"><span class="next35-filter-label">Bereich</span><button type="button" class="next35-filter-chip ${nextAreaFilter235==='all'?'is-active':''}" data-action="next-area-filter" data-id="all" aria-pressed="${nextAreaFilter235==='all'}">Alle <small>${contextTasks.length}</small></button>${NEXT_ACTION_AREAS_235.map(a=>`<button type="button" draggable="true" class="next35-filter-chip ${nextAreaFilter235===a.id?'is-active':''}" data-next-area-drag="${a.id}" title="Klicken zum Filtern · ziehen zur Aufgaben-Zuordnung" data-action="next-area-filter" data-id="${a.id}" aria-pressed="${nextAreaFilter235===a.id}">${h(a.label)} <small>${areaCounts[a.id]}</small></button>`).join('')}</div>`:'';
+ const areaFilters=which==='next'?`<div class="next35-filter-group" role="group" aria-label="Lebensbereich filtern"><span class="next35-filter-label">Bereich</span><button type="button" class="next35-filter-chip ${nextAreaFilter235==='all'?'is-active':''}" data-action="next-area-filter" data-id="all" aria-pressed="${nextAreaFilter235==='all'}">Alle <small>${contextTasks.length}</small></button>${NEXT_ACTION_AREAS_235.map(a=>`<button type="button" draggable="true" class="next35-filter-chip ${nextAreaFilter235===a.id?'is-active':''}" data-next-area-drag="${a.id}" title="Klicken zum Filtern · auf Aufgabe oder Bereichsfeld ziehen" data-action="next-area-filter" data-id="${a.id}" aria-pressed="${nextAreaFilter235===a.id}">${h(a.label)} <small>${areaCounts[a.id]}</small></button>`).join('')}</div>`:'';
  const statusFilters=which==='next'?`<div class="next35-filter-group next35-status-filters" role="group" aria-label="Planungsstatus filtern"><span class="next35-filter-label">Status</span>${[['all','Alle',statusCounts.all],['carried','Liegengeblieben',statusCounts.carried],['today','Heute geplant',statusCounts.today],['overdue','Deadline überfällig',statusCounts.overdue],['other','Weitere',statusCounts.other]].filter(([id,label,count])=>id==='all'||count>0).map(([id,label,count])=>`<button type="button" class="next35-filter-chip ${nextStatusFilter235===id?'is-active':''} ${id==='carried'?'is-carried':id==='overdue'?'is-overdue':id==='today'?'is-today':''}" data-action="next-status-filter" data-id="${id}" aria-pressed="${nextStatusFilter235===id}">${label} <small>${count}</small></button>`).join('')}</div>`:'';
  return chrome(`<div class="workflow-layout"><section class="work-card"><div class="work-heading"><span>${ico(which==='flagged'?'flag':which==='hold'?'pause':'target',20)} ${titles[which]}</span><span class="quiet-tag">${perspectiveItems.length} offen</span></div>
- ${which==='next'?`<p class="next38-hint">Finde eine passende nächste Handlung. Liegengebliebene Planungen werden amber markiert; echte überfällige Deadlines bleiben rot. Filter verändern keine Aufgaben oder Termine.</p>
+ ${which==='next'?`<p class="next38-hint">Finde eine passende nächste Handlung. Liegengebliebene Planungen werden amber markiert; echte überfällige Deadlines bleiben rot. Bereich anklicken = filtern. Bereich auf eine Aufgabe ziehen = zuordnen. Kontext bleibt separat.</p>
  <div class="next35-search-row"><label class="next35-search" for="next35-search-input">${ico('search',16)}<input id="next35-search-input" type="search" value="${h(nextSearchTerm235)}" placeholder="Aufgabe, Projekt oder Notiz suchen …" autocomplete="off"/></label><span class="next35-results" data-next-results>${searchShown.length} von ${contextTasks.length} angezeigt</span></div>
  ${areaFilters}${statusFilters}
  <div class="context-filter"><label>Kontext <select id="context-filter"><option value="">Alle verfügbaren Kontexte</option>${availableContexts.map(c=>`<option value="${h(c.value)}" ${contextFilter===c.value?'selected':''}>${c.group?'▸ ':''}${h(c.label)}</option>`).join('')}</select></label>${activeNextFilters?'<button type="button" class="text-link" data-action="next-filters-reset">Alle Filter zurücksetzen</button>':''}</div>
@@ -2353,7 +2354,7 @@ try{workday37Active=localStorage.getItem('compass.workday37.active')==='1';}catc
 function workday38Context(){
  const outlook=state?.outlookCalendar61,now=new Date();
  const own=workdayOwnEvents238(calendarEvents,state?.uiPreferences?.personalOutlookCalendars225,outlook?.calendars);
- const forecast=workdayCapacity238({day:selectedDay,events:own,settings:state?.uiPreferences?.capacity,googleCoverage:calendarCoverage,googleUpdatedAt:calendarUpdatedAt,outlook,outlookExpected:!!(outlook724Token||outlook?.completed),now});
+ const forecast=workdayCapacity238({day:selectedDay,events:own,settings:state?.uiPreferences?.capacity,googleCoverage:calendarCoverage,googleUpdatedAt:calendarUpdatedAt,outlook,outlookExpected:!!(outlook724Token||outlook?.completed),now,schedule:{clockIn:firstWorkClockIn239(selectedDay,timeEntries(state),worktimeSource(state),now),endTime:state?.uiPreferences?.workday239?.ends?.[selectedDay],commuteMinutes:state?.uiPreferences?.workday239?.commuteMinutes}});
  return {own,forecast,now};
 }
 function workday37Model(){const {own,forecast,now}=workday38Context();return workdayModel237(state,forecast,selectedDay,own,now);}
@@ -3520,6 +3521,7 @@ function compass55BindTaskEditForm(){
    const area=chip.dataset.nextAreaDrag;
    if(!area||!ev.dataTransfer)return;
    ev.dataTransfer.setData('text/plain','compass-next-area:'+area);
+   ev.dataTransfer.setData('application/x-compass-area',area);
    ev.dataTransfer.effectAllowed='copy';
    chip.classList.add('is-dragging');
   };
@@ -3536,8 +3538,9 @@ function compass55BindTaskEditForm(){
   areaDrop.ondragleave=ev=>{if(!areaDrop.contains(ev.relatedTarget))areaDrop.classList.remove('is-drop-ready');};
   areaDrop.ondrop=ev=>{
    ev.preventDefault();areaDrop.classList.remove('is-drop-ready');
-   const match=String(ev.dataTransfer?.getData('text/plain')||'').match(/^compass-next-area:(research|teaching|admin|private|general)$/);
-   if(!match)return;
+   const area=parseAreaDrag239(ev.dataTransfer?.getData('text/plain'));
+   if(!area)return;
+   const match=[null,area];
    const field=areaDrop.querySelector('select[name="category"]'),category=nextActionCategoryForArea235(match[1]);
    if(!field||![...field.options].some(option=>option.value===category))return;
    field.value=category;field.dispatchEvent(new Event('change',{bubbles:true}));
@@ -4747,12 +4750,21 @@ function bind() {
   });
   app.querySelectorAll('[data-next-row]').forEach(row=>{
     row.addEventListener('dragover',ev=>{
+      if(Array.from(ev.dataTransfer?.types||[]).includes('application/x-compass-area')){ev.preventDefault();ev.dataTransfer.dropEffect='copy';row.classList.add('next239-area-over');return;}
       if(!draggedNextId||draggedNextId===row.dataset.nextRow)return;
       ev.preventDefault();ev.dataTransfer.dropEffect='move';row.classList.add('next38-over');
     });
-    row.addEventListener('dragleave',ev=>{if(!row.contains(ev.relatedTarget))row.classList.remove('next38-over');});
+    row.addEventListener('dragleave',ev=>{if(!row.contains(ev.relatedTarget))row.classList.remove('next38-over','next239-area-over');});
     row.addEventListener('drop',async ev=>{
-      row.classList.remove('next38-over');
+      row.classList.remove('next38-over','next239-area-over');
+      const area=parseAreaDrag239(ev.dataTransfer?.getData('text/plain'));
+      if(area){ev.preventDefault();const taskId=row.dataset.nextRow,category=nextActionCategoryForArea235(area);
+       const task=state?.tasks?.[taskId];if(!task||task.completed||task.archived||state.taskConflicts?.[taskId]||isTemplateTask(state,task))return toast('Aufgabe nicht verfügbar.',true);
+       // If the inspector is open for this task, preserve its unsaved draft and let the existing Save commit it.
+       const form=app.querySelector('#task-edit-form');
+       if(form?.dataset.id===taskId){const field=form.querySelector('select[name="category"]');if(field){field.value=category;field.dispatchEvent(new Event('change',{bubbles:true}));toast('Bereich ausgewählt · bitte Speichern.');return;}}
+       try{await mutate(st=>{const t=st.tasks[taskId];if(!t||t.archived||t.completed||st.taskConflicts?.[taskId])throw Error('Aufgabe nicht verfügbar.');t.category=category;t.updatedAt=stamp();st.taskPending[taskId]=true;});toast('Bereich gespeichert: '+nextActionAreaLabel235(area));}catch(ex){toast(ex.message,true);}return;
+      }
       if(!draggedNextId||draggedNextId===row.dataset.nextRow)return;
       ev.preventDefault();
       const rect=row.getBoundingClientRect(),after=ev.clientY>rect.top+rect.height/2;
@@ -4837,7 +4849,8 @@ function bind() {
   });
   const planDetails=app.querySelector('#v48-daily-plan');
   if(planDetails)planDetails.addEventListener('toggle',()=>{dailyPlanExpanded=planDetails.open;});
-  const wdDuration=app.querySelector('#wd37-duration');if(wdDuration)wdDuration.onchange=()=>{workday37Duration=Number(wdDuration.value);};
+  const wdSchedule=app.querySelector('#wd239-schedule');if(wdSchedule)wdSchedule.onsubmit=async ev=>{ev.preventDefault();const fd=new FormData(wdSchedule),day=wdSchedule.dataset.day,end=String(fd.get('end')||''),raw=String(fd.get('commute')||'');if(day!==selectedDay)return;const commute=raw===''?null:Number(raw);if((end&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(end))||(commute!==null&&(!Number.isInteger(commute)||commute<0||commute>180)))return toast('Arbeitsende oder Heimfahrt prüfen.',true);try{await mutate(st=>{st.uiPreferences??={};const p=st.uiPreferences.workday239??={};p.ends??={};if(end)p.ends[day]=end;else delete p.ends[day];p.commuteMinutes=commute;});render(true);toast('Arbeitsrahmen gespeichert.');}catch(ex){toast(ex.message,true);}};
+ const wdDuration=app.querySelector('#wd37-duration');if(wdDuration)wdDuration.onchange=()=>{workday37Duration=Number(wdDuration.value);};
   const planDuration=app.querySelector('#v48-duration');
   if(planDuration)planDuration.onchange=()=>{dailyPlanDuration=Number(planDuration.value);};
   let dragItem=null;
@@ -4882,7 +4895,7 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
   if(!state||tab!=='today'||!workday37Active)return;
   try{
    if(action==='workday37-day'){const d=new Date(selectedDay+'T12:00:00');d.setDate(d.getDate()+(id==='-1'?-1:1));selectedDay=localDateString(d);manuallyChosenDay=selectedDay!==localDate();calendarMonth=new Date(d.getFullYear(),d.getMonth(),1);render(true);return;}
-   if(action==='workday37-area'){if(['all','research','teaching','admin','private','general'].includes(id))workday37Area=id;workday37All=false;render(true);return;}
+   if(action==='workday37-area'){if(['all',...NEXT_ACTION_AREAS_235.map(x=>x.id)].includes(id))workday37Area=id;workday37All=false;render(true);return;}
    if(action==='workday37-more'){workday37All=!workday37All;render(true);return;}
    if(action==='workday37-clear'){workday37Selection=null;render(true);return;}
    if(action==='workday37-pick'){if(!workday37Model().candidates.some(x=>x.task.id===id))throw Error('Aufgabe nicht verfügbar.');workday37Selection=workday37Selection?.taskId===id&&!workday37Selection?.moveId?null:{taskId:id};render(true);return;}

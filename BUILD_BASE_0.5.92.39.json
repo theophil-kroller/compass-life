@@ -1,0 +1,17 @@
+{
+  "version": "0.5.92.39",
+  "base_version": "0.5.92.38",
+  "base_artifact": "Compass_Life_0.5.92.38_Full_Source.zip",
+  "base_sha256": "0f401fd77802248f1555c4ba5d549e1f676f0154ea0125c5045b22fc1000cda7",
+  "scope": "Clock-in linked flexible workday, home arrival constraint, exact task categories",
+  "data_migration": false,
+  "worker_change": false,
+  "verification": {
+    "release_tests": "63/63",
+    "import_graph": "386 modules",
+    "worker_syntax": "passed",
+    "vite_build": "not completed: vite not installed",
+    "chromium": "timeout",
+    "deployment": "not deployed"
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "base_version": "0.5.92.38",
+  "version": "0.5.92.39",
+  "files": [
+    {
+      "path": "BUILD_BASE_0.5.92.39.json",
+      "sha256": "34ee7c189404d532851776a61a2bd43cadbb98c944596c9cc676a74702d1ed37"
+    },
+    {
+      "path": "PATCH_INSTALL_0.5.92.39.md",
+      "sha256": "41328ec3b1c1682d066076fde261d51d9ea8a209b4afe7f6d56b71f4ae0c1717"
+    },
+    {
+      "path": "RELEASE_0.5.92.39.md",
+      "sha256": "e0e3b16b25eb8066855839a9edba8e9f468f7698fc489bf61c68abd7054339b3"
+    },
+    {
+      "path": "TESTRESULTS_0.5.92.39.txt",
+      "sha256": "c923edb65a3912292a198af6800561fe1414fa100fc6be91fb2785119fa602ea"
+    },
+    {
+      "path": "client/package.json",
+      "sha256": "dcd115631622e189a132dcea3bed8c785687d309bfd5a420fb5a8bf336ccdbcb"
+    },
+    {
+      "path": "client/src/compass-release-v57759402519.js",
+      "sha256": "109b358a1673fb6ddea26631fa5542efb5b2fe7bb92c87148f02f2a46d20342a"
+    },
+    {
+      "path": "client/src/main-full-v57759402510.js",
+      "sha256": "3d58e55d47fc1e4ff68adc87101fc32f5ae65fe28797582adf52f00b0baa9d48"
+    },
+    {
+      "path": "client/src/next-action-organization-v059235.js",
+      "sha256": "398c1e40d899c581f3dc0b97f3e8de65d12411df4be0e2f2de31c81ee62d2e3a"
+    },
+    {
+      "path": "client/src/style.css",
+      "sha256": "c299b7f4908b74262416d086186b6822816b86ef0dda3cf1feeb20901110bb84"
+    },
+    {
+      "path": "client/src/workday-capacity-v059238.js",
+      "sha256": "54c39483d340f16bbe7780667146d20615127d9ccfdb70c0496e1cf88d6e66a9"
+    },
+    {
+      "path": "client/src/workday-schedule-v059239.js",
+      "sha256": "cc0c21ddbfc305dd77a3e97fbf96848bf15fb0cc70a1699c2c8006783d4d4843"
+    },
+    {
+      "path": "client/src/workday-v059237.css",
+      "sha256": "b534f8f8d17f237f78c5e9504016274a1248a919d8dfb7425328023e661d6bed"
+    },
+    {
+      "path": "client/src/workday-v059237.js",
+      "sha256": "927a8449eb1c4ea9fd5943cbc7a49c8fa4741bdd4686cb76f101cf83e49e42de"
+    },
+    {
+      "path": "package.json",
+      "sha256": "f2f230cf3c0aa2a7e550cb2f5c69019c0d7d1216236ae84ed2b72d8c332276fc"
+    },
+    {
+      "path": "tests/compass-059235-next-action-organization.test.mjs",
+      "sha256": "17a0686276b24ae74200f8ee397e75a4c19d3f13a7132e4e9802078c2edc5485"
+    },
+    {
+      "path": "tests/compass-059239-flexible-workday.test.mjs",
+      "sha256": "c8d004b836f6a4846ea39e2a08623ae2a0a75fe58f2455884ad877b9ddc0c091"
+    }
+  ]
+}

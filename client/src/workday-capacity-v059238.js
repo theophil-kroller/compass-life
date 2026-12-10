@@ -1,5 +1,6 @@
 /** Selected-day capacity for the personal workday. Calendar data is read-only. */
 import {capacitySettings,mergeIntervals,busyIntervals,isAvailabilityBlock} from './capacity-engine-v44.js';
+import {flexibleWindows239} from './workday-schedule-v059239.js';
 import {partitionCalendar225} from './cockpit-v059224.js';
 const M=60000;
 const norm=x=>String(x??'').trim().toLocaleLowerCase('de');
@@ -24,7 +25,7 @@ export function workdayOwnEvents238(events,personalIds=[],calendars=[]){
  const {own,others}=partitionCalendar225(events,ids);
  return [...own,...others.filter(e=>/(?:^|[^\p{L}\p{N}_])kro(?:$|[^\p{L}\p{N}_])/iu.test(String(e.summary||'')))];
 }
-export function workdayCapacity238({day,events=[],settings={},googleCoverage=null,googleUpdatedAt=0,outlook=null,outlookExpected=false,now=new Date()}={}){
+export function workdayCapacity238({day,events=[],settings={},googleCoverage=null,googleUpdatedAt=0,outlook=null,outlookExpected=false,now=new Date(),schedule=null}={}){
  const pref=capacitySettings(settings);
  // Work is the primary marker; Arbeit and user-configured exact labels are alternatives.
  const labels=[...new Set(['Work','Arbeit',...pref.availabilityTitles.split(',').map(s=>s.trim()).filter(Boolean)])];
@@ -34,7 +35,9 @@ export function workdayCapacity238({day,events=[],settings={},googleCoverage=nul
  const markers=dayEvents.filter(e=>!allDay(e)&&isAvailabilityBlock(e,config));
  const primary=markers.filter(e=>norm(e.summary)==='work');
  const explicit=primary.length?primary:markers;
- const workWindows=explicit.length?mergeIntervals(explicit.map(e=>{const [a,b]=bounds(e);return [Math.max(a,start),Math.min(b,end)];})):pref.weekends||![0,6].includes(new Date(start).getDay())?[[at(day,pref.startHour),at(day,pref.endHour)]]:[];
+ const originalWindows=explicit.length?mergeIntervals(explicit.map(e=>{const [a,b]=bounds(e);return [Math.max(a,start),Math.min(b,end)];})):pref.weekends||![0,6].includes(new Date(start).getDay())?[[at(day,pref.startHour),at(day,pref.endHour)]]:[];
+ const flexible=schedule?flexibleWindows239(day,originalWindows,schedule):null;
+ const workWindows=flexible?.windows??originalWindows;
  const gCovered=covers(googleCoverage,day),oCovered=covers(outlook?.completed?{complete:true,...outlook.window}:null,day);
  const gFresh=gCovered&&fresh(googleUpdatedAt,now),oFresh=oCovered&&fresh(Date.parse(outlook?.updatedAt||''),now);
  // A complete cached day is sufficient for local, explicitly provisional planning.
@@ -52,7 +55,7 @@ export function workdayCapacity238({day,events=[],settings={},googleCoverage=nul
   if(b-cursor>=pref.minSlotMinutes*M)slots.push({day,start:cursor,end:b,minutes:Math.floor((b-cursor)/M)});
  }
  const minutes=slots.reduce((n,s)=>n+s.minutes,0);
- return {status:ready?'ready':'partial',from:day,through:day,settings:config,days:ready?[{day,slots,minutes,workMinutes,off:!workWindows.length}]:[],slots,totalMinutes:ready?minutes:null,workMinutes:ready?workMinutes:null,workday:{windows:workWindows,explicit:!!explicit.length,marker:primary.length?'Work':explicit[0]?.summary||'',provisional,sources}};
+ return {status:ready?'ready':'partial',from:day,through:day,settings:config,days:ready?[{day,slots,minutes,workMinutes,off:!workWindows.length}]:[],slots,totalMinutes:ready?minutes:null,workMinutes:ready?workMinutes:null,workday:{windows:workWindows,flexible,explicit:!!explicit.length,marker:primary.length?'Work':explicit[0]?.summary||'',provisional,sources}};
 }
 /** Assign columns to overlapping calendar events. Independent clusters use full width. */
 export function workdayColumns238(rows){

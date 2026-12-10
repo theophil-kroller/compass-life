@@ -1,32 +1,12 @@
 /** Compass 0.5.92.35 · Lightweight Next Actions perspectives.
  * Pure presentation helpers: no task mutation, no inferred deadlines, no new persisted fields.
  */
-export const NEXT_ACTION_AREAS_235=Object.freeze([
- {id:'research',label:'Forschung'},
- {id:'teaching',label:'Lehre'},
- {id:'admin',label:'Administration'},
- {id:'private',label:'Privat'},
- {id:'general',label:'Allgemein'},
-]);
-const AREA_BY_CATEGORY_235=Object.freeze({
- Forschung:'research',
- Lehre:'teaching',
- Pruefungen:'teaching',
- Verwaltung:'admin',
- Meeting:'admin',
- Weiterbildung:'admin',
- Familie:'private',
- Beziehungsdynamiken:'private',
- Allgemein:'general',
-});
-const CATEGORY_BY_AREA_235=Object.freeze({
- research:'Forschung',
- teaching:'Lehre',
- admin:'Verwaltung',
- private:'Familie',
- general:'Allgemein',
-});
-export function nextActionCategoryForArea235(area){return CATEGORY_BY_AREA_235[area]||'Allgemein';}
+import {TASK_CATEGORIES,CATEGORY_LABELS} from './tasks.js';
+const IDS_235={Allgemein:'general',Forschung:'research',Lehre:'teaching',Pruefungen:'exams',Verwaltung:'admin',Meeting:'meeting',Weiterbildung:'training',Familie:'private',Beziehungsdynamiken:'counseling'};
+export const NEXT_ACTION_AREAS_235=Object.freeze(TASK_CATEGORIES.map(category=>({id:IDS_235[category],label:CATEGORY_LABELS[category]||category,category})));
+const AREA_BY_CATEGORY_235=IDS_235;
+export function nextActionCategoryForArea235(area){return NEXT_ACTION_AREAS_235.find(x=>x.id===area)?.category||'Allgemein';}
+export function parseAreaDrag239(value){const id=String(value||'').replace(/^compass-next-area:/,'');return String(value||'').startsWith('compass-next-area:')&&NEXT_ACTION_AREAS_235.some(x=>x.id===id)?id:null;}
 const DAY_235=/^\d{4}-\d{2}-\d{2}$/;
 export function nextActionArea235(task,state){
  const direct=String(task?.category||'Allgemein');
