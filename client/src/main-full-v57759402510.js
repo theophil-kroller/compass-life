@@ -305,6 +305,7 @@ import './nutrition-touch-v577.css';
 import {TIME_AREAS,FOOD_PRESETS,timeCategoryOptions,timeLabel,ensureJournal,validTimeEntry,timeEntries,putTimeEntry,deleteTimeEntry,addNutrition,addCustomFood,nutritionFoods,nutritionKcalEstimate,nutritionEntries,timeJournalView,nutritionQuickView,nutritionInsightsView,nutritionEntryInspectorView,mergeJournalData} from './personal-journal-v5692.js';
 import './mensa-catalog-v57759402512.css';
 import {mensaOffer,mensaConsumed,mensaTodayButton,logMensaMeal} from './mensa-journal-v57759402512.js';
+import {mensaTodayTimeOpen41,ukoAutoVisible41} from './today-context-v059241.js';
 import {energyGoalSettings,dayEnergyStatus} from './energy-goal-v575.js';
 import {quickEnergyMeter} from './nutrition-quick-meter-v576.js';
 import {mergeHabitQuick} from './habit-device-sync-v5731.js';
@@ -341,7 +342,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.40';
+const COMPASS_CLIENT_VERSION='0.5.92.41';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -440,7 +441,7 @@ let projectFocus=false;
 const projectCollapsed=new Set();
 const treeTaskCollapsed=new Set();
 let treeCreateKind='',treeCreateParent=null,treeTaskParent=null;
-let selectedAgendaEventId=null;
+let selectedAgendaEventId=null,ukoAgendaManual41=null;
 let calendarRulesOpen=false,showHiddenCalendarEvents=false;
 let reviewWorkflow='next';
 let reviewEditingTaskId=null,reviewProjectId=null;
@@ -2381,7 +2382,28 @@ function compass56RecommendationPanel(){
 function today224Prefs(){try{return {open:localStorage.getItem('compass.today224.calendar.open')==='1',all:localStorage.getItem('compass.today224.calendar.all')==='1'};}catch{return {open:false,all:false};}}
 function ukoEvent228(day){const all=visibleCalendarEvents(day).filter(isUko228),ids=state?.uiPreferences?.personalOutlookCalendars225,own=partitionCalendar225(all,ids).own;return own[0]||all.find(e=>!/^\s*(?:rei|dra|wid|kas|kik|the|gli|hut|vo)(?=$|[^\p{L}\p{N}_])/iu.test(String(e.summary||'')));}
 function ukoVisibleNote228(t){return stripChecklist228(stripTaskFriction(visibleWaitingNote(t.note)));}
-function todayUko228(day){const event=ukoEvent228(day);return event?ukoAgendaMarkup228(state,event,day,localDate(),ukoVisibleNote228,{connected:!!authToken,online:navigator.onLine,busy,lastSyncAt}):'';}
+function ukoManual41(day,event=ukoEvent228(day)){return !!event&&ukoAgendaManual41?.day===day&&ukoAgendaManual41.id===event.id;}
+function todayUkoVisible41(day,event=ukoEvent228(day)){
+ if(!event)return false;
+ // Keep an open history dialog intact across background sync; after closing it the normal gate applies.
+ const panel=app.querySelector('#uko228-agenda');
+ return ukoManual41(day,event)||ukoAutoVisible41(event,day,localDate())||!!(panel?.dataset.ukoDay41===day&&panel.querySelector('#uko234-history-dialog[open]'));
+}
+function todayUko228(day){const event=ukoEvent228(day);return todayUkoVisible41(day,event)?ukoAgendaMarkup228(state,event,day,localDate(),ukoVisibleNote228,{connected:!!authToken,online:navigator.onLine,busy,lastSyncAt},{manual:ukoManual41(day,event)}):'';}
+function refreshTodayContext41(){
+ if(!state||tab!=='today'||document.visibilityState!=='visible')return;
+ // Remove only the expired lunch strip, not the entire UI or the food log.
+ if(!mensaTodayTimeOpen41())app.querySelector('.mensa-today-slot')?.remove();
+ const panel=app.querySelector('#uko228-agenda[data-uko-mode41="auto"]');
+ if(!panel||todayUkoVisible41(selectedDay))return;
+ // Do not interrupt a form, a modal or a protected unsaved edit. The next tick retries.
+ if(app.querySelector('dialog[open]')||document.activeElement?.matches?.('input,textarea,select,[contenteditable=true]')||editDraftGuard.shouldDefer(true))return;
+ render();
+}
+// Check only the relevant DOM nodes; no periodic full repaint, API call or data write.
+setInterval(refreshTodayContext41,10000);
+document.addEventListener('visibilitychange',refreshTodayContext41);
+window.addEventListener('focus',refreshTodayContext41);
 function today224Calendar(day){const p=today224Prefs(),ev=visibleCalendarEvents(day),ids=state?.uiPreferences?.personalOutlookCalendars225,choices=calendarChoices225(state?.outlookCalendar61),{own,others}=partitionCalendar225(ev,ids),upcoming=(p.all?ev:own).filter(e=>e.start?.dateTime&&Date.parse(e.start.dateTime)>=Date.now()).sort((a,b)=>Date.parse(a.start.dateTime)-Date.parse(b.start.dateTime))[0],needs=choices.length&&!Array.isArray(ids);return `<details class="work-card appointments compass56-calendar today224-cal" id="today224-calendar" ${p.open?'open':''}><summary><strong>${ico('calendar',18)} Termine · ${p.all?ev.length:own.length}</strong>${upcoming?`<span class="today224-next" title="${h(upcoming.summary)}">Nächster: ${h(calendarTime(upcoming))} · ${h(eventAppearance(upcoming).displayTitle||upcoming.summary)}</span>`:''}<small>${needs?'Kalender zuordnen · ':''}${others.length?others.length+' weitere · ':''}${p.open?'Ausblenden':'Einblenden'}</small></summary><div class="rc221-actions"><button type="button" class="secondary-btn" data-action="today224-calendar-filter" data-id="own" aria-pressed="${!p.all}">Meine Termine</button><button type="button" class="secondary-btn" data-action="today224-calendar-filter" data-id="all" aria-pressed="${p.all}">Alle Termine</button><button type="button" class="text-link" data-tab="forecast">Forecast →</button></div>${needs?'<p class="muted-line">Einmalig unten den eigenen Outlook-Kalender auswählen. Bis dahin erscheinen aus Outlook nur KRO-Termine.</p>':''}${calendarReadable36()?calendarCardRows(day,p.all?ev:own):calendarConnectUI()}<details ${needs?'open':''}><summary>Eigene Outlook-Kalender auswählen</summary><p class="muted-line">Dein Google-Hauptkalender und ausgewählte Outlook-Kalender werden vollständig angezeigt. Aus anderen Outlook-Kalendern nur Termine, die mit KRO beginnen.</p>${choices.length?`<form id="today225-calendars">${choices.map(c=>`<label class="cal225-choice"><input type="checkbox" name="personal" value="${h(c.id)}" ${Array.isArray(ids)&&ids.includes(c.id)?'checked':''}> ${h(c.name)}</label>`).join('')}<button type="submit" class="secondary-btn">Speichern</button></form><small>Falls Kalendernamen fehlen, Outlook einmal aktualisieren. Nur Anzeige; die Verfügbarkeitsplanung bleibt unverändert.</small>`:'<small>Outlook-Kalender zuerst aktualisieren.</small>'}</details></details>`;}
 function today224Mail(){if(!outlook724Token)return '';const pending=outlook724Preview.filter(x=>!state?.outlookBridgeImported?.[x.id]).length;return `<div class="work-card today224-mail" id="today224-mail" ${outlook724Connected&&!pending&&!outlook724Busy?'hidden':''}><span><strong><span class="outlook225-flag" aria-hidden="true">${ico('flag',16)}</span> Outlook · markierte E-Mails</strong><small style="display:block" data-today224-mail-status>${outlook724Busy?'Abruf läuft …':outlook724Connected?(pending?pending+' neue Markierungen':'Keine neuen Markierungen'):outlook724Status?h(outlook724Status):'Noch nicht geprüft'}</small></span><button type="button" class="secondary-btn" data-tab="inbox">Inbox öffnen</button><button type="button" class="text-link" data-action="today224-mail-refresh">Prüfen</button></div>`;}
 function paintMail224(){const n=outlook724Preview.filter(x=>!state?.outlookBridgeImported?.[x.id]).length;const badge=app.querySelector('[data-outlook225-status]');if(badge)badge.textContent=outlook724Busy?'Abruf läuft …':n?n+' offen':outlook724Connected?'Keine neuen Markierungen':outlook724Status?'Abruf nicht verfügbar':'Noch nicht geprüft';const el=app.querySelector('[data-today224-mail-status]');if(!el)return;const host=el.closest('#today224-mail');if(host)host.hidden=outlook724Connected&&!n&&!outlook724Busy;el.textContent=outlook724Busy?'Abruf läuft …':outlook724Connected?(n?n+' neue Markierungen':'Keine neuen Markierungen'):(outlook724Status||'Noch nicht geprüft');}
@@ -2407,10 +2429,12 @@ function compass56TodayWorkspace(){
    ${today224Calendar(day)}
    ${actual?today224Mail():''}
    ${compass56PlanningOpen?`<section class="compass56-extra" aria-label="Weitere Tagesplanung">
-      ${yesterday710Panel(day)}${waiting715TodayPanel(day)}${calendarDeadlinePanel()}${occasionPanel()}${eventAgendaPanel()}${!ukoEvent228(day)?ukoHistoryMarkup232(state,ukoVisibleNote228):''}${actual?researchRefreshPanel('today'):''}${actual?preparationHost226('planning',day,preparationHints226(proactiveTodayHints216()).planning)+rollingPanel224():''}
+      ${yesterday710Panel(day)}${waiting715TodayPanel(day)}${calendarDeadlinePanel()}${occasionPanel()}${eventAgendaPanel()}${!todayUkoVisible41(day)?ukoHistoryMarkup232(state,ukoVisibleNote228):''}${actual?researchRefreshPanel('today'):''}${actual?preparationHost226('planning',day,preparationHints226(proactiveTodayHints216()).planning)+rollingPanel224():''}
       <div class="compass56-slim-review">${gtdTodaySummary()}</div>
    </section>`:''}
    <button type="button" class="compass56-expand" data-action="compass56-planning" aria-expanded="${compass56PlanningOpen}">${compass56PlanningOpen?'Weniger anzeigen':'Weitere Planung'} ${ico(compass56PlanningOpen?'arrow':'plus',14)}</button>`}
+   ${workday37Active&&ukoManual41(day)?todayUko228(day):''}
+   ${workday37Active&&selectedAgendaEventId&&calendarEvents.some(e=>e.id===selectedAgendaEventId&&calendarDate(e)===day)?eventAgendaPanel():''}
   </div>
   <aside class="inspector-rail today-context-rail" aria-label="${todayInspectorOpen?'Aufgaben-Inspector':'Empfehlungen'}">${compass55InspectorContent()}${workday37Active&&todayInspectorOpen&&state?.tasks?.[selectedTaskId]&&!state.tasks[selectedTaskId].archived?compass56RecommendationButton()+todayHealth227()+todayResearchHost215():''}</aside>
  </div>`;
@@ -3384,6 +3408,7 @@ function compass59FocusDreamField(){
 }
 function render(interactive=false){
  refreshCurrentDayIfNeeded();
+ if(!state||tab!=='today'||ukoAgendaManual41?.day!==selectedDay)ukoAgendaManual41=null;
  if(tab!=='shopping')compass57ShoppingTab='list';
  if(state&&compass55Mode==='focus'&&((tab==='insights'&&insightTab!=='dreamworld')||['finance','activity','recovery','progress'].includes(tab))){tab='today';todayInspectorOpen=false;calmNavGroup='';}
  // Only background updates on the same unlocked screen may defer a paint.
@@ -6259,7 +6284,8 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
 
 
 
-    if(action==='agenda-open'||action==='uko228-event-details'){const e=calendarEvents.find(x=>x.id===id);if(e){selectedDay=calendarDate(e);tab='today';}if(action==='agenda-open'&&isUko228(e)&&ukoEvent228(selectedDay)){selectedAgendaEventId=null;render();requestAnimationFrame(()=>{const panel=app.querySelector('#uko228-agenda');if(panel){panel.open=true;panel.scrollIntoView({block:'nearest'});panel.querySelector('summary')?.focus();}});return;}selectedAgendaEventId=id;compass56PlanningOpen=true;render();requestAnimationFrame(()=>{const panel=app.querySelector('#agenda-details');if(panel){panel.focus({preventScroll:true});panel.scrollIntoView({block:'nearest',behavior:'smooth'});}});return;}
+    if(action==='uko41-close'){ukoAgendaManual41=null;render(true);return;}
+    if(action==='agenda-open'||action==='uko228-event-details'){const e=calendarEvents.find(x=>x.id===id);if(e){selectedDay=calendarDate(e);tab='today';}if(action==='agenda-open'&&isUko228(e)&&ukoEvent228(selectedDay)){const event=ukoEvent228(selectedDay);ukoAgendaManual41=workday37Active||!ukoAutoVisible41(event,selectedDay,localDate())?{day:selectedDay,id:event.id}:null;selectedAgendaEventId=null;render(true);requestAnimationFrame(()=>{const panel=app.querySelector('#uko228-agenda');if(panel){panel.open=true;panel.scrollIntoView({block:'nearest'});panel.querySelector('summary')?.focus();}});return;}if(action==='agenda-open')ukoAgendaManual41=null;selectedAgendaEventId=id;compass56PlanningOpen=true;render(true);requestAnimationFrame(()=>{const panel=app.querySelector('#agenda-details');if(panel){panel.focus({preventScroll:true});panel.scrollIntoView({block:'nearest',behavior:'smooth'});}});return;}
     if(action==='agenda-close'){selectedAgendaEventId=null;render(true);return;}
     if(action==='folder-icon-open'){if(state?.projects?.[id]?.kind!=='folder')return;selectedTaskId=null;selectedProjectId=id;render();const e=app.querySelector('.project-properties');if(e){e.open=true;e.scrollIntoView?.({block:'nearest'});}return;}
     if(action==='tree-inspector-close'){if(tab==='projects'){compass58InspectorHidden=true;render(true);return;}selectedTaskId=null;selectedProjectId=null;render(true);return;}

@@ -1,0 +1,19 @@
+{
+  "version": "0.5.92.41",
+  "base_version": "0.5.92.40",
+  "base_artifact": "Compass_Life_0.5.92.40_Full_Source.zip",
+  "base_sha256": "9669f6d6ce382dd28f76ef72c133d07704fdccb30d65b7613e975787ef6277ea",
+  "scope": "Context-aware UX: compact Mensa, Vienna cutoff, UKO expiry and explicit access",
+  "data_migration": false,
+  "worker_change": false,
+  "verification": {
+    "release_tests": "124/124",
+    "import_graph": "387 modules",
+    "worker_syntax": "passed",
+    "changed_js_syntax": "passed",
+    "chromium_component_tests": "passed at 320, 390, 600, 1440px; existing UKO and Today tests passed",
+    "vite_build": "blocked: npm registry DNS EAI_AGAIN, vite not installed",
+    "full_suite": "not run",
+    "live_deployment": "not deployed"
+  }
+}

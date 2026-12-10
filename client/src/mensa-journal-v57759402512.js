@@ -1,6 +1,7 @@
 /** Minimal, no-network local mensa journal & Today helpers. Heavy seed/GPT UI loads only in Insights. */
 import {addNutrition,ensureJournal} from './personal-journal-v5692.js';
 import {isAustrianWorkday} from './waiting-followup-v57715.js';
+import {mensaTodayTimeOpen41} from './today-context-v059241.js';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dateOK=d=>/^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(d)&&new Date(d+'T12:00:00Z').toISOString().slice(0,10)===d;
 const stableId=date=>`mensa-stremayrgasse-study-${date}`;
@@ -45,10 +46,11 @@ export function mensaResearchReminder(state,today=viennaDay()){
  const missing=weekdays.filter(d=>!mensaOffer(state,d));return {missing,needsResearch:missing.length>0};
 }
 export function mensaTodayButton(state,now=new Date()){
+ if(!mensaTodayTimeOpen41(now))return '';
  const day=viennaDay(now),offer=mensaOffer(state,day);
  if(!isAustrianWorkday(day))return ''; // No campus-lunch prompt on weekends or Austrian public holidays.
  const eaten=mensaConsumed(state,day);
- if(offer&&eaten)return `<section class="mensa-today-chip is-consumed" aria-label="Mensa Rooftop Mittagessen"><span><b>🥗 Mensa heute</b> · ${esc(offer.title)}</span><span class="mensa-today-consumed">✓ Bereits als gegessen erfasst</span></section>`;
+ if(offer&&eaten)return `<section class="mensa-today-chip is-consumed" aria-label="Mensa Rooftop Mittagessen"><span class="mensa-today-title" title="${esc(offer.title)}"><b>🥗 Mensa heute</b><span class="mensa-today-menu"> · ${esc(offer.title)}</span></span><span class="mensa-today-consumed">✓ Bereits als gegessen erfasst</span></section>`;
  if(offer)return `<section class="mensa-today-chip" aria-label="Mensa Rooftop Mittagessen"><span><b>🥗 Mensa heute</b> · ${esc(offer.title)}</span><button type="button" data-action="mensa-eat-today">Als gegessen eintragen ✓</button></section>`;
  const reminder=mensaResearchReminder(state,day);
  return `<section class="mensa-today-chip mensa-today-reminder" aria-label="Mensa-Menü für heute"><span><b>🍽️ Mensa heute</b> · Für heute ist noch kein Menü gespeichert.${reminder.needsResearch?` ${reminder.missing.length} der nächsten Werktage ohne Menü.`:''}</span><button type="button" data-action="mensa-open-insights">Menü anzeigen</button></section>`;

@@ -49,12 +49,13 @@ test('two devices merge safely without erasing original menu and receipts',()=>{
  assert.equal(merged.receiptJournal.entries.length,1);
  assert.deepEqual(mergeMensaCatalog(merged.mensaCatalog,{}),merged.mensaCatalog);
 });
-test('Today menu remains visible across the workday and clearly confirms one-click consumption',()=>{
+test('Today menu remains visible until 15:00 Vienna and clearly confirms one-click consumption',()=>{
  const st=start();installMensaSeed(st);
  const midday=new Date('2026-10-29T11:00:00Z'); // Vienna 12:00
  const morning=new Date('2026-10-29T08:00:00Z'); // Vienna 09:00
  const late=new Date('2026-10-29T15:00:00Z'); // Vienna 16:00
- for(const now of [morning,midday,late])assert.match(mensaTodayButton(st,now),/Als gegessen eintragen/);
+ for(const now of [morning,midday])assert.match(mensaTodayButton(st,now),/Als gegessen eintragen/);
+ assert.equal(mensaTodayButton(st,late),'');
  logMensaMeal(st,'2026-10-29',midday.toISOString());
  const after=mensaTodayButton(st,midday);
  assert.match(after,/Bereits als gegessen erfasst/);

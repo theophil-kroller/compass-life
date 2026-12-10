@@ -1,0 +1,824 @@
+Compass Life 0.5.92.41
+
+
+> compass-personal-life-manager@0.5.92.41 check:deploy
+> node scripts/check-import-graph.mjs && npm run check -w worker && npm run test:release
+
+Import graph OK: 387 modules; no missing relative imports.
+
+> @compass/worker@0.5.90 check
+> node --check src/index.js && node --check src/validation.js && node --check src/watch.js && node --check src/schema.js && node --check src/health-daily.js && node --check src/widget-preview.js && node --check src/discovery-events.js && node --check src/weekly-review.js && node --check src/projects.js && node --check src/tasks.js && node --check src/private-device-mirror.js && node --check src/private-device-chunks-v552.js
+
+
+> compass-personal-life-manager@0.5.92.41 test:release
+> node --test tests/compass-fullsource-25-10-deploy.test.mjs tests/compass-057759402510-unified-focus.test.mjs tests/compass-057759402510-watch-sql.test.mjs tests/gtd-0410-worker-purge.test.mjs tests/watch-bridge.test.mjs tests/gtd-0511-productivity-health.test.mjs tests/gtd-0410-occasion-activity.test.mjs tests/compass-0579-mobile-finance.test.mjs tests/compass-059235-next-action-organization.test.mjs tests/compass-059237-workday.test.mjs tests/compass-059238-workday-calendar.test.mjs tests/compass-059239-flexible-workday.test.mjs tests/compass-059240-areas.test.mjs tests/compass-059241-context-aware.test.mjs tests/compass-40-25-12-mensa-menu.test.mjs tests/compass-40-25-13-mensa-foresight-focus-color.test.mjs tests/compass-059150-relaxed-control-deadlines-mensa.test.mjs tests/compass-059151-mensa-lazy-loading.test.mjs tests/compass-059228-contextual-productivity.test.mjs tests/compass-059232-uko-history.test.mjs tests/compass-059231-form-id.test.mjs tests/compass-059229-today-polish.test.mjs tests/compass-059225-today-kiss.test.mjs
+
+TAP version 13
+# Subtest: Pomodoro checkpoints update a single immutable final session, replay is idempotent
+ok 1 - Pomodoro checkpoints update a single immutable final session, replay is idempotent
+  ---
+  duration_ms: 47.514339
+  type: 'test'
+  ...
+# Subtest: pagination returns every record with stable keyset cursor
+ok 2 - pagination returns every record with stable keyset cursor
+  ---
+  duration_ms: 1.518713
+  type: 'test'
+  ...
+# Subtest: historical generic exam stays reviewable; explicit correction keeps distinct category and project
+ok 3 - historical generic exam stays reviewable; explicit correction keeps distinct category and project
+  ---
+  duration_ms: 5.860236
+  type: 'test'
+  ...
+# Subtest: Garmin + quick work intervals count only once in journal totals, watch rows open Activity Inspector
+ok 4 - Garmin + quick work intervals count only once in journal totals, watch rows open Activity Inspector
+  ---
+  duration_ms: 2.882832
+  type: 'test'
+  ...
+# (node:4397) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: real SQL migration retains one row across interim revisions, freezes finalized records
+ok 5 - real SQL migration retains one row across interim revisions, freezes finalized records
+  ---
+  duration_ms: 43.192504
+  type: 'test'
+  ...
+# Subtest: discard creates a tombstone so prior in-flight checkpoints cannot resurrect the session
+ok 6 - discard creates a tombstone so prior in-flight checkpoints cannot resurrect the session
+  ---
+  duration_ms: 5.624843
+  type: 'test'
+  ...
+# Subtest: Mobile queue only writes a journal command, leaving finance mirror byte-for-byte untouched
+ok 7 - Mobile queue only writes a journal command, leaving finance mirror byte-for-byte untouched
+  ---
+  duration_ms: 2.403182
+  type: 'test'
+  ...
+# Subtest: Journal merge preserves mobile decisions across independent devices
+ok 8 - Journal merge preserves mobile decisions across independent devices
+  ---
+  duration_ms: 3.535694
+  type: 'test'
+  ...
+# Subtest: Outdated receiver correction never overwrites independently edited source record
+ok 9 - Outdated receiver correction never overwrites independently edited source record
+  ---
+  duration_ms: 0.34619
+  type: 'test'
+  ...
+# Subtest: A stale pending replica cannot resurrect a completed decision
+ok 10 - A stale pending replica cannot resurrect a completed decision
+  ---
+  duration_ms: 0.349435
+  type: 'test'
+  ...
+# Subtest: Invalid amount-category or flow cannot be queued even on receiver
+ok 11 - Invalid amount-category or flow cannot be queued even on receiver
+  ---
+  duration_ms: 0.37895
+  type: 'test'
+  ...
+# Subtest: Early mobile finance navigation links overview, booking lines, and open classifications
+ok 12 - Early mobile finance navigation links overview, booking lines, and open classifications
+  ---
+  duration_ms: 14.660533
+  type: 'test'
+  ...
+# Subtest: App integrates receiver queue and safe source reconciliation in its encrypted journal
+ok 13 - App integrates receiver queue and safe source reconciliation in its encrypted journal
+  ---
+  duration_ms: 11.99048
+  type: 'test'
+  ...
+# Subtest: Mobile review directly displays one responsive finance edit form and hides queued rows
+ok 14 - Mobile review directly displays one responsive finance edit form and hides queued rows
+  ---
+  duration_ms: 1.9631
+  type: 'test'
+  ...
+# Subtest: User-approved safe merchant rule is added only on the source after confirmation
+ok 15 - User-approved safe merchant rule is added only on the source after confirmation
+  ---
+  duration_ms: 0.769066
+  type: 'test'
+  ...
+# Subtest: Heute retains open overdue weekend deadlines until completion, postponement or removal
+ok 16 - Heute retains open overdue weekend deadlines until completion, postponement or removal
+  ---
+  duration_ms: 1.533104
+  type: 'test'
+  ...
+# Subtest: Mensa parser accepts GPT rich-text copy artifacts and does not invent a source URL
+ok 17 - Mensa parser accepts GPT rich-text copy artifacts and does not invent a source URL
+  ---
+  duration_ms: 1.191941
+  type: 'test'
+  ...
+# Subtest: Mensa parser accepts fenced JSON and preserves properly escaped quotes
+ok 18 - Mensa parser accepts fenced JSON and preserves properly escaped quotes
+  ---
+  duration_ms: 0.409655
+  type: 'test'
+  ...
+# Subtest: Unverifiable online menu without user screenshot remains rejected
+ok 19 - Unverifiable online menu without user screenshot remains rejected
+  ---
+  duration_ms: 0.609016
+  type: 'test'
+  ...
+# Subtest: Today mensa button explicitly switches Focus to Extended before opening Insights, without eager menu import
+ok 20 - Today mensa button explicitly switches Focus to Extended before opening Insights, without eager menu import
+  ---
+  duration_ms: 12.061207
+  type: 'test'
+  ...
+# Subtest: Mensa panel is revealed before seed encryption and cloud sync run
+ok 21 - Mensa panel is revealed before seed encryption and cloud sync run
+  ---
+  duration_ms: 5.365044
+  type: 'test'
+  ...
+# Subtest: Mensa dynamic import errors surface and do not trigger endless retries
+ok 22 - Mensa dynamic import errors surface and do not trigger endless retries
+  ---
+  duration_ms: 2.578475
+  type: 'test'
+  ...
+# Subtest: Mensa loading is conditional on selecting the Mensa subtab, not merely Today
+ok 23 - Mensa loading is conditional on selecting the Mensa subtab, not merely Today
+  ---
+  duration_ms: 1.27065
+  type: 'test'
+  ...
+# Subtest: lazy panel renders an actionable error instead of an eternal spinner
+ok 24 - lazy panel renders an actionable error instead of an eternal spinner
+  ---
+  duration_ms: 0.826192
+  type: 'test'
+  ...
+# Subtest: personal calendar all titles; other Outlook calendars only KRO prefix, no list of colleague initials needed
+ok 25 - personal calendar all titles; other Outlook calendars only KRO prefix, no list of colleague initials needed
+  ---
+  duration_ms: 3.20754
+  type: 'test'
+  ...
+# Subtest: calendar metadata survives snapshot, display projection and journal merge; legacy IDs remain selectable
+ok 26 - calendar metadata survives snapshot, display projection and journal merge; legacy IDs remain selectable
+  ---
+  duration_ms: 1.588146
+  type: 'test'
+  ...
+# Subtest: compact research shows existing action and More only; full roadmap and import behind closed native dialog
+ok 27 - compact research shows existing action and More only; full roadmap and import behind closed native dialog
+  ---
+  duration_ms: 19.007406
+  type: 'test'
+  ...
+# Subtest: no automatic invented research action or forced setup
+ok 28 - no automatic invented research action or forced setup
+  ---
+  duration_ms: 0.498058
+  type: 'test'
+  ...
+# Subtest: active Today filter and modal wiring; inbox flag above search and list, no forced open on connection
+ok 29 - active Today filter and modal wiring; inbox flag above search and list, no forced open on connection
+  ---
+  duration_ms: 1.063208
+  type: 'test'
+  ...
+# Subtest: all nine supplied colleague prefixes including two-letter VO stay hidden only in shared calendars
+ok 30 - all nine supplied colleague prefixes including two-letter VO stay hidden only in shared calendars
+  ---
+  duration_ms: 0.27921
+  type: 'test'
+  ...
+# Subtest: checklist roundtrip, preserves notes and metadata, completion independent from task
+ok 31 - checklist roundtrip, preserves notes and metadata, completion independent from task
+  ---
+  duration_ms: 3.079768
+  type: 'test'
+  ...
+# Subtest: checklist limits fail without truncating original notes
+ok 32 - checklist limits fail without truncating original notes
+  ---
+  duration_ms: 0.340101
+  type: 'test'
+  ...
+# Subtest: UKO is a whole word, case insensitive, not arbitrary title substrings
+ok 33 - UKO is a whole word, case insensitive, not arbitrary title substrings
+  ---
+  duration_ms: 1.325662
+  type: 'test'
+  ...
+# Subtest: future agenda never leaks backward; pending points carry over without copying; completed remain dated
+ok 34 - future agenda never leaks backward; pending points carry over without copying; completed remain dated
+  ---
+  duration_ms: 1.86922
+  type: 'test'
+  ...
+# Subtest: discussion is not completion for linked ordinary task; dedicated agenda point does complete; reopening works
+ok 35 - discussion is not completion for linked ordinary task; dedicated agenda point does complete; reopening works
+  ---
+  duration_ms: 0.821645
+  type: 'test'
+  ...
+# Subtest: agenda appears even when empty, preserves escaped notes and dates, never renders non-UKO
+ok 36 - agenda appears even when empty, preserves escaped notes and dates, never renders non-UKO
+  ---
+  duration_ms: 0.614063
+  type: 'test'
+  ...
+# Subtest: calendar icons expose real provider date/status, keyboard action, no nested button
+ok 37 - calendar icons expose real provider date/status, keyboard action, no nested button
+  ---
+  duration_ms: 0.932031
+  type: 'test'
+  ...
+# Subtest: draft keys are date or task scoped
+ok 38 - draft keys are date or task scoped
+  ---
+  duration_ms: 0.320071
+  type: 'test'
+  ...
+# Subtest: compact protein still offers existing solutions, no unrealistic density or footer; model unchanged
+ok 39 - compact protein still offers existing solutions, no unrealistic density or footer; model unchanged
+  ---
+  duration_ms: 14.078579
+  type: 'test'
+  ...
+# Subtest: actual Today and save paths use agenda and checklist without changing ordinary calendar write APIs
+ok 40 - actual Today and save paths use agenda and checklist without changing ordinary calendar write APIs
+  ---
+  duration_ms: 4.204708
+  type: 'test'
+  ...
+# Subtest: compact family row keeps full explanation and confirmation, escaped, closed by default
+ok 41 - compact family row keeps full explanation and confirmation, escaped, closed by default
+  ---
+  duration_ms: 1.236768
+  type: 'test'
+  ...
+# Subtest: family uses compact row both initially and after refresh; health unchanged
+ok 42 - family uses compact row both initially and after refresh; health unchanged
+  ---
+  duration_ms: 0.968375
+  type: 'test'
+  ...
+# Subtest: workspace DOM and premium-specific rules enforce research before tasks, tasks before calendar
+ok 43 - workspace DOM and premium-specific rules enforce research before tasks, tasks before calendar
+  ---
+  duration_ms: 3.895985
+  type: 'test'
+  ...
+# Subtest: non-editor form with named id input does not interrupt render
+ok 44 - non-editor form with named id input does not interrupt render
+  ---
+  duration_ms: 2.093616
+  type: 'test'
+  ...
+# Subtest: protected form identity is the DOM attribute, not hidden record ID
+ok 45 - protected form identity is the DOM attribute, not hidden record ID
+  ---
+  duration_ms: 0.170226
+  type: 'test'
+  ...
+# Subtest: non-string or missing form identities are ignored
+ok 46 - non-string or missing form identities are ignored
+  ---
+  duration_ms: 0.163926
+  type: 'test'
+  ...
+# Subtest: guard permits render lifecycle with shadowed non-editor form
+ok 47 - guard permits render lifecycle with shadowed non-editor form
+  ---
+  duration_ms: 1.150739
+  type: 'test'
+  ...
+# Subtest: new long detail field stays compatible with existing local and server task validation
+ok 48 - new long detail field stays compatible with existing local and server task validation
+  ---
+  duration_ms: 4.415416
+  type: 'test'
+  ...
+# Subtest: history includes discussed and archived items, pending and dated, excludes unrelated/template tasks
+ok 49 - history includes discussed and archived items, pending and dated, excludes unrelated/template tasks
+  ---
+  duration_ms: 7.750028
+  type: 'test'
+  ...
+# Subtest: history displays full notes and safe HTML even when the meeting has disappeared
+ok 50 - history displays full notes and safe HTML even when the meeting has disappeared
+  ---
+  duration_ms: 0.496325
+  type: 'test'
+  ...
+# Subtest: agenda provides pencil and prefilled editable title and note, plus optional detail on creation
+ok 51 - agenda provides pencil and prefilled editable title and note, plus optional detail on creation
+  ---
+  duration_ms: 1.21051
+  type: 'test'
+  ...
+# Subtest: history text filter searches notes and date and hides nonmatching entries
+ok 52 - history text filter searches notes and date and hides nonmatching entries
+  ---
+  duration_ms: 0.30614
+  type: 'test'
+  ...
+# Subtest: production bind preserves task fields and existing persistence, history accessible without calendar event
+ok 53 - production bind preserves task fields and existing persistence, history accessible without calendar event
+  ---
+  duration_ms: 3.973421
+  type: 'test'
+  ...
+# Subtest: five area perspectives map legacy categories and inherit project area
+ok 54 - five area perspectives map legacy categories and inherit project area
+  ---
+  duration_ms: 1.213764
+  type: 'test'
+  ...
+# Subtest: planned yesterday is distinct from a hard overdue deadline and today planning
+ok 55 - planned yesterday is distinct from a hard overdue deadline and today planning
+  ---
+  duration_ms: 0.283747
+  type: 'test'
+  ...
+# Subtest: area, status and text filters combine without changing task data
+ok 56 - area, status and text filters combine without changing task data
+  ---
+  duration_ms: 0.79848
+  type: 'test'
+  ...
+# Subtest: Next Actions UI exposes search and filters while disabling manual reorder in filtered views
+ok 57 - Next Actions UI exposes search and filters while disabling manual reorder in filtered views
+  ---
+  duration_ms: 3.152096
+  type: 'test'
+  ...
+# Subtest: exact area assignments map to valid stored task categories
+ok 58 - exact area assignments map to valid stored task categories
+  ---
+  duration_ms: 0.184247
+  type: 'test'
+  ...
+# Subtest: task inspector exposes one visible area field and accepts dragged area filters
+ok 59 - task inspector exposes one visible area field and accepts dragged area filters
+  ---
+  duration_ms: 8.933076
+  type: 'test'
+  ...
+# Subtest: timeline includes fixed events and local blocks, free windows exclude both, Work remains free
+ok 60 - timeline includes fixed events and local blocks, free windows exclude both, Work remains free
+  ---
+  duration_ms: 4.823289
+  type: 'test'
+  ...
+# Subtest: carry-over proposes a validated move, not a duplicate; preserves original date and deadline
+ok 61 - carry-over proposes a validated move, not a duplicate; preserves original date and deadline
+  ---
+  duration_ms: 1.712353
+  type: 'test'
+  ...
+# Subtest: multiple carry-over proposals do not overlap and completed/blocked tasks are excluded
+ok 62 - multiple carry-over proposals do not overlap and completed/blocked tasks are excluded
+  ---
+  duration_ms: 7.652361
+  type: 'test'
+  ...
+# Subtest: stale calendar cannot propose or offer free time; saved blocks remain visible
+ok 63 - stale calendar cannot propose or offer free time; saved blocks remain visible
+  ---
+  duration_ms: 0.527352
+  type: 'test'
+  ...
+# Subtest: manual move checks calendar and existing blocks; unknown estimate can be carried without duplicate
+ok 64 - manual move checks calendar and existing blocks; unknown estimate can be carried without duplicate
+  ---
+  duration_ms: 0.760884
+  type: 'test'
+  ...
+# Subtest: remaining estimate accounts for existing allocations across days; research prioritised after due tasks
+ok 65 - remaining estimate accounts for existing allocations across days; research prioritised after due tasks
+  ---
+  duration_ms: 1.261686
+  type: 'test'
+  ...
+# Subtest: markup has fixed calendar rows, drag/drop, touch move, carry-over, explicit exit; escaped title
+ok 66 - markup has fixed calendar rows, drag/drop, touch move, carry-over, explicit exit; escaped title
+  ---
+  duration_ms: 11.039581
+  type: 'test'
+  ...
+# Subtest: actual frozen entry preserves side rails, mode is persisted and uses same placement engine
+ok 67 - actual frozen entry preserves side rails, mode is persisted and uses same placement engine
+  ---
+  duration_ms: 6.865969
+  type: 'test'
+  ...
+# Subtest: screenshot-like Friday: Work is 08:30–17:00; colleagues and all-day family deadline do not block; own appointments and buffer do
+ok 68 - screenshot-like Friday: Work is 08:30–17:00; colleagues and all-day family deadline do not block; own appointments and buffer do
+  ---
+  duration_ms: 2.441209
+  type: 'test'
+  ...
+# Subtest: one selected day is sufficient; old complete snapshots remain usable but provisional
+ok 69 - one selected day is sufficient; old complete snapshots remain usable but provisional
+  ---
+  duration_ms: 0.677087
+  type: 'test'
+  ...
+# Subtest: fresh Google and Outlook are not provisional; missing Outlook coverage is explicit
+ok 70 - fresh Google and Outlook are not provisional; missing Outlook coverage is explicit
+  ---
+  duration_ms: 0.52583
+  type: 'test'
+  ...
+# Subtest: all-day explicit vacation blocks; family reminder does not; Work takes precedence over Arbeit
+ok 71 - all-day explicit vacation blocks; family reminder does not; Work takes precedence over Arbeit
+  ---
+  duration_ms: 0.354673
+  type: 'test'
+  ...
+# Subtest: multiple Work windows do not make lunch gap available; Work title is exact, Workshop blocks
+ok 72 - multiple Work windows do not make lunch gap available; Work title is exact, Workshop blocks
+  ---
+  duration_ms: 0.574092
+  type: 'test'
+  ...
+# Subtest: only own calendar events displayed; all-day reminders not conflicts; placement uses same day capacity
+ok 73 - only own calendar events displayed; all-day reminders not conflicts; placement uses same day capacity
+  ---
+  duration_ms: 1.971172
+  type: 'test'
+  ...
+# Subtest: calendar geometry uses independent overlap columns, hour grid, real event height, free drop zones
+ok 74 - calendar geometry uses independent overlap columns, hour grid, real event height, free drop zones
+  ---
+  duration_ms: 18.688116
+  type: 'test'
+  ...
+# Subtest: active entry uses selected-day context for model and placement
+ok 75 - active entry uses selected-day context for model and placement
+  ---
+  duration_ms: 5.767728
+  type: 'test'
+  ...
+# Subtest: first professional clock-in ignores private timer and does not reset after lunch
+ok 76 - first professional clock-in ignores private timer and does not reset after lunch
+  ---
+  duration_ms: 1.332152
+  type: 'test'
+  ...
+# Subtest: late clock-in shifts the end but protects home arrival on Thursday
+ok 77 - late clock-in shifts the end but protects home arrival on Thursday
+  ---
+  duration_ms: 1.225252
+  type: 'test'
+  ...
+# Subtest: Friday has no home cutoff; explicit end is adjustable; unknown commute remains unknown
+ok 78 - Friday has no home cutoff; explicit end is adjustable; unknown commute remains unknown
+  ---
+  duration_ms: 0.35957
+  type: 'test'
+  ...
+# Subtest: split work windows preserve gaps and early clock-in extends the beginning
+ok 79 - split work windows preserve gaps and early clock-in extends the beginning
+  ---
+  duration_ms: 0.283156
+  type: 'test'
+  ...
+# Subtest: capacity uses actual clock-in and departure; fixed appointments still block within window
+ok 80 - capacity uses actual clock-in and departure; fixed appointments still block within window
+  ---
+  duration_ms: 1.415818
+  type: 'test'
+  ...
+# Subtest: every area filter has exactly the same category and label as the inspector
+ok 81 - every area filter has exactly the same category and label as the inspector
+  ---
+  duration_ms: 0.492029
+  type: 'test'
+  ...
+# Subtest: active entry connects schedule form and clock-in, area drop does not change contexts
+ok 82 - active entry connects schedule form and clock-in, area drop does not change contexts
+  ---
+  duration_ms: 4.463829
+  type: 'test'
+  ...
+# Subtest: new private tasks have no automatic family label; client and worker both accept private
+ok 83 - new private tasks have no automatic family label; client and worker both accept private
+  ---
+  duration_ms: 3.275342
+  type: 'test'
+  ...
+# Subtest: legacy categories remain readable, labels survive explicit assignment, no mutation or date changes
+ok 84 - legacy categories remain readable, labels survive explicit assignment, no mutation or date changes
+  ---
+  duration_ms: 3.292378
+  type: 'test'
+  ...
+# Subtest: project inheritance supports parent folders, explicit overrides and cycles
+ok 85 - project inheritance supports parent folders, explicit overrides and cycles
+  ---
+  duration_ms: 0.200782
+  type: 'test'
+  ...
+# Subtest: area, label, energy, overdue and text filters compose
+ok 86 - area, label, energy, overdue and text filters compose
+  ---
+  duration_ms: 7.859813
+  type: 'test'
+  ...
+# Subtest: legacy label can be removed explicitly; excess labels cannot silently truncate
+ok 87 - legacy label can be removed explicitly; excess labels cannot silently truncate
+  ---
+  duration_ms: 0.824429
+  type: 'test'
+  ...
+# Subtest: active UI uses common areas, separate labels and progressive disclosure, retains UKO
+ok 88 - active UI uses common areas, separate labels and progressive disclosure, retains UKO
+  ---
+  duration_ms: 4.926734
+  type: 'test'
+  ...
+# Subtest: Mensa cutoff uses Vienna time in winter and summer, exactly at 15:00
+ok 89 - Mensa cutoff uses Vienna time in winter and summer, exactly at 15:00
+  ---
+  duration_ms: 0.888916
+  type: 'test'
+  ...
+# Subtest: Mensa quick log, consumed state and missing-menu reminder all respect cutoff; journal unchanged
+ok 90 - Mensa quick log, consumed state and missing-menu reminder all respect cutoff; journal unchanged
+  ---
+  duration_ms: 8.623208
+  type: 'test'
+  ...
+# Subtest: UKO remains visible before, during and until 60 minutes after the actual calendar end
+ok 91 - UKO remains visible before, during and until 60 minutes after the actual calendar end
+  ---
+  duration_ms: 0.4123
+  type: 'test'
+  ...
+# Subtest: UKO with missing, all-day or invalid end does not invent an expiry; cancelled and past meetings are not promoted
+ok 92 - UKO with missing, all-day or invalid end does not invent an expiry; cancelled and past meetings are not promoted
+  ---
+  duration_ms: 0.522846
+  type: 'test'
+  ...
+# Subtest: manual UKO agenda stays accessible, history and open points carry forward without data changes
+ok 93 - manual UKO agenda stays accessible, history and open points carry forward without data changes
+  ---
+  duration_ms: 2.651545
+  type: 'test'
+  ...
+# Subtest: production Today wires time gates, foreground refresh, explicit reopen and history; release version consistent
+ok 94 - production Today wires time gates, foreground refresh, explicit reopen and history; release version consistent
+  ---
+  duration_ms: 6.26443
+  type: 'test'
+  ...
+# Subtest: seed imports four real dated references without inventing meals
+ok 95 - seed imports four real dated references without inventing meals
+  ---
+  duration_ms: 3.280781
+  type: 'test'
+  ...
+# Subtest: explicit click logs precisely one Study-Teller and preserves immutable dated nutrition snapshot
+ok 96 - explicit click logs precisely one Study-Teller and preserves immutable dated nutrition snapshot
+  ---
+  duration_ms: 4.305591
+  type: 'test'
+  ...
+# Subtest: parse GPT JSON batch requires exact venue, correct day and sensible ranges
+ok 97 - parse GPT JSON batch requires exact venue, correct day and sensible ranges
+  ---
+  duration_ms: 1.294556
+  type: 'test'
+  ...
+# Subtest: idempotent reimport revises same date rather than duplicate
+ok 98 - idempotent reimport revises same date rather than duplicate
+  ---
+  duration_ms: 0.430457
+  type: 'test'
+  ...
+# Subtest: two devices merge safely without erasing original menu and receipts
+ok 99 - two devices merge safely without erasing original menu and receipts
+  ---
+  duration_ms: 1.435307
+  type: 'test'
+  ...
+# Subtest: Today menu remains visible until 15:00 Vienna and clearly confirms one-click consumption
+ok 100 - Today menu remains visible until 15:00 Vienna and clearly confirms one-click consumption
+  ---
+  duration_ms: 2.285736
+  type: 'test'
+  ...
+# Subtest: Today menu is a visible independent strip, not nested in collapsed preparation groups
+ok 101 - Today menu is a visible independent strip, not nested in collapsed preparation groups
+  ---
+  duration_ms: 3.226279
+  type: 'test'
+  ...
+# Subtest: compiled app only lazy loads menu catalog in Nutrition, not on quick-tap
+ok 102 - compiled app only lazy loads menu catalog in Nutrition, not on quick-tap
+  ---
+  duration_ms: 4.616628
+  type: 'test'
+  ...
+# Subtest: published future week persists and renders in grouped preview without phantom meals
+ok 103 - published future week persists and renders in grouped preview without phantom meals
+  ---
+  duration_ms: 3.827312
+  type: 'test'
+  ...
+# Subtest: GPT research prompt covers multiple future weeks but forbids invented menus
+ok 104 - GPT research prompt covers multiple future weeks but forbids invented menus
+  ---
+  duration_ms: 0.265149
+  type: 'test'
+  ...
+# Subtest: mode indicator is always green focus, bright orange extended, in both desktop and mobile
+ok 105 - mode indicator is always green focus, bright orange extended, in both desktop and mobile
+  ---
+  duration_ms: 2.876043
+  type: 'test'
+  ...
+# Subtest: complete web entry retains frozen fullsource imports and displays the package release
+ok 106 - complete web entry retains frozen fullsource imports and displays the package release
+  ---
+  duration_ms: 5.847128
+  type: 'test'
+  ...
+# Subtest: Vite full snapshot config routes the original HTML to compiled release and retains PWA precache
+ok 107 - Vite full snapshot config routes the original HTML to compiled release and retains PWA precache
+  ---
+  duration_ms: 1.091981
+  type: 'test'
+  ...
+# Subtest: complete release includes new Worker, migration, project classification and historical data
+ok 108 - complete release includes new Worker, migration, project classification and historical data
+  ---
+  duration_ms: 4.060172
+  type: 'test'
+  ...
+# Subtest: Vite full-release entry rewrites HTML to snapshot without duplicate scripts
+ok 109 - Vite full-release entry rewrites HTML to snapshot without duplicate scripts
+  ---
+  duration_ms: 2.003571
+  type: 'test'
+  ...
+# Subtest: visible release matches both package versions and the active application version
+ok 110 - visible release matches both package versions and the active application version
+  ---
+  duration_ms: 5.880878
+  type: 'test'
+  ...
+# Subtest: Easter and Christmas use Gregorian recurring dates, including year rollover
+ok 111 - Easter and Christmas use Gregorian recurring dates, including year rollover
+  ---
+  duration_ms: 1.663901
+  type: 'test'
+  ...
+# Subtest: Birthday events opt-in and filter canceled/hidden entries; no unrelated events
+ok 112 - Birthday events opt-in and filter canceled/hidden entries; no unrelated events
+  ---
+  duration_ms: 83.144247
+  type: 'test'
+  ...
+# Subtest: Holiday suggestions have staged deadlines and become ordinary validated synced Next Actions only by explicit creation
+ok 113 - Holiday suggestions have staged deadlines and become ordinary validated synced Next Actions only by explicit creation
+  ---
+  duration_ms: 3.518648
+  type: 'test'
+  ...
+# Subtest: Garmin edits and manual sessions aggregate correctly, soft delete restorable, purged invisible
+ok 114 - Garmin edits and manual sessions aggregate correctly, soft delete restorable, purged invisible
+  ---
+  duration_ms: 7.543857
+  type: 'test'
+  ...
+# Subtest: Timeline separates deadlines, planned tasks, milestones and calendar recovery
+ok 115 - Timeline separates deadlines, planned tasks, milestones and calendar recovery
+  ---
+  duration_ms: 1.303449
+  type: 'test'
+  ...
+# (node:4612) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: authenticated purge leaves a D1 tombstone: delayed Garmin upload cannot resurrect permanent deletion
+ok 116 - authenticated purge leaves a D1 tombstone: delayed Garmin upload cannot resurrect permanent deletion
+  ---
+  duration_ms: 30.702262
+  type: 'test'
+  ...
+# Subtest: separate sources merged only by the same observed local day, no inferred work days
+ok 117 - separate sources merged only by the same observed local day, no inferred work days
+  ---
+  duration_ms: 6.626238
+  type: 'test'
+  ...
+# Subtest: calendar counts real timed meeting/teaching, excludes cancelled, all-day, routine blocks
+ok 118 - calendar counts real timed meeting/teaching, excludes cancelled, all-day, routine blocks
+  ---
+  duration_ms: 5.86269
+  type: 'test'
+  ...
+# Subtest: no all-calendar comparison outside its loaded range, missing sessions remain unknown
+ok 119 - no all-calendar comparison outside its loaded range, missing sessions remain unknown
+  ---
+  duration_ms: 0.735486
+  type: 'test'
+  ...
+# Subtest: scatter requires three actual pairs and labels observed points rather than fake trend ribbon
+ok 120 - scatter requires three actual pairs and labels observed points rather than fake trend ribbon
+  ---
+  duration_ms: 7.949067
+  type: 'test'
+  ...
+# Subtest: local productivity insights render both real health links and explicit coverage limitations
+ok 121 - local productivity insights render both real health links and explicit coverage limitations
+  ---
+  duration_ms: 5.320146
+  type: 'test'
+  ...
+# Subtest: script does not pass health or Google titles to server; tab is wired as live
+ok 122 - script does not pass health or Google titles to server; tab is wired as live
+  ---
+  duration_ms: 7.823428
+  type: 'test'
+  ...
+# Subtest: strict watch input validation protects health data and sessions
+ok 123 - strict watch input validation protects health data and sessions
+  ---
+  duration_ms: 1.12475
+  type: 'test'
+  ...
+# Subtest: user-controlled pairing and idempotent watch upload
+ok 124 - user-controlled pairing and idempotent watch upload
+  ---
+  duration_ms: 29.550371
+  type: 'test'
+  ...
+1..124
+# tests 124
+# suites 0
+# pass 124
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 928.76584
+
+Changed JS syntax: OK
+
+Chromium component checks:
+320px · Mensa open: 86.5px
+320px · Mensa eaten: 52.3px
+320px · Mensa missing: 103.8px
+320px · UKO: modal and focused edit protected; automatic expiry; explicit manual view retained
+390px · Mensa open: 86.5px
+390px · Mensa eaten: 33.3px
+390px · Mensa missing: 86.5px
+390px · UKO: modal and focused edit protected; automatic expiry; explicit manual view retained
+600px · Mensa open: 69.3px
+600px · Mensa eaten: 33.3px
+600px · Mensa missing: 86.5px
+600px · UKO: modal and focused edit protected; automatic expiry; explicit manual view retained
+1440px · Mensa open: 51.0px
+1440px · Mensa eaten: 38.5px
+1440px · Mensa missing: 51.0px
+1440px · UKO: modal and focused edit protected; automatic expiry; explicit manual view retained
+
+Existing browser checks:
+UKO pencil, editable fields, create details and history search passed at 1400 and 390 px.
+Today premium layout and disclosure passed at 1600, 1024 and 390 px.
+
+Dependency installation blocked:
+npm error code EAI_AGAIN
+npm error syscall getaddrinfo
+npm error errno EAI_AGAIN
+npm error request to https://registry.npmjs.org/body-muscles failed, reason: getaddrinfo EAI_AGAIN registry.npmjs.org
+npm error A complete log of this run can be found in: /home/oai/.npm/_logs/2026-12-10T17_54_51_648Z-debug-0.log
+
+Vite build attempt:
+
+> compass-personal-life-manager@0.5.92.41 build
+> npm run build -w client
+
+
+> @compass/client@0.5.92.41 build
+> vite build --config vite.fullsource.config.js
+
+sh: 1: vite: not found
+npm error Lifecycle script `build` failed with error:
+npm error code 127
+npm error path /tmp/compass41/client
+npm error workspace @compass/client@0.5.92.41
+npm error location /tmp/compass41/client
+npm error command failed
+npm error command sh -c vite build --config vite.fullsource.config.js
+
+Full historical suite and live deployment not performed.

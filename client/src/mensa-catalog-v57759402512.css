@@ -20,3 +20,14 @@
 .mensa-today-reminder{background:#faf8f1;border-color:#ded2af;color:#51462d}
 .mensa-today-reminder button{border-color:#c7b27c;color:#6b5425}
 @media(max-width:600px){.mensa-today-slot{margin:0 6px 8px}.mensa-today-chip{align-items:flex-start;flex-direction:column;gap:7px;padding:9px 10px}.mensa-today-chip button{align-self:flex-start;white-space:normal}}
+
+/* .41: flex-basis is a height in a column. Never reserve 240px vertically. */
+.mensa-today-slot .mensa-today-chip{min-height:0;height:auto}
+@media(max-width:600px){
+ .mensa-today-slot .mensa-today-chip{gap:5px;padding:7px 10px}
+ .mensa-today-slot .mensa-today-chip>span:first-child{flex:0 1 auto;width:100%;min-height:0;overflow-wrap:anywhere;line-height:1.35}
+ .mensa-today-slot .mensa-today-chip.is-consumed{flex-direction:row;align-items:center;justify-content:flex-start;gap:4px 9px}
+ .mensa-today-slot .mensa-today-chip.is-consumed>span:first-child{width:auto;flex:0 1 auto}
+ .mensa-today-slot .mensa-today-chip.is-consumed .mensa-today-menu{display:none}
+ .mensa-today-slot .mensa-today-consumed{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
+}
