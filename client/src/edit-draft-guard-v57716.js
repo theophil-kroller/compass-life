@@ -15,11 +15,11 @@ export function editorKey(form,context={}){
  // HTMLFormElement named properties can shadow .id (e.g. hidden input name="id").
  // Read the attribute, not the named property; the fallback supports plain test objects.
  const id=typeof form?.getAttribute==='function'?form.getAttribute('id'):form?.id;
- if(typeof id!=='string'||!id||(!PROTECTED_FORMS.has(id)&&id!=='uko228-add-form'&&!id.startsWith('uko228-note-')))return '';
+ if(typeof id!=='string'||!id||(!PROTECTED_FORMS.has(id)&&id!=='uko228-add-form'&&!id.startsWith('uko228-note-')&&!id.startsWith('mi46-')))return '';
  const entity=String(form.dataset?.id||'');
  // New-task and new-project forms can appear in multiple separate contexts.
  const creation=id==='task-create-form'||id==='project-create-form'||id==='person-project-create-form';
- const route=creation?[context.tab||'',context.treeCreateParent||'',context.treeTaskParent||'',context.selectedProjectId||'',context.selectedDay||''].join(':'):'';
+ const route=id.startsWith('mi46-')?String(context.selectedAgendaEventId||''):creation?[context.tab||'',context.treeCreateParent||'',context.treeTaskParent||'',context.selectedProjectId||'',context.selectedDay||''].join(':'):'';
  return [id,entity,route].join('|');
 }
 export function draftControls(form){

@@ -1,0 +1,6 @@
+Release tests: 214/214 default TZ, 214/214 Europe/Vienna (12 new tests).
+Import graph: 392 modules, no missing relative imports.
+Worker syntax: passed (npm run check -w worker).
+Changed JavaScript syntax: passed (node --check).
+Chromium synthetic component tests: meeting agenda add/edit/toggle, link, Waiting For, series transfer, history search/restore, no body overflow at 320/390/600/1024/1440 px. Workweek/time theming/rolling planning regression tests at same widths; Mensa/UKO context and Dissertation First component tests passed.
+Vite production build: BLOCKED (vite: not found). Full historical test suite: not run. Live encrypted vault and cloud sync: not tested. Deployment: not performed.

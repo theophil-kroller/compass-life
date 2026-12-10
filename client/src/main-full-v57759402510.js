@@ -1,3 +1,5 @@
+import {meetingKey46,meetingCount46,meetingMarkup46,meetingCommand46,meetingHistoryMarkup46,bindMeetingHistory46,meetingHistoryView46,restoreMeetingHistory46} from './meeting-intelligence-v059246.js';
+import './meeting-intelligence-v059246.css';
 import {deferUiRender230,createUiWriteGate230,publishUiFeedback230} from './ui-interaction-v059230.js';
 import './ui-interaction-v059230.css';
 import {context223,saveDialogue223,checkpoint223,previewActions223,importActions223} from './research-dialogue-v059223.js';
@@ -346,7 +348,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.45';
+const COMPASS_CLIENT_VERSION='0.5.92.46';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -956,7 +958,7 @@ function visibleCalendarEvents(day){return visibleCalendarEventsForDay(indexedCa
 function isRoutineBlock(e){return isRoutineCalendarBlock(e);}
 function eventAppearance(e){return classifyCalendarEvent(e,effectiveCalendarRules(state),state?.calendarOverrides||{});}
 function recoveryEvents(day){return visibleCalendarEvents(day).filter(e=>eventAppearance(e).category==='Erholung');}
-function agendaEvent(e){if(isUko228(e)){const day=calendarDate(e),count=agendaRows228(state,day,localDate()).filter(t=>!discussed228(t,day)).length;return `<span class="agenda-count">${ico('list',13)} ${count} Gesprächspunkte</span>`;}const matched=agendaForEvent(state,e);return matched.length?`<span class="agenda-count">${ico('list',13)} ${matched.length} Agenda</span>`:'';}
+function agendaEvent(e){if(isUko228(e)){const day=calendarDate(e),count=agendaRows228(state,day,localDate()).filter(t=>!discussed228(t,day)).length;return `<span class="agenda-count">${ico('list',13)} ${count} Gesprächspunkte</span>`;}const count=meetingCount46(state,e);if(count)return `<span class="agenda-count">${ico('list',13)} ${count} Gesprächspunkte</span>`;const matched=agendaForEvent(state,e);return matched.length?`<span class="agenda-count">${ico('list',13)} ${matched.length} Agenda</span>`:'';}
 function calendarCardRows(day,events=null){
  const ev=events||visibleCalendarEvents(day);
  return ev.length?`<div class="compass-calendar-list">${ev.map(e=>`<button type="button" class="compass-calendar-event calendar-clickable ${e.source==='outlook_local'?'calendar-outlook-local':''}" data-action="agenda-open" data-id="${h(e.id)}"><span class="compass-calendar-hour">${h(calendarTime(e))}</span><span class="event-emoji" aria-hidden="true">${h(eventAppearance(e).emoji)}</span><strong>${h(eventAppearance(e).displayTitle||'Termin')}</strong>${e.source==='outlook_local'?'<span class="calendar-source-outlook" title="Lokales Outlook">Outlook</span>':''}${agendaEvent(e)}${ico('arrow',14)}</button>`).join('')}</div>`
@@ -971,7 +973,7 @@ function calendarRulesPanel(){if(!calendarRulesOpen||!state)return '';
 }
 function eventAgendaPanel(){
  const event=calendarEvents.find(e=>e.id===selectedAgendaEventId);
- if(!event||!state)return '';
+ if(!event||!state||event.status==='cancelled')return '';
  const notes=agendaForEvent(state,event);
  const title=String(event.summary||'');
  const look=eventAppearance(event),over=state.calendarOverrides?.[event.id]||{};
@@ -980,11 +982,11 @@ function eventAgendaPanel(){
  const externalUrl=typeof event.htmlLink==='string'&&/^https:\/\/(?:calendar\.google\.com\/|www\.google\.com\/calendar\/)/.test(event.htmlLink)?event.htmlLink:'';
  return `<section id="agenda-details" tabindex="-1" class="work-card agenda-panel" aria-label="Kalendertermin und persönliches Overlay"><div class="work-heading"><span>${h(look.emoji)} Kalendertermin</span><button type="button" class="secondary-btn" data-action="agenda-close">Schließen</button></div>
  <h3>${h(title||'Termin')}</h3><p class="muted-line">${h(calendarDate(event))} · ${h(calendarTime(event))} · ${event.source==='outlook_local'?'Outlook Desktop (nur lesen)':'Google Calendar (nur lesen)'}${event.location?' · '+h(event.location):''} ${externalUrl?`· <a href="${h(externalUrl)}" target="_blank" rel="noopener noreferrer">In Google Calendar bearbeiten ↗</a>`:''}</p>
- <form id="calendar-overlay-form" data-id="${h(event.id)}" class="calendar-overlay-form"><div class="work-heading"><span>Compass-Overlay (nur lokal)</span></div><label>Eigener Anzeigetitel<input name="title" value="${h(over.title||'')}" maxlength="180" placeholder="Originaltitel beibehalten"/></label><div class="overlay-fields"><label>Kategorie${categorySelect('category',over.category||look.category)}</label><label>Symbol<input name="emoji" aria-label="Terminsymbol" maxlength="16" value="${h(over.emoji||look.emoji)}"/></label></div><label class="flag-check"><input type="checkbox" name="hidden" ${look.hidden?'checked':''}/> In Compass ausblenden</label><div class="rule-actions"><button type="submit" class="primary-btn">Overlay speichern</button><button type="button" class="secondary-btn" data-action="calendar-overlay-reset" data-id="${h(event.id)}">Automatische Zuordnung</button></div><small>Nur Anzeige in Compass; der Originaltermin wird nicht verändert. Für alle ähnlichen Termine ändere die Kalenderregeln.</small></form>
- <div class="work-heading"><span>${ico('users',19)} Gesprächsvorbereitung</span></div>
+ <details class="mi46-overlay"><summary>Compass-Overlay · Anzeige bearbeiten</summary><form id="calendar-overlay-form" data-id="${h(event.id)}" class="calendar-overlay-form"><div class="work-heading"><span>Compass-Overlay (nur lokal)</span></div><label>Eigener Anzeigetitel<input name="title" value="${h(over.title||'')}" maxlength="180" placeholder="Originaltitel beibehalten"/></label><div class="overlay-fields"><label>Kategorie${categorySelect('category',over.category||look.category)}</label><label>Symbol<input name="emoji" aria-label="Terminsymbol" maxlength="16" value="${h(over.emoji||look.emoji)}"/></label></div><label class="flag-check"><input type="checkbox" name="hidden" ${look.hidden?'checked':''}/> In Compass ausblenden</label><div class="rule-actions"><button type="submit" class="primary-btn">Overlay speichern</button><button type="button" class="secondary-btn" data-action="calendar-overlay-reset" data-id="${h(event.id)}">Automatische Zuordnung</button></div><small>Nur Anzeige in Compass; der Originaltermin wird nicht verändert. Für alle ähnlichen Termine ändere die Kalenderregeln.</small></form></details>
+ ${!isUko228(event)&&meetingKey46(event)?meetingMarkup46(state,event,calendarDate(event),{available:nextActions(state),suggestions:notes}):`<div class="work-heading"><span>${ico('users',19)} Gesprächsvorbereitung</span></div>
  ${notes.length?`<div class="agenda-items">${notes.map(x=>`<div class="agenda-item">${ico('checkSquare',16)} <span>${h(x.title)}</span><small>${x.tags?.map(t=>'#'+h(t)).join(' ')||''}</small></div>`).join('')}</div>`:'<p class="muted-line">Noch keine offenen Gesprächspunkte mit passenden Tags.</p>'}
  <form id="agenda-note-form" class="project-form"><input type="hidden" name="tag" value="${h(suggested)}"><label>Neuen Agendapunkt notieren<input name="title" required maxlength="180" placeholder="Was möchte ich besprechen?"/></label><button type="submit" class="primary-btn">${ico('plus',16)} Agendapunkt hinzufügen</button></form>
- <p class="form-hint">Tag-Vorschlag: #${h(suggested)}. Keine Kalendereinträge werden verändert.</p></section>`;
+ <p class="form-hint">Tag-Vorschlag: #${h(suggested)}. Keine Kalendereinträge werden verändert.</p>`}</section>`;
 }
 function calendarAccess36(){
  // Showing saved events must not depend on the short-lived Google OAuth token.
@@ -1121,7 +1123,7 @@ const configured=()=>config.apiUrl.startsWith('https://')&&!config.apiUrl.includ
 let sampledEditorInput=0;
 // Draft protection is deliberately local to the encrypted Vault; nothing is sent to the Worker.
 const editDraftGuard=createEditDraftGuard({root:app,getState:()=>state,
- getContext:()=>({tab,treeCreateParent,treeTaskParent,selectedProjectId,selectedDay}),
+ getContext:()=>({tab,treeCreateParent,treeTaskParent,selectedProjectId,selectedDay,selectedAgendaEventId}),
  persist:drafts=>vault.saveEditDrafts(drafts),
  traceInputStart:()=>++sampledEditorInput%4===0?performanceTrace.start():null,
  traceInputEnd:(formId,started)=>{
@@ -2437,12 +2439,13 @@ function compass56TodayWorkspace(){
    ${today224Calendar(day)}
    ${actual?today224Mail():''}
    ${compass56PlanningOpen?`<section class="compass56-extra" aria-label="Weitere Tagesplanung">
-      ${yesterday710Panel(day)}${waiting715TodayPanel(day)}${calendarDeadlinePanel()}${occasionPanel()}${eventAgendaPanel()}${!todayUkoVisible41(day)?ukoHistoryMarkup232(state,ukoVisibleNote228):''}${actual?researchRefreshPanel('today'):''}${actual?preparationHost226('planning',day,preparationHints226(proactiveTodayHints216()).planning)+rollingPanel224():''}
+      ${yesterday710Panel(day)}${waiting715TodayPanel(day)}${calendarDeadlinePanel()}${occasionPanel()}${!todayUkoVisible41(day)?ukoHistoryMarkup232(state,ukoVisibleNote228):''}${actual?researchRefreshPanel('today'):''}${actual?preparationHost226('planning',day,preparationHints226(proactiveTodayHints216()).planning)+rollingPanel224():''}
       <div class="compass56-slim-review">${gtdTodaySummary()}</div>
    </section>`:''}
    <button type="button" class="compass56-expand" data-action="compass56-planning" aria-expanded="${compass56PlanningOpen}">${compass56PlanningOpen?'Weniger anzeigen':'Weitere Planung'} ${ico(compass56PlanningOpen?'arrow':'plus',14)}</button>`}
    ${workday37Active&&ukoManual41(day)?todayUko228(day):''}
-   ${workday37Active&&selectedAgendaEventId&&calendarEvents.some(e=>e.id===selectedAgendaEventId&&calendarDate(e)===day)?eventAgendaPanel():''}
+   ${selectedAgendaEventId&&calendarEvents.some(e=>e.id===selectedAgendaEventId&&calendarDate(e)===day)?eventAgendaPanel():''}
+   ${meetingHistoryMarkup46(state)}
   </div>
   <aside class="inspector-rail today-context-rail" aria-label="${todayInspectorOpen?'Aufgaben-Inspector':'Empfehlungen'}">${compass55InspectorContent()}${workday37Active&&todayInspectorOpen&&state?.tasks?.[selectedTaskId]&&!state.tasks[selectedTaskId].archived?compass56RecommendationButton()+todayHealth227()+todayResearchHost215():''}</aside>
  </div>`;
@@ -3417,6 +3420,7 @@ function compass59FocusDreamField(){
 function render(interactive=false){
  refreshCurrentDayIfNeeded();
  if(!state||tab!=='today'||ukoAgendaManual41?.day!==selectedDay)ukoAgendaManual41=null;
+ if(!state||tab!=='today'||!calendarEvents.some(e=>e.id===selectedAgendaEventId&&calendarDate(e)===selectedDay&&e.status!=='cancelled'))selectedAgendaEventId=null;
  if(tab!=='shopping')compass57ShoppingTab='list';
  if(state&&compass55Mode==='focus'&&((tab==='insights'&&insightTab!=='dreamworld')||['finance','activity','recovery','progress'].includes(tab))){tab='today';todayInspectorOpen=false;calmNavGroup='';}
  // Only background updates on the same unlocked screen may defer a paint.
@@ -3450,8 +3454,9 @@ function render(interactive=false){
  const reopen225=tab==='today'&&!!app.querySelector('#rc225-dialog[open]');
  const df42SettingsOpen=!!app.querySelector('[data-df42-settings][open]'),df42Scroll=reopen225?app.querySelector('#rc225-dialog').scrollTop:0;
  const history234=tab==='today'&&state?ukoHistoryView234(app):null;
+ const history46=tab==='today'&&state?meetingHistoryView46(app):null;
  const weekScroll43=app.querySelector('.ww43-scroll')?.scrollLeft??0;
- preserveEarlyWarning214(app,()=>{app.innerHTML=html;});compass55BindDataActions(app);bind();try{refreshEarlyWarningIsland214();}catch(ex){console.warn('Compass: Hinweis-Aktualisierung fehlgeschlagen',ex);}if(reopen225){const dialog=app.querySelector('#rc225-dialog');dialog?.showModal();if(dialog)dialog.scrollTop=df42Scroll;}if(df42SettingsOpen){const settings=app.querySelector('[data-df42-settings]');if(settings)settings.open=true;}if(history234)restoreUkoHistory234(app,history234);const weekScroller43=app.querySelector('.ww43-scroll');if(weekScroller43)weekScroller43.scrollLeft=weekScroll43;if(tab==='today'&&state){ctx42BindHover();ctx39ScheduleAuto();}void mountPremiumAnatomy(app).catch(err=>console.warn('Compass Anatomiekarte konnte nicht geladen werden:',err));
+ preserveEarlyWarning214(app,()=>{app.innerHTML=html;});compass55BindDataActions(app);bind();try{refreshEarlyWarningIsland214();}catch(ex){console.warn('Compass: Hinweis-Aktualisierung fehlgeschlagen',ex);}if(reopen225){const dialog=app.querySelector('#rc225-dialog');dialog?.showModal();if(dialog)dialog.scrollTop=df42Scroll;}if(df42SettingsOpen){const settings=app.querySelector('[data-df42-settings]');if(settings)settings.open=true;}if(history234)restoreUkoHistory234(app,history234);if(history46)restoreMeetingHistory46(app,history46);const weekScroller43=app.querySelector('.ww43-scroll');if(weekScroller43)weekScroller43.scrollLeft=weekScroll43;if(tab==='today'&&state){ctx42BindHover();ctx39ScheduleAuto();}void mountPremiumAnatomy(app).catch(err=>console.warn('Compass Anatomiekarte konnte nicht geladen werden:',err));
  performanceTrace.end('DOM + Events',tab,domMeasurement);
  editDraftGuard.afterRender(editDraftFocus);lastEditRenderSignature=editRenderSignature();restoreCaptureDraft(captureFocus);restorePeopleScroll(scrollBeforeRender);if(insightScrollBefore){const target=app.querySelector('.fw681-full-log');if(target)target.scrollTop=insightScrollBefore.log;const content=app.querySelector('.content');if(content)content.scrollTop=insightScrollBefore.content;requestAnimationFrame(()=>window.scrollTo?.({top:insightScrollBefore.page,behavior:'instant'}));}if(feelingOverlayOpen){const modal=app.querySelector('#fw65-dialog');if(modal)modal.scrollTop=feelingScrollBefore;}
  if(feelingFocused){let field=feelingFocused.id?app.querySelector('#'+feelingFocused.id):null;if(!field&&feelingFocused.name)field=app.querySelector('.fw65-emotion[data-id="'+feelingFocused.name+'"]');if(field?.focus){field.focus({preventScroll:true});if(Number.isInteger(feelingFocused.start)&&Number.isInteger(feelingFocused.end)&&typeof field.setSelectionRange==='function')try{field.setSelectionRange(feelingFocused.start,feelingFocused.end);}catch{}}}
@@ -3649,6 +3654,18 @@ function compass55FastTaskPaint(id){
 function bind() {
  bindChecklist228(app);
  bindUkoHistory232(app);bindUkoEdit232(app);
+ bindMeetingHistory46(app);
+ for(const f of app.querySelectorAll('[data-mi46-form]')){
+  const eventId=selectedAgendaEventId;
+  f.onsubmit=async ev=>{ev.preventDefault();if(f.dataset.saving46||!state)return;f.dataset.saving46='1';
+   try{const event=calendarEvents.find(e=>e.id===eventId);if(eventId!==selectedAgendaEventId||!meetingKey46(event)||calendarDate(event)!==selectedDay)throw Error('Kalendertermin nicht mehr verfügbar.');
+    const input=Object.fromEntries(new FormData(f)),op=f.dataset.mi46Form;input.op=op==='point'?ev.submitter?.value||'save':op;input.id=f.dataset.id;
+    if(input.op==='remove'&&!confirm('Gesprächspunkt entfernen? Verknüpfte Aufgaben bleiben erhalten.'))return;
+    await mutate(st=>meetingCommand46(st,event,selectedDay,input,{available:nextActions(st)}),f);toast('Gesprächsagenda gespeichert.');
+   }catch(ex){toast(ex.message,true);}finally{delete f.dataset.saving46;}
+  };
+ }
+
  for(const f of app.querySelectorAll('[data-uko228-add]'))f.onsubmit=async ev=>{ev.preventDefault();if(f.dataset.saving232)return;f.dataset.saving232='1';try{const day=f.dataset.uko228Add,fd=new FormData(f),fields=ukoFields232(fd.get('title'),fd.get('note'));if(day!==selectedDay||!ukoEvent228(day))throw Error('UKO-Termin nicht verfügbar.');const t={id:crypto.randomUUID(),...fields,category:'Verwaltung',plannedDate:null,dueDate:null,workflow:'next',flagged:false,projectId:null,tags:['uko','meeting'],contextTags:meetingContext228({contextTags:['uko-point']},day),completed:false,archived:false,updatedAt:stamp()};if(!validLocalTask(t))throw Error('Gesprächspunkt prüfen.');await mutate(s=>{s.tasks[t.id]=t;s.taskPending[t.id]=true;rememberTag(s,'uko');},f);toast('Gesprächspunkt gespeichert.');}catch(e){toast(e.message,true);}finally{delete f.dataset.saving232;}};
  for(const f of app.querySelectorAll('[data-uko228-note]'))f.onsubmit=async ev=>{ev.preventDefault();if(f.dataset.saving232)return;f.dataset.saving232='1';try{const id=f.dataset.uko228Note,t=state.tasks[id];if(!t||!ukoTask228(t)||t.archived||state.taskConflicts?.[id])throw Error('Aufgabe nicht verfügbar oder Änderungskonflikt.');const fd=new FormData(f),fields=ukoFields232(fd.get('title'),fd.get('note')),visible=fields.note;const note=visible===ukoVisibleNote228(t).trim()?t.note:withChecklist228(retainWaitingLink(t.note,taskNoteWithFriction(visible,taskFriction(t.note))),checklist228(t.note));const next={...t,title:fields.title,note,updatedAt:stamp()};if(!validLocalTask(next))throw Error('Gesprächspunkt überschreitet das Aufgabenlimit.');await mutate(s=>{s.tasks[id]=next;s.taskPending[id]=true;},f);toast('Gesprächspunkt gespeichert.');}catch(e){toast(e.message,true);}finally{delete f.dataset.saving232;}};
  bindResearch215(app);
@@ -6319,7 +6336,7 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
 
 
     if(action==='uko41-close'){ukoAgendaManual41=null;render(true);return;}
-    if(action==='agenda-open'||action==='uko228-event-details'){const e=calendarEvents.find(x=>x.id===id);if(e){selectedDay=calendarDate(e);tab='today';}if(action==='agenda-open'&&isUko228(e)&&ukoEvent228(selectedDay)){const event=ukoEvent228(selectedDay);ukoAgendaManual41=workday37Active||!ukoAutoVisible41(event,selectedDay,localDate())?{day:selectedDay,id:event.id}:null;selectedAgendaEventId=null;render(true);requestAnimationFrame(()=>{const panel=app.querySelector('#uko228-agenda');if(panel){panel.open=true;panel.scrollIntoView({block:'nearest'});panel.querySelector('summary')?.focus();}});return;}if(action==='agenda-open')ukoAgendaManual41=null;selectedAgendaEventId=id;compass56PlanningOpen=true;render(true);requestAnimationFrame(()=>{const panel=app.querySelector('#agenda-details');if(panel){panel.focus({preventScroll:true});panel.scrollIntoView({block:'nearest',behavior:'smooth'});}});return;}
+    if(action==='agenda-open'||action==='uko228-event-details'){const e=calendarEvents.find(x=>x.id===id);if(e){selectedDay=calendarDate(e);manuallyChosenDay=selectedDay!==localDate();calendarMonth=new Date(selectedDay+'T12:00:00');tab='today';}if(action==='agenda-open'&&isUko228(e)&&ukoEvent228(selectedDay)){const event=ukoEvent228(selectedDay);ukoAgendaManual41=workday37Active||!ukoAutoVisible41(event,selectedDay,localDate())?{day:selectedDay,id:event.id}:null;selectedAgendaEventId=null;render(true);requestAnimationFrame(()=>{const panel=app.querySelector('#uko228-agenda');if(panel){panel.open=true;panel.scrollIntoView({block:'nearest'});panel.querySelector('summary')?.focus();}});return;}if(action==='agenda-open')ukoAgendaManual41=null;selectedAgendaEventId=id;render(true);requestAnimationFrame(()=>{const panel=app.querySelector('#agenda-details');if(panel){panel.focus({preventScroll:true});panel.scrollIntoView({block:'nearest',behavior:'smooth'});}});return;}
     if(action==='agenda-close'){selectedAgendaEventId=null;render(true);return;}
     if(action==='folder-icon-open'){if(state?.projects?.[id]?.kind!=='folder')return;selectedTaskId=null;selectedProjectId=id;render();const e=app.querySelector('.project-properties');if(e){e.open=true;e.scrollIntoView?.({block:'nearest'});}return;}
     if(action==='tree-inspector-close'){if(tab==='projects'){compass58InspectorHidden=true;render(true);return;}selectedTaskId=null;selectedProjectId=null;render(true);return;}

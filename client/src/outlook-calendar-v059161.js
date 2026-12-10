@@ -37,7 +37,7 @@ export function applyOutlookSnapshot61(existing,raw){
  return {...old,...(Array.isArray(snapshot.calendars)?{calendars:calendarMetadata225(snapshot.calendars)}:{}),events:[...byId.values()].sort((a,b)=>String(a.start).localeCompare(String(b.start))||a.source_id.localeCompare(b.source_id)),updatedAt:now,window:snapshot.window,completed:true};
 }
 export function outlookToGoogleShape61(row){
- return {id:'outlook:'+row.source_id,source:'outlook_local',source_id:row.source_id,calendar_id:row.calendar_id,
+ return {id:'outlook:'+row.source_id,source:'outlook_local',source_id:row.source_id,calendar_id:row.calendar_id,series_id:row.series_id||'',
   summary:row.title,location:row.location,description:row.description,
   start:row.all_day?{date:row.start.slice(0,10)}:{dateTime:row.start},
   end:row.all_day?{date:row.end.slice(0,10)}:{dateTime:row.end},

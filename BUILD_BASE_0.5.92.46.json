@@ -1,0 +1,20 @@
+{
+  "version": "0.5.92.46",
+  "base_version": "0.5.92.45",
+  "base_artifact": "Compass_Life_0.5.92.45_Full_Source.zip",
+  "base_sha256": "291d5b8895b8dccfb2bcad67236c565d92d906bfee7257adfadf1eadcf0a1ed2",
+  "scope": "Meeting Intelligence: per-event agenda, linked Next Actions, notes and decisions, follow-ups, series transfer, history, journal merge",
+  "data_migration": false,
+  "worker_change": false,
+  "verification": {
+    "release_tests": "214/214 default and Europe/Vienna; 12 new tests",
+    "import_graph": "392 modules",
+    "worker_syntax": "passed",
+    "changed_js_syntax": "passed",
+    "chromium_component_tests": "passed at 320,390,600,1024,1440 px; .41-.45 regressions passed",
+    "vite_build": "blocked: vite not found",
+    "full_suite": "not run",
+    "live_vault_sync": "not tested",
+    "live_deployment": "not deployed"
+  }
+}
