@@ -54,6 +54,6 @@ test('production Today wires time gates, foreground refresh, explicit reopen and
  assert.match(main,/mensaTodayTimeOpen41\(\)\)app.querySelector\('\.mensa-today-slot'\)\?\.remove\(\)/);
  assert.match(main,/editDraftGuard.shouldDefer\(true\)\)return/);assert.match(main,/if\(action==='uko41-close'\)/);
  assert.match(main,/workday37Active\|\|!ukoAutoVisible41\(event,selectedDay,localDate\(\)\)/);
- for(const f of ['../package.json','../client/package.json'])assert.equal(JSON.parse(readFileSync(new URL(f,import.meta.url))).version,'0.5.92.41');
- assert.match(readFileSync(new URL('../client/src/compass-release-v57759402519.js',import.meta.url),'utf8'),/COMPASS_VISIBLE_RELEASE='0\.5\.92\.41'/);
+ const release=JSON.parse(readFileSync(new URL('../package.json',import.meta.url))).version;assert.equal(JSON.parse(readFileSync(new URL('../client/package.json',import.meta.url))).version,release);
+ assert.ok(readFileSync(new URL('../client/src/compass-release-v57759402519.js',import.meta.url),'utf8').includes(`COMPASS_VISIBLE_RELEASE='${release}'`));assert.ok(main.includes(`COMPASS_CLIENT_VERSION='${release}'`));
 });

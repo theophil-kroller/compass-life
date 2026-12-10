@@ -7,7 +7,8 @@ const day=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${Str
 const shift=(d,n)=>{const a=new Date(d);a.setDate(a.getDate()+n);return a;};
 const midnight=d=>{const a=new Date(d);a.setHours(0,0,0,0);return a;};
 const monday=d=>{const a=midnight(d);return shift(a,-((a.getDay()+6)%7));};
-const tag=/\b(?:dissertation|doktorat|forschung|research|literaturreview|literaturrecherche|publikation|phd)\b/iu;
+const tag=/\b(?:dissertation|doktorat|forschung|research|literaturreview|literaturrecherche|publikation|phd|doctoral|promotion)\b/iu;
+const phdTag=/\b(?:dissertation|doktorat|phd|doctoral|promotion)\b/iu;
 const validGoal=v=>v&&typeof v.updatedAt==='string'&&Number.isFinite(Date.parse(v.updatedAt))&&(v.minutes===null||Number.isInteger(v.minutes)&&v.minutes>=30&&v.minutes<=80*60);
 export function researchGoal215(state){const v=state?.timeJournal?.researchGoal215;return validGoal(v)?v:null;}
 export function mergeResearchGoal215(a,b){const x=validGoal(a)?a:null,y=validGoal(b)?b:null;if(!x)return y;if(!y)return x;const diff=Date.parse(x.updatedAt)-Date.parse(y.updatedAt);if(diff)return diff>0?x:y;return (x.minutes??-1)>=(y.minutes??-1)?x:y;}
@@ -19,13 +20,13 @@ export function setResearchGoal215(state,raw,now=new Date()){
  return state.timeJournal.researchGoal215={minutes:n===null?null:n*60,updatedAt:new Date(ts).toISOString()};
 }
 function union(rows,from,to){let total=0,end=-Infinity;for(const [a,b] of rows.map(([s,e])=>[Math.max(s,from),Math.min(e,to)]).filter(([s,e])=>e>s).sort((a,b)=>a[0]-b[0]||a[1]-b[1])){total+=Math.max(0,b-Math.max(a,end));end=Math.max(end,b);}return total/minute;}
-export function researchBalance215(state,{activities=[],now=new Date(),watchStatus='unavailable'}={}){
+export function researchBalance215(state,{activities=[],now=new Date(),watchStatus='unavailable',dissertationOnly=false,dissertationProjectIds=null}={}){
  const end=+now,start=monday(now),old=shift(start,-21),next=shift(start,7),research=[],work=[],journalResearch=[],activityResearch=[];
  const add=(a,b,isResearch,isWork,source)=>{a=Number(a);b=Number(b);if(!Number.isFinite(a)||!Number.isFinite(b)||b<=a||a>=end||b<=+old||b-a>48*60*minute||b>end)return;if(isResearch){research.push([a,b]);(source==='activity'?activityResearch:journalResearch).push([a,b]);}if(isWork||isResearch)work.push([a,b]);};
  // Prefer newest record for duplicate IDs; overrides and tombstones are authoritative.
  const rows=new Map();for(const [source,list] of [['quick',state?.quickWorktime?.sessions],['manual',state?.timeJournal?.entries]])for(const e of Array.isArray(list)?list:[]){if(!e?.id)continue;const p=rows.get(e.id);if(!p||String(e.updatedAt||e.end||'')>=String(p.updatedAt||p.end||''))rows.set(e.id,{...e,category:e.category||(source==='quick'?'work':'other')});}
- for(const row of rows.values()){const e={...row,...state?.timeJournal?.overrides?.[row.id]};if(e.deleted||!e.start||!e.end)continue;const professional=e.category==='work',classified=(professional||e.category==='project')&&tag.test(`${e.project||''} ${e.title||''}`);add(Date.parse(e.start),Date.parse(e.end),classified,professional,'journal');}
- for(const a of activities){if(!a||a.deleted||a.finalized===false||a.category!=='Arbeit'||!Number.isFinite(a.durationMinutes)||a.durationMinutes<=0||a.durationMinutes>1440)continue;const s=Date.parse(a.startedAt);add(s,s+a.durationMinutes*minute,a.activityType==='Forschung',true,'activity');}
+ for(const row of rows.values()){const e={...row,...state?.timeJournal?.overrides?.[row.id]};if(e.deleted||!e.start||!e.end)continue;const professional=e.category==='work',classified=(professional||e.category==='project')&&(dissertationOnly?phdTag:tag).test(`${e.project||''} ${e.title||''}`);add(Date.parse(e.start),Date.parse(e.end),classified,professional,'journal');}
+ for(const a of activities){if(!a||a.deleted||a.finalized===false||a.category!=='Arbeit'||!Number.isFinite(a.durationMinutes)||a.durationMinutes<=0||a.durationMinutes>1440)continue;const s=Date.parse(a.startedAt);add(s,s+a.durationMinutes*minute,a.activityType==='Forschung'&&(!dissertationOnly||phdTag.test(a.title||'')||dissertationProjectIds?.has(a.projectId)),true,'activity');}
  const goal=researchGoal215(state)?.minutes??null;
  const weeks=Array.from({length:4},(_,i)=>{const s=shift(start,(i-3)*7),e=shift(s,7),to=Math.min(+e,end);return {start:day(s),end:day(shift(e,-1)),minutes:union(research,+s,to)};});
  const days=Array.from({length:7},(_,i)=>{const s=shift(start,i);return {day:day(s),minutes:union(research,+s,Math.min(+shift(s,1),end)),future:+s>end};});
