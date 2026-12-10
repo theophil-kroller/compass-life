@@ -1,3 +1,4 @@
+import {teachingHandled47} from './teaching-intelligence-v059247.js';
 /** Compass 0.5.91.9 · Lehr- und Event-Vorbereitungsradar.
  * Pure read-only calendar projection. No network access, no background timers.
  * Creates GTD records only after an explicit user action in an unlocked vault.
@@ -56,7 +57,7 @@ export function teachingRadarEntries(events,state,{today,horizon=90,limit=18}={}
  if(!validDay(today))return [];
  const seen=new Set(),result=[];
  for(const event of Array.isArray(events)?events:[]){
-  const kind=teachingEventType(event);if(!kind)continue;
+  const kind=teachingEventType(event);if(!kind||teachingHandled47(state,event))continue;
   const day=eventDay(event);if(!validDay(day))continue;
   const remaining=daysBetween(today,day),lead=TEACHING_RADAR_LEADS[kind];
   if(remaining<0||remaining>Math.min(horizon,lead))continue;

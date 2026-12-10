@@ -1,3 +1,5 @@
+import {teachingPanel47,teachingEventMarkup47,teachingForecast47,teachingEvent47,saveProfile47,linkTeaching47,createTeachingTasks47,maintenance47} from './teaching-intelligence-v059247.js';
+import './teaching-intelligence-v059247.css';
 import {meetingKey46,meetingCount46,meetingMarkup46,meetingCommand46,meetingHistoryMarkup46,bindMeetingHistory46,meetingHistoryView46,restoreMeetingHistory46} from './meeting-intelligence-v059246.js';
 import './meeting-intelligence-v059246.css';
 import {deferUiRender230,createUiWriteGate230,publishUiFeedback230} from './ui-interaction-v059230.js';
@@ -348,7 +350,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.46';
+const COMPASS_CLIENT_VERSION='0.5.92.47';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -983,6 +985,7 @@ function eventAgendaPanel(){
  return `<section id="agenda-details" tabindex="-1" class="work-card agenda-panel" aria-label="Kalendertermin und persönliches Overlay"><div class="work-heading"><span>${h(look.emoji)} Kalendertermin</span><button type="button" class="secondary-btn" data-action="agenda-close">Schließen</button></div>
  <h3>${h(title||'Termin')}</h3><p class="muted-line">${h(calendarDate(event))} · ${h(calendarTime(event))} · ${event.source==='outlook_local'?'Outlook Desktop (nur lesen)':'Google Calendar (nur lesen)'}${event.location?' · '+h(event.location):''} ${externalUrl?`· <a href="${h(externalUrl)}" target="_blank" rel="noopener noreferrer">In Google Calendar bearbeiten ↗</a>`:''}</p>
  <details class="mi46-overlay"><summary>Compass-Overlay · Anzeige bearbeiten</summary><form id="calendar-overlay-form" data-id="${h(event.id)}" class="calendar-overlay-form"><div class="work-heading"><span>Compass-Overlay (nur lokal)</span></div><label>Eigener Anzeigetitel<input name="title" value="${h(over.title||'')}" maxlength="180" placeholder="Originaltitel beibehalten"/></label><div class="overlay-fields"><label>Kategorie${categorySelect('category',over.category||look.category)}</label><label>Symbol<input name="emoji" aria-label="Terminsymbol" maxlength="16" value="${h(over.emoji||look.emoji)}"/></label></div><label class="flag-check"><input type="checkbox" name="hidden" ${look.hidden?'checked':''}/> In Compass ausblenden</label><div class="rule-actions"><button type="submit" class="primary-btn">Overlay speichern</button><button type="button" class="secondary-btn" data-action="calendar-overlay-reset" data-id="${h(event.id)}">Automatische Zuordnung</button></div><small>Nur Anzeige in Compass; der Originaltermin wird nicht verändert. Für alle ähnlichen Termine ändere die Kalenderregeln.</small></form></details>
+ ${!isUko228(event)?teachingEventMarkup47(state,event):''}
  ${!isUko228(event)&&meetingKey46(event)?meetingMarkup46(state,event,calendarDate(event),{available:nextActions(state),suggestions:notes}):`<div class="work-heading"><span>${ico('users',19)} Gesprächsvorbereitung</span></div>
  ${notes.length?`<div class="agenda-items">${notes.map(x=>`<div class="agenda-item">${ico('checkSquare',16)} <span>${h(x.title)}</span><small>${x.tags?.map(t=>'#'+h(t)).join(' ')||''}</small></div>`).join('')}</div>`:'<p class="muted-line">Noch keine offenen Gesprächspunkte mit passenden Tags.</p>'}
  <form id="agenda-note-form" class="project-form"><input type="hidden" name="tag" value="${h(suggested)}"><label>Neuen Agendapunkt notieren<input name="title" required maxlength="180" placeholder="Was möchte ich besprechen?"/></label><button type="submit" class="primary-btn">${ico('plus',16)} Agendapunkt hinzufügen</button></form>
@@ -2359,7 +2362,7 @@ function vaultScreen(){
 let compass56RecommendationMarkup='';
 let compass56RecommendationDay='';
 let compass56PlanningOpen=false;
-let workday37Active=false,workday37Selection=null,workday37Duration=60,workday37All=false,workday37Area='all',workday43View='day',workday44Editor=null,workday45Review=false;
+let workday37Active=false,workday37Selection=null,workday37Duration=60,workday37All=false,workday37Area='all',workday43View='day',workday44Editor=null,workday45Review=false,workday47Teaching=false;
 try{workday37Active=localStorage.getItem('compass.workday37.active')==='1';workday43View=localStorage.getItem('compass.workday43.view')==='week'?'week':'day';}catch{}
 function setWorkday43View(view){workday44Editor=null;workday43View=view==='week'?'week':'day';workday37Selection=null;try{localStorage.setItem('compass.workday43.view',workday43View);}catch{}}
 function workday38Context(day=selectedDay,now=new Date(),sharedOwn=null){
@@ -2371,7 +2374,8 @@ function workday38Context(day=selectedDay,now=new Date(),sharedOwn=null){
 function workday37Model(day=selectedDay,context=workday38Context(day)){const {own,forecast,now}=context;return workdayModel237(state,forecast,day,own,now,null,{skipCarry:true,dissertationIds:researchCockpitModel221(state,day).ids});}
 function workday43Model(){const {own,now}=workday38Context();return workweekModel43(state,selectedDay,day=>workday38Context(day,now,own),{now,dissertationIds:researchCockpitModel221(state,selectedDay).ids});}
 function workday45Model(){const now=new Date(),day=localDateString(now),{own}=workday38Context(day,now);return rollingModel45(state,d=>workday38Context(d,now,own),{now,dissertationIds:researchCockpitModel221(state,day).ids,actualMinutes:researchModel215().dissertation.actual});}
-function workday37Panel(){const opts={h,time:capacityTime,duration:capacityDuration,selection:workday37Selection,minutes:workday37Duration,showAll:workday37All,area:workday37Area,today:localDate(),themeEditor:workday44Editor,reviewMarkup:rollingMarkup45(workday45Review?workday45Model():null,{h,time:capacityTime,duration:capacityDuration,open:workday45Review})};return workday43View==='week'?workweekMarkup43(state,workday43Model(),opts):workdayMarkup237(state,workday37Model(),opts);}
+function workday47Model(){const now=new Date(),today=localDateString(now),{own}=workday38Context(today,now);return teachingForecast47(state,calendarEvents,today,{coverageFor:d=>{const f=workday38Context(d,now,own).forecast;return f.status==='ready'&&!f.workday.provisional;}});}
+function workday37Panel(){const opts={h,time:capacityTime,duration:capacityDuration,selection:workday37Selection,minutes:workday37Duration,showAll:workday37All,area:workday37Area,today:localDate(),themeEditor:workday44Editor,reviewMarkup:rollingMarkup45(workday45Review?workday45Model():null,{h,time:capacityTime,duration:capacityDuration,open:workday45Review})+teachingPanel47(state,workday47Teaching?workday47Model():null,{open:workday47Teaching,unassigned:workday47Teaching?teachingRadarEntries(calendarEvents,state,{today:localDate(),limit:60}):[]})};return workday43View==='week'?workweekMarkup43(state,workday43Model(),opts):workdayMarkup237(state,workday37Model(),opts);}
 function workday37Launch(){return `<button type="button" class="wd37-launch" data-action="workday37-toggle"><span class="wd37-launch-icon">${ico('calendar',22)}</span><span><strong>Mein Arbeitstag</strong><small>Aufgaben und Zeitfenster planen</small></span><span aria-hidden="true">→</span></button>`;}
 function confirmTheme44(taskId,day,start,minutes){const exceptions=conflicts44(state,state.tasks?.[taskId],day,start,start+minutes*60000,researchCockpitModel221(state,day).ids);return !exceptions.length||confirm('Geschütztes Themenfenster: '+[...new Set(exceptions.map(z=>THEMES44[z.theme]))].join(', ')+'. Aufgabe bewusst trotzdem einplanen?');}
 async function workday37Place(taskId,start,moveId=null,targetDay=null){
@@ -3456,7 +3460,8 @@ function render(interactive=false){
  const history234=tab==='today'&&state?ukoHistoryView234(app):null;
  const history46=tab==='today'&&state?meetingHistoryView46(app):null;
  const weekScroll43=app.querySelector('.ww43-scroll')?.scrollLeft??0;
- preserveEarlyWarning214(app,()=>{app.innerHTML=html;});compass55BindDataActions(app);bind();try{refreshEarlyWarningIsland214();}catch(ex){console.warn('Compass: Hinweis-Aktualisierung fehlgeschlagen',ex);}if(reopen225){const dialog=app.querySelector('#rc225-dialog');dialog?.showModal();if(dialog)dialog.scrollTop=df42Scroll;}if(df42SettingsOpen){const settings=app.querySelector('[data-df42-settings]');if(settings)settings.open=true;}if(history234)restoreUkoHistory234(app,history234);if(history46)restoreMeetingHistory46(app,history46);const weekScroller43=app.querySelector('.ww43-scroll');if(weekScroller43)weekScroller43.scrollLeft=weekScroll43;if(tab==='today'&&state){ctx42BindHover();ctx39ScheduleAuto();}void mountPremiumAnatomy(app).catch(err=>console.warn('Compass Anatomiekarte konnte nicht geladen werden:',err));
+ const teachingDetails47=new Map([...app.querySelectorAll('[data-ti47-details]')].map(el=>[el.dataset.ti47Details,el.open]));
+ preserveEarlyWarning214(app,()=>{app.innerHTML=html;});compass55BindDataActions(app);bind();try{refreshEarlyWarningIsland214();}catch(ex){console.warn('Compass: Hinweis-Aktualisierung fehlgeschlagen',ex);}if(reopen225){const dialog=app.querySelector('#rc225-dialog');dialog?.showModal();if(dialog)dialog.scrollTop=df42Scroll;}if(df42SettingsOpen){const settings=app.querySelector('[data-df42-settings]');if(settings)settings.open=true;}if(history234)restoreUkoHistory234(app,history234);if(history46)restoreMeetingHistory46(app,history46);for(const el of app.querySelectorAll('[data-ti47-details]'))if(teachingDetails47.get(el.dataset.ti47Details)===true)el.open=true;const weekScroller43=app.querySelector('.ww43-scroll');if(weekScroller43)weekScroller43.scrollLeft=weekScroll43;if(tab==='today'&&state){ctx42BindHover();ctx39ScheduleAuto();}void mountPremiumAnatomy(app).catch(err=>console.warn('Compass Anatomiekarte konnte nicht geladen werden:',err));
  performanceTrace.end('DOM + Events',tab,domMeasurement);
  editDraftGuard.afterRender(editDraftFocus);lastEditRenderSignature=editRenderSignature();restoreCaptureDraft(captureFocus);restorePeopleScroll(scrollBeforeRender);if(insightScrollBefore){const target=app.querySelector('.fw681-full-log');if(target)target.scrollTop=insightScrollBefore.log;const content=app.querySelector('.content');if(content)content.scrollTop=insightScrollBefore.content;requestAnimationFrame(()=>window.scrollTo?.({top:insightScrollBefore.page,behavior:'instant'}));}if(feelingOverlayOpen){const modal=app.querySelector('#fw65-dialog');if(modal)modal.scrollTop=feelingScrollBefore;}
  if(feelingFocused){let field=feelingFocused.id?app.querySelector('#'+feelingFocused.id):null;if(!field&&feelingFocused.name)field=app.querySelector('.fw65-emotion[data-id="'+feelingFocused.name+'"]');if(field?.focus){field.focus({preventScroll:true});if(Number.isInteger(feelingFocused.start)&&Number.isInteger(feelingFocused.end)&&typeof field.setSelectionRange==='function')try{field.setSelectionRange(feelingFocused.start,feelingFocused.end);}catch{}}}
@@ -3654,6 +3659,22 @@ function compass55FastTaskPaint(id){
 function bind() {
  bindChecklist228(app);
  bindUkoHistory232(app);bindUkoEdit232(app);
+ for(const f of app.querySelectorAll('[data-ti47-form]')){
+  const eventId=selectedAgendaEventId;
+  f.onsubmit=async ev=>{ev.preventDefault();if(f.dataset.saving47||!state)return;f.dataset.saving47='1';
+   try{const input=Object.fromEntries(new FormData(f)),op=f.dataset.ti47Form;
+    if(op==='profile'||op==='maintenance'){
+     if(!workday37Active||!workday47Teaching)throw Error('Lehrplanung nicht mehr geöffnet.');
+     await mutate(st=>op==='profile'?saveProfile47(st,input):maintenance47(st,input),f);
+    }else{
+     const event=calendarEvents.find(e=>e.id===eventId);if(eventId!==selectedAgendaEventId||!teachingEvent47(event)||calendarDate(event)!==selectedDay||isUko228(event))throw Error('Kalendertermin nicht mehr verfügbar.');
+     if(!['link','generate'].includes(op))throw Error('Aktion nicht verfügbar.');
+     await mutate(st=>op==='link'?linkTeaching47(st,event,input):createTeachingTasks47(st,event,input),f);
+    }
+    toast(op==='profile'?'Lehrprofil gespeichert.':op==='link'?'Lehrtermin zugeordnet.':'Lehraufgabe(n) angelegt.');
+   }catch(ex){toast(ex.message,true);}finally{delete f.dataset.saving47;}
+  };
+ }
  bindMeetingHistory46(app);
  for(const f of app.querySelectorAll('[data-mi46-form]')){
   const eventId=selectedAgendaEventId;
@@ -4956,11 +4977,12 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
 }
 async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
  if(action==='workday38-refresh'){try{if(calendarToken&&Date.now()<calendarExpires)await fetchCalendar();else await connectCalendar();}catch(ex){toast(ex.message,true);}if(outlook724Token||state?.outlookCalendar61?.completed)try{await outlook61Refresh(false);}catch(ex){toast(ex.message,true);}return;}
- if(action==='workday37-toggle'){workday45Review=false;workday44Editor=null;workday37Active=!workday37Active;workday37Selection=null;try{localStorage.setItem('compass.workday37.active',workday37Active?'1':'0');}catch{}render(true);return;}
+ if(action==='workday37-toggle'){workday45Review=false;workday47Teaching=false;workday44Editor=null;workday37Active=!workday37Active;workday37Selection=null;try{localStorage.setItem('compass.workday37.active',workday37Active?'1':'0');}catch{}render(true);return;}
  if(action==='workday37-review-launch'){if(!state||tab!=='today')return;workday37Active=true;workday45Review=true;workday37Selection=null;try{localStorage.setItem('compass.workday37.active','1');}catch{}render(true);return;}
  if(typeof action==='string'&&action.startsWith('workday37-')){
   if(!state||tab!=='today'||!workday37Active)return;
   try{
+   if(action==='workday37-teaching47'){workday47Teaching=!workday47Teaching;render(true);return;}
    if(action==='workday37-review'){workday45Review=!workday45Review;render(true);return;}
    if(action==='workday37-roll45'){if(!workday45Review)return;const start=Number(stepId),current=workday45Model(),p=current.proposals.find(x=>x.key===id&&x.start===start);if(!p)throw Error('Vorschlag nicht mehr aktuell. Planung erneut prüfen.');if(p.provisional&&!confirm('Kalenderstand vorläufig. Diesen Arbeitsblock trotzdem lokal einplanen?'))return;await mutate(st=>{const fresh=workday45Model();const proposal=fresh.proposals.find(x=>x.key===id&&x.start===start);if(!proposal||proposal.minutes!==p.minutes||proposal.taskId!==p.taskId||proposal.provisional!==p.provisional)throw Error('Planung geändert. Bitte erneut prüfen.');st.uiPreferences??={};st.uiPreferences.dailyPlanBlocks=acceptRolling45(st,fresh,id,start,{now:new Date(),dissertationIds:researchCockpitModel221(st,localDate()).ids,idFactory:()=>crypto.randomUUID()});});workday37Selection=null;render(true);toast('Arbeitsblock neu eingeplant · Deadline und Kalender unverändert.');return;}
    if(action==='workday37-view'){setWorkday43View(id);render(true);return;}

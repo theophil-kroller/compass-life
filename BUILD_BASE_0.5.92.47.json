@@ -1,0 +1,21 @@
+{
+  "version": "0.5.92.47",
+  "base_version": "0.5.92.46",
+  "base_artifact": "Compass_Life_0.5.92.46_Full_Source.zip",
+  "base_sha256": "e60f4350936890af1e23cdf10fec861877816903ed6178f5c60ed4765adb30c4",
+  "scope": "Teaching Intelligence: reusable profiles, explicit event/series association, preparation and grading Next Actions, 28-day workload forecast, teaching maintenance, legacy radar compatibility, journal merge",
+  "data_migration": false,
+  "worker_change": false,
+  "verification": {
+    "release_tests": "236/236 default and Europe/Vienna; 12 new tests; 10 existing radar tests added",
+    "import_graph": "393 modules",
+    "worker_syntax": "passed",
+    "changed_js_syntax": "passed",
+    "chromium_component_tests": "passed at 320,390,600,1024,1440 px; .41-.46 regressions passed",
+    "historical_today_clarity": "5/6 in base and current; stale Mensa assertion",
+    "vite_build": "blocked: vite not found",
+    "full_suite": "not run",
+    "live_vault_sync": "not tested",
+    "live_deployment": "not deployed"
+  }
+}
