@@ -1,0 +1,19 @@
+{
+  "version": "0.5.92.44",
+  "base_version": "0.5.92.43",
+  "base_artifact": "Compass_Life_0.5.92.43_Full_Source.zip",
+  "base_sha256": "f239a2a01924c374966958d7b354b3eee5cb1b25357ddf44517b3a6b925b1271",
+  "scope": "Time Theming & Ideal Week: optional recurring template, dated overrides, themed calendar layers, capacity and protected placement, journal merge",
+  "data_migration": false,
+  "worker_change": false,
+  "verification": {
+    "release_tests": "189/189 (default and Europe/Vienna)",
+    "import_graph": "390 modules",
+    "worker_syntax": "passed",
+    "changed_js_syntax": "passed",
+    "chromium_component_tests": "passed at 320, 390, 600, 1024, 1440px; .41/.42 regression components passed",
+    "vite_build": "blocked: vite missing, npm offline cache missing body-muscles",
+    "full_suite": "not run",
+    "live_deployment": "not deployed"
+  }
+}

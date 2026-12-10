@@ -19,6 +19,7 @@ def collect(name):
 for name in ['workday-v059237.js','workweek-v059243.js','workday-capacity-v059238.js','workday-schedule-v059239.js','research-cockpit-v059221.js','daily-planning-v48.js','next-action-organization-v059235.js','tasks.js','dissertation-first-v059242.js']:collect(name)
 imports=r'''
 const load=name=>import(window.module43(name));
+const {THEMES44,enabled44,setEnabled44,preset44,saveDayThemes44,dayThemes44,parseWall44,conflicts44}=await load('time-theming-v059244.js');
 const {workdayModel237,workdayMarkup237}=await load('workday-v059237.js');
 const {workweekModel43,workweekMarkup43,weekDays43,weekTargetDay43,shiftWeekDay43}=await load('workweek-v059243.js');
 const {workdayCapacity238,workdayOwnEvents238}=await load('workday-capacity-v059238.js');
@@ -88,6 +89,54 @@ try:
    page.locator('[data-action="workday37-open-day"][data-id="2026-12-16"]').click();assert page.evaluate('test43.view')=='day';assert page.evaluate('test43.selectedDay')=='2026-12-16';assert page.locator('.wd38-calendar').count()==1
    page.locator('[data-action="workday37-view"][data-id="week"]').click();assert page.evaluate('localStorage.getItem("compass.workday43.view")')=='week'
    page.locator('[data-action="workday37-day"][data-id="1"]').click();assert page.evaluate('test43.selectedDay')=='2026-12-23';assert page.locator('[data-ww43-track="2026-12-21"]').count()==1
+   # .44: opt-in template, actual editor handlers, graphical placement, date-specific override, filter and explicit exceptions.
+   page.locator('[data-action="workday37-day"][data-id="-1"]').click()
+   assert page.locator('.tt44-zone').count()==0
+   page.locator('[data-action="workday37-theme-open"]').click()
+   page.once('dialog',lambda dialog:dialog.accept())
+   page.locator('[data-action="workday37-theme-preset"]').click()
+   assert page.locator('.tt44-zone.tt44-dissertation').count()==7
+   assert page.locator('.tt44-zone.tt44-private').count()==7
+   assert page.locator('.tt44-summary').inner_text().find('30 h')>=0
+   assert shell.evaluate('e=>e.scrollWidth<=e.clientWidth+2'),(w,'theme editor overflow')
+   # Click free 12:15 on Monday to prefill the editor, then save an exception for only this week.
+   page.locator('#tt44-scope').select_option('week')
+   target=page.evaluate('test43.ts("2026-12-14","12:15")')
+   page.locator(f'[data-day-drop="{target}"]').click()
+   assert page.locator('#tt44-day').input_value()=='2026-12-14'
+   assert page.locator('#tt44-form [name=start]').input_value()=='12:15'
+   page.locator('#tt44-form [name=theme]').select_option('teaching')
+   page.locator('#tt44-form [name=end]').fill('13:00')
+   page.locator('#tt44-form button[type=submit]').click()
+   assert page.evaluate('test43.state.timeJournal.themes44.overrides["2026-12-14"].zones.some(z=>z.theme==="teaching"&&z.start===735&&z.end===780)')
+   assert page.locator('.tt44-zone.tt44-teaching').count()==1
+   # Edit existing override and reset to the recurring template.
+   row=page.locator('.tt44-edit-row').filter(has_text='12:15–13:00')
+   row.locator('[data-action="workday37-theme-edit"]').click()
+   page.locator('#tt44-form [name=start]').fill('12:30')
+   page.locator('#tt44-form button[type=submit]').click()
+   assert page.evaluate('test43.state.timeJournal.themes44.overrides["2026-12-14"].zones.some(z=>z.theme==="teaching"&&z.start===750)')
+   page.locator('[data-action="workday37-theme-reset"]').click()
+   assert page.evaluate('test43.state.timeJournal.themes44.overrides["2026-12-14"].zones===null')
+   page.locator('[data-action="workday37-theme-open"]').click()
+   page.locator('.tt44-zone.tt44-dissertation .tt44-zone-label').first.click()
+   assert page.locator('[data-action="workday37-area"][data-id="dissertation"]').get_attribute('aria-pressed')=='true'
+   assert page.locator('[data-action="workday37-pick"][data-id="b"]').count()==0
+   page.locator('[data-action="workday37-area"][data-id="all"]').click()
+   page.locator('[data-action="workday37-pick"][data-id="b"]').click()
+   target=page.evaluate('test43.ts("2026-12-14","09:00")')
+   option=page.locator(f'#ww43-place option[value="{target}"]')
+   assert 'Themen-Ausnahme' in option.inner_text()
+   page.locator('#ww43-place select').select_option(str(target))
+   page.once('dialog',lambda dialog:dialog.dismiss())
+   page.locator('#ww43-place button').click()
+   assert not page.evaluate('test43.state.uiPreferences.dailyPlanBlocks.some(b=>b.taskId==="b"&&b.start===test43.ts("2026-12-14","09:00"))')
+   page.once('dialog',lambda dialog:dialog.accept())
+   page.locator('#ww43-place button').click()
+   assert page.evaluate('test43.state.uiPreferences.dailyPlanBlocks.some(b=>b.taskId==="b"&&b.start===test43.ts("2026-12-14","09:00"))')
+   page.locator('[data-action="workday37-open-day"][data-id="2026-12-14"]').click()
+   assert page.locator('.tt44-zone.tt44-dissertation').count()==1
+   print(f'{w}px: .44 preset, graphical prefill, edit/reset override, filter, explicit exception and daily layer OK')
    print(f'{w}px: 7 aligned columns, contained scroll, native picker, cross-day move, day/week navigation and persistence OK'+('; desktop drag/drop and collision rejection OK' if w==1440 else ''))
    page.close()
   browser.close()
