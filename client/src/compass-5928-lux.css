@@ -13,3 +13,5 @@
 .str628-level{margin:8px 0 12px;display:flex;flex-direction:column;gap:5px;border-left:2px solid #b5a06e;padding:8px 11px;background:rgba(232,218,177,.1);border-radius:6px}
 .str628-level strong{font-size:12px;color:#735b38}.str628-level small{font-size:11px;color:#6d776c;line-height:1.5}
 @media(prefers-reduced-motion:reduce){#ars22-lockscreen.ars28-entering .ars28-gold-rings i{animation:none}}
+
+#ars22-lockscreen .ars233-update{position:absolute;z-index:5;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));width:40px;height:40px;border:1px solid #d6bd8366;border-radius:50%;background:#102030b8;color:#f0d7a2;font-size:24px;cursor:pointer}#ars22-lockscreen .ars233-update-status{position:absolute;z-index:5;top:max(57px,calc(env(safe-area-inset-top) + 52px));right:12px;max-width:75%;text-align:right;color:#f0d7a2;background:#102030b8;border-radius:5px;font:12px/1.5 system-ui}#ars22-lockscreen.ars22-open .ars233-update,#ars22-lockscreen.ars22-open .ars233-update-status{display:none}

@@ -12,6 +12,7 @@ import {sealedCaptureReady,appendSealedCapture,appendSealedWorktime} from './vau
 import './ars-vivendi-lock-work-v059158.css';
 import {LOCKED_WORKTIME_PUBLIC_KEY58,readPublicWorktime58,mirrorPublicWorktime58} from './locked-worktime-public-v059158.js';
 import './compass-25-23-lock-capture.css';
+import {checkLockedUpdate233} from './locked-update-v059233.js';
 
 const BASE=String(import.meta.env?.BASE_URL||'/').replace(/\/?$/,'/');
 const ASSET=BASE+'ars-vivendi-lock-v5775922.png';
@@ -23,12 +24,13 @@ function init(){
   if(!app)return;
   let shell=null,activeForm=null,observer=null,panel=null,trigger=null,detachProgress=null;
   let wasOpen=false;
-  let onWorkStorage=null;
+  let onWorkStorage=null,onCoverVisible=null;
   const appPreviousInert=app.inert;
 
   function remove(){
     // Form may have been moved into the overlay. Discard ONLY when Compass
     // itself renders an unlocked view or a replacement vault form.
+    if(onCoverVisible){document.removeEventListener('visibilitychange',onCoverVisible);onCoverVisible=null;}
     if(onWorkStorage){window.removeEventListener('storage',onWorkStorage);onWorkStorage=null;}
     detachProgress?.();detachProgress=null;
     if(shell)shell.remove();
@@ -64,7 +66,7 @@ function init(){
      <div class="ars22-art" role="img" aria-label="Compass Life – Ars Vivendi: eine goldene Kompassrose vor nachtblauen Bergen und einem See; Die Kunst, bewusst zu leben.">
        <img class="ars22-image" src="${ASSET}" alt="" fetchpriority="high" decoding="async" />
        <span class="ars28-gold-rings" aria-hidden="true"><i></i><i></i><i></i></span>
-       <div class="ars28-version">Compass Life · Build ${COMPASS_VISIBLE_RELEASE}</div>
+       <div class="ars28-version">Compass Life · Build ${COMPASS_VISIBLE_RELEASE}</div><button type="button" class="ars233-update" data-ars233-update title="Nach App-Updates suchen" aria-label="Nach App-Updates suchen">↻</button><small class="ars233-update-status" data-ars233-status role="status"></small>
        <button class="ars22-tap" type="button" data-ars22-open aria-controls="ars22-unlock-dialog" aria-expanded="false" aria-label="Compass Tresor entsperren"></button>
        <button type="button" class="ars23-capture-trigger" data-ars23-capture aria-label="Gedanken ohne Tresor-Entsperren verschlüsselt in die Inbox erfassen">✎ <span>Gedanke</span></button>
        <button type="button" class="ars58-work-trigger" data-ars58-work aria-label="Arbeitszeit ohne Tresorpasswort erfassen">◷ Arbeitsbeginn</button><p class="ars58-work-feedback" data-ars58-feedback aria-live="polite"></p>
@@ -99,6 +101,17 @@ function init(){
     const captureStatus=shell.querySelector('[data-ars23-status]');
     const workButton=shell.querySelector('[data-ars58-work]');
     const workFeedback=shell.querySelector('[data-ars58-feedback]');
+    const updateButton=shell.querySelector('[data-ars233-update]'),updateStatus=shell.querySelector('[data-ars233-status]');
+    const safeUpdate=()=>!!shell&&shell===updateButton.closest('#ars22-lockscreen')&&!wasOpen&&captureDialog.hidden&&!workButton.disabled&&!shell.classList.contains('ars28-entering');
+    const checkUpdate=async(manual=false)=>{if(!safeUpdate()||updateButton.disabled)return;updateButton.disabled=true;
+      try{await checkLockedUpdate233({manual,safe:safeUpdate,report:s=>{if(shell)updateStatus.textContent=s;}});}finally{updateButton.disabled=false;}};
+    updateButton.addEventListener('click',()=>checkUpdate(true));
+    // Check once per cover and on return to it; no polling or clearing data.
+    let lastUpdateCheck=0;
+    const autoCheck=()=>{if(document.visibilityState==='visible'&&safeUpdate()&&Date.now()-lastUpdateCheck>=60000){lastUpdateCheck=Date.now();checkUpdate(false);}};
+    onCoverVisible=()=>{if(shell?.isConnected)autoCheck();};
+    document.addEventListener('visibilitychange',onCoverVisible);
+    queueMicrotask(autoCheck);
     const workPublic=readPublicWorktime58;
     const showWork=()=>{const active=!!workPublic().worktime?.activeStart;workButton.textContent=active?'◼ Arbeitsende':'▶ Arbeitsbeginn';workButton.setAttribute('aria-label',active?'Arbeitszeit ohne Tresorpasswort beenden':'Arbeitszeit ohne Tresorpasswort beginnen');workButton.classList.toggle('is-active',active);};
     showWork();

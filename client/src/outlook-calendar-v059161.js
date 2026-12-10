@@ -87,6 +87,35 @@ export function outlookCalendarDedup61(google,archive){
  // *display row*. Never touch either stored calendar or a later export.
  return [...g,...outlookVisible61(x).filter(e=>!gl.has(link[e.source_id])&&!(googleByTopic.get(calendarTitleParts163(e.summary).base)||[]).some(ge=>sameCrossCalendarEvent163(ge,e)))];
 }
+/** Display-only reconciliation: preserve distinct appointments and original archives. */
+export function outlookCalendarDedup233(google,archive,personalIds=[]){
+ const x=normalizeOutlookCalendar61(archive),g=(google||[]).filter(e=>e.status!=='cancelled'),out=outlookVisible61(x),ids=new Set(Array.isArray(personalIds)?personalIds:[]);
+ const normalized=e=>calendarTitleParts163(e.summary).full;
+ const compatibleLocation=(a,b)=>!a.location||!b.location||String(a.location).trim().toLowerCase()===String(b.location).trim().toLowerCase();
+ const time=e=>Date.parse(e.start?.dateTime||'');
+ const localDay=e=>e.start?.date|| (Number.isFinite(time(e))?new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Vienna',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(time(e))):'');
+ const isUko=e=>/^(?:uko|uco)$/i.test(normalized(e));
+ // Only collapse identical copies from distinct Outlook calendars, not separate slots.
+ const groups=[];
+ for(const e of [...out].sort((a,b)=>Number(ids.has(b.calendar_id))-Number(ids.has(a.calendar_id))||String(b.updated||'').localeCompare(String(a.updated||'')))){
+  const match=groups.find(q=>q.calendar_id&&e.calendar_id&&q.calendar_id!==e.calendar_id&&!(q.copyCalendarIds233||[]).includes(e.calendar_id)&&normalized(q)===normalized(e)&&compatibleLocation(q,e)&&sameCrossCalendarEvent163(q,e));
+  if(match){match.copyCalendarIds233.push(e.calendar_id);match.copySourceIds233.push(e.source_id);}else groups.push({...e,copyCalendarIds233:[e.calendar_id],copySourceIds233:[e.source_id]});
+ }
+ const suppressed=new Set();
+ const linked=(ge,o)=>o.copySourceIds233.some(id=>x.googleLinks[id]===ge.id);
+ for(const ge of g){
+  let candidates=groups.filter(o=>linked(ge,o));
+  if(!candidates.length)candidates=groups.filter(o=>compatibleLocation(ge,o)&&sameCrossCalendarEvent163(ge,o));
+  // UKO is a known weekly meeting: only reconcile differing times if it is
+  // unambiguous on BOTH sides, on the same Vienna date, within 90 minutes.
+  if(!candidates.length&&isUko(ge)&&localDay(ge)&&g.filter(z=>isUko(z)&&localDay(z)===localDay(ge)).length===1){
+   const sameDay=groups.filter(o=>isUko(o)&&localDay(o)===localDay(ge));
+   if(sameDay.length===1&&compatibleLocation(ge,sameDay[0])&&Number.isFinite(time(ge))&&Number.isFinite(time(sameDay[0]))&&Math.abs(time(ge)-time(sameDay[0]))<=90*60000)candidates=sameDay;
+  }
+  if(candidates.length===1){candidates[0].matchedGoogle233=true;suppressed.add(ge);}
+ }
+ return [...g.filter(e=>!suppressed.has(e)),...groups];
+}
 export function mergeOutlookCalendars61(a,b){
  const left=normalizeOutlookCalendar61(a),right=normalizeOutlookCalendar61(b),rows=new Map();
  for(const row of [...left.events,...right.events]){

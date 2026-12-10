@@ -27,6 +27,27 @@ def local_iso(value):
         return None
 
 
+def appointment_iso(item, key, all_day=False):
+    # Outlook's Start/End are LOCAL wall times. pywin32 can attach UTC to
+    # those COM DATE values. Never convert that misleading tzinfo again.
+    # Prefer the explicitly UTC Outlook properties for timed appointments.
+    if not all_day:
+        utc = field(item, key + 'UTC')
+        if utc is not None:
+            try:
+                value=dt.datetime(utc.year,utc.month,utc.day,utc.hour,utc.minute,utc.second,tzinfo=dt.timezone.utc)
+                return value.astimezone(ZONE).isoformat(timespec='seconds')
+            except (TypeError, ValueError, OverflowError, AttributeError):
+                pass
+    wall=field(item,key)
+    if wall is None:return None
+    try:
+        value=dt.datetime(wall.year,wall.month,wall.day,wall.hour,wall.minute,wall.second,tzinfo=ZONE)
+        return value.isoformat(timespec='seconds')
+    except (TypeError, ValueError, OverflowError, AttributeError):
+        return None
+
+
 def stable_id(*parts):
     raw='\x00'.join(str(x or '') for x in parts)
     return 'outlook-local-' + hashlib.sha256(raw.encode('utf-8')).hexdigest()
@@ -57,9 +78,8 @@ def _date_string(value):
 def _item_dict(item, calendar_id, store_id, original=None, include_body=False):
     if int(field(item, 'Class', -1)) != 26: # olAppointment
         return None
-    start=field(item, 'Start')
-    end=field(item, 'End')
-    start_iso,end_iso=local_iso(start),local_iso(end)
+    all_day=bool(field(item,'AllDayEvent',False))
+    start_iso,end_iso=appointment_iso(item,'Start',all_day),appointment_iso(item,'End',all_day)
     if not start_iso or not end_iso or end_iso <= start_iso:
         return None
     series=str(field(item, 'GlobalAppointmentID', '') or field(item,'EntryID',''))
@@ -73,7 +93,7 @@ def _item_dict(item, calendar_id, store_id, original=None, include_body=False):
          'series_id':stable_id(store_id,calendar_id,series) if recurrence else None,
          'original_start': original_date if recurrence else None,
          'title':str(field(item,'Subject','') or '').strip()[:250],
-         'start':start_iso,'end':end_iso,'all_day':bool(field(item,'AllDayEvent',False)),
+         'start':start_iso,'end':end_iso,'all_day':all_day,
          'location':str(field(item,'Location','') or '').strip()[:400],
          'status':'cancelled' if str(field(item,'MeetingStatus',0))=='5' else 'confirmed',
          'availability':{0:'free',1:'tentative',2:'busy',3:'out_of_office',4:'elsewhere'}.get(free_busy,'busy'),

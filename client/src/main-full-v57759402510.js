@@ -76,7 +76,7 @@ import {parseOutlookFlags,outlookCandidates,outlookTask,outlookInboxRecord,choos
 import './outlook-bridge-v57724.css';
 import {calendarSource218,calendarSyncMarkup218,shouldRefreshCalendar218,normalizeBridge218,GOOGLE_REFRESH_MS,OUTLOOK_REFRESH_MS} from './calendar-sync-v059218.js';
 import './calendar-sync-v059218.css';
-import {applyOutlookSnapshot61,normalizeOutlookCalendar61,outlookCalendarDedup61,outlookCalendarPanel61,outlookExport61,saveOutlookExportDraft61,confirmOutlookExport61,saveGoogleOutlookLink61} from './outlook-calendar-v059161.js';
+import {applyOutlookSnapshot61,normalizeOutlookCalendar61,outlookCalendarDedup233,outlookCalendarPanel61,outlookExport61,saveOutlookExportDraft61,confirmOutlookExport61,saveGoogleOutlookLink61} from './outlook-calendar-v059161.js';
 import './outlook-calendar-v059161.css';
 import {dailyDozen5930,dailyDozen5930View} from './daily-dozen-v5775930.js';
 import {VAULT_IDLE_MINUTES_163,readVaultIdleMinutes163,writeVaultIdleMinutes163,vaultIdleElapsed163} from './vault-idle-v059163.js';
@@ -336,7 +336,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.32';
+const COMPASS_CLIENT_VERSION='0.5.92.33';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -866,7 +866,7 @@ let calendarUpdatedAt=0,calendarCoverage=null;
 let calendarIndex=null,calendarIndexedArray=null;
 function restoreCalendarFromVault(st){
  const archive=normalizeCalendarArchive(st?.calendarArchive);
- calendarEvents=outlookCalendarDedup61(visibleCachedCalendar(archive),st?.outlookCalendar61);calendarIndex=null;calendarIndexedArray=null;
+ calendarEvents=outlookCalendarDedup233(visibleCachedCalendar(archive),st?.outlookCalendar61,st?.uiPreferences?.personalOutlookCalendars225);calendarIndex=null;calendarIndexedArray=null;
  calendarUpdatedAt=Date.parse(archive.updatedAt)||0;calendarCoverage=archive.completed?{complete:true,start:archive.start,end:archive.end}:null;
  if(archive.completed||calendarEvents.length)calendarStatus=`${calendarEvents.length} gespeicherte Termine · ${calendarUpdatedAt?'Stand '+new Date(calendarUpdatedAt).toLocaleDateString('de-AT'):'Aktualisierungsdatum unbekannt'}`;
  scheduleWatchCalendarSnapshot();
@@ -2335,7 +2335,7 @@ function compass56RecommendationPanel(){
 function today224Prefs(){try{return {open:localStorage.getItem('compass.today224.calendar.open')==='1',all:localStorage.getItem('compass.today224.calendar.all')==='1'};}catch{return {open:false,all:false};}}
 function ukoEvent228(day){const all=visibleCalendarEvents(day).filter(isUko228),ids=state?.uiPreferences?.personalOutlookCalendars225,own=partitionCalendar225(all,ids).own;return own[0]||all.find(e=>!/^\s*(?:rei|dra|wid|kas|kik|the|gli|hut|vo)(?=$|[^\p{L}\p{N}_])/iu.test(String(e.summary||'')));}
 function ukoVisibleNote228(t){return stripChecklist228(stripTaskFriction(visibleWaitingNote(t.note)));}
-function todayUko228(day){const event=ukoEvent228(day);return event?ukoAgendaMarkup228(state,event,day,localDate(),ukoVisibleNote228):'';}
+function todayUko228(day){const event=ukoEvent228(day);return event?ukoAgendaMarkup228(state,event,day,localDate(),ukoVisibleNote228,{connected:!!authToken,online:navigator.onLine,busy,lastSyncAt}):'';}
 function today224Calendar(day){const p=today224Prefs(),ev=visibleCalendarEvents(day),ids=state?.uiPreferences?.personalOutlookCalendars225,choices=calendarChoices225(state?.outlookCalendar61),{own,others}=partitionCalendar225(ev,ids),upcoming=(p.all?ev:own).filter(e=>e.start?.dateTime&&Date.parse(e.start.dateTime)>=Date.now()).sort((a,b)=>Date.parse(a.start.dateTime)-Date.parse(b.start.dateTime))[0],needs=choices.length&&!Array.isArray(ids);return `<details class="work-card appointments compass56-calendar today224-cal" id="today224-calendar" ${p.open?'open':''}><summary><strong>${ico('calendar',18)} Termine · ${p.all?ev.length:own.length}</strong>${upcoming?`<span class="today224-next" title="${h(upcoming.summary)}">Nächster: ${h(calendarTime(upcoming))} · ${h(eventAppearance(upcoming).displayTitle||upcoming.summary)}</span>`:''}<small>${needs?'Kalender zuordnen · ':''}${others.length?others.length+' weitere · ':''}${p.open?'Ausblenden':'Einblenden'}</small></summary><div class="rc221-actions"><button type="button" class="secondary-btn" data-action="today224-calendar-filter" data-id="own" aria-pressed="${!p.all}">Meine Termine</button><button type="button" class="secondary-btn" data-action="today224-calendar-filter" data-id="all" aria-pressed="${p.all}">Alle Termine</button><button type="button" class="text-link" data-tab="forecast">Forecast →</button></div>${needs?'<p class="muted-line">Einmalig unten den eigenen Outlook-Kalender auswählen. Bis dahin erscheinen aus Outlook nur KRO-Termine.</p>':''}${calendarReadable36()?calendarCardRows(day,p.all?ev:own):calendarConnectUI()}<details ${needs?'open':''}><summary>Eigene Outlook-Kalender auswählen</summary><p class="muted-line">Dein Google-Hauptkalender und ausgewählte Outlook-Kalender werden vollständig angezeigt. Aus anderen Outlook-Kalendern nur Termine, die mit KRO beginnen.</p>${choices.length?`<form id="today225-calendars">${choices.map(c=>`<label class="cal225-choice"><input type="checkbox" name="personal" value="${h(c.id)}" ${Array.isArray(ids)&&ids.includes(c.id)?'checked':''}> ${h(c.name)}</label>`).join('')}<button type="submit" class="secondary-btn">Speichern</button></form><small>Falls Kalendernamen fehlen, Outlook einmal aktualisieren. Nur Anzeige; die Verfügbarkeitsplanung bleibt unverändert.</small>`:'<small>Outlook-Kalender zuerst aktualisieren.</small>'}</details></details>`;}
 function today224Mail(){if(!outlook724Token)return '';const pending=outlook724Preview.filter(x=>!state?.outlookBridgeImported?.[x.id]).length;return `<div class="work-card today224-mail" id="today224-mail" ${outlook724Connected&&!pending&&!outlook724Busy?'hidden':''}><span><strong><span class="outlook225-flag" aria-hidden="true">${ico('flag',16)}</span> Outlook · markierte E-Mails</strong><small style="display:block" data-today224-mail-status>${outlook724Busy?'Abruf läuft …':outlook724Connected?(pending?pending+' neue Markierungen':'Keine neuen Markierungen'):outlook724Status?h(outlook724Status):'Noch nicht geprüft'}</small></span><button type="button" class="secondary-btn" data-tab="inbox">Inbox öffnen</button><button type="button" class="text-link" data-action="today224-mail-refresh">Prüfen</button></div>`;}
 function paintMail224(){const n=outlook724Preview.filter(x=>!state?.outlookBridgeImported?.[x.id]).length;const badge=app.querySelector('[data-outlook225-status]');if(badge)badge.textContent=outlook724Busy?'Abruf läuft …':n?n+' offen':outlook724Connected?'Keine neuen Markierungen':outlook724Status?'Abruf nicht verfügbar':'Noch nicht geprüft';const el=app.querySelector('[data-today224-mail-status]');if(!el)return;const host=el.closest('#today224-mail');if(host)host.hidden=outlook724Connected&&!n&&!outlook724Busy;el.textContent=outlook724Busy?'Abruf läuft …':outlook724Connected?(n?n+' neue Markierungen':'Keine neuen Markierungen'):(outlook724Status||'Noch nicht geprüft');}
@@ -6713,6 +6713,7 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
       try{await request(config.apiUrl,authToken,'/api/watch/device/revoke',{method:'POST',body:JSON.stringify({deviceHash:id})});await reloadWatchSessions();}
       catch(ex){watchError='Gerät konnte nicht getrennt werden: '+ex.message;render();}return;
     }
+    if(action==='uko233-sync'){if(!authToken||!navigator.onLine){toast('Bitte anmelden und Internetverbindung prüfen.',true,true);return;}if(busy){toast('Abgleich läuft bereits.',false,true);return;}await syncNow();render(true);return;}
     if(action==='sync'){await syncNow();return;}
     if(action==='logout'){
       const previous=authToken;researchWatchToken215='';authToken='';currentUser='';calendarToken='';calendarEvents=[];calendarExpires=0;healthDays=[];healthDevices=[];healthDaysReady216=false;healthRequest216++;intelligence213.request();healthPairCode='';healthError='';widgetPairCode='';widgetDevices=[];clearTimeout(syncTimer);
@@ -7034,7 +7035,7 @@ document.addEventListener('keydown',ev=>{
 window.addEventListener('online',()=>{render();if(authToken)scheduleSync(0);});
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible'&&authToken&&state&&
-    (state.pending.length||Object.keys(state.taskPending||{}).length||Object.keys(state.eventPending||{}).length||state.reviewPending||Date.now()-lastSyncAt>=SYNC_INTERVAL_MS))scheduleSync(1000);
+    (state.pending.length||Object.keys(state.taskPending||{}).length||Object.keys(state.eventPending||{}).length||state.reviewPending||Date.now()-lastSyncAt>=SYNC_INTERVAL_MS||(tab==='today'&&ukoEvent228(selectedDay)&&Date.now()-lastSyncAt>=60000)))scheduleSync(1000);
 });
 setInterval(()=>{
   if(state&&authToken&&navigator.onLine&&document.visibilityState==='visible'&&

@@ -71,3 +71,17 @@ class RecurrenceTests(unittest.TestCase):
   class BrokenNS:calendar_folders=[folder]
   with self.assertRaises(RuntimeError):read_calendar(today=dt.date(2026,11,18),namespace=BrokenNS())
 if __name__=='__main__':unittest.main()
+
+class AppointmentTimezone233Tests(unittest.TestCase):
+ def test_vienna_winter_and_summer_utc_and_com_local_fallback(self):
+  from outlook_calendar import appointment_iso
+  for month,utc_hour,offset in [(12,8,'+01:00'),(7,7,'+02:00')]:
+   wall=dt.datetime(2026,month,10,9,30,tzinfo=dt.timezone.utc)
+   utc=dt.datetime(2026,month,10,utc_hour,30,tzinfo=dt.timezone.utc)
+   item=type('Appointment',(),{'Start':wall,'StartUTC':utc})()
+   self.assertEqual(appointment_iso(item,'Start'),f'2026-{month:02d}-10T09:30:00{offset}')
+   self.assertEqual(appointment_iso(type('Local',(),{'Start':wall})(),'Start'),f'2026-{month:02d}-10T09:30:00{offset}')
+ def test_all_day_wall_date_not_shifted(self):
+  from outlook_calendar import appointment_iso
+  item=type('Appointment',(),{'Start':dt.datetime(2026,12,10,0,tzinfo=dt.timezone.utc),'StartUTC':dt.datetime(2026,12,9,23,tzinfo=dt.timezone.utc)})()
+  self.assertEqual(appointment_iso(item,'Start',True),'2026-12-10T00:00:00+01:00')
