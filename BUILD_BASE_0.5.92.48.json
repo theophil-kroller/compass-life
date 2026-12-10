@@ -1,0 +1,21 @@
+{
+  "version": "0.5.92.48",
+  "base_version": "0.5.92.47",
+  "base_artifact": "Compass_Life_0.5.92.47_Full_Source.zip",
+  "base_sha256": "e18916bbe10dc762b03d2c2fb88648e17b3cde64e63535d90575868bc8b07910",
+  "scope": "Weekly Life Balance: read-only weekly plan vs recorded time, five areas, separate dissertation and theme budget, deduplication and conflict handling, existing Garmin/manual/journal data",
+  "data_migration": false,
+  "worker_change": false,
+  "verification": {
+    "release_tests": "247/247 default and Europe/Vienna; 11 new tests",
+    "import_graph": "394 modules",
+    "worker_syntax": "passed",
+    "changed_js_syntax": "passed",
+    "chromium_component_tests": "passed at 320,390,600,1024,1440 px; .41–.47 regressions passed",
+    "historical_today_clarity": "5/6; pre-existing stale Mensa assertion",
+    "vite_build": "blocked: vite not found",
+    "full_suite": "not run",
+    "live_vault_sync": "not tested",
+    "live_deployment": "not deployed"
+  }
+}

@@ -1,0 +1,7 @@
+Release tests: 247/247 default TZ, 247/247 Europe/Vienna (11 new tests).
+Import graph: 394 modules, no missing relative imports.
+Worker syntax: passed (npm run check -w worker).
+Changed JavaScript syntax: passed (node --check).
+Chromium synthetic component tests: .48 panel collapse, planned/recorded values, week navigation and no overflow at 320/390/600/1024/1440 px, using production workday handlers. .43–.45 workweek/time theming/rolling planning regression tests at same widths; .41 Mensa/UKO, .42 Dissertation First, .46 Meeting Intelligence and .47 Teaching Intelligence component tests passed.
+Additional historical teaching/Today clarity test: 5/6 passed, pre-existing stale Mensa markup assertion (documented in .47). Not part of release suite.
+Vite production build: BLOCKED (vite: not found). Full historical suite: not run. Live encrypted vault and cloud sync: not tested. Deployment: not performed.

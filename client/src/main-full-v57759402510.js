@@ -1,3 +1,5 @@
+import {lifeBalance48,lifeBalancePanel48,lifeBalanceBody48} from './life-balance-v059248.js';
+import './life-balance-v059248.css';
 import {teachingPanel47,teachingEventMarkup47,teachingForecast47,teachingEvent47,saveProfile47,linkTeaching47,createTeachingTasks47,maintenance47} from './teaching-intelligence-v059247.js';
 import './teaching-intelligence-v059247.css';
 import {meetingKey46,meetingCount46,meetingMarkup46,meetingCommand46,meetingHistoryMarkup46,bindMeetingHistory46,meetingHistoryView46,restoreMeetingHistory46} from './meeting-intelligence-v059246.js';
@@ -350,7 +352,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.47';
+const COMPASS_CLIENT_VERSION='0.5.92.48';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -1104,7 +1106,7 @@ let researchWatchToken215='';
 function researchModel215(){const ready=!!authToken&&researchWatchToken215===authToken,opts={activities:activeActivities(ready?watchSessions:[],state),watchStatus:ready&&!watchError?(watchHistoryComplete?'complete':'recent'):'unavailable'};return {...researchBalance215(state,opts),dissertation:researchBalance215(state,{...opts,dissertationOnly:true,dissertationProjectIds:researchCockpitModel221(state,localDate()).ids})};}
 function researchCardHost215(){return state?researchCard215(researchModel215()):'';}
 function todayResearchHost215(){return selectedDay===localDateString(new Date())?researchCardHost215():'';}
-function refreshResearch215(){if(!state)return;const balance=researchModel215(),day=localDate(),df=dissertationModel42(state,day,balance,researchCockpitModel221(state,day).ids);for(const host of app.querySelectorAll('[data-df42-progress]')){const html=dissertationProgress42(df);if(host.innerHTML!==html)host.innerHTML=html;}const cockpit=app.querySelector('[data-research221-hours]');if(cockpit)cockpit.textContent=(balance.actual/60).toLocaleString('de-AT',{maximumFractionDigits:1})+' h';const host=app.querySelector('[data-research215-summary]');if(!host)return;const expanded=host.querySelector('details')?.open;const focused=host.ownerDocument?.activeElement===host.querySelector('summary');const html=researchSummary215(balance);if(host.innerHTML===html)return;host.innerHTML=html;const detail=host.querySelector('details');if(detail)detail.open=Boolean(expanded);if(focused)detail?.querySelector('summary')?.focus({preventScroll:true});}
+function refreshResearch215(){if(!state)return;const lifeHost=app.querySelector('[data-lb48-body]');if(lifeHost&&workday48Balance){const html=lifeBalanceBody48(workday48Model());if(lifeHost.innerHTML!==html)lifeHost.innerHTML=html;}const balance=researchModel215(),day=localDate(),df=dissertationModel42(state,day,balance,researchCockpitModel221(state,day).ids);for(const host of app.querySelectorAll('[data-df42-progress]')){const html=dissertationProgress42(df);if(host.innerHTML!==html)host.innerHTML=html;}const cockpit=app.querySelector('[data-research221-hours]');if(cockpit)cockpit.textContent=(balance.actual/60).toLocaleString('de-AT',{maximumFractionDigits:1})+' h';const host=app.querySelector('[data-research215-summary]');if(!host)return;const expanded=host.querySelector('details')?.open;const focused=host.ownerDocument?.activeElement===host.querySelector('summary');const html=researchSummary215(balance);if(host.innerHTML===html)return;host.innerHTML=html;const detail=host.querySelector('details');if(detail)detail.open=Boolean(expanded);if(focused)detail?.querySelector('summary')?.focus({preventScroll:true});}
 function bindResearch215(root){root.querySelectorAll('[data-research215-goal]').forEach(form=>{form.onsubmit=async ev=>{ev.preventDefault();if(!state)return;const raw=new FormData(form).get('hours');try{await mutate(s=>setResearchGoal215(s,raw));toast('Forschungswochenziel gespeichert.');}catch(ex){toast(ex.message,true);}};});}
 function refreshEarlyWarningIsland214(){if(state&&tab==='today'){refreshTodayEarlyWarning214(app,readIntelligenceSnapshot213(),localDateString(new Date()));refreshProactiveIsland216();}}
 function resumeIntelligence213(){if(state&&document.visibilityState!=='hidden'){intelligence213.resume();refreshEarlyWarningIsland214();}}
@@ -2362,7 +2364,7 @@ function vaultScreen(){
 let compass56RecommendationMarkup='';
 let compass56RecommendationDay='';
 let compass56PlanningOpen=false;
-let workday37Active=false,workday37Selection=null,workday37Duration=60,workday37All=false,workday37Area='all',workday43View='day',workday44Editor=null,workday45Review=false,workday47Teaching=false;
+let workday37Active=false,workday37Selection=null,workday37Duration=60,workday37All=false,workday37Area='all',workday43View='day',workday44Editor=null,workday45Review=false,workday47Teaching=false,workday48Balance=false;
 try{workday37Active=localStorage.getItem('compass.workday37.active')==='1';workday43View=localStorage.getItem('compass.workday43.view')==='week'?'week':'day';}catch{}
 function setWorkday43View(view){workday44Editor=null;workday43View=view==='week'?'week':'day';workday37Selection=null;try{localStorage.setItem('compass.workday43.view',workday43View);}catch{}}
 function workday38Context(day=selectedDay,now=new Date(),sharedOwn=null){
@@ -2375,7 +2377,8 @@ function workday37Model(day=selectedDay,context=workday38Context(day)){const {ow
 function workday43Model(){const {own,now}=workday38Context();return workweekModel43(state,selectedDay,day=>workday38Context(day,now,own),{now,dissertationIds:researchCockpitModel221(state,selectedDay).ids});}
 function workday45Model(){const now=new Date(),day=localDateString(now),{own}=workday38Context(day,now);return rollingModel45(state,d=>workday38Context(d,now,own),{now,dissertationIds:researchCockpitModel221(state,day).ids,actualMinutes:researchModel215().dissertation.actual});}
 function workday47Model(){const now=new Date(),today=localDateString(now),{own}=workday38Context(today,now);return teachingForecast47(state,calendarEvents,today,{coverageFor:d=>{const f=workday38Context(d,now,own).forecast;return f.status==='ready'&&!f.workday.provisional;}});}
-function workday37Panel(){const opts={h,time:capacityTime,duration:capacityDuration,selection:workday37Selection,minutes:workday37Duration,showAll:workday37All,area:workday37Area,today:localDate(),themeEditor:workday44Editor,reviewMarkup:rollingMarkup45(workday45Review?workday45Model():null,{h,time:capacityTime,duration:capacityDuration,open:workday45Review})+teachingPanel47(state,workday47Teaching?workday47Model():null,{open:workday47Teaching,unassigned:workday47Teaching?teachingRadarEntries(calendarEvents,state,{today:localDate(),limit:60}):[]})};return workday43View==='week'?workweekMarkup43(state,workday43Model(),opts):workdayMarkup237(state,workday37Model(),opts);}
+function workday48Model(){const ready=!!authToken&&researchWatchToken215===authToken;return lifeBalance48(state,selectedDay,{activities:activeActivities(ready?watchSessions:[],state),watchStatus:ready&&!watchError?(watchHistoryComplete?'complete':'recent'):'unavailable',dissertationIds:researchCockpitModel221(state,selectedDay).ids});}
+function workday37Panel(){const opts={h,time:capacityTime,duration:capacityDuration,selection:workday37Selection,minutes:workday37Duration,showAll:workday37All,area:workday37Area,today:localDate(),themeEditor:workday44Editor,reviewMarkup:rollingMarkup45(workday45Review?workday45Model():null,{h,time:capacityTime,duration:capacityDuration,open:workday45Review})+teachingPanel47(state,workday47Teaching?workday47Model():null,{open:workday47Teaching,unassigned:workday47Teaching?teachingRadarEntries(calendarEvents,state,{today:localDate(),limit:60}):[]})+lifeBalancePanel48(workday48Balance?workday48Model():null,{open:workday48Balance})};return workday43View==='week'?workweekMarkup43(state,workday43Model(),opts):workdayMarkup237(state,workday37Model(),opts);}
 function workday37Launch(){return `<button type="button" class="wd37-launch" data-action="workday37-toggle"><span class="wd37-launch-icon">${ico('calendar',22)}</span><span><strong>Mein Arbeitstag</strong><small>Aufgaben und Zeitfenster planen</small></span><span aria-hidden="true">→</span></button>`;}
 function confirmTheme44(taskId,day,start,minutes){const exceptions=conflicts44(state,state.tasks?.[taskId],day,start,start+minutes*60000,researchCockpitModel221(state,day).ids);return !exceptions.length||confirm('Geschütztes Themenfenster: '+[...new Set(exceptions.map(z=>THEMES44[z.theme]))].join(', ')+'. Aufgabe bewusst trotzdem einplanen?');}
 async function workday37Place(taskId,start,moveId=null,targetDay=null){
@@ -3333,7 +3336,7 @@ let watchHistoryLoading=null;
 let watchHistoryComplete=false;
 async function reloadWatchSessions(){
  if(!authToken)return;
- const deepHistory=['activity','progress','overview'].includes(tab)||(tab==='insights'&&['focus','timejournal'].includes(insightTab));
+ const deepHistory=(tab==='today'&&workday37Active&&workday48Balance)||['activity','progress','overview'].includes(tab)||(tab==='insights'&&['focus','timejournal'].includes(insightTab));
  if(watchHistoryLoading)return deepHistory&&!watchHistoryComplete
    ?watchHistoryLoading.then(()=>watchHistoryComplete?undefined:reloadWatchSessions())
    :watchHistoryLoading;
@@ -4977,11 +4980,12 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
 }
 async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
  if(action==='workday38-refresh'){try{if(calendarToken&&Date.now()<calendarExpires)await fetchCalendar();else await connectCalendar();}catch(ex){toast(ex.message,true);}if(outlook724Token||state?.outlookCalendar61?.completed)try{await outlook61Refresh(false);}catch(ex){toast(ex.message,true);}return;}
- if(action==='workday37-toggle'){workday45Review=false;workday47Teaching=false;workday44Editor=null;workday37Active=!workday37Active;workday37Selection=null;try{localStorage.setItem('compass.workday37.active',workday37Active?'1':'0');}catch{}render(true);return;}
+ if(action==='workday37-toggle'){workday45Review=false;workday47Teaching=false;workday48Balance=false;workday44Editor=null;workday37Active=!workday37Active;workday37Selection=null;try{localStorage.setItem('compass.workday37.active',workday37Active?'1':'0');}catch{}render(true);return;}
  if(action==='workday37-review-launch'){if(!state||tab!=='today')return;workday37Active=true;workday45Review=true;workday37Selection=null;try{localStorage.setItem('compass.workday37.active','1');}catch{}render(true);return;}
  if(typeof action==='string'&&action.startsWith('workday37-')){
   if(!state||tab!=='today'||!workday37Active)return;
   try{
+   if(action==='workday37-balance48'){workday48Balance=!workday48Balance;render(true);if(workday48Balance&&authToken&&(!watchHistoryComplete||researchWatchToken215!==authToken||watchError))reloadWatchSessions().catch(()=>{});return;}
    if(action==='workday37-teaching47'){workday47Teaching=!workday47Teaching;render(true);return;}
    if(action==='workday37-review'){workday45Review=!workday45Review;render(true);return;}
    if(action==='workday37-roll45'){if(!workday45Review)return;const start=Number(stepId),current=workday45Model(),p=current.proposals.find(x=>x.key===id&&x.start===start);if(!p)throw Error('Vorschlag nicht mehr aktuell. Planung erneut prüfen.');if(p.provisional&&!confirm('Kalenderstand vorläufig. Diesen Arbeitsblock trotzdem lokal einplanen?'))return;await mutate(st=>{const fresh=workday45Model();const proposal=fresh.proposals.find(x=>x.key===id&&x.start===start);if(!proposal||proposal.minutes!==p.minutes||proposal.taskId!==p.taskId||proposal.provisional!==p.provisional)throw Error('Planung geändert. Bitte erneut prüfen.');st.uiPreferences??={};st.uiPreferences.dailyPlanBlocks=acceptRolling45(st,fresh,id,start,{now:new Date(),dissertationIds:researchCockpitModel221(st,localDate()).ids,idFactory:()=>crypto.randomUUID()});});workday37Selection=null;render(true);toast('Arbeitsblock neu eingeplant · Deadline und Kalender unverändert.');return;}

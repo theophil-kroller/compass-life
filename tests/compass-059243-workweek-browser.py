@@ -16,12 +16,13 @@ def collect(name):
  if name in modules:return
  src=(root/'client/src'/name).read_text();modules[name]=src
  for dep in re.findall(r"(?:from\s*|import\s*)['\"]\./([^'\"]+)['\"]",src):collect(dep)
-for name in ['workday-v059237.js','workweek-v059243.js','workday-capacity-v059238.js','workday-schedule-v059239.js','research-cockpit-v059221.js','daily-planning-v48.js','next-action-organization-v059235.js','tasks.js','dissertation-first-v059242.js','rolling-planning-v059245.js','teaching-intelligence-v059247.js','teaching-preparation-radar-v05919.js']:collect(name)
+for name in ['workday-v059237.js','workweek-v059243.js','workday-capacity-v059238.js','workday-schedule-v059239.js','research-cockpit-v059221.js','daily-planning-v48.js','next-action-organization-v059235.js','tasks.js','dissertation-first-v059242.js','rolling-planning-v059245.js','teaching-intelligence-v059247.js','teaching-preparation-radar-v05919.js','life-balance-v059248.js']:collect(name)
 imports=r'''
 const load=name=>import(window.module43(name));
 const {THEMES44,enabled44,setEnabled44,preset44,saveDayThemes44,dayThemes44,parseWall44,conflicts44}=await load('time-theming-v059244.js');
 const {workdayModel237,workdayMarkup237}=await load('workday-v059237.js');
 const {rollingModel45,rollingMarkup45,acceptRolling45}=await load('rolling-planning-v059245.js');
+const {lifeBalance48,lifeBalancePanel48}=await load('life-balance-v059248.js');
 const {teachingPanel47,teachingForecast47}=await load('teaching-intelligence-v059247.js');
 const {teachingRadarEntries}=await load('teaching-preparation-radar-v05919.js');
 const {workweekModel43,workweekMarkup43,weekDays43,weekTargetDay43,shiftWeekDay43}=await load('workweek-v059243.js');
@@ -42,6 +43,7 @@ const state={tasks:{a:task('a','Ethics Guideline',{projectId:'d'}),b:task('b','K
 const event=(summary,day,a,b)=>({id:summary,summary,start:{dateTime:day+'T'+a+':00'},end:{dateTime:day+'T'+b+':00'}});
 const calendarEvents=[event('Work','2026-12-14','09:00','17:00'),event('Meeting','2026-12-14','11:00','12:00'),event('Lehre spät','2026-12-16','19:00','20:00'),{id:'all',summary:'Nathanael: Frist',start:{date:'2026-12-15'},end:{date:'2026-12-16'}}];
 const calendarCoverage={complete:true,start:'2026-12-14',end:'2026-12-28'},calendarUpdatedAt=+new Date();
+const authToken=null,researchWatchToken215='',watchHistoryComplete=false,watchError='',watchSessions=[],activeActivities=()=>[],reloadWatchSessions=async()=>{};
 const researchModel215=()=>({dissertation:{actual:0}});
 const timeEntries=()=>[],worktimeSource=()=>({}),messages=[],toast=(message,error=false)=>messages.push({message,error});
 async function mutate(fn){fn(state);render(true);}
@@ -71,6 +73,17 @@ try:
    page.evaluate('(code)=>new Function("return (async()=>{"+code+"})()")()',body)
    shell=page.locator('.ww43-shell');sc=page.locator('.ww43-scroll');tracks=page.locator('[data-ww43-track]')
    assert tracks.count()==7
+   page.evaluate("test43.state.timeJournal={entries:[{id:'actual',category:'work',title:'Dissertation',start:new Date(test43.ts('2026-12-09','09:00')).toISOString(),end:new Date(test43.ts('2026-12-09','11:00')).toISOString()}],overrides:{}}")
+   page.locator('[data-action=workday37-balance48]').click();assert page.locator('.lb48-table tbody tr').count()==6
+   assert 'Zukünftige Woche' in page.locator('.lb48-period').inner_text()
+   assert '1 h' in page.locator('.lb48-metrics').inner_text()
+   assert shell.evaluate('e=>e.scrollWidth<=e.clientWidth+2'),(w,'balance overflow')
+   page.locator('[data-action=workday37-day][data-id="-1"]').click();assert 'Laufende Woche' in page.locator('.lb48-period').inner_text()
+   assert page.locator('.lb48-table tbody tr').first.locator('td').nth(1).inner_text().strip()=='2 h'
+   assert shell.evaluate('e=>e.scrollWidth<=e.clientWidth+2'),(w,'balance actual overflow')
+   print(f'{w}px: .48 collapsed panel, planned and recorded values, week navigation, no overflow OK')
+   page.locator('[data-action=workday37-day][data-id="1"]').click();assert 'Zukünftige Woche' in page.locator('.lb48-period').inner_text()
+   page.locator('[data-action=workday37-balance48]').click();assert page.locator('.lb48-table').count()==0
    page.locator('[data-action=workday37-teaching47]').click();assert page.locator('.ti47-weeks').count()==1
    page.locator('[data-action=workday37-teaching47]').click();assert page.locator('.ti47-weeks').count()==0
    assert shell.evaluate('e=>e.scrollWidth<=e.clientWidth+2'),(w,'shell overflow')
