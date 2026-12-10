@@ -1,0 +1,4 @@
+Release tests: 259/259 default timezone and 259/259 Europe/Vienna (5 new tests).
+Import graph: 395 modules, no missing relative imports. Worker syntax check passed.
+Chromium synthetic integration: 320/390/600/1024/1440 px, native day placement and duration selection at 320/390 px, week placement, desktop drag/drop, theme exceptions, rolling planning, outer workspace layout. Synthetic state, not live vault.
+Vite production build: BLOCKED (vite: not found). Full historical suite, physical phone, live vault/cloud sync not tested. No deployment performed.

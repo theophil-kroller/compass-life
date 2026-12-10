@@ -104,11 +104,11 @@ try:
    # Native picker selects an actual destination day, not the selected anchor day.
    if not page.locator('.wd37-candidates').is_visible():page.locator('[data-action=workday37-pool49]').click()
    page.locator('[data-action="workday37-pick"][data-id="b"]').click()
-   select=page.locator('#ww43-place select');target=page.evaluate('test43.ts("2026-12-15","10:00")');select.select_option(str(target));page.locator('#ww43-place button').click()
+   select=page.locator('#ww43-place select[name=target]');target=page.evaluate('test43.ts("2026-12-15","10:00")');select.select_option(str(target));page.locator('#ww43-place button').click()
    assert page.evaluate('test43.state.uiPreferences.dailyPlanBlocks.some(b=>b.taskId==="b"&&b.day==="2026-12-15")')
    # Move existing block by click and native picker, preserving original identity.
    page.locator('[data-action="workday37-move"][data-id="old"]').click()
-   target=page.evaluate('test43.ts("2026-12-16","10:00")');page.locator('#ww43-place select').select_option(str(target));page.locator('#ww43-place button').click()
+   target=page.evaluate('test43.ts("2026-12-16","10:00")');page.locator('#ww43-place select[name=target]').select_option(str(target));page.locator('#ww43-place button').click()
    assert page.evaluate('test43.state.uiPreferences.dailyPlanBlocks.some(b=>b.id==="old"&&b.day==="2026-12-16"&&b.firstPlannedDay==="2026-12-14")')
    # Desktop drag and drop, then a conflicting click is rejected by production validation.
    if w==1440:
@@ -116,6 +116,19 @@ try:
     assert page.evaluate('test43.state.uiPreferences.dailyPlanBlocks.some(b=>b.taskId==="c"&&b.day==="2026-12-17")')
     page.locator('[data-action="workday37-pick"][data-id="c"]').click();target=page.evaluate('test43.ts("2026-12-14","10:30")');page.locator(f'[data-day-drop="{target}"]').click();assert page.evaluate('test43.messages.at(-1).error') is True
    page.locator('[data-action="workday37-open-day"][data-id="2026-12-16"]').click();assert page.evaluate('test43.view')=='day';assert page.evaluate('test43.selectedDay')=='2026-12-16';assert page.locator('.wd38-calendar').count()==1
+   if w<=500:
+    # Phone: tap a task, close the pool, adjust duration, choose a validated start.
+    if not page.locator('.wd37-candidates').is_visible():page.locator('[data-action=workday37-pool49]').click()
+    page.locator('[data-action="workday37-pick"][data-id="c"]').click()
+    assert not page.locator('.wd37-candidates').is_visible()
+    picker=page.locator('#wd50-place');assert picker.is_visible()
+    picker.locator('[data-wd50-duration]').select_option('30')
+    target=page.evaluate('test43.ts("2026-12-16","11:00")')
+    picker.locator('select[name=target]').select_option(str(target))
+    picker.locator('button[type=submit]').click()
+    assert page.evaluate('test43.state.uiPreferences.dailyPlanBlocks.some(b=>b.taskId==="c"&&b.day==="2026-12-16"&&b.minutes===30)')
+    assert picker.count()==0
+    print(f'{w}px: touch day picker, duration change, real placement handler OK')
    page.locator('[data-action="workday37-view"][data-id="week"]').click();assert page.evaluate('localStorage.getItem("compass.workday43.view")')=='week'
    page.locator('[data-action="daynav38"][data-id="next"]').click();assert page.evaluate('test43.selectedDay')=='2026-12-23';assert page.locator('[data-ww43-track="2026-12-21"]').count()==1
    # .44: opt-in template, actual editor handlers, graphical placement, date-specific override, filter and explicit exceptions.
@@ -158,7 +171,7 @@ try:
    target=page.evaluate('test43.ts("2026-12-14","09:00")')
    option=page.locator(f'#ww43-place option[value="{target}"]')
    assert 'Themen-Ausnahme' in option.inner_text()
-   page.locator('#ww43-place select').select_option(str(target))
+   page.locator('#ww43-place select[name=target]').select_option(str(target))
    page.once('dialog',lambda dialog:dialog.dismiss())
    page.locator('#ww43-place button').click()
    assert not page.evaluate('test43.state.uiPreferences.dailyPlanBlocks.some(b=>b.taskId==="b"&&b.start===test43.ts("2026-12-14","09:00"))')
@@ -191,10 +204,16 @@ try:
    print(f'{w}px: .44 preset, graphical prefill, edit/reset override, filter, explicit exception and daily layer OK')
    print(f'{w}px: 7 aligned columns, contained scroll, native picker, cross-day move, day/week navigation and persistence OK'+('; desktop drag/drop and collision rejection OK' if w==1440 else ''))
    # Real outer grid selectors and sidebar dimensions, with synthetic content.
-   page.evaluate("""()=>{const app=document.getElementById('app');const shell=document.createElement('div');shell.className='shell premium751 compass55-focus';const sidebar=document.createElement('aside');sidebar.className='sidebar';const workspace=document.createElement('main');workspace.className='workspace';const content=document.createElement('div');content.className='content content-work';const layout=document.createElement('div');layout.className='today-layout compass56-today wd49-active';const date=document.createElement('aside');date.className='date-rail';date.textContent='Kalender';const rail=document.createElement('aside');rail.className='inspector-rail today-context-rail';rail.textContent='Gesundheit & Ernährung';app.style.cssText='';document.body.append(shell);shell.append(sidebar,workspace);workspace.append(content);content.append(layout);layout.append(date,app,rail);test43.render();}""")
+   page.evaluate("""()=>{const app=document.getElementById('app');const shell=document.createElement('div');shell.className='shell premium751 compass55-focus mobile50-today';const sidebar=document.createElement('aside');sidebar.className='sidebar';const workspace=document.createElement('main');workspace.className='workspace';const content=document.createElement('div');content.className='content content-work';const layout=document.createElement('div');layout.className='today-layout compass56-today wd49-active';const date=document.createElement('aside');date.className='date-rail';date.textContent='Kalender';const rail=document.createElement('aside');rail.className='inspector-rail today-context-rail';rail.textContent='Gesundheit & Ernährung';app.style.cssText='';document.body.append(shell);shell.append(sidebar,workspace);workspace.append(content);content.append(layout);layout.append(date,app,rail);test43.render();}""")
    page.locator('[data-action=workday37-view][data-id=day]').click()
    assert page.locator('body').evaluate('e=>e.scrollWidth<=innerWidth+2'),(w,'outer shell overflow')
+   if w<=760:
+    rail=page.locator('.date-rail');assert not rail.is_visible()
+    rail.evaluate("e=>e.classList.add('mobile50-month-open')");assert rail.is_visible()
+    assert rail.bounding_box()['y']<page.locator('.wd37-shell').bounding_box()['y']
+    rail.evaluate("e=>e.classList.remove('mobile50-month-open')");assert not rail.is_visible()
    if w>=1024:
+    assert page.locator('.date-rail').is_visible()
     a,b=page.locator('.wd37-timeline').bounding_box(),page.locator('.wd37-candidates').bounding_box()
     assert b and b['x']>a['x'] and abs(a['y']-b['y'])<2,(w,'outer shell side by side',a,b)
    print(f'{w}px: outer workspace layout OK')

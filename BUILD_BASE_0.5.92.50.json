@@ -1,0 +1,19 @@
+{
+  "version": "0.5.92.50",
+  "base_version": "0.5.92.49",
+  "base_artifact": "Compass_Life_0.5.92.49_Full_Source.zip",
+  "base_sha256": "84c3141abf4aed38b52ab24f8eadcbf89076f656e9d9021549d42e7f69166118",
+  "scope": "Mobile First: touch planning, compact Today, on-demand month and hints, quick recording",
+  "data_migration": false,
+  "worker_change": false,
+  "verification": {
+    "release_tests": "259/259 default and Europe/Vienna",
+    "import_graph": "395 modules",
+    "chromium": "synthetic workday/week component tests at five widths; native day picker at 320/390",
+    "worker_syntax": "passed",
+    "vite_build": "blocked: vite not found",
+    "live_vault_sync": "not tested",
+    "full_suite": "not run",
+    "deployment": "not deployed"
+  }
+}
