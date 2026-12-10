@@ -1,0 +1,7 @@
+# Compass 0.5.92.34 — Calendar time ranges & UKO search
+Based on the supplied 0.5.92.33 full-source archive.
+- Timed calendar entries display start–end in local device time. Missing/invalid end shows start only; all-day entries stay all-day; overnight ranges show end date. Uses existing event fields; no inferred duration.
+- Outlook reconciliation additionally hides a likely stale row only after a complete snapshot has missed it, with exactly one current row and one missing counterpart in the same calendar, normalized title, compatible location, same Vienna day, equal duration (within one minute) and same time or one-hour difference (within one minute). Source records remain intact. Two live slots or ambiguous matches remain visible; existing snapshot tombstone logic unchanged. No Outlook writes. This is a conservative heuristic, not verified event identity.
+- UKO history now opens a native modal dialog with autofocus, searchable full locally available notes, close button, Escape and backdrop dismissal. Results scroll independently; the view/query is restored on a Today re-render when the trigger still exists. No extra storage or server changes. History still limited to available tasks, not an immutable meeting archive.
+- Existing agenda editing, Research First, nutrition, calendar filters, sync and bridge unchanged.
+- No real COM, private vault, cross-device or full deployed application test. Browser tests use isolated production component markup and bindings. Vite unavailable locally.

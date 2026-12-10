@@ -95,9 +95,16 @@ export function outlookCalendarDedup233(google,archive,personalIds=[]){
  const time=e=>Date.parse(e.start?.dateTime||'');
  const localDay=e=>e.start?.date|| (Number.isFinite(time(e))?new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Vienna',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(time(e))):'');
  const isUko=e=>/^(?:uko|uco)$/i.test(normalized(e));
+ // Hide a likely superseded copy after a complete snapshot has missed it once,
+ // only when there is a unique current match in the same calendar. Never hide two live slots.
+ const byId=new Map(x.events.map(r=>[r.source_id,r]));
+ const missing=e=>Number(byId.get(e.source_id)?.absentScans||0)>0;
+ const sameSlot=(a,b)=>a.calendar_id&&a.calendar_id===b.calendar_id&&normalized(a)&&normalized(a)===normalized(b)&&compatibleLocation(a,b)&&localDay(a)===localDay(b)&&!a.all_day&&!b.all_day&&[time(a),time(b),Date.parse(a.end?.dateTime),Date.parse(b.end?.dateTime)].every(Number.isFinite)&&Math.abs((Date.parse(a.end.dateTime)-time(a))-(Date.parse(b.end.dateTime)-time(b)))<=60000&&[0,3600000].some(offset=>Math.abs(Math.abs(time(a)-time(b))-offset)<=60000);
+ const current=out.filter(e=>!missing(e));
+ const display=out.filter(e=>{if(!x.completed||!missing(e))return true;const matches=current.filter(q=>sameSlot(e,q));return !(matches.length===1&&out.filter(q=>missing(q)&&sameSlot(q,matches[0])).length===1);});
  // Only collapse identical copies from distinct Outlook calendars, not separate slots.
  const groups=[];
- for(const e of [...out].sort((a,b)=>Number(ids.has(b.calendar_id))-Number(ids.has(a.calendar_id))||String(b.updated||'').localeCompare(String(a.updated||'')))){
+ for(const e of [...display].sort((a,b)=>Number(ids.has(b.calendar_id))-Number(ids.has(a.calendar_id))||String(b.updated||'').localeCompare(String(a.updated||'')))){
   const match=groups.find(q=>q.calendar_id&&e.calendar_id&&q.calendar_id!==e.calendar_id&&!(q.copyCalendarIds233||[]).includes(e.calendar_id)&&normalized(q)===normalized(e)&&compatibleLocation(q,e)&&sameCrossCalendarEvent163(q,e));
   if(match){match.copyCalendarIds233.push(e.calendar_id);match.copySourceIds233.push(e.source_id);}else groups.push({...e,copyCalendarIds233:[e.calendar_id],copySourceIds233:[e.source_id]});
  }

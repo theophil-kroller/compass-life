@@ -1,0 +1,2 @@
+# .33 → .34
+Back up source and use the existing Compass backup. Extract patch over .33 source root, overwrite matching files, no deletions. Deploy as usual. No new bridge update is needed if the .33 bridge correction is already installed. On Windows run a fresh successful Outlook calendar update; if old copies remain, run a second complete refresh. A distinct or ambiguous live entry is deliberately not hidden automatically. Do not clear browser data or reset the vault. Open UKO-Verlauf to search in its separate dialog.

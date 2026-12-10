@@ -15,3 +15,13 @@ export function rollingSuggestions224(state,forecast,now=new Date(),limit=3){if(
 export function kroPrefix225(title){return /^\s*(?:kro(?=$|[^\p{L}\p{N}_])|\(\s*kro\s*\)|\[\s*kro\s*\])/iu.test(String(title??''));}
 export function calendarChoices225(archive){const rows=new Map();for(const c of archive?.calendars||[])if(c?.id)rows.set(c.id,{id:c.id,name:c.name||'Outlook-Kalender'});for(const e of archive?.events||[]){if(e?.calendar_id&&!rows.has(e.calendar_id))rows.set(e.calendar_id,{id:e.calendar_id,name:'Outlook-Kalender '+String(e.calendar_id).slice(-8)});}return [...rows.values()];}
 export function partitionCalendar225(events,personalIds=[]){const ids=new Set(Array.isArray(personalIds)?personalIds:[]),own=[],others=[];for(const e of events||[]){const outlook=e?.source==='outlook_local';const personal=!outlook||e.matchedGoogle233===true||ids.has(e.calendar_id)||(e.copyCalendarIds233||[]).some(id=>ids.has(id))||kroPrefix225(e.summary);(personal?own:others).push(e);}return {own,others};}
+
+/** Display time range, not two appointments; preserve missing end and overnight date. */
+export function calendarTimeRange234(event){
+ const start=event?.start?.dateTime;if(!start)return 'Ganztägig';
+ const a=new Date(start);if(!Number.isFinite(a.getTime()))return 'Termin';
+ const fmt=new Intl.DateTimeFormat('de-AT',{hour:'2-digit',minute:'2-digit'}),dayFmt=new Intl.DateTimeFormat('de-AT',{day:'2-digit',month:'2-digit',year:'numeric'});
+ const label=fmt.format(a),end=event?.end?.dateTime,b=new Date(end||NaN);
+ if(!Number.isFinite(b.getTime())||b<=a)return label;
+ return label+'–'+(dayFmt.format(a)===dayFmt.format(b)?'':dayFmt.format(b)+' ')+fmt.format(b);
+}

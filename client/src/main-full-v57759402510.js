@@ -22,7 +22,7 @@ import {capacityForecast,capacitySettings} from './capacity-engine-v44.js';
 import {familyEvents,familySuggestions,familyRules,familyPersonPanel,familyTodayPanel,familyTodayObservations,familyAccept,familyAcceptProject,familyChoose} from './family-radar-v5775931.js';
 import {teachingRadarEntries,teachingRadarPanel,teachingRadarAccept,teachingRadarSnooze,teachingRadarSetEffort} from './teaching-preparation-radar-v05919.js';
 import './teaching-preparation-radar-v05919.css';
-import {checklist228,stripChecklist228,withChecklist228,checklistMarkup228,checklistFromForm228,bindChecklist228,isUko228,ukoTask228,agendaRows228,meetingContext228,ukoAgendaMarkup228,discussed228,toggleUkoPoint228,ukoFields232,ukoHistoryMarkup232,bindUkoHistory232,bindUkoEdit232} from './contextual-productivity-v059228.js';
+import {checklist228,stripChecklist228,withChecklist228,checklistMarkup228,checklistFromForm228,bindChecklist228,isUko228,ukoTask228,agendaRows228,meetingContext228,ukoAgendaMarkup228,discussed228,toggleUkoPoint228,ukoFields232,ukoHistoryMarkup232,bindUkoHistory232,bindUkoEdit232,ukoHistoryView234,restoreUkoHistory234} from './contextual-productivity-v059228.js';
 import {overdueTask59,todayTopToolbar59} from './today-clarity-v059159.js';
 import './today-clarity-v059159.css';
 import {todayBirthdayHighlights,todayBirthdayPanel} from './today-birthdays-v5775940255.js';
@@ -50,7 +50,7 @@ import './project-lifecycle-v57759408.css';
 import {coachTrialStart48,coachTrialFinish48} from './strength-nof1-v57759408.js';
 import {deadlineIntelligence} from './deadline-intelligence-v45.js';
 import {proactivePlan} from './proactive-planner-v47.js';
-import {partitionCalendar225,calendarChoices225,rollingSuggestions224} from './cockpit-v059224.js';
+import {partitionCalendar225,calendarChoices225,rollingSuggestions224,calendarTimeRange234} from './cockpit-v059224.js';
 import {dayPlanBlocks,dayCandidates,dayDropTargets,placeDayBlock,updateDayBlock,dayPlanStatus} from './daily-planning-v48.js';
 import {yesterdayIntentions,previousLocalDay} from './yesterday-intentions-v57710.js';
 import {suggestedFollowupDates,nextAustrianWorkday,isAustrianWorkday,austrianPublicHoliday,waitingSourceId,visibleWaitingNote,retainWaitingLink,currentFollowupFor,makeWaitingFollowup,waitingFollowupsDue,postponeWaitingFollowup} from './waiting-followup-v57715.js';
@@ -336,7 +336,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.33';
+const COMPASS_CLIENT_VERSION='0.5.92.34';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -940,11 +940,7 @@ function calendarDate(e){
  return (e?.start?.date||'').slice(0,10);
 }
 function dailyCalendar(day){return indexedCalendarDay(day);}
-function calendarTime(e){
- const t=e?.start?.dateTime;
- if(!t)return 'Ganztägig';
- try{return new Intl.DateTimeFormat('de-AT',{hour:'2-digit',minute:'2-digit'}).format(new Date(t));}catch{return 'Termin';}
-}
+function calendarTime(e){return calendarTimeRange234(e);}
 function visibleCalendarEvents(day){return visibleCalendarEventsForDay(indexedCalendarDay(day),day,effectiveCalendarRules(state),state?.calendarOverrides||{},showHiddenCalendarEvents,showCalendarBlocks).filter(e=>outlook61SourceFilter==='all'||(outlook61SourceFilter==='outlook'?e.source==='outlook_local':e.source!=='outlook_local'));}
 function isRoutineBlock(e){return isRoutineCalendarBlock(e);}
 function eventAppearance(e){return classifyCalendarEvent(e,effectiveCalendarRules(state),state?.calendarOverrides||{});}
@@ -3368,7 +3364,8 @@ function render(interactive=false){
  performanceTrace.end('Ansicht berechnen',tab,screenMeasurement);
  const domMeasurement=performanceTrace.start();
  const reopen225=tab==='today'&&!!app.querySelector('#rc225-dialog[open]');
- preserveEarlyWarning214(app,()=>{app.innerHTML=html;});compass55BindDataActions(app);bind();try{refreshEarlyWarningIsland214();}catch(ex){console.warn('Compass: Hinweis-Aktualisierung fehlgeschlagen',ex);}if(reopen225)app.querySelector('#rc225-dialog')?.showModal();if(tab==='today'&&state){ctx42BindHover();ctx39ScheduleAuto();}void mountPremiumAnatomy(app).catch(err=>console.warn('Compass Anatomiekarte konnte nicht geladen werden:',err));
+ const history234=tab==='today'&&state?ukoHistoryView234(app):null;
+ preserveEarlyWarning214(app,()=>{app.innerHTML=html;});compass55BindDataActions(app);bind();try{refreshEarlyWarningIsland214();}catch(ex){console.warn('Compass: Hinweis-Aktualisierung fehlgeschlagen',ex);}if(reopen225)app.querySelector('#rc225-dialog')?.showModal();if(history234)restoreUkoHistory234(app,history234);if(tab==='today'&&state){ctx42BindHover();ctx39ScheduleAuto();}void mountPremiumAnatomy(app).catch(err=>console.warn('Compass Anatomiekarte konnte nicht geladen werden:',err));
  performanceTrace.end('DOM + Events',tab,domMeasurement);
  editDraftGuard.afterRender(editDraftFocus);lastEditRenderSignature=editRenderSignature();restoreCaptureDraft(captureFocus);restorePeopleScroll(scrollBeforeRender);if(insightScrollBefore){const target=app.querySelector('.fw681-full-log');if(target)target.scrollTop=insightScrollBefore.log;const content=app.querySelector('.content');if(content)content.scrollTop=insightScrollBefore.content;requestAnimationFrame(()=>window.scrollTo?.({top:insightScrollBefore.page,behavior:'instant'}));}if(feelingOverlayOpen){const modal=app.querySelector('#fw65-dialog');if(modal)modal.scrollTop=feelingScrollBefore;}
  if(feelingFocused){let field=feelingFocused.id?app.querySelector('#'+feelingFocused.id):null;if(!field&&feelingFocused.name)field=app.querySelector('.fw65-emotion[data-id="'+feelingFocused.name+'"]');if(field?.focus){field.focus({preventScroll:true});if(Number.isInteger(feelingFocused.start)&&Number.isInteger(feelingFocused.end)&&typeof field.setSelectionRange==='function')try{field.setSelectionRange(feelingFocused.start,feelingFocused.end);}catch{}}}
