@@ -1,0 +1,5 @@
+Release tests: 254/254 default TZ and 254/254 Europe/Vienna (7 new tests; prior layout assertions updated for intentional UX changes).
+Import graph: 395 modules, no missing relative imports.
+Worker syntax: passed. Changed JavaScript syntax: checked.
+Chromium synthetic components: day/week, explicit planning, mobile task pool, desktop drag/drop, global day/week navigation, outer workspace CSS, review-only life balance, research modal and forms at 320/390/600/1024/1440 px. Research First at 390 px: 111 px Today, 80 px workday (final markup). Mensa/UKO at 320/390/600/1440 px passed; meeting and teaching at five widths passed.
+Vite production build: BLOCKED (vite: not found). Full historical suite not run; known older Mensa assertion not rechecked. Live encrypted vault/cloud sync not tested. Deployment not performed.

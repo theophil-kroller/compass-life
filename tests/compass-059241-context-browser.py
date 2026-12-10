@@ -9,7 +9,7 @@ main=(root/'client/src/main-full-v57759402510.js').read_text()
 css='\n'.join((root/'client/src'/p).read_text() for p in re.findall(r"^import ['\"]\./([^'\"]+\.css)['\"];",main,re.M))
 code=r'''import {mensaTodayButton,logMensaMeal} from './client/src/mensa-journal-v57759402512.js';import {installMensaSeed} from './client/src/mensa-catalog-v57759402512.js';import {ukoAgendaMarkup228} from './client/src/contextual-productivity-v059228.js';const s={nutritionJournal:{entries:[],customFoods:[]}};installMensaSeed(s);const now=new Date('2026-10-29T11:00:00Z');const open=mensaTodayButton(s,now);logMensaMeal(s,'2026-10-29',now.toISOString());const eaten=mensaTodayButton(s,now);const t={id:'a',title:'Winterschool',note:'Einzigartiger Hinweis',tags:['uko'],contextTags:['uko-point','uko-date-2026-12-10'],completed:false};const ev={summary:'UKO',id:'cal'};console.log(JSON.stringify({open,eaten,missing:mensaTodayButton({},now),auto:ukoAgendaMarkup228({tasks:{t}},ev,'2026-12-10','2026-12-10',undefined,null,{manual:false}),manual:ukoAgendaMarkup228({tasks:{t}},ev,'2026-12-10','2026-12-10',undefined,null,{manual:true})}));'''
 markup=json.loads(subprocess.check_output(['node','--input-type=module','-e',code],cwd=root,text=True))
-refresh=main[main.index('function refreshTodayContext41(){'):main.index('// Check only the relevant DOM nodes;')]
+refresh=main[main.index('let lastPlanningNotice49='):main.index('function lifeBalanceReview49()')]+main[main.index('function refreshTodayContext41(){'):main.index('// Check only the relevant DOM nodes;')]
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=shutil.which('chromium'),args=['--no-sandbox'])
  for w,h in [(320,800),(390,844),(600,900),(1440,900)]:

@@ -42,7 +42,7 @@ test('only own calendar events displayed; all-day reminders not conflicts; place
 });
 test('calendar geometry uses independent overlap columns, hour grid, real event height, free drop zones',()=>{
  const cols=workdayColumns238([{start:0,end:10},{start:5,end:15},{start:20,end:30}]);assert.deepEqual(cols.map(x=>[x.column,x.columns]),[[0,2],[1,2],[0,1]]);
- const f=forecast(),m=workdayModel237(state,f,day,own,now),html=workdayMarkup237(state,m,{h:String,time:x=>new Date(x).toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'}),duration:String,now});
+ const f=forecast(),m=workdayModel237(state,f,day,own,now),html=workdayMarkup237(state,m,{h:String,time:x=>new Date(x).toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'}),duration:String,now,planning:true});
  for(const token of ['8 AM','9 AM','wd38-calendar','wd38-work-window','wd38-allday','wd38-free-zone','data-day-drop','height:108px','vorläufig','Kalender aktualisieren'])assert.ok(html.includes(token),token);
  assert.ok(!html.includes('hut: anwesend'));assert.ok(!html.includes('Belegter Kalenderblock'));
 });

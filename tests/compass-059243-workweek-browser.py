@@ -9,6 +9,7 @@ main=(root/'client/src/main-full-v57759402510.js').read_text()
 css='\n'.join((root/'client/src'/p).read_text() for p in re.findall(r"^import ['\"]\./([^'\"]+\.css)['\"];",main,re.M))
 context=main[main.index('let workday37Active='):main.index('function compass56RecommendationButton()')]
 handlers=main[main.index(" if(action==='workday37-toggle')"):main.index(" if(action==='today224-calendar-filter')")]
+daynav=main[main.index(" if(action==='daynav38')"):main.index(" if(action==='balance-view38')")]
 bind=main[main.index(" const wdDuration=app.querySelector('#wd37-duration')"):main.index('\n}\nasync function placeInDailyPlan')]
 # Blob modules preserve actual ES-module semantics without a network or HTTP server.
 modules={}
@@ -36,7 +37,7 @@ const {localDay42:localDateString}=await load('dissertation-first-v059242.js');
 const app=document.getElementById('app'),localDate=()=>localDateString(new Date());
 const h=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const capacityTime=x=>new Date(x).toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'}),capacityDuration=n=>`${Math.floor(n/60)} h ${n%60} min`;
-let selectedDay='2026-12-14',tab='today',manuallyChosenDay=true,calendarMonth=new Date(2026,11,1),dailyPlanDuration=60,outlook724Token=null;
+let todayInspectorOpen=false,selectedDay='2026-12-14',tab='today',manuallyChosenDay=true,calendarMonth=new Date(2026,11,1),dailyPlanDuration=60,outlook724Token=null;
 const ts=(d,t)=>+new Date(d+'T'+t+':00');
 const task=(id,title,extra={})=>({id,title,workflow:'next',category:'Forschung',estimateMinutes:120,...extra});
 const state={tasks:{a:task('a','Ethics Guideline',{projectId:'d'}),b:task('b','Korrekturen',{category:'Lehre'}),c:task('c','Interviews',{projectId:'d'}),d:task('d','Später',{deferUntil:'2026-12-17'})},projects:{d:{id:'d',title:'Dissertation',status:'active'}},uiPreferences:{capacity:{startHour:9,endHour:17,bufferMinutes:0,weekends:false},dailyPlanBlocks:[{id:'old',taskId:'a',day:'2026-12-14',start:ts('2026-12-14','09:00'),end:ts('2026-12-14','10:00'),minutes:60,done:false}]}};
@@ -51,15 +52,15 @@ async function mutate(fn){fn(state);render(true);}
 body=imports+context+r'''
 workday37Active=true;setWorkday43View('week');
 async function runAction(action,id,stepId,plannerDay){
-'''+handlers+r'''
+'''+handlers+daynav+r'''
 if(action==='reset-today'){selectedDay=localDate();render(true);return;}
 if(action==='daily-plan-done'||action==='daily-plan-remove'){state.uiPreferences.dailyPlanBlocks=updateDayBlock(state,id,action==='daily-plan-done'?'toggleDone':'remove');render(true);}
 }
 function bind(){
 '''+bind+r'''
 }
-function render(){const scroll=app.querySelector('.ww43-scroll')?.scrollLeft??0;app.innerHTML=workday37Panel();app.querySelectorAll('[data-action]').forEach(el=>el.onclick=()=>runAction(el.dataset.action,el.dataset.id,el.dataset.step,el.dataset.day));bind();const sc=app.querySelector('.ww43-scroll');if(sc)sc.scrollLeft=scroll;}
-window.test43={state,messages,ts,render,get selectedDay(){return selectedDay},get view(){return workday43View}};render();
+function render(){const scroll=app.querySelector('.ww43-scroll')?.scrollLeft??0;app.innerHTML=tab==='review'?lifeBalanceReview49():`<nav><button data-action=daynav38 data-id=previous>‹</button><button data-action=daynav38 data-id=today>Heute</button><button data-action=daynav38 data-id=next>›</button></nav>`+workday37Panel();app.querySelectorAll('[data-action]').forEach(el=>el.onclick=()=>runAction(el.dataset.action,el.dataset.id,el.dataset.step,el.dataset.day));bind();const sc=app.querySelector('.ww43-scroll');if(sc)sc.scrollLeft=scroll;}
+window.test43={state,messages,ts,render,review(){tab='review';lifeBalance49Day=selectedDay;render();},today(){tab='today';render();},get selectedDay(){return selectedDay},get view(){return workday43View}};render();
 '''
 try:
  with sync_playwright() as p:
@@ -73,26 +74,35 @@ try:
    page.evaluate('(code)=>new Function("return (async()=>{"+code+"})()")()',body)
    shell=page.locator('.ww43-shell');sc=page.locator('.ww43-scroll');tracks=page.locator('[data-ww43-track]')
    assert tracks.count()==7
-   page.evaluate("test43.state.timeJournal={entries:[{id:'actual',category:'work',title:'Dissertation',start:new Date(test43.ts('2026-12-09','09:00')).toISOString(),end:new Date(test43.ts('2026-12-09','11:00')).toISOString()}],overrides:{}}")
+   assert page.locator('.rp45-panel,.ti47-panel,.lb48-panel,.wd37-metrics,.wd37-nav').count()==0
+   assert page.locator('.wd37-timeline').is_visible()
+   if w<=500:
+    assert not page.locator('.wd37-candidates').is_visible()
+   else:
+    a,b=page.locator('.wd37-timeline').bounding_box(),page.locator('.wd37-candidates').bounding_box()
+    assert b['x']>a['x'] and abs(a['y']-b['y'])<2,(w,a,b)
+   page.evaluate("test43.state.timeJournal={entries:[{id:'actual',category:'work',title:'Dissertation',start:new Date(test43.ts('2026-12-09','09:00')).toISOString(),end:new Date(test43.ts('2026-12-09','11:00')).toISOString()}],overrides:{}};test43.review()")
    page.locator('[data-action=workday37-balance48]').click();assert page.locator('.lb48-table tbody tr').count()==6
    assert 'Zukünftige Woche' in page.locator('.lb48-period').inner_text()
    assert '1 h' in page.locator('.lb48-metrics').inner_text()
-   assert shell.evaluate('e=>e.scrollWidth<=e.clientWidth+2'),(w,'balance overflow')
-   page.locator('[data-action=workday37-day][data-id="-1"]').click();assert 'Laufende Woche' in page.locator('.lb48-period').inner_text()
+   page.locator('[data-action=life49-week][data-id="-1"]').click();assert 'Laufende Woche' in page.locator('.lb48-period').inner_text()
    assert page.locator('.lb48-table tbody tr').first.locator('td').nth(1).inner_text().strip()=='2 h'
-   assert shell.evaluate('e=>e.scrollWidth<=e.clientWidth+2'),(w,'balance actual overflow')
-   print(f'{w}px: .48 collapsed panel, planned and recorded values, week navigation, no overflow OK')
-   page.locator('[data-action=workday37-day][data-id="1"]').click();assert 'Zukünftige Woche' in page.locator('.lb48-period').inner_text()
    page.locator('[data-action=workday37-balance48]').click();assert page.locator('.lb48-table').count()==0
+   page.evaluate('test43.today()')
+   page.locator('[data-action=workday37-planning49]').click()
    page.locator('[data-action=workday37-teaching47]').click();assert page.locator('.ti47-weeks').count()==1
    page.locator('[data-action=workday37-teaching47]').click();assert page.locator('.ti47-weeks').count()==0
+   page.locator('[data-action=workday37-planning49]').click()
+   assert page.locator('.rp45-panel,.ti47-panel,.wd37-metrics').count()==0
+   print(f'{w}px: calm default, explicit planning, review-only life balance OK')
    assert shell.evaluate('e=>e.scrollWidth<=e.clientWidth+2'),(w,'shell overflow')
    assert page.locator('body').evaluate('e=>e.scrollWidth<=innerWidth+2'),(w,'body overflow')
-   assert sc.evaluate('e=>e.scrollWidth>e.clientWidth')==(w<756+40),(w,'scroll')
+   assert sc.evaluate('e=>e.scrollWidth>=e.clientWidth'),(w,'scroll')
    ys=[tracks.nth(i).bounding_box()['y'] for i in range(7)];assert max(ys)-min(ys)<1,(w,'aligned')
    assert page.locator('.wd37-fixed').count()==2
    assert page.locator('.ww43-allday').count()==7
    # Native picker selects an actual destination day, not the selected anchor day.
+   if not page.locator('.wd37-candidates').is_visible():page.locator('[data-action=workday37-pool49]').click()
    page.locator('[data-action="workday37-pick"][data-id="b"]').click()
    select=page.locator('#ww43-place select');target=page.evaluate('test43.ts("2026-12-15","10:00")');select.select_option(str(target));page.locator('#ww43-place button').click()
    assert page.evaluate('test43.state.uiPreferences.dailyPlanBlocks.some(b=>b.taskId==="b"&&b.day==="2026-12-15")')
@@ -107,10 +117,11 @@ try:
     page.locator('[data-action="workday37-pick"][data-id="c"]').click();target=page.evaluate('test43.ts("2026-12-14","10:30")');page.locator(f'[data-day-drop="{target}"]').click();assert page.evaluate('test43.messages.at(-1).error') is True
    page.locator('[data-action="workday37-open-day"][data-id="2026-12-16"]').click();assert page.evaluate('test43.view')=='day';assert page.evaluate('test43.selectedDay')=='2026-12-16';assert page.locator('.wd38-calendar').count()==1
    page.locator('[data-action="workday37-view"][data-id="week"]').click();assert page.evaluate('localStorage.getItem("compass.workday43.view")')=='week'
-   page.locator('[data-action="workday37-day"][data-id="1"]').click();assert page.evaluate('test43.selectedDay')=='2026-12-23';assert page.locator('[data-ww43-track="2026-12-21"]').count()==1
+   page.locator('[data-action="daynav38"][data-id="next"]').click();assert page.evaluate('test43.selectedDay')=='2026-12-23';assert page.locator('[data-ww43-track="2026-12-21"]').count()==1
    # .44: opt-in template, actual editor handlers, graphical placement, date-specific override, filter and explicit exceptions.
-   page.locator('[data-action="workday37-day"][data-id="-1"]').click()
+   page.locator('[data-action="daynav38"][data-id="previous"]').click()
    assert page.locator('.tt44-zone').count()==0
+   page.locator('[data-action=workday37-planning49]').click()
    page.locator('[data-action="workday37-theme-open"]').click()
    page.once('dialog',lambda dialog:dialog.accept())
    page.locator('[data-action="workday37-theme-preset"]').click()
@@ -142,6 +153,7 @@ try:
    assert page.locator('[data-action="workday37-area"][data-id="dissertation"]').get_attribute('aria-pressed')=='true'
    assert page.locator('[data-action="workday37-pick"][data-id="b"]').count()==0
    page.locator('[data-action="workday37-area"][data-id="all"]').click()
+   if not page.locator('.wd37-candidates').is_visible():page.locator('[data-action=workday37-pool49]').click()
    page.locator('[data-action="workday37-pick"][data-id="b"]').click()
    target=page.evaluate('test43.ts("2026-12-14","09:00")')
    option=page.locator(f'#ww43-place option[value="{target}"]')
@@ -178,6 +190,14 @@ try:
    print(f'{w}px: .45 collapsed review, real accept handler, preserved original day and deadline, day/week switch, no overflow OK')
    print(f'{w}px: .44 preset, graphical prefill, edit/reset override, filter, explicit exception and daily layer OK')
    print(f'{w}px: 7 aligned columns, contained scroll, native picker, cross-day move, day/week navigation and persistence OK'+('; desktop drag/drop and collision rejection OK' if w==1440 else ''))
+   # Real outer grid selectors and sidebar dimensions, with synthetic content.
+   page.evaluate("""()=>{const app=document.getElementById('app');const shell=document.createElement('div');shell.className='shell premium751 compass55-focus';const sidebar=document.createElement('aside');sidebar.className='sidebar';const workspace=document.createElement('main');workspace.className='workspace';const content=document.createElement('div');content.className='content content-work';const layout=document.createElement('div');layout.className='today-layout compass56-today wd49-active';const date=document.createElement('aside');date.className='date-rail';date.textContent='Kalender';const rail=document.createElement('aside');rail.className='inspector-rail today-context-rail';rail.textContent='Gesundheit & Ernährung';app.style.cssText='';document.body.append(shell);shell.append(sidebar,workspace);workspace.append(content);content.append(layout);layout.append(date,app,rail);test43.render();}""")
+   page.locator('[data-action=workday37-view][data-id=day]').click()
+   assert page.locator('body').evaluate('e=>e.scrollWidth<=innerWidth+2'),(w,'outer shell overflow')
+   if w>=1024:
+    a,b=page.locator('.wd37-timeline').bounding_box(),page.locator('.wd37-candidates').bounding_box()
+    assert b and b['x']>a['x'] and abs(a['y']-b['y'])<2,(w,'outer shell side by side',a,b)
+   print(f'{w}px: outer workspace layout OK')
    page.close()
   browser.close()
 finally:

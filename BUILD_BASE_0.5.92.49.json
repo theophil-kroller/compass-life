@@ -1,0 +1,19 @@
+{
+  "version": "0.5.92.49",
+  "base_version": "0.5.92.48",
+  "base_artifact": "Compass_Life_0.5.92.48_Full_Source.zip",
+  "base_sha256": "42c2ab16e2a46cfc91c28ec23b6dcebb68415ff9fa6d6ee0228231428bbb77d3",
+  "scope": "Radical Simplicity: calm workday, explicit planning, proactive local notice, review-only life balance, compact research",
+  "data_migration": false,
+  "worker_change": false,
+  "verification": {
+    "release_tests": "254/254 default and Europe/Vienna",
+    "import_graph": "395 modules",
+    "chromium": "synthetic component and outer workspace CSS tests at five widths",
+    "worker_syntax": "passed",
+    "vite_build": "blocked: vite not found",
+    "live_vault_sync": "not tested",
+    "full_suite": "not run",
+    "deployment": "not deployed"
+  }
+}

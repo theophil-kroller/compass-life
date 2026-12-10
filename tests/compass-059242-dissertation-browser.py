@@ -22,8 +22,9 @@ with sync_playwright() as p:
   assert compact.locator('.df42-progress').first.is_visible();assert compact.locator('.df42-progress').first.inner_text().startswith('18 h / 24 h')
   assert compact.evaluate('e=>e.scrollWidth<=e.clientWidth+2'),(w,'compact overflow')
   if w>=768:
-   assert grid.locator('.df42-grid i').count()==88;grid.locator('summary').click();assert not grid.locator('.df42-grid').is_visible();grid.locator('summary').click();assert grid.locator('.df42-grid').is_visible()
+   assert grid.locator('.df42-grid i').count()==88;assert not grid.locator('.df42-grid').is_visible();grid.locator('summary').click();assert grid.locator('.df42-grid').is_visible();grid.locator('summary').click();assert not grid.locator('.df42-grid').is_visible()
   page.locator('[data-rc225-open]').click();dialog=page.locator('#rc225-dialog');assert dialog.is_visible();assert dialog.locator('.df42-grid i').count()==88;assert dialog.evaluate('e=>e.scrollWidth<=e.clientWidth+2'),(w,'dialog overflow')
+  assert not dialog.locator('#df42-outcome-d').is_visible();dialog.locator('[data-r49-group=outcomes]>summary').click()
   form=dialog.locator('#df42-outcome-d');form.locator('textarea').fill('Ethics Guideline fertig');form.locator('[name=done]').check();form.get_by_role('button',name='Speichern').click();assert page.evaluate('state.timeJournal.dissertation42.outcomes["d:2026-12-10"].done')
   weekly=dialog.locator('#df42-outcome-w');weekly.locator('textarea').fill('Interviews vorbereiten');weekly.get_by_role('button',name='Speichern').click();assert page.evaluate('state.timeJournal.dissertation42.outcomes["w:2026-12-07"].text')=='Interviews vorbereiten'
   dialog.locator('[data-df42-settings] summary').click();cfg=dialog.locator('#df42-config');cfg.locator('[name=target]').fill('26');cfg.get_by_role('button',name='Speichern').click();assert page.evaluate('state.timeJournal.dissertation42.config.target')==26
