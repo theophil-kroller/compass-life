@@ -142,6 +142,7 @@ import './people-agenda-v57717.css';
 import './people-scope-v57720.css';
 import './style.css';
 import {workdayModel237,workdayMarkup237} from './workday-v059237.js';
+import {workdayCapacity238,workdayOwnEvents238} from './workday-capacity-v059238.js';
 import './workday-v059237.css';
 import './quick-utility-colors-v57759402514.css';
 import {allRecoveryIdeas,scoreRecoveryIdeas,recoveryWeather,validRecoveryIdea} from './recovery-ideas.js';
@@ -339,7 +340,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.37';
+const COMPASS_CLIENT_VERSION='0.5.92.38';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -2349,11 +2350,17 @@ let compass56RecommendationDay='';
 let compass56PlanningOpen=false;
 let workday37Active=false,workday37Selection=null,workday37Duration=60,workday37All=false,workday37Area='all';
 try{workday37Active=localStorage.getItem('compass.workday37.active')==='1';}catch{}
-function workday37Model(){const own=partitionCalendar225(calendarEvents,state?.uiPreferences?.personalOutlookCalendars225).own;return workdayModel237(state,rollingCapacity224(),selectedDay,calendarEvents,new Date(),new Set(own.map(e=>e.id)));}
+function workday38Context(){
+ const outlook=state?.outlookCalendar61,now=new Date();
+ const own=workdayOwnEvents238(calendarEvents,state?.uiPreferences?.personalOutlookCalendars225,outlook?.calendars);
+ const forecast=workdayCapacity238({day:selectedDay,events:own,settings:state?.uiPreferences?.capacity,googleCoverage:calendarCoverage,googleUpdatedAt:calendarUpdatedAt,outlook,outlookExpected:!!(outlook724Token||outlook?.completed),now});
+ return {own,forecast,now};
+}
+function workday37Model(){const {own,forecast,now}=workday38Context();return workdayModel237(state,forecast,selectedDay,own,now);}
 function workday37Panel(){return workdayMarkup237(state,workday37Model(),{h,time:capacityTime,duration:capacityDuration,selection:workday37Selection,minutes:workday37Duration,showAll:workday37All,area:workday37Area,today:localDate()});}
 function workday37Launch(){return `<button type="button" class="wd37-launch" data-action="workday37-toggle"><span class="wd37-launch-icon">${ico('calendar',22)}</span><span><strong>Mein Arbeitstag</strong><small>Aufgaben und Zeitfenster planen</small></span><span aria-hidden="true">→</span></button>`;}
 async function workday37Place(taskId,start,moveId=null){
- const day=selectedDay,forecast=rollingCapacity224(),model=workday37Model();
+ const day=selectedDay,{forecast}=workday38Context(),model=workday37Model();
  const block=moveId?dayPlanBlocks(state).find(b=>b.id===moveId):null;
  const candidate=model.candidates.find(x=>x.task.id===taskId);
  if(moveId&&!block||!moveId&&!candidate)throw Error('Aufgabe oder Arbeitsblock nicht mehr verfügbar.');
@@ -4869,6 +4876,7 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
  return runActionImpl230(action,id,stepId,plannerDay);
 }
 async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
+ if(action==='workday38-refresh'){try{if(calendarToken&&Date.now()<calendarExpires)await fetchCalendar();else await connectCalendar();}catch(ex){toast(ex.message,true);}if(outlook724Token||state?.outlookCalendar61?.completed)try{await outlook61Refresh(false);}catch(ex){toast(ex.message,true);}return;}
  if(action==='workday37-toggle'){workday37Active=!workday37Active;workday37Selection=null;try{localStorage.setItem('compass.workday37.active',workday37Active?'1':'0');}catch{}render(true);return;}
  if(typeof action==='string'&&action.startsWith('workday37-')){
   if(!state||tab!=='today'||!workday37Active)return;

@@ -1,0 +1,6 @@
+Compass Life 0.5.92.38
+31/31 targeted tests: node --test tests/compass-059237-workday.test.mjs tests/compass-059238-workday-calendar.test.mjs tests/gtd-0548-daily-drag-plan.test.mjs
+56/56 release tests: npm run check:deploy; 385 modules, no missing relative imports; Worker syntax passed.
+Node syntax checks: active main, workday model and capacity module passed.
+Chromium isolated component: desktop/mobile geometry, hour grid, event cards, drop target hit testing passed.
+Full Vite build: npm run build exit 127, vite not found. No full app E2E or live deployment.

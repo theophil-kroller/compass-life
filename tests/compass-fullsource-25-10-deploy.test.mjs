@@ -47,3 +47,15 @@ test('Vite full-release entry rewrites HTML to snapshot without duplicate script
  assert.equal((result.match(/src="\/src\/main-full-v57759402510\.js"/g)||[]).length,1);
  assert.doesNotMatch(result,/src="\/src\/main\.js"/);
 });
+
+test('visible release matches both package versions and the active application version',async()=>{
+ const expected=JSON.parse(read('package.json')).version;
+ assert.equal(JSON.parse(read('client/package.json')).version,expected);
+ const {COMPASS_VISIBLE_RELEASE}=await import('../client/src/compass-release-v57759402519.js');
+ assert.equal(COMPASS_VISIBLE_RELEASE,expected,'Visible release must be bumped with every release');
+ assert.ok(full.includes(`const COMPASS_CLIENT_VERSION='${expected}'`));
+ for(const source of [full,read('client/src/ars-vivendi-lock-full-v5775922.js')]){
+  assert.ok(source.includes("import {COMPASS_VISIBLE_RELEASE} from './compass-release-v57759402519.js'"));
+  assert.ok(source.includes('${COMPASS_VISIBLE_RELEASE}'));
+ }
+});

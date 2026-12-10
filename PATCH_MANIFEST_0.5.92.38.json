@@ -1,0 +1,58 @@
+{
+  "base_version": "0.5.92.37",
+  "version": "0.5.92.38",
+  "files": [
+    {
+      "path": "package.json",
+      "sha256": "bc61d6235ff7f6fe871ecbe2c051599c289e6e1bd97909aacd88d2c43a14eb88"
+    },
+    {
+      "path": "client/package.json",
+      "sha256": "83439b98a317f0073f26bdaf5f2430eacfdd75ae6379a93702cb23e33026d5e5"
+    },
+    {
+      "path": "client/src/main-full-v57759402510.js",
+      "sha256": "1209f7f2976f5d476fbc765a3f1f1c186eab56c404b0c817517af33eb38beb09"
+    },
+    {
+      "path": "client/src/workday-v059237.js",
+      "sha256": "da4823fae96c1d84e73acc9ceeaea00d6caebf10b41ae0f84c9fe4c799df1a28"
+    },
+    {
+      "path": "client/src/workday-v059237.css",
+      "sha256": "bea400bda4ebe6a1f3b0bc4d9bd2800e870e3bdfb2ad9432b0a6154581ce8759"
+    },
+    {
+      "path": "client/src/workday-capacity-v059238.js",
+      "sha256": "56d4b7b9cd051c96f5c0f85b19f752477de579b91cb9dbc1d8ffdc81c9939de6"
+    },
+    {
+      "path": "client/src/compass-release-v57759402519.js",
+      "sha256": "445dfa07fd6dd5efade2c8fffee493048c4fd774ee5a6cf94329ae628d970f81"
+    },
+    {
+      "path": "tests/compass-fullsource-25-10-deploy.test.mjs",
+      "sha256": "59dba38df2e61d0652c25b78af5070667fd009defab96a4bc3545cac519aa624"
+    },
+    {
+      "path": "tests/compass-059238-workday-calendar.test.mjs",
+      "sha256": "90195963500376d5d429b60cd3cb7d4a85fcc483342f4b5bec8caa3f251bdd51"
+    },
+    {
+      "path": "RELEASE_0.5.92.38.md",
+      "sha256": "6113a12e240c8ad3d9ea5018b0793d31c81a754e36dac84b89169186a774e3a7"
+    },
+    {
+      "path": "PATCH_INSTALL_0.5.92.38.md",
+      "sha256": "d72ebaf1d1a0fbba4e3ba32f1cab23141c26288d0f38a9db8f8994aa9ede6ffc"
+    },
+    {
+      "path": "TESTRESULTS_0.5.92.38.txt",
+      "sha256": "df7c1d2343f33f97c50bb25c27b097ba41dfbcd32363b8c041764f8380c47ff4"
+    },
+    {
+      "path": "BUILD_BASE_0.5.92.38.json",
+      "sha256": "5e71d59cf29369b7b2465ee81989ff4bc20ffdc57027a970b4e458cf057ff61c"
+    }
+  ]
+}

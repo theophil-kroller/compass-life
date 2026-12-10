@@ -1,0 +1,19 @@
+{
+  "version": "0.5.92.38",
+  "base_version": "0.5.92.37",
+  "base_artifact": "Compass_Life_0.5.92.37_Full_Source.zip",
+  "base_sha256": "31317d605388edd452bb792f0648d988b4307643789a88c80e396fbe801d353c",
+  "scope": "Calendar hour grid, Work availability, personal selected-day capacity",
+  "data_migration": false,
+  "worker_change": false,
+  "verification": {
+    "focused_tests": "31/31 passed",
+    "deployment_tests": "56/56 passed",
+    "import_graph": "385 modules",
+    "worker_syntax": "passed",
+    "chromium_component": "passed (fixture)",
+    "vite_build": "not completed: vite not installed",
+    "browser_e2e": "not run",
+    "deployment": "not deployed"
+  }
+}
