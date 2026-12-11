@@ -1,0 +1,20 @@
+{
+  "version": "0.5.92.55",
+  "base_version": "0.5.92.54",
+  "base_artifact": "Compass_Life_0.5.92.54_Full_Source.zip",
+  "base_sha256": "51c964c5ac1ae01590e1544ba0f745aa6313f3a915abdb348b529777924d806b",
+  "scope": "Next Actions creation defaults to active area filter; preserve manual edits and other creation contexts",
+  "data_migration": false,
+  "worker_change": false,
+  "verification": {
+    "release_tests": "277/277 default and Europe/Vienna",
+    "import_graph": "396 modules",
+    "worker_syntax": "passed",
+    "client_entry_syntax": "passed",
+    "vite_build": "blocked: vite not found",
+    "browser": "390px and 1440px extracted form and actual submit handler with synthetic state; all seven filters and manual override passed",
+    "live_vault_sync": "not tested",
+    "full_suite": "not run",
+    "deployment": "not deployed"
+  }
+}

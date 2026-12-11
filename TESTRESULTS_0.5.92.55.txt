@@ -1,0 +1,6 @@
+PASS npm run check:deploy: import graph 396 modules; worker syntax; 277/277 release tests.
+PASS TZ=Europe/Vienna npm run test:release: 277/277.
+PASS node --check client/src/main-full-v57759402510.js.
+PASS python tests/compass-059255-task-area-browser.py: 390px and 1440px; seven filter defaults, actual FormData submit handler, manual override. Extracted code and synthetic in-memory state, not full PWA. Initial localhost-based test harness blocked by browser policy; final harness uses inline extracted modules and passes.
+BLOCKED npm run build: vite not found (dependencies unavailable).
+Not tested: full historical suite, live vault, live sync, physical phone. Not deployed.
