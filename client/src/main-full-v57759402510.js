@@ -1,3 +1,4 @@
+import {clockDelta56,applyClockDelta56} from './instant-clock-v059256.js';
 import {notice51,deadlineDetails51,meetingPreview51} from './context-companion-v059251.js';
 import {lifeBalance48,lifeBalancePanel48,lifeBalanceBody48} from './life-balance-v059248.js';
 import './life-balance-v059248.css';
@@ -356,7 +357,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.55';
+const COMPASS_CLIENT_VERSION='0.5.92.56';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -409,6 +410,7 @@ let config={apiUrl:'',googleClientId:''};
 let state=null, hasVault=false, authToken='', currentUser='', busy=false, notice='', error='', tab='today', lastActivity=Date.now();
 let vaultIdleMinutes163=readVaultIdleMinutes163();
 let saveQueue=Promise.resolve();
+let pendingClock56=null,clockRefreshTimer56=null,clockRefreshDirty56=false;
 let calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 let selectedDay=localDateString(new Date());
 let lastObservedLocalDay=selectedDay;
@@ -1119,9 +1121,11 @@ function resumeIntelligence213(){if(state&&document.visibilityState!=='hidden'){
 window.addEventListener('focus',resumeIntelligence213,{passive:true});
 document.addEventListener('visibilitychange',resumeIntelligence213);
 function persist() {
+  // Never checkpoint a pre-punch snapshot over an already queued punch.
+  if(pendingClock56)return pendingClock56.catch(()=>{}).then(()=>persist());
   const measurement=performanceTrace.start();
   const snapshot=structuredClone(state);
-  saveQueue=saveQueue.catch(()=>{}).then(()=>vault.save(snapshot)).finally(()=>performanceTrace.end('Tresor speichern',tab,measurement));
+  saveQueue=vault.save(snapshot).finally(()=>performanceTrace.end('Tresor speichern',tab,measurement));
   scheduleCloudRecoveryBackup();
   const saved=saveQueue; saved.then(()=>intelligence213.request(),()=>{});
   return saved;
@@ -1186,6 +1190,7 @@ function core259FamilyAfterPaint(){
  },{workerFactory:()=>new Worker(new URL('./today-family-worker-v5775940259.js',import.meta.url),{type:'module'})});
 }
 async function mutate(fn,committedEditForm=null,skipFinalRender=false,options=null) {
+  if(pendingClock56)await pendingClock56.catch(()=>{});
   let draftBackup=null;
   if(!state)throw new Error('Der Tresor muss entsperrt sein.');
   prepareTasks(state);
@@ -1628,15 +1633,70 @@ function syncQuickPublicWorktime(entry){
  quickPublic=normalized;writeQuickPublic();
 }
 function worktimeQuickButton(){
- const active=isWorktimeActive(state);const title=active?'Zeit erfassen · Timer läuft':'Zeit erfassen';return `<button class="quick-utility-button pj92-work-quick ${active?'is-active':''}" type="button" data-action="worktime-quick-open" title="${title}" aria-label="${title}" aria-haspopup="dialog">${ico('clock',18)}<span class="quick-utility-label">Zeit</span>${active?'<small class="pj92-work-status">●</small>':''}</button>`;
+ const active=state?!!state.quickWorktime?.activeStart:isWorktimeActive(null);const title=active?'Zeit erfassen · Timer läuft':'Zeit erfassen';return `<button class="quick-utility-button pj92-work-quick ${active?'is-active':''}" type="button" data-action="worktime-quick-open" title="${title}" aria-label="${title}" aria-haspopup="dialog">${ico('clock',18)}<span class="quick-utility-label">Zeit</span>${active?'<small class="pj92-work-status">●</small>':''}</button>`;
 }
 function habitQuickButton(){
  const items=habitItems(state),done=todayHabitIds(state).length;const complete=Boolean(items.length&&done===items.length);const title=items.length?`Habits abhaken · ${done} von ${items.length} erledigt`:'Habits abhaken';return `<button class="quick-utility-button pj92-habit-quick ${complete?'is-complete':''}" type="button" data-action="habit-quick-open" title="${title}" aria-label="${title}" aria-haspopup="dialog"><span class="pj92-habit-glyph" aria-hidden="true">💪</span><span class="quick-utility-label">Habits</span>${items.length?'<small class="pj92-habit-count">'+done+'/'+items.length+'</small>':''}</button>`;
 }
 function worktimeQuickOverlay(){
  const source=worktimeSource(state);const active=!!source.activeStart;const sessions=worktimeSessionsForDay(state);const summary=professionalSummaryForDay(state);const total=summary.work;const nonWork=summary.nonWork;
- return `<div class="quick-panel-backdrop" data-action="worktime-quick-close-backdrop"><section class="quick-panel" role="dialog" aria-modal="true" aria-labelledby="worktime-quick-title"><div class="quick-panel-head"><div><p class="capture-eyebrow">ZEITJOURNAL · SCHNELLERFASSUNG</p><h2 id="worktime-quick-title">Zeit erfassen</h2></div><button type="button" class="capture-modal-close" data-action="worktime-quick-close" aria-label="Arbeitszeit schließen">${ico('x',18)}</button></div><label class="pj92-quick-category">Bereich <select id="pj92-current-category">${timeCategoryOptions(active?source.activeCategory||'work':worktimeSelectedCategory)}</select></label><div class="work569-actions"><button type="button" class="work569-action is-play" data-action="worktime-quick-start">${ico('play',24)}<span>Play</span></button><button type="button" class="work569-action is-stop" data-action="worktime-quick-stop">${ico('stop',24)}<span>Stopp</span></button></div><div class="work569-status ${active?'is-active':''}"><strong>${active?'Erfassung läuft · '+(WORKTIME_CATEGORY_LABELS[source.activeCategory]||'Lebensbereich'):'Keine laufende Erfassung'}</strong><span>${active&&source.activeStart?'Seit '+formatTimeShort(source.activeStart):'Heute Arbeit: '+formatMinutesCompact(total)}</span></div><div class="work569-day"><div class="work569-day-head"><strong>Heute · Berufliche Arbeit</strong><span>${formatMinutesCompact(total)}</span></div><div class="work569-day-head"><small>Andere Lebensbereiche (nicht Arbeitszeit)</small><span>${formatMinutesCompact(nonWork)}</span></div>${sessions.length?'<div class="work569-intervals">'+sessions.map(item=>'<div><span>'+h(WORKTIME_CATEGORY_LABELS[item.category]||'Sonstiges')+' · '+formatTimeShort(item.start)+' – '+(item.end?formatTimeShort(item.end):'läuft')+'</span><strong>'+(item.end?formatMinutesCompact(Math.round((new Date(item.end).getTime()-new Date(item.start).getTime())/60000)):'aktiv')+'</strong></div>').join('')+'</div>':'<p class="muted-line">Noch kein Arbeitsblock erfasst.</p>'}</div>${state?`<details class="work117-backfill"><summary>✎ Vergessen einzustempeln? Arbeitszeit nachtragen</summary><form id="work117-manual-form"><p>Startzeit rückwirkend erfassen: Ohne Ende läuft der Timer ab dieser Uhrzeit weiter. Mit Ende wird ein bearbeitbarer abgeschlossener Block gespeichert.</p><div class="work117-fields"><label>Datum<input type="date" name="day" value="${localDate()}" max="${localDate()}" required></label><label>Beginn<input type="time" name="start" value="08:00" required></label><label>Ende (optional)<input type="time" name="end" placeholder="Optional"></label></div><button class="secondary-btn" type="submit">Arbeitszeit nachtragen</button><small>Nur auf einem entsperrten Gerät · in deinem verschlüsselten Zeitjournal. Vorhandene Zeiten werden nicht überschrieben.</small></form></details>`:'<p class="muted-line">Für einen Nachtrag bitte Tresor entsperren.</p>'}<p class="quick-panel-hint">${state?(journalSyncStatus==='ok'?'Cloud-Abgleich dieses Geräts bestätigt ✓':journalSyncStatus==='abgleich'?'Synchronisierung läuft …':journalSyncStatus==='fehler'?'Abgleich fehlgeschlagen · lokal gesichert':'Lokal gesichert · Abgleich ausstehend'):'Auf diesem Gerät verschlüsselt vorgemerkt'}</p>${state?`<div class="journal-diagnostics"><small>Gerät: ${state.privateDeviceMirror?.key?(state.privateDeviceMirror.mode==='source'?'Hauptgerät':'Zweitgerät'):'Privater Geräteabgleich nicht eingerichtet'} · ${authToken?'angemeldet als '+h(currentUser||'unbekannt'):'nicht angemeldet'}</small><small>Cloud-Prüfung: ${journalLastReadAt?formatTimeShort(new Date(journalLastReadAt).toISOString())+' · Version '+journalRemoteVersion:'noch nicht erfolgt'}${journalRemoteActiveStart?' · Cloud-Timer seit '+formatTimeShort(journalRemoteActiveStart):' · kein aktiver Cloud-Timer bestätigt'}</small>${journalLastError?`<small class="journal-diagnostics-error">${h(journalLastError)}</small>`:''}<button type="button" class="secondary-btn" data-action="pj92-sync-now">Jetzt abgleichen</button></div>`:''}</section></div>`;
+ return `<div class="quick-panel-backdrop" data-clock56-panel data-action="worktime-quick-close-backdrop"><section class="quick-panel" role="dialog" aria-modal="true" aria-labelledby="worktime-quick-title"><div class="quick-panel-head"><div><p class="capture-eyebrow">ZEITJOURNAL · SCHNELLERFASSUNG</p><h2 id="worktime-quick-title">Zeit erfassen</h2></div><button type="button" class="capture-modal-close" data-action="worktime-quick-close" aria-label="Arbeitszeit schließen">${ico('x',18)}</button></div><label class="pj92-quick-category">Bereich <select id="pj92-current-category">${timeCategoryOptions(active?source.activeCategory||'work':worktimeSelectedCategory)}</select></label><div class="work569-actions"><button type="button" class="work569-action is-play" data-action="worktime-quick-start">${ico('play',24)}<span>Play</span></button><button type="button" class="work569-action is-stop" data-action="worktime-quick-stop">${ico('stop',24)}<span>Stopp</span></button></div><div class="work569-status ${active?'is-active':''}"><strong>${active?'Erfassung läuft · '+(WORKTIME_CATEGORY_LABELS[source.activeCategory]||'Lebensbereich'):'Keine laufende Erfassung'}</strong><span>${active&&source.activeStart?'Seit '+formatTimeShort(source.activeStart):'Heute Arbeit: '+formatMinutesCompact(total)}</span></div><div class="work569-day"><div class="work569-day-head"><strong>Heute · Berufliche Arbeit</strong><span>${formatMinutesCompact(total)}</span></div><div class="work569-day-head"><small>Andere Lebensbereiche (nicht Arbeitszeit)</small><span>${formatMinutesCompact(nonWork)}</span></div>${sessions.length?'<div class="work569-intervals">'+sessions.map(item=>'<div><span>'+h(WORKTIME_CATEGORY_LABELS[item.category]||'Sonstiges')+' · '+formatTimeShort(item.start)+' – '+(item.end?formatTimeShort(item.end):'läuft')+'</span><strong>'+(item.end?formatMinutesCompact(Math.round((new Date(item.end).getTime()-new Date(item.start).getTime())/60000)):'aktiv')+'</strong></div>').join('')+'</div>':'<p class="muted-line">Noch kein Arbeitsblock erfasst.</p>'}</div>${state?`<details class="work117-backfill"><summary>✎ Vergessen einzustempeln? Arbeitszeit nachtragen</summary><form id="work117-manual-form"><p>Startzeit rückwirkend erfassen: Ohne Ende läuft der Timer ab dieser Uhrzeit weiter. Mit Ende wird ein bearbeitbarer abgeschlossener Block gespeichert.</p><div class="work117-fields"><label>Datum<input type="date" name="day" value="${localDate()}" max="${localDate()}" required></label><label>Beginn<input type="time" name="start" value="08:00" required></label><label>Ende (optional)<input type="time" name="end" placeholder="Optional"></label></div><button class="secondary-btn" type="submit">Arbeitszeit nachtragen</button><small>Nur auf einem entsperrten Gerät · in deinem verschlüsselten Zeitjournal. Vorhandene Zeiten werden nicht überschrieben.</small></form></details>`:'<p class="muted-line">Für einen Nachtrag bitte Tresor entsperren.</p>'}<p class="quick-panel-hint">${state?(journalSyncStatus==='ok'?'Cloud-Abgleich dieses Geräts bestätigt ✓':journalSyncStatus==='abgleich'?'Synchronisierung läuft …':journalSyncStatus==='fehler'?'Abgleich fehlgeschlagen · lokal gesichert':'Lokal gesichert · Abgleich ausstehend'):'Auf diesem Gerät verschlüsselt vorgemerkt'}</p>${state?`<div class="journal-diagnostics"><small>Gerät: ${state.privateDeviceMirror?.key?(state.privateDeviceMirror.mode==='source'?'Hauptgerät':'Zweitgerät'):'Privater Geräteabgleich nicht eingerichtet'} · ${authToken?'angemeldet als '+h(currentUser||'unbekannt'):'nicht angemeldet'}</small><small>Cloud-Prüfung: ${journalLastReadAt?formatTimeShort(new Date(journalLastReadAt).toISOString())+' · Version '+journalRemoteVersion:'noch nicht erfolgt'}${journalRemoteActiveStart?' · Cloud-Timer seit '+formatTimeShort(journalRemoteActiveStart):' · kein aktiver Cloud-Timer bestätigt'}</small>${journalLastError?`<small class="journal-diagnostics-error">${h(journalLastError)}</small>`:''}<button type="button" class="secondary-btn" data-action="pj92-sync-now">Jetzt abgleichen</button></div>`:''}</section></div>`;
 }
+
+function bindClock56(root){
+ const quickCategory=root.querySelector('#pj92-current-category');if(quickCategory)quickCategory.onchange=()=>{worktimeSelectedCategory=quickCategory.value;};
+ const manualWork117=root.querySelector('#work117-manual-form');if(manualWork117)manualWork117.onsubmit=async ev=>{ev.preventDefault();if(!state)return toast('Tresor entsperren, um Arbeitszeit nachzutragen.',true);const fd=new FormData(manualWork117);try{const input={day:String(fd.get('day')||''),startTime:String(fd.get('start')||''),endTime:String(fd.get('end')||'')};let result;await mutate(s=>{result=applyManualPunch117(s,input);},null,true);clockRefreshDirty56=true;refreshClockButton56();paintClock56();uiFeedback230(result?.mode==='running'?'Einstempelzeit nachgetragen · Timer läuft.':'Arbeitszeit im Zeitjournal nachgetragen.');}catch(error){toast(error.message,true);}};
+}
+function clockPanel56(){return app.querySelector('[data-clock56-panel]');}
+function paintClock56(){
+ if(!worktimeQuickOpen)return;
+ const old=clockPanel56(),template=document.createElement('template');
+ template.innerHTML=worktimeQuickOverlay();const next=template.content.firstElementChild;
+ if(old)old.replaceWith(next);else app.append(next);
+ compass55BindDataActions(next);next.onclick=ev=>{if(ev.target===next)runAction('worktime-quick-close-backdrop');};bindClock56(next);clockBusy56(!!pendingClock56);
+}
+function clockBusy56(busy){
+ const panel=clockPanel56();if(!panel)return;
+ panel.setAttribute('aria-busy',String(busy));
+ panel.querySelectorAll('[data-action="worktime-quick-start"],[data-action="worktime-quick-stop"],#work117-manual-form button').forEach(el=>{el.disabled=busy;});
+ if(busy){const status=panel.querySelector('.work569-status span');if(status)status.textContent='Wird lokal gespeichert …';}
+}
+function refreshClockButton56(){
+ for(const old of app.querySelectorAll('.pj92-work-quick')){const template=document.createElement('template');template.innerHTML=worktimeQuickButton();const next=template.content.firstElementChild;old.replaceWith(next);next.onclick=()=>runAction('worktime-quick-open').catch(ex=>uiFeedback230(ex.message,true));}
+}
+function scheduleClockRefresh56(){
+ if(!clockRefreshDirty56)return;
+ clearTimeout(clockRefreshTimer56);clockRefreshTimer56=setTimeout(()=>{
+  if(!state||document.visibilityState==='hidden')return;
+  if(worktimeQuickOpen)return;
+  if(pendingClock56||Date.now()-lastActivity<1200){scheduleClockRefresh56();return;}
+  if(render()!==false)clockRefreshDirty56=false;
+ },1500);
+}
+async function punchClock56(entry){
+ if(pendingClock56)return;
+ const started=performanceTrace.start(),target=state;
+ // Validate before writing; no optimistic change to durable state.
+ const delta=clockDelta56(target?(target.quickWorktime||{}):worktimeSource(null),entry);
+ clockBusy56(true);
+ const write=(async()=>{
+  if(!target){await vault.appendSealedWorktime(entry);syncQuickPublicWorktime(entry);return;}
+  await vault.appendCoreGtdDelta({kind:'gtd',clock56:delta});
+  // Lock waits for this promise; apply to current state in case an older
+  // failed mutation restored its checkpoint while the write was queued.
+  if(state){applyClockDelta56(state,delta);journalRevision++;journalSyncStatus='lokal';coreTodayDataRevision++;invalidateDerivedInsights();}
+ })();
+ pendingClock56=write;
+ try{await write;performanceTrace.end('Arbeitszeit: lokal sicher',tab,started);}
+ finally{if(pendingClock56===write)pendingClock56=null;clockBusy56(false);}
+ if(target&&state){
+  // Public status is the existing opt-in locked capture mirror, not a new store.
+  const source=worktimeSource(state);quickPublic={...normalizeQuickPublic(quickPublic),worktime:{activeStart:source.activeStart,activeCategory:source.activeCategory,updatedAt:source.updatedAt,sessions:worktimeSessionsForDay(state).filter(x=>x.end).slice(-12)}};writeQuickPublic();scheduleCoreCompaction();scheduleCloudRecoveryBackup();scheduleJournalSync(0);scheduleWatchCalendarSnapshot();
+ }
+ clockRefreshDirty56=true;refreshClockButton56();paintClock56();if(!worktimeQuickOpen)scheduleClockRefresh56();
+ uiFeedback230(entry.type==='start'?(target?'Arbeitszeit gestartet.':'Arbeitszeit vorgemerkt: eingestempelt.'):(target?'Arbeitszeit gestoppt.':'Arbeitszeit vorgemerkt: ausgestempelt.'));
+}
+
 async function storeStrengthGuidedSession(session){
  if(!state||!session?.id||session.source!=='compass-guided-v5920')return;
  await mutate(st=>{
@@ -2763,11 +2823,12 @@ async function syncPersonalJournal(){
     const remote=await mirrorGet('journal');
     if(remote&&remote.salt!==cfg.salt)throw Error('Anderer Synchronisierungsschlüssel – Journal nicht verändert.');
     const remoteData=remote?await decryptSection(cfg.key,'journal',remote):{};
+    if(pendingClock56)await pendingClock56.catch(()=>{});
     assertSession();
     journalLastReadAt=Date.now();journalRemoteActiveStart=remoteData.quickWorktime?.activeStart||'';journalRemoteVersion=Number(remote?.version||0);journalLastError='';
     let merged=mergeJournalData(journalSyncPayload(state),remoteData);
     if(JSON.stringify(merged)!==JSON.stringify(journalSyncPayload(state))){
-     applyJournalPayload(state,merged);await persist();syncQuickPublicFromState();render();
+     applyJournalPayload(state,merged);await persist();syncQuickPublicFromState();if(worktimeQuickOpen&&clockPanel56()&&!clockPanel56().querySelector('.work117-backfill[open]')){clockRefreshDirty56=true;refreshClockButton56();paintClock56();}else render();
     }
     // Receiver decisions are immutable encrypted journal commands, not finance-mirror writes.
     // Only the primary device applies a decision after validating its exact base snapshot.
@@ -3487,6 +3548,7 @@ function render(interactive=false){
  const renderMeasurement=performanceTrace.start();
  const editingContact=document.activeElement?.closest?.('#person-contact-form');
  const sameView=editRenderSignature()===lastEditRenderSignature;
+ if(!interactive&&worktimeQuickOpen&&clockPanel56()&&(pendingClock56||sameView)){clockRefreshDirty56=true;return false;}
  if(deferUiRender230({interactive:interactive===true,sameView,unlocked:!!state,nutritionMounted:!!app.querySelector('.pj92-food-panel'),nutritionOpen:nutritionQuickOpen,editDeferred:editDraftGuard.shouldDefer(sameView),contactEditing:tab==='people'&&!contactSaving&&!!editingContact&&['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName),journalEditing:(tab==='insights'&&insightTab==='habits'&&document.activeElement?.id==='mm571-journal-text')||(morningPlayerOpen&&document.activeElement?.id==='mm570-journal')}))return false;
  const editDraftFocus=editDraftGuard.beforeRender();
  const scrollBeforeRender=rememberPeopleScroll();
@@ -3887,9 +3949,9 @@ function bind() {
  const reportPlacesControl=app.querySelector('#clp-places');
  if(reportPlacesControl)reportPlacesControl.onchange=()=>{lifeReportSettings.places=reportPlacesControl.checked;lifeReportSettings.rankedIds=[];render();};
  for(const key of ['people','feelings']){const control=app.querySelector('#clp-'+key);if(control)control.onchange=()=>{lifeReportSettings[key]=control.checked;lifeReportSettings.rankedIds=[];render();};}
- const quickCategory=app.querySelector('#pj92-current-category');if(quickCategory)quickCategory.onchange=()=>{worktimeSelectedCategory=quickCategory.value;};
+ bindClock56(app);clockBusy56(!!pendingClock56);
  for(const [formId,habitId] of [['ht25-wim-form','wim-hof'],['ht25-vocal-form','vocal-image']]){const form=app.querySelector('#'+formId);if(form)form.onsubmit=async ev=>{ev.preventDefault();if(!state)return toast('Bitte Tresor entsperren.',true);const fd=new FormData(form);const date=String(fd.get('day')||localDate());const minutes=Number(fd.get('minutes'));if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||minutes<=0||minutes>180)return toast('Bitte gültiges Datum und 1–180 Minuten eingeben.',true);const mode=habitId==='wim-hof'?String(fd.get('mode')||'evening'):'';try{await mutate(st=>{const at=date+'T12:00:00';putHabitTimeSession(st,{habitId,at,day:date,minutes,mode,source:'manual-backfill'});setHabitDoneState(st,habitId,date,true,stamp());});toast('Einheit und Dauer verschlüsselt gespeichert.');}catch(ex){toast('Nicht gespeichert: '+ex.message,true);}};}
- const manualWork117=app.querySelector('#work117-manual-form');if(manualWork117)manualWork117.onsubmit=async ev=>{ev.preventDefault();if(!state)return toast('Tresor entsperren, um Arbeitszeit nachzutragen.',true);const fd=new FormData(manualWork117);try{const input={day:String(fd.get('day')||''),startTime:String(fd.get('start')||''),endTime:String(fd.get('end')||'')};let result;await mutate(s=>{result=applyManualPunch117(s,input);});toast(result?.mode==='running'?'Einstempelzeit nachgetragen · Timer läuft.':'Arbeitszeit im Zeitjournal nachgetragen.');}catch(error){toast(error.message,true);}};
+
  const timeForm=app.querySelector('#pj92-time-form');if(timeForm)timeForm.onsubmit=async ev=>{ev.preventDefault();try{const fd=new FormData(timeForm);const conv=v=>new Date(String(v)).toISOString();const entry=validTimeEntry({id:fd.get('id')||undefined,start:conv(fd.get('start')),end:conv(fd.get('end')),category:String(fd.get('category')),title:fd.get('title'),project:fd.get('project'),updatedAt:stamp()});journalSyncStatus='lokal';await mutate(s=>putTimeEntry(s,entry));timeJournalShowForm=false;timeJournalEditId='';toast('Zeitintervall gespeichert.');}catch(ex){toast(ex.message,true);}};
  const energyGoalForm=app.querySelector('#pj575-energy-form');if(energyGoalForm)energyGoalForm.onsubmit=async ev=>{
   ev.preventDefault();try{const fd=new FormData(energyGoalForm);const old=energyGoalSettings(state?.nutritionJournal?.energyGoal);
@@ -5722,18 +5784,21 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
 
 
  if(action==='feeling-open'){nutritionQuickOpen=false;feelingEditingId='';captureOverlayOpen=false;worktimeQuickOpen=false;habitQuickOpen=false;feelingOverlayOpen=true;render();app.querySelector(feelingInputMode==='words'?'#fw705-search-input':'#fw65-dialog .fw65-emotion')?.focus({preventScroll:true});return;}
- if(action==='worktime-quick-open'){nutritionQuickOpen=false;if(!state&&!sealedCaptureAvailable){toast('Bitte einmal entsperren und die verschlüsselte Schnellerfassung aktivieren.',true);return;}captureOverlayOpen=false;feelingOverlayOpen=false;habitQuickOpen=false;worktimeQuickOpen=true;render();if(state?.privateDeviceMirror?.key&&authToken)syncPersonalJournal().catch(ex=>toast('Arbeitszeit-Abgleich: '+ex.message,true));return;}
- if(action==='worktime-quick-close'||action==='worktime-quick-close-backdrop'){worktimeQuickOpen=false;render(true);return;}
+ if(action==='worktime-quick-open'){
+   if(!state&&!sealedCaptureAvailable){uiFeedback230('Bitte einmal entsperren und die verschlüsselte Schnellerfassung aktivieren.',true);return;}
+   const other=nutritionQuickOpen||captureOverlayOpen||feelingOverlayOpen||habitQuickOpen||touchQuickOpen||morningPlayerOpen;
+   nutritionQuickOpen=false;captureOverlayOpen=false;feelingOverlayOpen=false;habitQuickOpen=false;worktimeQuickOpen=true;
+   if(other)render(true);else {paintClock56();lastEditRenderSignature=editRenderSignature();}
+   if(state?.privateDeviceMirror?.key&&authToken)scheduleJournalSync(0);return;
+ }
+ if(action==='worktime-quick-close'||action==='worktime-quick-close-backdrop'){worktimeQuickOpen=false;clockPanel56()?.remove();lastEditRenderSignature=editRenderSignature();scheduleClockRefresh56();return;}
  if(action==='habit-quick-open'){nutritionQuickOpen=false;if(!state&&!sealedCaptureAvailable){toast('Bitte einmal entsperren und die verschlüsselte Schnellerfassung aktivieren.',true);return;}captureOverlayOpen=false;feelingOverlayOpen=false;worktimeQuickOpen=false;habitQuickOpen=true;render();return;}
  if(action==='habit-quick-close'||action==='habit-quick-close-backdrop'){habitQuickOpen=false;render(true);return;}
  if(action==='habit-open-insights'){habitQuickOpen=false;tab='insights';insightTab='habits';calmNavGroup='insights';render();return;}
  if(action==='worktime-quick-start'||action==='worktime-quick-stop'){
+   if(pendingClock56)return;
    const entry={type:action==='worktime-quick-start'?'start':'stop',at:stamp(),category:worktimeSelectedCategory,id:crypto.randomUUID()};
-   if((entry.type==='start')===isWorktimeActive(state))return toast(entry.type==='start'?'Bereits eingestempelt.':'Es läuft aktuell kein Intervall.',true);
-   try{
-     if(!state){await vault.appendSealedWorktime(entry);syncQuickPublicWorktime(entry);toast(entry.type==='start'?'Arbeitszeit vorgemerkt: eingestempelt.':'Arbeitszeit vorgemerkt: ausgestempelt.');}
-     else{journalSyncStatus='lokal';await mutate(s=>applyWorktimeEvent(s,entry));toast(entry.type==='start'?'Arbeitszeit gestartet.':'Arbeitszeit gestoppt.');}
-   }catch(ex){toast(ex.message,true);}
+   try{await punchClock56(entry);}catch(ex){paintClock56();uiFeedback230(ex.message,true);}
    return;
  }
  if(action==='wim-hof-start'){
@@ -6956,7 +7021,7 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
       if(!confirm('Alle lokal importierten Garmin- und Fitdays-Messungen auf diesem Gerät löschen? Health-Connect-Daten in der Cloud bleiben unverändert.'))return;
       await mutate(s=>{delete s.healthImports;});selectedGarminNight='';healthFilePreview=null;toast('Lokale Garmin- und Fitdays-Daten gelöscht.');return;
     }
-    if(action==='lock'){await morningBeforeLock();feelingOverlayOpen=false;feelingDraft=newFeelingDraft();captureOverlayOpen=false;captureSkipNextSnapshot=true;captureDraft={title:'',note:'',noteOpen:false};dashboardCaptureDraft='';smartHubEntries=[];smartHubStage=null;smartHubFolders.health=null;smartHubFolders.finance=null;delete smartHubFolderStatus.health;delete smartHubFolderStatus.finance;healthFilePreview=null;selectedGarminNight='';clearTimeout(syncTimer);calendarToken='';calendarEvents=[];calendarExpires=0;healthDays=[];healthDevices=[];healthPairCode='';healthError='';widgetPairCode='';widgetDevices=[];await editDraftGuard.flush().catch(()=>{});await vault.flushCoreWrites().catch(()=>{});editDraftGuard.reset();forgetCloudRecovery();researchWatchToken215='';healthDaysReady216=false;healthRequest216++;resetCalendars218();intelligence213.stop();vault.lock();state=null;outlook724Token='';outlook724Connected=false;outlook61Connected=false;outlook724Preview=[];authToken='';currentUser='';notice='';error='';render(true);return;}
+    if(action==='lock'){if(pendingClock56)await pendingClock56.catch(()=>{});await morningBeforeLock();feelingOverlayOpen=false;feelingDraft=newFeelingDraft();captureOverlayOpen=false;captureSkipNextSnapshot=true;captureDraft={title:'',note:'',noteOpen:false};dashboardCaptureDraft='';smartHubEntries=[];smartHubStage=null;smartHubFolders.health=null;smartHubFolders.finance=null;delete smartHubFolderStatus.health;delete smartHubFolderStatus.finance;healthFilePreview=null;selectedGarminNight='';clearTimeout(syncTimer);calendarToken='';calendarEvents=[];calendarExpires=0;healthDays=[];healthDevices=[];healthPairCode='';healthError='';widgetPairCode='';widgetDevices=[];await editDraftGuard.flush().catch(()=>{});await vault.flushCoreWrites().catch(()=>{});editDraftGuard.reset();forgetCloudRecovery();researchWatchToken215='';healthDaysReady216=false;healthRequest216++;resetCalendars218();intelligence213.stop();vault.lock();state=null;outlook724Token='';outlook724Connected=false;outlook61Connected=false;outlook724Preview=[];authToken='';currentUser='';notice='';error='';render(true);return;}
     if(action==='widget-pair'){if(!authToken)return;try{const out=await request(config.apiUrl,authToken,'/api/widget/pair/start',{method:'POST'});widgetPairCode=out.code;widgetConnectError='';render();}catch(ex){widgetConnectError=ex.message;render();}return;}
     if(action==='widget-revoke'){if(!authToken||!confirm('Widget-Gerät wirklich trennen? Der Widget-Zugang wird sofort ungültig.'))return;try{await request(config.apiUrl,authToken,'/api/widget/device/revoke',{method:'POST',body:JSON.stringify({deviceHash:id})});await reloadWidgetDevices();}catch(ex){widgetConnectError=ex.message;render();}return;}
     if(action==='health-pair'){
@@ -7322,6 +7387,7 @@ document.addEventListener('keydown',ev=>{
     ev.preventDefault();runAction('capture-focus');return;
   }
   if(ev.key==='Tab'&&feelingOverlayOpen){const modal=app.querySelector('#fw65-dialog');const focusables=[...(modal?.querySelectorAll('button:not([disabled]),input:not([disabled]),textarea:not([disabled])')||[])];if(focusables.length){const i=focusables.indexOf(document.activeElement);if(ev.shiftKey&&(i<=0)){ev.preventDefault();focusables.at(-1).focus();}else if(!ev.shiftKey&&(i===focusables.length-1||i===-1)){ev.preventDefault();focusables[0].focus();}}return;}
+  if(ev.key==='Escape'&&worktimeQuickOpen){ev.preventDefault();worktimeQuickOpen=false;clockPanel56()?.remove();lastEditRenderSignature=editRenderSignature();scheduleClockRefresh56();return;}
   if(ev.key==='Escape'&&nutritionQuickOpen){ev.preventDefault();dismissNutritionQuick230();render(true);return;}
   if(ev.key==='Escape'&&morningPlayerOpen){ev.preventDefault();morningCloseOverlay();render();return;}
   if(ev.key==='Escape'&&feelingOverlayOpen){ev.preventDefault();feelingOverlayOpen=false;render();return;}
@@ -7333,6 +7399,7 @@ document.addEventListener('keydown',ev=>{
 });
 window.addEventListener('online',()=>{render();if(authToken)scheduleSync(0);});
 document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&clockRefreshDirty56&&!worktimeQuickOpen)scheduleClockRefresh56();
   if(document.visibilityState==='visible'&&authToken&&state&&
     (state.pending.length||Object.keys(state.taskPending||{}).length||Object.keys(state.eventPending||{}).length||state.reviewPending||Date.now()-lastSyncAt>=SYNC_INTERVAL_MS||(tab==='today'&&ukoEvent228(selectedDay)&&Date.now()-lastSyncAt>=60000)))scheduleSync(1000);
 });
@@ -7350,7 +7417,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('offline',render);
 for(const e of ['pointerdown','keydown','touchstart','wheel','touchmove','input'])document.addEventListener(e,()=>{lastActivity=Date.now();coreIdlePolicy.noteActivity(lastActivity);},{passive:true});
 let idleLockInProgress210=false;
-setInterval(async()=>{if(state&&!idleLockInProgress210&&vaultIdleElapsed163({now:Date.now(),lastActivity,minutes:vaultIdleMinutes163,activeRoutine:document.documentElement.dataset.compassRoutineActive==='yes',graceUntil:Number(document.documentElement.dataset.compassRoutineGraceUntil||0)})){idleLockInProgress210=true;try{await morningBeforeLock();feelingOverlayOpen=false;feelingDraft=newFeelingDraft();captureOverlayOpen=false;captureDraft={title:'',note:'',noteOpen:false};dashboardCaptureDraft='';captureSkipNextSnapshot=true;smartHubEntries=[];smartHubStage=null;smartHubFolders.health=null;smartHubFolders.finance=null;delete smartHubFolderStatus.health;delete smartHubFolderStatus.finance;clearTimeout(syncTimer);await editDraftGuard.flush().catch(()=>{});await vault.flushCoreWrites().catch(()=>{});editDraftGuard.reset();forgetCloudRecovery();researchWatchToken215='';healthDaysReady216=false;healthRequest216++;resetCalendars218();intelligence213.stop();vault.lock();state=null;healthDays=[];healthDevices=[];authToken='';currentUser='';calendarToken='';calendarEvents=[];calendarExpires=0;notice='Wegen Inaktivität automatisch gesperrt.';render();}finally{idleLockInProgress210=false;}}},60000);
+setInterval(async()=>{if(state&&!idleLockInProgress210&&vaultIdleElapsed163({now:Date.now(),lastActivity,minutes:vaultIdleMinutes163,activeRoutine:document.documentElement.dataset.compassRoutineActive==='yes',graceUntil:Number(document.documentElement.dataset.compassRoutineGraceUntil||0)})){idleLockInProgress210=true;try{if(pendingClock56)await pendingClock56.catch(()=>{});await morningBeforeLock();feelingOverlayOpen=false;feelingDraft=newFeelingDraft();captureOverlayOpen=false;captureDraft={title:'',note:'',noteOpen:false};dashboardCaptureDraft='';captureSkipNextSnapshot=true;smartHubEntries=[];smartHubStage=null;smartHubFolders.health=null;smartHubFolders.finance=null;delete smartHubFolderStatus.health;delete smartHubFolderStatus.finance;clearTimeout(syncTimer);await editDraftGuard.flush().catch(()=>{});await vault.flushCoreWrites().catch(()=>{});editDraftGuard.reset();forgetCloudRecovery();researchWatchToken215='';healthDaysReady216=false;healthRequest216++;resetCalendars218();intelligence213.stop();vault.lock();state=null;healthDays=[];healthDevices=[];authToken='';currentUser='';calendarToken='';calendarEvents=[];calendarExpires=0;notice='Wegen Inaktivität automatisch gesperrt.';render();}finally{idleLockInProgress210=false;}}},60000);
 (async()=>{
   try{config=await fetch(`${import.meta.env.BASE_URL}runtime-config.json`,{cache:'no-store'}).then(r=>r.json());}
   catch{config={};}

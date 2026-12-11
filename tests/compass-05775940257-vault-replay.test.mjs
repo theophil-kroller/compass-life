@@ -94,3 +94,38 @@ test('Outlook credential uses independent encrypted record, survives lock, and i
  const original=globalThis.indexedDB,fake=fakeIndexedDB();globalThis.indexedDB=fake.api;const vault=await import('../client/src/vault.js');
  try{const pass='outlook-local-test-passphrase';await vault.create(pass);const cfg={token:'secret-token-'.repeat(4),port:8765};await vault.saveOutlookBridge218(cfg);assert.doesNotMatch(JSON.stringify(fake.data.get('outlook_bridge_device_v1')),/secret-token/);assert.doesNotMatch(JSON.stringify(await vault.exportEncrypted()),/outlook_bridge_device_v1|secret-token/);vault.lock();await assert.rejects(vault.loadOutlookBridge218(),/gesperrt/);await vault.unlock(pass);assert.deepEqual(await vault.loadOutlookBridge218(),cfg);await vault.saveOutlookBridge218(null);assert.equal(await vault.loadOutlookBridge218(),null);}finally{vault.lock();globalThis.indexedDB=original;}
 });
+
+test('clock delta persists across lock, replay, and full checkpoint without storing plaintext',async()=>{
+ const original=globalThis.indexedDB,fake=fakeIndexedDB();globalThis.indexedDB=fake.api;
+ const vault=await import('../client/src/vault.js');
+ const {clockDelta56,applyClockDelta56}=await import('../client/src/instant-clock-v059256.js');
+ try{
+  const pass='instant-clock-test-password';const state=await vault.create(pass);state.health={private:'keep'};
+  const snapshot=vault.save(structuredClone(state));
+  const start=clockDelta56({}, {type:'start',at:'2026-12-11T07:00:00Z',id:'private-start',category:'work'});
+  await vault.appendCoreGtdDelta({kind:'gtd',clock56:start});await snapshot;
+  vault.lock();const restored=await vault.unlock(pass);assert.equal(restored.quickWorktime.activeStart,start.activeStart);
+  const stop=clockDelta56(restored.quickWorktime,{type:'stop',at:'2026-12-11T15:00:00Z',id:'private-stop'});
+  await vault.appendCoreGtdDelta({kind:'gtd',clock56:stop});
+  assert.doesNotMatch(JSON.stringify(fake.data.get('core_gtd_journal_v1')),/private-stop|2026-12-11/);
+  vault.lock();const done=await vault.unlock(pass);assert.equal(done.quickWorktime.activeStart,'');assert.equal(done.quickWorktime.sessions.length,1);assert.equal(done.health.private,'keep');
+  applyClockDelta56(done,stop);assert.equal(done.quickWorktime.sessions.length,1);
+  await vault.save(done);vault.lock();const compact=await vault.unlock(pass);assert.deepEqual(compact.quickWorktime,done.quickWorktime);assert.equal(fake.data.has('core_gtd_journal_v1'),false);
+ }finally{vault.lock();globalThis.indexedDB=original;}
+});
+
+test('benchmark: full encrypted checkpoint versus small clock journal, synthetic 8 MiB state',{skip:process.env.COMPASS_CLOCK_BENCH!=='1'},async()=>{
+ const original=globalThis.indexedDB,fake=fakeIndexedDB();globalThis.indexedDB=fake.api;
+ const vault=await import('../client/src/vault.js');const {clockDelta56}=await import('../client/src/instant-clock-v059256.js');
+ try{
+  const state=await vault.create('benchmark-clock-password');state.synthetic='x'.repeat(8*1024*1024);
+  const full=[],small=[];
+  for(let i=0;i<9;i++){
+   let t=performance.now();await vault.save(structuredClone(state));full.push(performance.now()-t);
+   const delta=clockDelta56({}, {type:'start',at:new Date(Date.now()+i*1000).toISOString(),id:'bench'+i,category:'work'});
+   t=performance.now();await vault.appendCoreGtdDelta({kind:'gtd',clock56:delta});small.push(performance.now()-t);
+  }
+  const median=a=>a.sort((x,y)=>x-y)[Math.floor(a.length/2)];
+  console.log('CLOCK_BENCH '+JSON.stringify({fullMedianMs:median(full),deltaMedianMs:median(small),samples:9,syntheticMiB:8,storage:'mock IndexedDB, actual WebCrypto'}));
+ }finally{vault.lock();globalThis.indexedDB=original;}
+});

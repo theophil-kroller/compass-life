@@ -1,0 +1,21 @@
+{
+  "version": "0.5.92.56",
+  "base_version": "0.5.92.55",
+  "base_artifact": "Compass_Life_0.5.92.55_Full_Source.zip",
+  "base_sha256": "537e3d96c7e3daf7279f10a2c5001e3c71f7ba16c78bb2e80566bffd3e762eef",
+  "scope": "Instant Clock: scoped panel, durable encrypted clock delta, deferred checkpoint and sync",
+  "data_migration": false,
+  "worker_change": false,
+  "verification": {
+    "release_tests": "285 passed, 0 failed, 1 optional benchmark skipped; default and Europe/Vienna; benchmark passed separately",
+    "import_graph": "397 modules",
+    "worker_syntax": "passed",
+    "client_entry_syntax": "passed",
+    "vite_build": "blocked: vite not found",
+    "browser": "390 and 1440px extracted production handlers, synthetic state and storage",
+    "vault": "actual WebCrypto with mocked IndexedDB; replay and compaction passed",
+    "live_vault_sync": "not tested",
+    "full_suite": "not run",
+    "deployment": "not deployed"
+  }
+}

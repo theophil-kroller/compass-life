@@ -120,10 +120,11 @@ function init(){
     let workBusy=false;
     workButton.addEventListener('click',async()=>{
       if(workBusy)return;workBusy=true;workButton.disabled=true;
+      const at=new Date().toISOString();workFeedback.textContent='Wird lokal gespeichert …';
       try{
         if(!await sealedCaptureReady())throw Error('Bitte einmalig den Tresor entsperren und Schnellerfassung aktivieren.');
         const old=workPublic(),oldWork=old.worktime||{},start=!!oldWork.activeStart;
-        const at=new Date().toISOString(),type=start?'stop':'start';
+        const type=start?'stop':'start';
         // Persist the ciphertext first. Never advertise a successful punch before this completes.
         await appendSealedWorktime({type,at,category:'work',id:crypto.randomUUID()});
         mirrorPublicWorktime58(type,at);

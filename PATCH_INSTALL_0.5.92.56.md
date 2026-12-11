@@ -1,0 +1,2 @@
+# Patch .55 → .56
+Back up the repository and encrypted vault. Extract over 0.5.92.55, overwriting matching files. No deletions. Commit and push as usual. Check GitHub Actions production build. No new worker deployment or database migration required. Update all clients before relying on the new clock journal. Do not downgrade to older client code before the full encrypted checkpoint has incorporated the clock delta; older clients ignore that field.

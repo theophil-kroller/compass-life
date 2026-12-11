@@ -1,0 +1,7 @@
+Release tests: 285 passed, 0 failed, 1 optional benchmark skipped in normal run; same in TZ=Europe/Vienna. Optional benchmark separately executed successfully.
+Actual vault code with mocked IndexedDB + WebCrypto: encrypted clock replay, duplicate replay, ordered prior snapshot, atomic compaction passed.
+Synthetic Chromium extracted production UI/handlers: 390px and 1440px scoped open/close, pending status, duplicate tap, synthetic replay, simulated write failure and retry passed.
+Benchmark: 8 MiB synthetic state, 9 runs per path; median full snapshot 267.58982 ms; delta 3.706474 ms; actual WebCrypto, mock IndexedDB. Not end-to-end or physical device timing.
+Import graph: 397 modules, no missing relative imports.
+Worker syntax: passed. Client entry and locked cover syntax: passed.
+Vite production build: blocked, vite not found. Browser local HTTP/file navigation blocked by administrator; no real browser IndexedDB test. Full historical suite, live vault/cloud, physical phone, deployment not tested.
