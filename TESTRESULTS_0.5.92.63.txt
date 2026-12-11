@@ -1,0 +1,5 @@
+npm run check:deploy: PASS (402 JS modules import graph + named ESM link, Worker syntax checks, 324 release tests passed / 1 skipped / 0 failed)
+TZ=Europe/Vienna npm run test:release: PASS (324 passed / 1 skipped / 0 failed)
+python tests/compass-059263-priority-browser.py: PASS at 320/390/600/1024/1440 px (synthetic state/persistence)
+python tests/compass-059262-priority-browser.py: PASS at 320/390/600/1024/1440 px (synthetic state/persistence)
+npm run build: BLOCKED, exit 127, vite not found. Full production build and live device sync not verified.

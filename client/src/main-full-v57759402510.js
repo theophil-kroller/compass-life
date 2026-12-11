@@ -1,3 +1,4 @@
+import {paintPriorityHints63,priorityMatrix63} from './strategic-priority-v059263.js';
 import {ordered62,moveOrder62,priorityChange62,bindPriority62} from './priority-control-v059262.js';
 import {stageNutrition59} from './instant-nutrition-v059259.js';
 import {stageAgenda58,agendaDetails58,restoreAgendaDetails58} from './instant-agenda-v059258.js';
@@ -362,7 +363,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.62';
+const COMPASS_CLIENT_VERSION='0.5.92.63';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -2485,7 +2486,7 @@ function workday47Model(){const now=new Date(),today=localDateString(now),{own}=
 function workday48Model(day=selectedDay){const ready=!!authToken&&researchWatchToken215===authToken;return lifeBalance48(state,day,{activities:activeActivities(ready?watchSessions:[],state),watchStatus:ready&&!watchError?(watchHistoryComplete?'complete':'recent'):'unavailable',dissertationIds:researchCockpitModel221(state,day).ids});}
 let priorityFilter62='all',priorityGesture62=null;
 let workday57Snapshot=null,workday57BindDragSources=null,workday60Gesture=null,workday60Saving=false;
-function workday37Panel(){const opts={compact:mobileCompanion51(),h,time:capacityTime,duration:capacityDuration,selection:workday37Selection,minutes:workday37Duration,showAll:workday37All,area:workday37Area,priorityFilter:priorityFilter62,today:localDate(),themeEditor:workday44Editor,planning:workday49Planning,mobileTasks:workday49MobileTasks,reviewMarkup:workday49Planning?rollingMarkup45(workday45Review?workday45Model():null,{h,time:capacityTime,duration:capacityDuration,open:workday45Review})+teachingPanel47(state,workday47Teaching?workday47Model():null,{open:workday47Teaching,unassigned:workday47Teaching?teachingRadarEntries(calendarEvents,state,{today:localDate(),limit:60}):[]})+'<button type="button" class="text-link" data-tab="review">Wochenreview &amp; Zeitbilanz →</button>':''};const model=workday43View==='week'?workday43Model():workday37Model();workday57Snapshot={state,day:selectedDay,view:workday43View,model};return workday43View==='week'?workweekMarkup43(state,model,opts):workdayMarkup237(state,model,opts);}
+function workday37Panel(){priorityRadar63=null;const opts={compact:mobileCompanion51(),h,time:capacityTime,duration:capacityDuration,selection:workday37Selection,minutes:workday37Duration,showAll:workday37All,area:workday37Area,priorityFilter:priorityFilter62,today:localDate(),themeEditor:workday44Editor,planning:workday49Planning,mobileTasks:workday49MobileTasks,reviewMarkup:workday49Planning?rollingMarkup45(workday45Review?workday45Model():null,{h,time:capacityTime,duration:capacityDuration,open:workday45Review})+teachingPanel47(state,workday47Teaching?workday47Model():null,{open:workday47Teaching,unassigned:workday47Teaching?teachingRadarEntries(calendarEvents,state,{today:localDate(),limit:60}):[]})+'<button type="button" class="text-link" data-tab="review">Wochenreview &amp; Zeitbilanz →</button>':''};const model=workday43View==='week'?workday43Model():workday37Model();workday57Snapshot={state,day:selectedDay,view:workday43View,model};return workday43View==='week'?workweekMarkup43(state,model,opts):workdayMarkup237(state,model,opts);}
 // A filter is a view operation, not a calendar/health calculation or a vault write.
 function workday57RefreshPool(){
  const snap=workday57Snapshot,root=app.querySelector('.wd37-shell [data-wd57-pool]');
@@ -2494,7 +2495,7 @@ function workday57RefreshPool(){
  const opts={h,selection:workday37Selection,showAll:workday37All,area:workday37Area,priorityFilter:priorityFilter62,today:workday43View==='week'?snap.model.today:localDate()};
  const start=performanceTrace.start();
  root.innerHTML=(workday43View==='week'?workweekPool57:workdayPool57)(state,snap.model,opts);
- compass55BindDataActions(root);workday57BindDragSources(root);
+ compass55BindDataActions(root);workday57BindDragSources(root);refreshPriorityHints63(root);
  const list=root.querySelector('.wd37-candidate-list');if(list)list.scrollTop=scroll;
  if(focus){const target=[...root.querySelectorAll('[data-action],[data-pc62-grip],[data-pc62-priority]')].find(el=>focus.grip?el.dataset.pc62Grip===focus.grip:focus.priority?el.dataset.pc62Priority===focus.priority:el.dataset.action===focus.action&&el.dataset.id===focus.id);target?.focus({preventScroll:true});}
  performanceTrace.end('Arbeitstag · Aufgabenfilter',tab,start);return true;
@@ -2506,13 +2507,20 @@ function workday57TogglePool(){
 }
 // Read-only, local analysis. Only actionable notices are shown in the existing hints toolbar.
 let lastPlanningNotice49=0,planningNoticeQueued49=false,lastPlanningModel51=null,deadline51Snapshot=null;
+let priorityRadar63=null,matrix63Open=false;
+function refreshPriorityHints63(root=app){const snapshot=priorityRadar63;paintPriorityHints63(root,state,snapshot?.owner===state&&snapshot.today===localDate()&&Date.now()-snapshot.at<120000?snapshot.model:null);}
+function matrixReview63(){return `<section class="work-card" data-pc63-review>${matrixBody63()}</section>`;}
+function matrixBody63(){return `<div class="pc63-review-head"><h3>Prioritätenmatrix</h3><button type="button" class="secondary-btn" data-action="priority63-matrix" aria-expanded="${matrix63Open}">${matrix63Open?'Schließen':'Öffnen'}</button></div>${matrix63Open?priorityMatrix63(state,nextActions(state),h):''}`;}
+function refreshMatrix63(){const host=app.querySelector('[data-pc63-review]');if(!host||!state)return;const neutral=host.querySelector('[data-pc63-neutral]')?.open,focus=document.activeElement?.dataset?.pc62Priority;host.innerHTML=matrixBody63();if(neutral&&host.querySelector('[data-pc63-neutral]'))host.querySelector('[data-pc63-neutral]').open=true;compass55BindDataActions(host);if(focus)[...host.querySelectorAll('[data-pc62-priority]')].find(x=>x.dataset.pc62Priority===focus)?.focus({preventScroll:true});else host.querySelector('[data-action="priority63-matrix"]')?.focus({preventScroll:true});}
+
 function showDeadline51(){const dialog=app.querySelector('#cc51-deadline');if(!dialog||!deadline51Snapshot)return;dialog.innerHTML=deadlineDetails51(deadline51Snapshot,{duration:capacityDuration});compass55BindDataActions(dialog);dialog.onclose=()=>{if(dialog.isConnected)deadline51Snapshot=null;};if(!dialog.open)dialog.showModal();}
 function closeDeadline51(){deadline51Snapshot=null;app.querySelector('#cc51-deadline')?.close();}
 function queuePlanningNotice49(){if(planningNoticeQueued49)return;planningNoticeQueued49=true;const run=()=>{planningNoticeQueued49=false;refreshPlanningNotice49(true);};if(typeof requestIdleCallback==='function')requestIdleCallback(run,{timeout:1000});else requestAnimationFrame(run);}
 function refreshPlanningNotice49(force=false){
  const host=app.querySelector('[data-planning-notice49]');if(!host||!state||tab!=='today'||document.visibilityState==='hidden')return;
+ if(workday60Gesture?.active()||workday60Saving||priorityGesture62?.active())return;
  if(!force&&Date.now()-lastPlanningNotice49<60000)return;lastPlanningNotice49=Date.now();
- try{lastPlanningModel51=workday45Model();const markup=notice51(lastPlanningModel51,{duration:capacityDuration});if(host.innerHTML!==markup){host.innerHTML=markup;compass55BindDataActions(host);}host.hidden=!markup;}catch(ex){console.warn('Compass: Planungshinweis konnte nicht berechnet werden',ex);}
+ try{lastPlanningModel51=workday45Model();priorityRadar63={owner:state,today:localDate(),at:Date.now(),model:lastPlanningModel51};refreshPriorityHints63();const markup=notice51(lastPlanningModel51,{duration:capacityDuration});if(host.innerHTML!==markup){host.innerHTML=markup;compass55BindDataActions(host);}host.hidden=!markup;}catch(ex){priorityRadar63=null;refreshPriorityHints63();console.warn('Compass: Planungshinweis konnte nicht berechnet werden',ex);}
 }
 function lifeBalanceReview49(){const day=lifeBalance49Day||localDate();return `<section class="work-card wd49-review-balance">${lifeBalancePanel48(workday48Balance?workday48Model(day):null,{open:workday48Balance})}${workday48Balance?`<div class="wd49-balance-nav"><button type="button" class="secondary-btn" data-action="life49-week" data-id="-1">‹ Woche</button><button type="button" class="secondary-btn" data-action="life49-week" data-id="today">Aktuelle Woche</button><button type="button" class="secondary-btn" data-action="life49-week" data-id="1">Woche ›</button></div>`:''}</section>`;}
 
@@ -2529,7 +2537,7 @@ async function commitPriority62(change){
  try{await write;}finally{if(pendingAgenda58===write)pendingAgenda58=null;}
  if(state!==owner)return;
  scheduleCoreCompaction();scheduleCloudRecoveryBackup();scheduleJournalSync(0,true);
- if(tab==='today'&&workday37Active){if(!workday57RefreshPool())render(true);}else if(tab==='next')renderGtd61();
+ if(tab==='today'&&workday37Active){if(!workday57RefreshPool())render(true);}else if(tab==='next')renderGtd61();else if(tab==='review')refreshMatrix63();
 }
 function movePriority62(source,target,after){
  const candidates=tab==='today'&&workday57Snapshot?.state===state?workday57Snapshot.model.candidates.map(x=>x.task.id):[];
@@ -2547,6 +2555,7 @@ function workday60Refresh(){
  const holder=document.createElement('template');holder.innerHTML=workday37Panel();const shell=holder.content.firstElementChild;if(!shell)return false;
  old.replaceWith(shell);compass55BindDataActions(shell);bindTabNavigation53(shell);bindWorkday60(shell);
  const sc=shell.querySelector('.ww43-scroll');if(sc){sc.scrollLeft=scroll;sc.scrollTop=top;}
+ queuePlanningNotice49();
  if(focused)[...shell.querySelectorAll('[data-wd60-resize]')].find(x=>x.dataset.wd60Resize===focused)?.focus({preventScroll:true});
  return true;
 }
@@ -2889,6 +2898,7 @@ function reviewScreen(){
   ${researchRefreshPanel('review')}
   ${researchCardHost215()}
   ${lifeBalanceReview49()}
+  ${matrixReview63()}
   ${r.completedAt?`<div class="assistant-completed work-card"><strong>Letzter Review abgeschlossen: ${h(new Date(r.completedAt).toLocaleDateString('de-AT'))}</strong><p>Du kannst die Schritte nachsehen oder einen neuen Durchgang beginnen.</p></div>`:''}
   <div class="assistant-review-grid"><nav class="work-card assistant-steps" aria-label="Review-Bereiche">${REVIEW_STEPS.map((s,i)=>`<button type="button" class="assistant-step ${i===index?'is-selected':''}" data-action="assistant-step" data-id="${i}" aria-current="${i===index?'step':'false'}"><span>${r.done.includes(s.id)?ico('check',15):ico(({collect:'inbox',inbox:'inbox','calendar-past':'calendar','calendar-future':'calendar',next:'target',waiting:'people',projects:'folder',unassigned:'list',someday:'spark',finish:'checkSquare'})[s.id]||'target',15)}<small>${i+1}</small></span><span><strong>${h(s.title)}</strong><small>${h(s.phase)}</small></span></button>`).join('')}</nav>
   <section class="work-card assistant-current"><div class="assistant-stage-header"><small>${h(step.phase)} · Schritt ${index+1} / ${REVIEW_STEPS.length}</small><h2>${h(step.title)}</h2><p>${h(step.help)}</p></div>${reviewStepBody(step.id,q)}<div class="assistant-review-footer"><button type="button" class="secondary-btn" data-action="assistant-back" ${index===0?'disabled':''}>← Zurück</button><button type="button" class="secondary-btn" data-action="assistant-next" ${index===REVIEW_STEPS.length-1?'disabled':''}>Überspringen</button><button type="button" class="primary-btn" data-action="assistant-complete-step">${index===REVIEW_STEPS.length-1?'Review abschließen':'Diesen Bereich geprüft →'}</button></div></section></div>
@@ -3688,7 +3698,7 @@ function render(interactive=false){
  const feelingScrollBefore=feelingOverlayOpen?app.querySelector('#fw65-dialog')?.scrollTop||0:0;
  const captureFocus=snapshotCaptureDraft();
  morningSaveNoteFromScreen();
- if(!state){cm930MobileMenuOpen=false;mobileTodayInitialized51=false;deadline51Snapshot=null;lastPlanningModel51=null;mobileMonth50=false;mobileHintsOpen50=false;workday37Selection=null;workday49Planning=false;workday49MobileTasks=false;workday45Review=false;workday47Teaching=false;workday48Balance=false;lifeBalance49Day=null;const feedback=document.getElementById('ui230-feedback');if(feedback){feedback.textContent='';feedback.hidden=true;}prep226Open.clear();prep226Open.add('health');core259FamilyCache.clear();core259FamilyKey=null;app.innerHTML=vaultScreen()+(feelingOverlayOpen?feelingOverlay({...feelingDraft,locked:true},[],{inputMode:feelingInputMode,captureReady:sealedCaptureAvailable}):'')+(nutritionQuickOpen?nutritionQuickOverlay():'')+(worktimeQuickOpen?worktimeQuickOverlay():'')+(habitQuickOpen?habitQuickOverlay():'')+(morningPlayerOpen?morningRenderOverlay():'');bind();restoreCaptureDraft(captureFocus);editDraftGuard.afterRender(editDraftFocus);lastEditRenderSignature=editRenderSignature();return;}
+ if(!state){cm930MobileMenuOpen=false;mobileTodayInitialized51=false;deadline51Snapshot=null;lastPlanningModel51=null;priorityRadar63=null;matrix63Open=false;mobileMonth50=false;mobileHintsOpen50=false;workday37Selection=null;workday49Planning=false;workday49MobileTasks=false;workday45Review=false;workday47Teaching=false;workday48Balance=false;lifeBalance49Day=null;const feedback=document.getElementById('ui230-feedback');if(feedback){feedback.textContent='';feedback.hidden=true;}prep226Open.clear();prep226Open.add('health');core259FamilyCache.clear();core259FamilyKey=null;app.innerHTML=vaultScreen()+(feelingOverlayOpen?feelingOverlay({...feelingDraft,locked:true},[],{inputMode:feelingInputMode,captureReady:sealedCaptureAvailable}):'')+(nutritionQuickOpen?nutritionQuickOverlay():'')+(worktimeQuickOpen?worktimeQuickOverlay():'')+(habitQuickOpen?habitQuickOverlay():'')+(morningPlayerOpen?morningRenderOverlay():'');bind();restoreCaptureDraft(captureFocus);editDraftGuard.afterRender(editDraftFocus);lastEditRenderSignature=editRenderSignature();return;}
  try{sessionStorage.setItem('compass.calm.lastView',JSON.stringify({tab,insight:insightTab,finance:financePane}));}catch{}
  app.querySelectorAll('[data-prep226-group]').forEach(el=>{if(el.open)prep226Open.add(el.dataset.prep226Group);else prep226Open.delete(el.dataset.prep226Group);});
  const screenMeasurement=performanceTrace.start();
@@ -5360,6 +5370,8 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
  if(action==='deadline51-task'){closeDeadline51();return runActionImpl230('task-select',id);}
  if(action==='deadline51-plan'){closeDeadline51();await runActionImpl230('workday37-review-launch');requestAnimationFrame(()=>app.querySelector('.rp45-panel')?.scrollIntoView({block:'start'}));return;}
 
+ if(action==='workday62-priority-filter'){if(!state||tab!=='today'||!workday37Active)return;if(['all','q1','q2','q3','q4'].includes(id))priorityFilter62=id;workday37All=false;if(!workday57RefreshPool())render(true);return;}
+ if(action==='priority63-matrix'&&state&&tab==='review'){matrix63Open=!matrix63Open;refreshMatrix63();return;}
  if(action==='workday38-refresh'){try{if(calendarToken&&Date.now()<calendarExpires)await fetchCalendar();else await connectCalendar();}catch(ex){toast(ex.message,true);}if(outlook724Token||state?.outlookCalendar61?.completed)try{await outlook61Refresh(false);}catch(ex){toast(ex.message,true);}return;}
  if(action==='workday37-toggle'){workday49Planning=false;workday49MobileTasks=false;workday45Review=false;workday47Teaching=false;workday48Balance=false;workday44Editor=null;workday37Active=!workday37Active;workday37Selection=null;try{if(!mobileCompanion51())localStorage.setItem('compass.workday37.active',workday37Active?'1':'0');}catch{}render(true);return;}
  if(action==='workday37-review-launch'){if(!state||tab!=='today')return;workday37Active=true;workday49Planning=true;workday45Review=true;workday37Selection=null;try{if(!mobileCompanion51())localStorage.setItem('compass.workday37.active','1');}catch{}render(true);return;}
@@ -5376,7 +5388,6 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
    if(action==='workday37-view'){setWorkday43View(id);workday60Paint();return;}
    if(action==='workday37-open-day'){if(!weekDays43(selectedDay).includes(id))throw Error('Tag nicht in dieser Woche.');selectedDay=id;manuallyChosenDay=selectedDay!==localDate();const d=new Date(id+'T12:00:00');calendarMonth=new Date(d.getFullYear(),d.getMonth(),1);setWorkday43View('day');render(true);return;}
    if(action==='workday37-day'){workday44Editor=null;selectedDay=shiftWeekDay43(selectedDay,(id==='-1'?-1:1)*(workday43View==='week'?7:1));const d=new Date(selectedDay+'T12:00:00');manuallyChosenDay=selectedDay!==localDate();calendarMonth=new Date(d.getFullYear(),d.getMonth(),1);if(workday43View==='week')workday37Selection=null;render(true);return;}
-   if(action==='workday62-priority-filter'){if(['all','q1','q2','q3','q4'].includes(id))priorityFilter62=id;workday37All=false;if(!workday57RefreshPool())render(true);return;}
    if(action==='workday37-area'){if(['all','dissertation',...NEXT_ACTION_AREAS_235.map(x=>x.id)].includes(id))workday37Area=id;workday37All=false;if(!workday57RefreshPool())render(true);return;}
    if(action==='workday37-theme-filter'){if(!Object.hasOwn(THEMES44,id))return;workday37Area=id==='flex'?'all':id;workday49MobileTasks=true;workday37All=false;workday37Selection=null;render(true);return;}
    if(action==='workday37-theme-open'){workday44Editor=workday44Editor?null:{day:selectedDay,scope:'template'};workday37Selection=null;render(true);return;}
