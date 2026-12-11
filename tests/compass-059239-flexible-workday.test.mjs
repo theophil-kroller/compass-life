@@ -35,5 +35,5 @@ test('every area filter has exactly the same category and label as the inspector
  assert.equal(parseAreaDrag239('ordinary task ID'),null);assert.equal(parseAreaDrag239('compass-next-area:unknown'),null);
 });
 test('active entry connects schedule form and clock-in, area drop does not change contexts',()=>{
- const s=readFileSync(new URL('../client/src/main-full-v57759402510.js',import.meta.url),'utf8');assert.match(s,/firstWorkClockIn239\(day,timeEntries\(state\),worktimeSource\(state\),now\)/);assert.match(s,/wd239-schedule/);assert.match(s,/Object\.assign\(t,assignArea240\(t,area\)\);t\.updatedAt=stamp\(\);st\.taskPending\[taskId\]=true/);assert.match(s,/application\/x-compass-area/);
+ const s=readFileSync(new URL('../client/src/main-full-v57759402510.js',import.meta.url),'utf8');assert.match(s,/firstWorkClockIn239\(day,timeEntries\(state\),worktimeSource\(state\),now\)/);assert.match(s,/wd239-schedule/);assert.match(s,/st\.tasks\[taskId\]=\{\.\.\.assignArea240\(t,area\),updatedAt:stamp\(\)\};st\.taskPending\[taskId\]=true/);assert.match(s,/application\/x-compass-area/);
 });

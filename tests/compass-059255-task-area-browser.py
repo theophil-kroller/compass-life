@@ -10,7 +10,7 @@ form=main[main.index('function categoryOptions('):main.index('function taskProgr
 workflow=main[main.index('function workflowScreen(which)'):main.index('\nfunction ',main.index('function workflowScreen(which)')+10)]
 call=re.search(r'\$\{(taskCreateForm\([^}]+\))\}</details>',workflow).group(1)
 filter_action=main[main.index(" if(action==='next-area-filter')"):main.index(" if(action==='next-status-filter')")]
-submit=main[main.index("  const taskForm=app.querySelector('#task-create-form');"):main.index('  compass55BindTaskEditForm();')]
+submit=main[main.index('function bindTaskCreate61('):main.index('function bindProjectForms61(')]
 modules='\n'.join(re.sub(r'^import .*?;\n','',(root/'client/src'/name).read_text(),flags=re.M).replace('export ','') for name in ['folder-icons-v35.js','tasks.js','task-friction-v57715.js','next-action-organization-v059235.js'])
 with sync_playwright() as p:
  browser=p.chromium.launch(executable_path=shutil.which('chromium'),args=['--no-sandbox'])
@@ -22,10 +22,11 @@ if(!crypto.randomUUID)crypto.randomUUID=()=> '00000000-0000-4000-8000-'+String(O
 const app=document.querySelector('#app'),state={projects:{},tasks:{},taskPending:{}};
 const h=String,checklistMarkup228=()=>'',dateControl=()=>'',projectOptions=()=>'',taskParentOptions=()=>'',ico=()=>'',resolveNewTaskProject=()=>({projectId:null,contextual:false}),stamp=()=>new Date().toISOString(),withChecklist228=()=>'',checklistFromForm228=()=>[],rememberTag=()=>{};
 let which='next',nextAreaFilter235='all',nextActionsVisibleLimit=80,treeCreateKind='',treeCreateParent=null,treeTaskParent=null,selectedTaskId=null,selectedProjectId=null;
-const toast=(msg,error)=>{if(error)throw Error(msg);};
-async function mutate(fn,form,flag,opts){fn(state);opts.onApplied();render();}
+const toast=(msg,error)=>{if(error)throw Error(msg);};const uiFeedback230=()=>{},renderGtd61=()=>render();let tab='next';
+async function mutate(fn,form,flag,opts){fn(state);opts.onApplied();}
 '''+form+'''
-function render(){app.innerHTML=`<div>${['all',...NEXT_ACTION_AREAS_235.map(x=>x.id)].map(x=>`<button data-area="${x}">${x}</button>`).join('')}</div><details><summary>Neue Aufgabe hinzufügen</summary>${'''+call+'''}</details><div id="tasks">${Object.values(state.tasks).filter(t=>matchesNextActionFilters235(t,state,{area:nextAreaFilter235})).map(t=>`<p>${t.title}</p>`).join('')}</div>`;app.querySelectorAll('[data-area]').forEach(el=>el.onclick=()=>runAction('next-area-filter',el.dataset.area));'''+submit+'''}
+function render(){app.innerHTML=`<div>${['all',...NEXT_ACTION_AREAS_235.map(x=>x.id)].map(x=>`<button data-area="${x}">${x}</button>`).join('')}</div><details><summary>Neue Aufgabe hinzufügen</summary>${'''+call+'''}</details><div id="tasks">${Object.values(state.tasks).filter(t=>matchesNextActionFilters235(t,state,{area:nextAreaFilter235})).map(t=>`<p>${t.title}</p>`).join('')}</div>`;app.querySelectorAll('[data-area]').forEach(el=>el.onclick=()=>runAction('next-area-filter',el.dataset.area));bindTaskCreate61(app);}
+'''+submit+'''
 function runAction(action,id){'''+filter_action+'''}
 window.testState=state;render();window.ready=true;''')
   page.wait_for_function('window.ready===true')

@@ -8,7 +8,7 @@ export const PROJECT_TYPES=['parallel','sequential','single'];
 const uuid=/^[0-9a-f-]{36}$/i;
 export const ordered=(xs)=>[...xs].sort((a,b)=>(a.sortOrder??0)-(b.sortOrder??0)||String(a.title||'').localeCompare(String(b.title||''),'de')||String(a.id).localeCompare(String(b.id)));
 export function childProjects(state,parentId=null){return ordered(Object.values(state?.projects||{}).filter(p=>(p.parentId||null)===(parentId||null)));}
-export function projectDescendantIds(state,projectId){const seen=new Set();const visit=id=>{for(const p of childProjects(state,id)){if(seen.has(p.id)||p.id===projectId)continue;seen.add(p.id);visit(p.id);}};visit(projectId);return seen;}
+export function projectDescendantIds(state,projectId){const children=new Map(),seen=new Set();for(const p of Object.values(state?.projects||{})){const key=p.parentId||null;if(!children.has(key))children.set(key,[]);children.get(key).push(p);}const visit=id=>{for(const p of ordered(children.get(id||null)||[])){if(seen.has(p.id)||p.id===projectId)continue;seen.add(p.id);visit(p.id);}};visit(projectId);return seen;}
 export function validProjectParent(state,id,parentId){if(!parentId)return true;return id!==parentId&&Boolean(state?.projects?.[parentId])&&!projectDescendantIds(state,id).has(parentId);}
 export const isTemplateTask=(state,t)=>Boolean(t?.projectId&&state?.projects?.[t.projectId]?.isTemplate);
 export function projectIsActive(state,projectId){const seen=new Set();let id=projectId;while(id){if(seen.has(id))return false;seen.add(id);const project=state?.projects?.[id];if(!project)return true;if(project.status!=='active'||project.isTemplate)return false;id=project.parentId||null;}return true;}

@@ -7,13 +7,17 @@ const research=/\b(?:forschung|research)\b/i;
 const fmt=n=>(n/60).toLocaleString('de-AT',{maximumFractionDigits:1});
 export const RESEARCH_STEPS221=['Schreibe ein einseitiges Status-Memo: Was ist bereits vorhanden, was fehlt, welche Entscheidung brauchst du von der Betreuung?','Entwirf eine Seite zum theoretischen Bezugsrahmen oder kläre eine offene Design-/Ethikfrage mit der Betreuung.','Lege den nächsten zulässigen Erhebungsschritt fest und dokumentiere die Datenqualität.','Schreibe ein analytisches Memo zu einem Befund, Gegenbeispiel oder einer theoretischen Erklärung.','Schreibe oder überarbeite einen konkreten Manuskriptabschnitt und markiere offene Belege.','Kläre den nächsten formalen Einreichungs- oder Feedbackschritt und sichere den Termin.'];
 export const ROADMAP221=[['2027-01-31','Forschungsrichtung','Status-Memo, Gap, Forschungsfragen und Publikationsplan mit Betreuung klären.'],['2027-04-30','Design & Theorie','Theoretischen Rahmen, Sampling, Leitfaden und nötige Ethikfreigabe finalisieren.'],['2027-08-31','Empirie','Freigegebene Erhebung durchführen und Daten für die Analyse aufbereiten.'],['2027-11-30','Analyse','Befunde, Gegenbeispiele und theoretischen Beitrag dokumentieren.'],['2028-06-30','Manuskript','Vollständigen Entwurf zur Betreuung geben; frühzeitig parallel schreiben.'],['2028-12-31','Abschluss','Feedback, Einreichung, Begutachtung und Defensio; Fristen mit Betreuung prüfen.']];
-export function researchCockpitModel221(state,day){
+export function researchProjectScope61(state){
  const active=Object.values(state?.projects||{}).filter(p=>p?.id&&projectIsActive(state,p.id));
  const candidates=active.filter(p=>phd.test(p.title)||research.test(p.title)||p.category==='Forschung');
  const chosen=state?.uiPreferences?.researchProject221;
  const specific=candidates.filter(p=>phd.test(p.title));
  const root=chosen?(active.find(p=>p.id===chosen)||null):specific.length===1?specific[0]:null;
  const ids=root?new Set([root.id,...projectDescendantIds(state,root.id)]):new Set();
+ return {root,active,candidates,ids};
+}
+export function researchCockpitModel221(state,day){
+ const {root,active,candidates,ids}=researchProjectScope61(state);
  const actions=nextActions(state,day).filter(t=>ids.has(t.projectId)&&(!t.plannedDate||t.plannedDate<=day));
  actions.sort((a,b)=>Number(b.plannedDate===day)-Number(a.plannedDate===day));
  const waiting=Object.values(state?.tasks||{}).filter(t=>ids.has(t.projectId)&&!t.completed&&!t.archived&&t.workflow==='waiting'&&projectIsActive(state,t.projectId));
