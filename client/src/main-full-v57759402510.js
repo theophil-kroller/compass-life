@@ -363,7 +363,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.65';
+const COMPASS_CLIENT_VERSION='0.5.92.66';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -2039,7 +2039,8 @@ function forecastScreen(){
 }
 function projectOptions(selected=''){
  const options=['<option value="">Kein Projekt</option>'];
- const visit=(parent,depth)=>{for(const proj of childProjects(state,parent)){
+ const groups=new Map();for(const p of Object.values(state?.projects||{})){const key=p.parentId||null;const group=groups.get(key)||[];group.push(p);groups.set(key,group);}
+ const visit=(parent,depth)=>{for(const proj of ordered(groups.get(parent||null)||[])){
   if(proj.kind==='project'&&visibleInProjectTree48(state,proj)&&(!proj.isTemplate||proj.id===selected)&&(proj.status!=='completed'||proj.id===selected))options.push(`<option value="${h(proj.id)}" ${selected===proj.id?'selected':''}>${'  '.repeat(depth)}${h(proj.title)}</option>`);
   if(depth<15)visit(proj.id,depth+1);
  }};visit(null,0);if(selected&&state.projects?.[selected]?.isTemplate&&!options.some(x=>x.includes('value="'+h(selected)+'"')))options.push(`<option value="${h(selected)}" selected>${h(state.projects[selected].title)} · Vorlage</option>`);return options.join('');
@@ -2055,8 +2056,8 @@ function projectParentOptions(selected='',excludeId=''){
  walk(null,0);return roots.join('');
 }
 function taskParentOptions(projectId,selected='',self=''){
- const blocked=new Set([self]);const visit=(id)=>{for(const t of Object.values(state?.tasks||{}).filter(t=>t.parentTaskId===id)){if(blocked.has(t.id))continue;blocked.add(t.id);visit(t.id);}};
- if(self)visit(self);
+ const blocked=new Set([self]),children=new Map();
+ if(self){for(const t of Object.values(state?.tasks||{})){if(!t.parentTaskId)continue;const group=children.get(t.parentTaskId)||[];group.push(t.id);children.set(t.parentTaskId,group);}const stack=[self];while(stack.length){for(const id of children.get(stack.pop())||[]){if(blocked.has(id))continue;blocked.add(id);stack.push(id);}}}
  return '<option value="">Hauptebene</option>'+hierarchicalProjectTasks(state,projectId).filter(t=>!blocked.has(t.id)&&!t.completed).map(t=>`<option value="${h(t.id)}" ${selected===t.id?'selected':''}>${'  '.repeat(Math.min(t.depth,8))}${h(t.title)}</option>`).join('');
 }
 function dateButtons(field){return `<div class="date-shortcuts" data-date-target="${field}"><button type="button" data-action="date-adjust" data-field="${field}" data-offset="day">+1d</button><button type="button" data-action="date-adjust" data-field="${field}" data-offset="week">+1w</button><button type="button" data-action="date-adjust" data-field="${field}" data-offset="month">+1m</button><button type="button" data-action="date-clear" data-field="${field}">Löschen</button></div>`;}
@@ -2117,7 +2118,7 @@ function taskList(items,scope,hideEmpty=false,options={}){
   const area=nextScope?nextActionArea235(t,state):'general';
   const search=nextScope?nextActionSearchText235(t,state):'';
   const carryLabel=t.plannedDate&&t.plannedDate<today?(t.plannedDate===previousLocalDay(today)?'Gestern geplant':`Geplant am ${t.plannedDate.slice(8,10)}.${t.plannedDate.slice(5,7)}.`):yesterdayIds.has(t.id)?'Gestern im Fokus':'';
-  const row=`<div class="task-row ${nextScope?'next38-row':''} ${nextScope&&flags.carried?'next35-carried':''} ${nextScope&&flags.plannedToday?'next35-today-planned':''} ${nextScope?'next35-area-'+area:''} ${selectedTaskId===t.id?'is-selected':''} ${t.completed?'completed':''} ${overdueTask59(t,today)?'is-overdue':''}" ${nextScope?`data-next-row="${h(t.id)}" data-next-area="${h(area)}" data-next-carried="${flags.carried?'true':'false'}" data-next-today="${flags.plannedToday?'true':'false'}" data-next-overdue="${flags.overdue?'true':'false'}" data-next-search="${h(search)}"`:''}>${scope==='day'?`<span class="p49-today-move"><button type="button" data-action="p49-today-up" data-id="${h(t.id)}" title="Nach oben" aria-label="${h(t.title)} nach oben" ${i===0||t.completed?'disabled':''}>↑</button><button type="button" data-action="p49-today-down" data-id="${h(t.id)}" title="Nach unten" aria-label="${h(t.title)} nach unten" ${i===items.length-1||t.completed?'disabled':''}>↓</button></span>`:''}<button type="button" class="task-check" data-action="task-toggle" data-id="${h(t.id)}" aria-label="${t.completed?'Wieder öffnen':'Erledigen'}">${t.completed?'✓':''}</button><button type="button" class="flag-button ${t.flagged?'is-flagged':''}" data-action="task-flag" data-id="${h(t.id)}" title="Flagged umschalten">${ico('flag',17)}</button>${inlineTaskTitle(t,`<span ${Number.isInteger(t.depth)?`style="padding-left:${Math.min(t.depth,8)*17}px"`:''}><strong>${t.depth?'↳ ':''}${h(t.title)}</strong>${overdueTask59(t,today)?'<span class="task-overdue-badge59">Überfällig</span>':''}<small>${nextScope?'':h(nextActionAreaLabel235(nextActionArea235(t,state)))}${t.dueDate?' · '+(!t.completed&&t.dueDate<today?'Überfällig seit ':'Deadline ')+h(t.dueDate):''}${t.workflow==='waiting'?' · Waiting For':t.workflow==='hold'?' · On Hold':''}${t.deferUntil&&t.deferUntil>today?' · ab '+h(t.deferUntil):''}${t.estimateMinutes?' · '+t.estimateMinutes+' min':''}${checklist228(t.note).length?' · ✓ '+checklist228(t.note).filter(x=>x.done).length+'/'+checklist228(t.note).length:''}${(t.contextTags||[]).length?' · @'+h(t.contextTags.join(' @')):''}${state?.taskPending?.[t.id]?' · Lokal gespeichert':''}${nextScope&&t.plannedDate===today?' · Für heute vorgemerkt':''}</small>${nextScope&&flags.carried?`<span class="next35-status-label next35-status-carried">↶ ${h(carryLabel||'Liegengeblieben')}</span>`:''}${nextScope&&flags.plannedToday?'<span class="next35-status-label next35-status-today">Heute geplant</span>':''}${nextScope?`<span class="next35-area-tag next35-area-tag-${area}">${h(nextActionAreaLabel235(area))}</span>`:''}${nextActionLabels240(t).length?`<span class="task-tags">${nextActionLabels240(t).map(tag=>'<i>#'+h(tag)+'</i>').join('')}</span>`:''}</span>`)}${taskProgressInline(t)}${scope==='day'&&!t.completed&&!isTemplateTask(state,t)?priorityControl62(state,t.id,h):''}${nextScope?`<button type="button" class="next38-today ${t.plannedDate===today?'is-planned':''}" data-action="next-plan-today" data-id="${h(t.id)}" aria-pressed="${t.plannedDate===today}" title="${t.plannedDate===today?'Heute-Vormerkung entfernen':'Ohne Fälligkeitsdatum für heute vormerken'}">${ico('calendar',14)} <span>${t.plannedDate===today?'Heute ✓':'Heute'}</span></button>`:''}${state?.taskConflicts?.[t.id]?'<span class="task-conflict-pill">Konflikt</span>':''}</div>`;
+  const row=`<div class="task-row ${nextScope?'next38-row':''} ${nextScope&&flags.carried?'next35-carried':''} ${nextScope&&flags.plannedToday?'next35-today-planned':''} ${nextScope?'next35-area-'+area:''} ${selectedTaskId===t.id?'is-selected':''} ${t.completed?'completed':''} ${overdueTask59(t,today)?'is-overdue':''}" ${nextScope?`data-next-row="${h(t.id)}" data-next-area="${h(area)}" data-next-carried="${flags.carried?'true':'false'}" data-next-today="${flags.plannedToday?'true':'false'}" data-next-overdue="${flags.overdue?'true':'false'}" data-next-search="${h(search)}"`:''}>${scope==='day'?`<span class="p49-today-move"><button type="button" data-action="p49-today-up" data-id="${h(t.id)}" title="Nach oben" aria-label="${h(t.title)} nach oben" ${i===0||t.completed?'disabled':''}>↑</button><button type="button" data-action="p49-today-down" data-id="${h(t.id)}" title="Nach unten" aria-label="${h(t.title)} nach unten" ${i===items.length-1||t.completed?'disabled':''}>↓</button></span>`:''}<button type="button" class="task-check" data-action="task-toggle" data-id="${h(t.id)}" aria-label="${t.completed?'Wieder öffnen':'Erledigen'}">${t.completed?'✓':''}</button><button type="button" class="flag-button ${t.flagged?'is-flagged':''}" data-action="task-flag" data-id="${h(t.id)}" title="Flagged umschalten">${ico('flag',17)}</button>${inlineTaskTitle(t,`<span ${Number.isInteger(t.depth)?`style="padding-left:${Math.min(t.depth,8)*17}px"`:''}><strong data-task-title-text data-title-prefix="${t.depth?'↳ ':''}">${t.depth?'↳ ':''}${h(t.title)}</strong>${overdueTask59(t,today)?'<span class="task-overdue-badge59">Überfällig</span>':''}<small>${nextScope?'':h(nextActionAreaLabel235(nextActionArea235(t,state)))}${t.dueDate?' · '+(!t.completed&&t.dueDate<today?'Überfällig seit ':'Deadline ')+h(t.dueDate):''}${t.workflow==='waiting'?' · Waiting For':t.workflow==='hold'?' · On Hold':''}${t.deferUntil&&t.deferUntil>today?' · ab '+h(t.deferUntil):''}${t.estimateMinutes?' · '+t.estimateMinutes+' min':''}${checklist228(t.note).length?' · ✓ '+checklist228(t.note).filter(x=>x.done).length+'/'+checklist228(t.note).length:''}${(t.contextTags||[]).length?' · @'+h(t.contextTags.join(' @')):''}${state?.taskPending?.[t.id]?' · Lokal gespeichert':''}${nextScope&&t.plannedDate===today?' · Für heute vorgemerkt':''}</small>${nextScope&&flags.carried?`<span class="next35-status-label next35-status-carried">↶ ${h(carryLabel||'Liegengeblieben')}</span>`:''}${nextScope&&flags.plannedToday?'<span class="next35-status-label next35-status-today">Heute geplant</span>':''}${nextScope?`<span class="next35-area-tag next35-area-tag-${area}">${h(nextActionAreaLabel235(area))}</span>`:''}${nextActionLabels240(t).length?`<span class="task-tags">${nextActionLabels240(t).map(tag=>'<i>#'+h(tag)+'</i>').join('')}</span>`:''}</span>`)}${taskProgressInline(t)}${scope==='day'&&!t.completed&&!isTemplateTask(state,t)?priorityControl62(state,t.id,h):''}${nextScope?`<button type="button" class="next38-today ${t.plannedDate===today?'is-planned':''}" data-action="next-plan-today" data-id="${h(t.id)}" aria-pressed="${t.plannedDate===today}" title="${t.plannedDate===today?'Heute-Vormerkung entfernen':'Ohne Fälligkeitsdatum für heute vormerken'}">${ico('calendar',14)} <span>${t.plannedDate===today?'Heute ✓':'Heute'}</span></button>`:''}${state?.taskConflicts?.[t.id]?'<span class="task-conflict-pill">Konflikt</span>':''}</div>`;
   return nextScope?poolRow62(state,t.id,row,h,allowReorder?'manual':'priority'):row;
  }).join('')}</div>`:hideEmpty?'':`<div class="task-empty">Keine passenden Aufgaben.</div>`;
 }
@@ -2228,7 +2229,7 @@ function treeTaskRows(projectId,parentTaskId=null,depth=0,visited=new Set(),inde
    ${hasChildren?`<button type="button" class="tree-expander" data-action="tree-task-toggle" data-id="${h(t.id)}" ${view?.filtered?'disabled':''} aria-label="Unteraufgaben ${collapsed?'anzeigen':'verbergen'}" aria-expanded="${!collapsed}">${collapsed?'▸':'▾'}</button>`:'<span class="tree-expander-space"></span>'}
    <span class="tree-drag-handle" draggable="${!view?.locked}" data-drag-type="task" data-drag-id="${h(t.id)}" title="${view?.locked?'Zum Verschieben manuelle, ungefilterte Projektansicht wählen':'Ziehen zum Verschieben'}" aria-label="Aufgabe ziehen">⋮⋮</span>
    ${isTemplateTask(state,t)?`<span class="shopping-master-icon" title="Vorlagen-Eintrag, kein abzuhakender Einkauf">◇</span>`:`<button type="button" class="task-check" data-action="task-toggle" data-id="${h(t.id)}" aria-label="${t.completed?'Wieder öffnen':'Erledigen'}">${t.completed?'✓':''}</button>`}
-   ${inlineTaskTitle(t,`<span>${h(t.title)}</span>${due}`,'tree-task-select')}
+   ${inlineTaskTitle(t,`<span data-task-title-text>${h(t.title)}</span>${due}`,'tree-task-select')}
    ${taskProgressInline(t)}
    ${!t.completed&&!isTemplateTask(state,t)?priorityControl62(state,t.id,h):''}
    ${!t.completed&&!isTemplateTask(state,t)?`<button type="button" class="tree-today-check ${t.plannedDate===localDate()?'is-planned':''}" data-action="tree-plan-today" data-id="${h(t.id)}" aria-pressed="${t.plannedDate===localDate()}" aria-label="${h(t.title)}: ${t.plannedDate===localDate()?'Aus Heute entfernen':'Für Heute auswählen'}" title="${t.plannedDate===localDate()?'Aus Heute entfernen':'Für Heute auswählen – keine Deadline'}" ${!isActionAvailable(state,t,day,availability)&&t.plannedDate!==day?'disabled':''}><span class="tree-today-box" aria-hidden="true">${t.plannedDate===localDate()?'✓':''}</span><span>Heute</span></button>`:''}
@@ -2378,6 +2379,9 @@ function projectOutline65(selection,treeIndex=buildPlanTreeIndex(state)){
  const tasks=treeTaskRows(selection.id,null,0,new Set(),treeIndex,actionIndex57(state),view);
  return '<div class="pc65-project-tasks">'+priorityFilters62(projectPriorityFilter65,prioritySort64,'project')+(view.locked?'<small class="pc65-project-note">Ansichtssortierung · Projektstruktur und Abhängigkeiten unverändert</small>':'')+'<div class="compass58-outline tree-work-card unified-tree" role="tree" aria-label="Aufgaben von '+h(selection.title)+'">'+(tasks||'<p class="compass58-empty">Keine passenden Aufgaben</p>')+'</div></div>';
 }
+function projectTaskInspector66(task){
+ return '<div class="compass58-inspector-fields">'+taskEditor()+'<form id="tree-move-task-form" class="tree-move-form" data-id="'+h(task.id)+'"><label>Verschieben nach<select name="target" required data-move-options66><option value="">Ziel wählen …</option></select></label><button type="submit" class="secondary-btn">Verschieben</button></form></div>';
+}
 function compass58ProjectLayout({treeIndex,selection,selectedTask,settings,active,partial=false}){
  const tree=compass58Navigator(treeIndex)||'<p class="compass58-muted">Noch keine Ordner oder Projekte</p>';
  const ownTask=selectedTask&&selection?.kind==='project'&&selectedTask.projectId===selection.id?selectedTask:null;
@@ -2387,7 +2391,7 @@ function compass58ProjectLayout({treeIndex,selection,selectedTask,settings,activ
  const content=projectVaultView48?(projectVaultPanel48(state,projectVaultView48,ico)+taskLifecycleView49(state,projectVaultView48,ico,h)):selection?.kind==='project'? 
    projectOutline65(selection,treeIndex):
    '<div class="compass58-collection">'+(children.map(p=>'<button type="button" class="compass58-project-tile" data-action="project-select" data-id="'+h(p.id)+'">'+ico(p.kind==='folder'?folderIcon(p):'list',18)+'<span>'+h(p.title)+'</span>'+ico('arrow',15)+'</button>').join('')||'<p class="compass58-empty">Noch keine Projekte in diesem Ordner</p>')+'</div>';
- const inspector=projectVaultView48?'':compass58InspectorHidden?'':(ownTask?'<div class="compass58-inspector-fields">'+taskEditor()+'<form id="tree-move-task-form" class="tree-move-form" data-id="'+h(ownTask.id)+'"><label>Verschieben nach<select name="target" required>'+treeTaskDestinationOptions(ownTask)+'</select></label><button type="submit" class="secondary-btn">Verschieben</button></form></div>':(selection?'<div class="p48-inspector-actions"><button type="button" data-action="p48-archive" data-id="'+h(selection.id)+'">'+ico('archive',15)+' Archivieren</button><button type="button" class="p48-trash" data-action="p48-trash" data-id="'+h(selection.id)+'">'+ico('trash',15)+' Papierkorb</button></div>':'')+settings);
+ const inspector=projectVaultView48?'':compass58InspectorHidden?'':(ownTask?projectTaskInspector66(ownTask):(selection?'<div class="p48-inspector-actions"><button type="button" data-action="p48-archive" data-id="'+h(selection.id)+'">'+ico('archive',15)+' Archivieren</button><button type="button" class="p48-trash" data-action="p48-trash" data-id="'+h(selection.id)+'">'+ico('trash',15)+' Papierkorb</button></div>':'')+settings);
  const selectedDetails=!!(selection||ownTask)&&!compass58InspectorHidden;
  const inspectorMarkup=selectedDetails?'<aside class="compass58-inspector work-card tree-inspector" aria-label="'+(ownTask?'Aufgaben-Inspector':'Projekt-Inspector')+'">'+
   '<div class="tree-inspector-header"><strong>'+h(ownTask?'Aufgabendetails':selection?.title||'Details')+'</strong><button type="button" class="tree-close" data-action="tree-inspector-close" aria-label="Inspector schließen" title="Inspector schließen">×</button></div>'+inspector+'</aside>':'';
@@ -2533,6 +2537,7 @@ function queuePriorityHints65(){
  if(!app.querySelector('.pc62-q2')||priorityRadar63?.owner===state&&priorityRadar63.today===localDate()&&Date.now()-priorityRadar63.at<120000)return;
  priorityHintsQueued65=true;const owner=state;
  const run=()=>{priorityHintsQueued65=false;if(state!==owner||!['next','projects'].includes(tab)||document.visibilityState==='hidden'||priorityGesture62?.active()||!app.querySelector('.pc62-q2'))return;
+ if(inlineEditingTaskId||Date.now()-lastActivity<1500||editDraftGuard.shouldDefer(true)){setTimeout(queuePriorityHints65,1800);return;}
  try{priorityRadar63={owner:state,today:localDate(),at:Date.now(),model:workday45Model()};refreshPriorityHints63();}catch(ex){console.warn('Compass Prioritätshinweise',ex);}};
  if(typeof requestIdleCallback==='function')requestIdleCallback(run,{timeout:1500});else setTimeout(run,100);
 }
@@ -3709,11 +3714,13 @@ function render(interactive=false){
  const renderMeasurement=performanceTrace.start();
  const editingContact=document.activeElement?.closest?.('#person-contact-form');
  const sameView=editRenderSignature()===lastEditRenderSignature;
+ if(!interactive&&sameView&&inlineEditingTaskId&&app.querySelector('.v559-rename-input'))return false;
  if(!interactive&&sameView&&(pendingAgenda58||pendingNutrition59))return false;
  if(!interactive&&worktimeQuickOpen&&clockPanel56()&&(pendingClock56||sameView)){clockRefreshDirty56=true;return false;}
  if(deferUiRender230({interactive:interactive===true,sameView,unlocked:!!state,nutritionMounted:!!app.querySelector('.pj92-food-panel'),nutritionOpen:nutritionQuickOpen,editDeferred:editDraftGuard.shouldDefer(sameView),contactEditing:tab==='people'&&!contactSaving&&!!editingContact&&['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName),journalEditing:(tab==='insights'&&insightTab==='habits'&&document.activeElement?.id==='mm571-journal-text')||(morningPlayerOpen&&document.activeElement?.id==='mm570-journal')}))return false;
  workday57BindDragSources=null;
  const agendaOpen58=sameView?new Map([...app.querySelectorAll('[data-agenda58-host]')].map(host=>[host.dataset.agenda58Host,agendaDetails58(host)])):null;
+ const renameDraft66=state&&inlineEditingTaskId?app.querySelector('.v559-rename-input')?.value:null;
  const editDraftFocus=editDraftGuard.beforeRender();
  const scrollBeforeRender=rememberPeopleScroll();
  const feelingFocused=feelingOverlayOpen&&typeof document!=='undefined'&&document.activeElement?.closest?.('#fw65-dialog')?{id:document.activeElement.id||'',name:document.activeElement.dataset?.id||'',intensity:document.activeElement.dataset?.feelingIntensity||'',start:document.activeElement.selectionStart,end:document.activeElement.selectionEnd}:null;
@@ -3721,7 +3728,7 @@ function render(interactive=false){
  const feelingScrollBefore=feelingOverlayOpen?app.querySelector('#fw65-dialog')?.scrollTop||0:0;
  const captureFocus=snapshotCaptureDraft();
  morningSaveNoteFromScreen();
- if(!state){cm930MobileMenuOpen=false;mobileTodayInitialized51=false;deadline51Snapshot=null;lastPlanningModel51=null;priorityRadar63=null;matrix63Open=false;nextPriorityFilter65='all';projectPriorityFilter65='all';projectResearch65=null;mobileMonth50=false;mobileHintsOpen50=false;workday37Selection=null;workday49Planning=false;workday49MobileTasks=false;workday45Review=false;workday47Teaching=false;workday48Balance=false;lifeBalance49Day=null;const feedback=document.getElementById('ui230-feedback');if(feedback){feedback.textContent='';feedback.hidden=true;}prep226Open.clear();prep226Open.add('health');core259FamilyCache.clear();core259FamilyKey=null;app.innerHTML=vaultScreen()+(feelingOverlayOpen?feelingOverlay({...feelingDraft,locked:true},[],{inputMode:feelingInputMode,captureReady:sealedCaptureAvailable}):'')+(nutritionQuickOpen?nutritionQuickOverlay():'')+(worktimeQuickOpen?worktimeQuickOverlay():'')+(habitQuickOpen?habitQuickOverlay():'')+(morningPlayerOpen?morningRenderOverlay():'');bind();restoreCaptureDraft(captureFocus);editDraftGuard.afterRender(editDraftFocus);lastEditRenderSignature=editRenderSignature();return;}
+ if(!state){cm930MobileMenuOpen=false;mobileTodayInitialized51=false;inlineEditingTaskId=null;deadline51Snapshot=null;lastPlanningModel51=null;priorityRadar63=null;matrix63Open=false;nextPriorityFilter65='all';projectPriorityFilter65='all';projectResearch65=null;mobileMonth50=false;mobileHintsOpen50=false;workday37Selection=null;workday49Planning=false;workday49MobileTasks=false;workday45Review=false;workday47Teaching=false;workday48Balance=false;lifeBalance49Day=null;const feedback=document.getElementById('ui230-feedback');if(feedback){feedback.textContent='';feedback.hidden=true;}prep226Open.clear();prep226Open.add('health');core259FamilyCache.clear();core259FamilyKey=null;app.innerHTML=vaultScreen()+(feelingOverlayOpen?feelingOverlay({...feelingDraft,locked:true},[],{inputMode:feelingInputMode,captureReady:sealedCaptureAvailable}):'')+(nutritionQuickOpen?nutritionQuickOverlay():'')+(worktimeQuickOpen?worktimeQuickOverlay():'')+(habitQuickOpen?habitQuickOverlay():'')+(morningPlayerOpen?morningRenderOverlay():'');bind();restoreCaptureDraft(captureFocus);editDraftGuard.afterRender(editDraftFocus);lastEditRenderSignature=editRenderSignature();return;}
  try{sessionStorage.setItem('compass.calm.lastView',JSON.stringify({tab,insight:insightTab,finance:financePane}));}catch{}
  app.querySelectorAll('[data-prep226-group]').forEach(el=>{if(el.open)prep226Open.add(el.dataset.prep226Group);else prep226Open.delete(el.dataset.prep226Group);});
  const screenMeasurement=performanceTrace.start();
@@ -3743,7 +3750,7 @@ function render(interactive=false){
  const history46=tab==='today'&&state?meetingHistoryView46(app):null;
  const weekScroll43=app.querySelector('.ww43-scroll')?.scrollLeft??0;
  const teachingDetails47=new Map([...app.querySelectorAll('[data-ti47-details]')].map(el=>[el.dataset.ti47Details,el.open]));
- preserveEarlyWarning214(app,()=>{app.innerHTML=html;});compass55BindDataActions(app);bind();try{refreshEarlyWarningIsland214();queuePlanningNotice49();queuePriorityHints65();}catch(ex){console.warn('Compass: Hinweis-Aktualisierung fehlgeschlagen',ex);}if(deadline51Snapshot&&tab==='today')showDeadline51();if(reopen225){const dialog=app.querySelector('#rc225-dialog');dialog?.showModal();if(dialog)dialog.scrollTop=df42Scroll;}for(const el of app.querySelectorAll('[data-r49-group]'))if(researchGroups49.has(el.dataset.r49Group))el.open=true;if(df42SettingsOpen){const settings=app.querySelector('[data-df42-settings]');if(settings)settings.open=true;}if(history234)restoreUkoHistory234(app,history234);if(history46)restoreMeetingHistory46(app,history46);for(const el of app.querySelectorAll('[data-ti47-details]'))if(teachingDetails47.get(el.dataset.ti47Details)===true)el.open=true;const weekScroller43=app.querySelector('.ww43-scroll');if(weekScroller43)weekScroller43.scrollLeft=weekScroll43;if(tab==='today'&&state){ctx42BindHover();ctx39ScheduleAuto();}void mountPremiumAnatomy(app).catch(err=>console.warn('Compass Anatomiekarte konnte nicht geladen werden:',err));
+ preserveEarlyWarning214(app,()=>{app.innerHTML=html;});compass55BindDataActions(app);bind();if(renameDraft66!=null&&inlineEditingTaskId){const field=app.querySelector('.v559-rename-input');if(field)field.value=renameDraft66;else inlineEditingTaskId=null;}try{refreshEarlyWarningIsland214();queuePlanningNotice49();queuePriorityHints65();}catch(ex){console.warn('Compass: Hinweis-Aktualisierung fehlgeschlagen',ex);}if(deadline51Snapshot&&tab==='today')showDeadline51();if(reopen225){const dialog=app.querySelector('#rc225-dialog');dialog?.showModal();if(dialog)dialog.scrollTop=df42Scroll;}for(const el of app.querySelectorAll('[data-r49-group]'))if(researchGroups49.has(el.dataset.r49Group))el.open=true;if(df42SettingsOpen){const settings=app.querySelector('[data-df42-settings]');if(settings)settings.open=true;}if(history234)restoreUkoHistory234(app,history234);if(history46)restoreMeetingHistory46(app,history46);for(const el of app.querySelectorAll('[data-ti47-details]'))if(teachingDetails47.get(el.dataset.ti47Details)===true)el.open=true;const weekScroller43=app.querySelector('.ww43-scroll');if(weekScroller43)weekScroller43.scrollLeft=weekScroll43;if(tab==='today'&&state){ctx42BindHover();ctx39ScheduleAuto();}void mountPremiumAnatomy(app).catch(err=>console.warn('Compass Anatomiekarte konnte nicht geladen werden:',err));
  performanceTrace.end('DOM + Events',tab,domMeasurement);
  editDraftGuard.afterRender(editDraftFocus);if(agendaOpen58)for(const host of app.querySelectorAll('[data-agenda58-host]')){const view=agendaOpen58.get(host.dataset.agenda58Host);if(view)restoreAgendaDetails58(host,view);}lastEditRenderSignature=editRenderSignature();restoreCaptureDraft(captureFocus);restorePeopleScroll(scrollBeforeRender);if(insightScrollBefore){const target=app.querySelector('.fw681-full-log');if(target)target.scrollTop=insightScrollBefore.log;const content=app.querySelector('.content');if(content)content.scrollTop=insightScrollBefore.content;requestAnimationFrame(()=>window.scrollTo?.({top:insightScrollBefore.page,behavior:'instant'}));}if(feelingOverlayOpen){const modal=app.querySelector('#fw65-dialog');if(modal)modal.scrollTop=feelingScrollBefore;}
  if(feelingFocused){let field=feelingFocused.id?app.querySelector('#'+feelingFocused.id):null;if(!field&&feelingFocused.name)field=app.querySelector('.fw65-emotion[data-id="'+feelingFocused.name+'"]');if(field?.focus){field.focus({preventScroll:true});if(Number.isInteger(feelingFocused.start)&&Number.isInteger(feelingFocused.end)&&typeof field.setSelectionRange==='function')try{field.setSelectionRange(feelingFocused.start,feelingFocused.end);}catch{}}}
@@ -3826,8 +3833,8 @@ function bindStrengthEditor732(){
   }catch(ex){toast(ex.message,true);}
  };
 }
-function compass55BindWaitingForm(){
- const waitingForm=app.querySelector('#wf715-create');if(waitingForm)waitingForm.onsubmit=async ev=>{
+function compass55BindWaitingForm(root=app){
+ const waitingForm=root.querySelector('#wf715-create');if(waitingForm)waitingForm.onsubmit=async ev=>{
     ev.preventDefault();const original=state?.tasks?.[waitingForm.dataset.id];if(!original?.completed)return;
     const fd=new FormData(waitingForm),title=String(fd.get('title')||'').trim(),requested=String(fd.get('checkDate')||'');
     try{
@@ -3842,12 +3849,12 @@ function compass55BindWaitingForm(){
   };
   }
 
-function compass55BindTaskEditForm(){
- bindChecklist228(app);
+function compass55BindTaskEditForm(root=app){
+ bindChecklist228(root);
  // Area filter chips remain clickable filters; dragging one onto the visible
  // task-area field selects the matching stored task category.
- bindAreaChips61(app);
- const taskEditForm=app.querySelector('#task-edit-form');
+ if(root===app)bindAreaChips61(app);
+ const taskEditForm=root.querySelector('#task-edit-form');
  const areaDrop=taskEditForm?.querySelector('[data-next-area-drop]');
  if(areaDrop){
   areaDrop.ondragover=ev=>{
@@ -3875,7 +3882,7 @@ function compass55BindTaskEditForm(){
     if(state.projects?.[existing.projectId]?.isTemplate)t.projectId=existing.projectId;
     if(!validLocalTask(t)||!validTaskParent(state,id,t.projectId,t.parentTaskId)){toast('Aufgabenfelder bzw. Hierarchie prüfen.',true);return;}
     if(t.projectId!==existing.projectId&&Object.values(state.tasks).some(child=>!child.archived&&child.parentTaskId===id)){toast('Unteraufgaben zuerst einzeln verschieben, bevor du das Projekt dieser Aufgabe wechselst.',true);return;}
-    await mutate(s=>{s.tasks[id]=t;s.taskPending[id]=true;for(const tag of [...t.tags,...t.contextTags])rememberTag(s,tag);},taskEditForm,true,{fastGtd:true,fastPlanning:true,singleTaskId:id,onApplied:()=>{notice='Aufgabe aktualisiert.';error='';},onFailed:()=>{notice='';error='Aufgabe konnte nicht lokal gesichert werden.';}});
+    await mutate(s=>{s.tasks[id]=t;s.taskPending[id]=true;for(const tag of [...t.tags,...t.contextTags])rememberTag(s,tag);},taskEditForm,true,{fastGtd:true,fastPlanning:true,singleTaskId:id,inlineGtd:tab==='next',onApplied:()=>{notice='Aufgabe aktualisiert.';error='';if(tab==='next'){if(!refreshNext61()||!refreshTaskInspector66())render(true);}},onFailed:()=>{notice='';error='Aufgabe konnte nicht lokal gesichert werden.';}});
   };
   }
 
@@ -3894,6 +3901,75 @@ function compass55BindDataActions(root){
     Promise.resolve(runAction(el.dataset.action,el.dataset.id,el.dataset.step,el.dataset.day)).catch(ex=>{console.error('Compass: Aktion fehlgeschlagen',ex);uiFeedback230(ex?.message||'Aktion fehlgeschlagen.',true);});
   };if(el.classList?.contains('bm918-map-target'))el.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();runAction(el.dataset.action,el.dataset.id);}};});}
 
+function refreshTaskInspector66(){
+ if(!state||!['next','projects'].includes(tab)||app.querySelector('dialog[open]'))return false;
+ const start=performanceTrace.start(),task=state.tasks?.[selectedTaskId];
+ let host;
+ if(tab==='next'){
+  host=app.querySelector('.workflow-layout > aside.work-card');if(!host)return false;
+  const heading=host.querySelector(':scope > .work-heading');if(!heading)return false;
+  const focus=editDraftGuard.beforeRender(host);
+  for(const node of [...host.children])if(node!==heading)node.remove();
+  host.insertAdjacentHTML('beforeend',taskEditor());
+  editDraftGuard.afterRender(focus,host);
+ }else{
+  const workspace=app.querySelector('.compass58-workspace');
+  if(!workspace||projectVaultView48||!task||task.projectId!==selectedProjectId||compass58InspectorHidden)return false;
+  const old=workspace.querySelector(':scope > .compass58-inspector');
+  const focus=old?editDraftGuard.beforeRender(old):null;
+  const tpl=document.createElement('template');tpl.innerHTML='<aside class="compass58-inspector work-card tree-inspector" aria-label="Aufgaben-Inspector"><div class="tree-inspector-header"><strong>Aufgabendetails</strong><button type="button" class="tree-close" data-action="tree-inspector-close" aria-label="Inspector schließen" title="Inspector schließen">×</button></div>'+projectTaskInspector66(task)+'</aside>';
+  host=tpl.content.firstElementChild;if(old)old.replaceWith(host);else workspace.append(host);
+  workspace.classList.add('has-inspector');workspace.querySelector('[data-action="compass58-inspector-toggle"]')?.setAttribute('aria-label','Inspector schließen');
+  editDraftGuard.afterRender(focus,host);bindTreeMove66(host);
+ }
+ compass55BindDataActions(host);compass55BindTaskEditForm(host);compass55BindWaitingForm(host);wireSmartTags(host,()=>state);
+ for(const row of app.querySelectorAll(tab==='next'?'.workflow-layout .task-row':'.compass58-outline .tree-line[data-drop-type="task"]')){
+  const id=tab==='next'?row.dataset.nextRow:row.dataset.dropId;row.classList.toggle(tab==='next'?'is-selected':'selected',id===selectedTaskId);
+ }
+ refreshPriorityHints63(host);lastEditRenderSignature=editRenderSignature();performanceTrace.end('GTD: Inspector Teilansicht',tab,start);return true;
+}
+const renameCells66=new WeakMap();let renameSaving66=false;
+function titleCells66(id){return [...app.querySelectorAll('.v559-title-cell')].filter(cell=>cell.dataset.taskId===id);}
+function startRename66(id){
+ if(!['next','projects'].includes(tab)||renameSaving66)return false;
+ const task=state?.tasks?.[id],cells=titleCells66(id);if(!task||!cells.length)return false;const start=performanceTrace.start();
+ if(inlineEditingTaskId&&inlineEditingTaskId!==id){uiFeedback230('Bitte zuerst die laufende Titelbearbeitung abschließen.',true);return true;}
+ inlineEditingTaskId=id;
+ for(const cell of cells){if(cell.querySelector('.v559-rename-input'))continue;
+  const tpl=document.createElement('template');tpl.innerHTML=inlineTaskTitle(task,'');
+  renameCells66.set(cell,[...cell.childNodes]);cell.replaceChildren(...tpl.content.firstElementChild.childNodes);compass55BindDataActions(cell);bindRename61(cell);
+ }
+ const field=cells[0].querySelector('input');field?.focus({preventScroll:true});field?.select();performanceTrace.end('GTD: Titel bearbeiten',tab,start);return true;
+}
+function finishRename66(id,title){
+ const cells=titleCells66(id);if(!cells.length||cells.some(cell=>cell.querySelector('.v559-rename-editor')&&!renameCells66.has(cell)))return false;
+ for(const cell of cells){const original=renameCells66.get(cell);if(original){cell.replaceChildren(...original);renameCells66.delete(cell);}
+  const text=cell.querySelector('[data-task-title-text]');if(text)text.textContent=(text.dataset.titlePrefix||'')+title;
+  cell.querySelector('.v559-title-pencil')?.setAttribute('aria-label',title+' umbenennen');
+  const row=cell.closest('[data-next-row]');if(row)row.dataset.nextSearch=nextActionSearchText235(state.tasks[id],state);
+ }
+ return true;
+}
+function cancelRename66(){
+ if(renameSaving66)return;
+ const id=inlineEditingTaskId;inlineEditingTaskId=null;
+ if(!id||!state?.tasks?.[id]||!finishRename66(id,state.tasks[id].title))render(true);
+}
+async function saveRename66(id,title,existing){
+ if(renameSaving66)return;
+ const owner=state,oldTitle=existing.title,view=tab;renameSaving66=true;
+ try{
+  if(title===oldTitle){inlineEditingTaskId=null;if(!finishRename66(id,title))render(true);return;}
+  await mutate(s=>{const current=s.tasks[id];if(!current||current.archived||s.taskConflicts?.[id]||current.title!==oldTitle)throw Error('Aufgabe wurde inzwischen geändert. Bitte erneut prüfen.');s.tasks[id]={...current,title,updatedAt:stamp()};s.taskPending[id]=true;},null,true,{fastGtd:true,fastPlanning:true,singleTaskId:id,inlineGtd:true,onApplied:()=>{
+   inlineEditingTaskId=null;
+   if(state!==owner||tab!==view)return;
+   if(!finishRename66(id,title)){render(true);return;}
+   if(tab==='next'&&nextSearchTerm235)refreshNext61();
+  },onFailed:()=>{if(state===owner&&tab===view)inlineEditingTaskId=id;}});
+  if(state===owner){const form=app.querySelector('#task-edit-form'),field=form?.querySelector('[name="title"]');if(form?.dataset.id===id&&field&&field.value===oldTitle){field.value=title;field.defaultValue=title;}editDraftGuard.replaceValue(`task-edit-form|${id}|`,'title#0',oldTitle,title);}
+ }catch(ex){if(state===owner&&tab===view){inlineEditingTaskId=id;const field=titleCells66(id)[0]?.querySelector('.v559-rename-input');if(field){field.value=title;field.focus({preventScroll:true});}else {renameSaving66=false;if(startRename66(id)){const retry=titleCells66(id)[0]?.querySelector('.v559-rename-input');if(retry)retry.value=title;}}}uiFeedback230(ex.message,true);}
+ finally{renameSaving66=false;}
+}
 function compass55RefreshInspector(){
  if(!state||tab!=='today')return false;
  const rail=app.querySelector('.today-context-rail');if(!rail)return false;
@@ -4084,8 +4160,11 @@ function bindNextFilters61(root=app){
 
 }
 
-function bindTreeDrag61(root=app){
-  const taskMoveForm=root.querySelector('#tree-move-task-form');if(taskMoveForm)taskMoveForm.onsubmit=async ev=>{
+function bindTreeMove66(root=app){
+  const taskMoveForm=root.querySelector('#tree-move-task-form');if(!taskMoveForm)return;
+  const select=taskMoveForm.querySelector('[data-move-options66]');
+  if(select){const load=()=>{if(select.dataset.loaded66)return;const task=state?.tasks?.[taskMoveForm.dataset.id];if(!task)return;select.innerHTML=treeTaskDestinationOptions(task);select.dataset.loaded66='1';};select.onfocus=load;select.onpointerdown=load;}
+  taskMoveForm.onsubmit=async ev=>{
     ev.preventDefault();const taskId=taskMoveForm.dataset.id,to=String(new FormData(taskMoveForm).get('target')||'');const [type,targetId]=to.split(':');
     if(!['project','task'].includes(type)||!targetId)return;
     try{const quick=true;
@@ -4093,6 +4172,9 @@ function bindTreeDrag61(root=app){
       if(!quick)selectedProjectId=state.tasks[taskId].projectId;
     }catch(ex){toast(ex.message,true);}
   };
+}
+function bindTreeDrag61(root=app){
+  bindTreeMove66(root);
   let dragData=null;
   root.querySelectorAll('.tree-drag-handle[draggable="true"]').forEach(el=>el.ondragstart=ev=>{
     dragData={type:el.dataset.dragType,id:el.dataset.dragId};ev.dataTransfer.effectAllowed='move';ev.dataTransfer.setData('text/plain',dragData.type+':'+dragData.id);
@@ -4165,7 +4247,7 @@ function bindRename61(root=app){
   root.querySelectorAll('.v559-rename-input').forEach(field=>field.onkeydown=ev=>{
     const id=field.closest('[data-task-id]')?.dataset.taskId;
     if(ev.key==='Enter'){ev.preventDefault();if(id)runAction('task-rename-save',id);}
-    if(ev.key==='Escape'){ev.preventDefault();inlineEditingTaskId=null;render();}
+    if(ev.key==='Escape'){ev.preventDefault();runAction('task-rename-cancel',id);}
   });
 
 }
@@ -6843,7 +6925,7 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
       renderGtd61();requestAnimationFrame(()=>app.querySelector('#project-create-form [name="title"],#task-create-form [name="title"]')?.focus());return;
     }
     if(action==='tree-task-toggle'){if(treeTaskCollapsed.has(id))treeTaskCollapsed.delete(id);else treeTaskCollapsed.add(id);renderGtd61();return;}
-    if(action==='tree-task-select'){const t=state.tasks?.[id];if(!t)return;selectedTaskId=id;selectedProjectId=t.projectId;compass58InspectorHidden=false;render();return;}
+    if(action==='tree-task-select'){const t=state.tasks?.[id];if(!t)return;const sameProject=selectedProjectId===t.projectId;selectedTaskId=id;selectedProjectId=t.projectId;compass58InspectorHidden=false;if(!sameProject||!refreshTaskInspector66())render();return;}
     if(action==='shopping741-open'){
    const active=shoppingLists(state).filter(p=>p.status==='active');
    if(!active.length){shoppingSelectedId='';tab='shopping';calmNavGroup='plan';render();return;}
@@ -7412,21 +7494,23 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
       return;
     }
     if(action==='task-rename-start'){
+      if(renameSaving66)return;
       if(!state?.tasks?.[id]||state.tasks[id].archived||state.projects?.[state.tasks[id].projectId]?.isTemplate)return;
-      if(state.taskConflicts?.[id]){toast('Zuerst den Änderungskonflikt dieser Aufgabe klären.',true);return;}
-      inlineEditingTaskId=id;render();requestAnimationFrame(()=>{const field=app.querySelector('.v559-rename-input');field?.focus();field?.select();});return;
+      if(state.taskConflicts?.[id]){uiFeedback230('Zuerst den Änderungskonflikt dieser Aufgabe klären.',true);return;}
+      if(startRename66(id))return;inlineEditingTaskId=id;render();requestAnimationFrame(()=>{const field=app.querySelector('.v559-rename-input');field?.focus();field?.select();});return;
     }
-    if(action==='task-rename-cancel'){inlineEditingTaskId=null;render();return;}
+    if(action==='task-rename-cancel'){cancelRename66();return;}
     if(action==='task-rename-save'){
       const existing=state?.tasks?.[id];const editor=[...app.querySelectorAll('.v559-rename-editor')].find(el=>el.dataset.taskId===id);
       const title=inspectorTitle(editor?.querySelector('input')?.value);
       if(!existing||existing.archived||state.projects?.[existing.projectId]?.isTemplate)return;
-      if(state.taskConflicts?.[id]){toast('Zuerst den Änderungskonflikt dieser Aufgabe klären.',true);return;}
-      if(!title){toast('Titel muss zwischen 1 und 180 Zeichen lang sein.',true);editor?.querySelector('input')?.focus();return;}
+      if(state.taskConflicts?.[id]){uiFeedback230('Zuerst den Änderungskonflikt dieser Aufgabe klären.',true);return;}
+      if(!title){uiFeedback230('Titel muss zwischen 1 und 180 Zeichen lang sein.',true);editor?.querySelector('input')?.focus();return;}
+      if(['next','projects'].includes(tab))return saveRename66(id,title,existing);
       if(title!==existing.title){await mutate(s=>{s.tasks[id].title=title;s.tasks[id].updatedAt=stamp();s.taskPending[id]=true;},null,true,{fastGtd:true,fastPlanning:true,singleTaskId:id});render();}
       inlineEditingTaskId=null;render();return;
     }
-    if(action==='task-select'){if(!state?.tasks?.[id])return;if(tab==='forecast')forecastInspectorOpen401=true;selectedTaskId=id;if(tab==='today')todayInspectorOpen=true;if(!compass55RefreshInspector())render(true);if(tab==='today'&&window.matchMedia?.('(max-width:800px)')?.matches)requestAnimationFrame(()=>app.querySelector('.today-focus-inspector')?.scrollIntoView?.({behavior:'smooth',block:'start'}));return;}
+    if(action==='task-select'){if(!state?.tasks?.[id])return;if(tab==='forecast')forecastInspectorOpen401=true;selectedTaskId=id;if(tab==='today')todayInspectorOpen=true;if(!refreshTaskInspector66()&&!compass55RefreshInspector())render(true);if(tab==='today'&&window.matchMedia?.('(max-width:800px)')?.matches)requestAnimationFrame(()=>app.querySelector('.today-focus-inspector')?.scrollIntoView?.({behavior:'smooth',block:'start'}));return;}
     if(action==='today-inspector-close'){todayInspectorOpen=false;selectedTaskId=null;render(true);return;}
     if(action==='flag-existing'){if(!state?.tasks?.[id])return;await mutate(s=>{s.tasks[id].flagged=true;s.taskPending??={};s.taskPending[id]=true;});return;}
     if(action==='inbox-flag'){const r=state?.records?.[id];if(!r||r.deleted||r.tags?.includes('dreams'))return;let tags;try{tags=setInboxFlag(r.tags,!inboxFlagged(r));}catch(ex){toast(ex.message,true);return;}selectedInboxId=id;await mutate(s=>{const record=s.records[id];record.tags=tags;record.updatedAt=stamp();s.pending.push(makeMutation(record));});return;}
@@ -7636,6 +7720,7 @@ async function syncNow({silent=false}={}) {
   // An automatic sync must never compete with typing a project/template item.
   // Explicit Sync clicks focus their own button and proceed normally.
   const activeEditor=document.activeElement?.closest?.('form');
+  if(inlineEditingTaskId&&app.querySelector('.v559-rename-input')){scheduleSync(12000);return;}
   if(activeEditor&&['task-create-form','project-create-form','task-edit-form','project-edit-form','meal723-compose-form','meal723-json-form'].includes(activeEditor.id)&&
       ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)){
     scheduleSync(12000);return;

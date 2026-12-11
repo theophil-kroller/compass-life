@@ -1,0 +1,58 @@
+npm run check:deploy
+
+> compass-personal-life-manager@0.5.92.66 check:deploy
+> node scripts/check-import-graph.mjs && node --experimental-vm-modules scripts/check-named-imports.mjs && npm run check -w worker && npm run test:release
+
+Import graph OK: 402 modules; no missing relative imports.
+Named import linking OK: 402 JS modules; CSS and virtual PWA stubbed, no evaluation.
+(node:4852) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+> @compass/worker@0.5.90 check
+> node --check src/index.js && node --check src/validation.js && node --check src/watch.js && node --check src/schema.js && node --check src/health-daily.js && node --check src/widget-preview.js && node --check src/discovery-events.js && node --check src/weekly-review.js && node --check src/projects.js && node --check src/tasks.js && node --check src/private-device-mirror.js && node --check src/private-device-chunks-v552.js
+
+
+
+
+# tests 340
+# suites 0
+# pass 339
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 3009.403576
+
+Europe/Vienna: 
+# tests 340
+# suites 0
+# pass 339
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 2831.182841
+
+Chromium component test:
+320px: scoped inspector, draft retention, rename save/cancel/retry, lazy move options passed
+390px: scoped inspector, draft retention, rename save/cancel/retry, lazy move options passed
+600px: scoped inspector, draft retention, rename save/cancel/retry, lazy move options passed
+1024px: scoped inspector, draft retention, rename save/cancel/retry, lazy move options passed
+1440px: scoped inspector, draft retention, rename save/cancel/retry, lazy move options passed
+
+Production build: 
+> compass-personal-life-manager@0.5.92.66 build
+> npm run build -w client
+
+
+> @compass/client@0.5.92.66 build
+> vite build --config vite.fullsource.config.js
+
+sh: 1: vite: not found
+npm error Lifecycle script `build` failed with error:
+npm error code 127
+npm error path /tmp/compass65review/client
+npm error workspace @compass/client@0.5.92.66
+npm error location /tmp/compass65review/client
+npm error command failed
+npm error command sh -c vite build --config vite.fullsource.config.js

@@ -10,6 +10,7 @@ function objectChanges(before,after){
  const old=dict(before), next=dict(after), changes={};
  for(const id of new Set([...Object.keys(old),...Object.keys(next)])){
   if(!Object.prototype.hasOwnProperty.call(next,id)){changes[id]=null;continue;}
+  if(old[id]===next[id])continue; // unchanged shared entries need no serialization
   if(JSON.stringify(old[id])!==JSON.stringify(next[id]))changes[id]=structuredClone(next[id]);
  }
  return changes;

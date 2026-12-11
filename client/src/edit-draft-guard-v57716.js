@@ -141,5 +141,6 @@ export function createEditDraftGuard({root,getState,getContext,persist,traceInpu
   await persist(Object.fromEntries(cache));
  }
  function reset(){clearTimeout(timer);timer=null;cache.clear();loadedState=null;rendering=false;}
- return {beforeRender,afterRender,shouldDefer,commit,rollback,pending,hydrate,flush,reset};
+ function replaceValue(form,field,oldValue,newValue){const id=typeof form==='string'?form:key(form),draft=cache.get(id);if(draft?.values?.[field]!==oldValue)return false;draft.values[field]=newValue;scheduleSave();return true;}
+ return {beforeRender,afterRender,shouldDefer,commit,rollback,pending,hydrate,flush,reset,replaceValue};
 }

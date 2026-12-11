@@ -1,0 +1,6 @@
+{
+  "version": "0.5.92.66",
+  "base": "0.5.92.65",
+  "baseSha256": "b800e1d27402af42ca01f8dcac92ec2cb2ec51bccc43bf49d7f8aeb8517e8a80",
+  "scope": "Scoped inspector, inline title editor and GTD delta performance"
+}
