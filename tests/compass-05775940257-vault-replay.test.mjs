@@ -138,3 +138,11 @@ test('encrypted meeting delta survives lock/unlock and full checkpoint; follow-u
  const follow=stageAgenda58(s,x=>cmd(x,{op:'next',id,title:'Private agenda',note:'Private note',followup:'Send paper',category:'Forschung'}));await vault.appendCoreGtdDelta(follow);assert.doesNotMatch(JSON.stringify(fake.data.get('core_gtd_journal_v1')),/Private note|Send paper/);vault.lock();s=await vault.unlock(pass);assert.equal(s.timeJournal.meetings46['g:a'].points[id].note,'Private note');assert.equal(s.tasks[id].title,'Send paper');assert.equal(s.tasks[id].note,'');assert.equal(s.health.secret,'keep');await vault.save(s);vault.lock();s=await vault.unlock(pass);assert.equal(s.timeJournal.meetings46['g:a'].points[id].status,'next');assert.equal(s.taskPending[id],true);
  }finally{vault.lock();globalThis.indexedDB=original;}
 });
+
+test('encrypted food delta survives immediate lock, replay, and checkpoint',async()=>{
+ const original=globalThis.indexedDB,fake=fakeIndexedDB();globalThis.indexedDB=fake.api;
+ const vault=await import('../client/src/vault.js');const {stageNutrition59}=await import('../client/src/instant-nutrition-v059259.js');
+ try{const pass='nutrition-test-password',day='2026-12-11',at=day+'T11:30:00Z';let s=await vault.create(pass);s.health={secret:'keep'};s.mensaCatalog={entries:[{id:'mensa-stremayrgasse-study-'+day,menuDate:day,title:'Private lunch',catalogVersion:1}]};await vault.save(s);
+ const delta=stageNutrition59(s,{day,at}).delta;await vault.appendCoreGtdDelta(delta);assert.doesNotMatch(JSON.stringify(fake.data.get('core_gtd_journal_v1')),/Private lunch|mensa-quick/);vault.lock();s=await vault.unlock(pass);assert.equal(s.nutritionJournal.entries.length,1);assert.equal(s.nutritionJournal.customFoods[0].title,'Private lunch');assert.equal(s.health.secret,'keep');await vault.save(s);vault.lock();s=await vault.unlock(pass);assert.equal(s.nutritionJournal.entries.length,1);assert.equal(stageNutrition59(s,{day,at}).added,false);
+ }finally{vault.lock();globalThis.indexedDB=original;}
+});

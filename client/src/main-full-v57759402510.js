@@ -1,3 +1,4 @@
+import {stageNutrition59} from './instant-nutrition-v059259.js';
 import {stageAgenda58,agendaDetails58,restoreAgendaDetails58} from './instant-agenda-v059258.js';
 import {clockDelta56,applyClockDelta56} from './instant-clock-v059256.js';
 import {notice51,deadlineDetails51,meetingPreview51} from './context-companion-v059251.js';
@@ -317,7 +318,7 @@ import {peopleWithTouchMeetings,personWithTouchMeetings} from './touch-contact-p
 import './nutrition-touch-v577.css';
 import {TIME_AREAS,FOOD_PRESETS,timeCategoryOptions,timeLabel,ensureJournal,validTimeEntry,timeEntries,putTimeEntry,deleteTimeEntry,addNutrition,addCustomFood,nutritionFoods,nutritionKcalEstimate,nutritionEntries,timeJournalView,nutritionQuickView,nutritionInsightsView,nutritionEntryInspectorView,mergeJournalData} from './personal-journal-v5692.js';
 import './mensa-catalog-v57759402512.css';
-import {mensaOffer,mensaConsumed,mensaTodayButton,logMensaMeal} from './mensa-journal-v57759402512.js';
+import {mensaOffer,mensaConsumed,mensaTodayButton} from './mensa-journal-v57759402512.js';
 import {mensaTodayTimeOpen41,ukoAutoVisible41} from './today-context-v059241.js';
 import {energyGoalSettings,dayEnergyStatus} from './energy-goal-v575.js';
 import {quickEnergyMeter} from './nutrition-quick-meter-v576.js';
@@ -358,7 +359,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.58';
+const COMPASS_CLIENT_VERSION='0.5.92.59';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -412,6 +413,7 @@ let state=null, hasVault=false, authToken='', currentUser='', busy=false, notice
 let vaultIdleMinutes163=readVaultIdleMinutes163();
 let saveQueue=Promise.resolve();
 let pendingAgenda58=null,agendaRefreshTimer58=null;
+let pendingNutrition59=null,nutritionRefreshTimer59=null,nutritionRefreshDirty59=false;
 let pendingClock56=null,clockRefreshTimer56=null,clockRefreshDirty56=false;
 let calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 let selectedDay=localDateString(new Date());
@@ -579,26 +581,29 @@ let lastAutoResume743=0;
 function automaticJournalResume743(){
  if(!state?.privateDeviceMirror?.key||!authToken||!navigator.onLine||journalSyncBusy||journalSyncInFlight)return;
  if(typeof document!=='undefined'&&document.visibilityState==='hidden')return;
- if(Date.now()-lastAutoResume743<25000)return;
+ const lunch=tab==='today'&&mensaTodayTimeOpen41();
+ if(Date.now()-lastAutoResume743<(lunch?5000:25000))return;
  if(document.activeElement?.closest?.('#dream743-form, #receipts743-form, #str732-form'))return;
- lastAutoResume743=Date.now();scheduleJournalSync(0);
+ lastAutoResume743=Date.now();scheduleJournalSync(0,lunch);
 }
 if(typeof window!=='undefined'){
  window.addEventListener('focus',automaticJournalResume743,{passive:true});
  window.addEventListener('online',automaticJournalResume743,{passive:true});
 }
-if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')automaticJournalResume743();});
+if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){automaticJournalResume743();if(nutritionRefreshDirty59)scheduleNutritionRefresh59();}});
+// Poll only during lunch on a visible Today screen, not during active interaction.
+setInterval(()=>{if(state&&tab==='today'&&document.visibilityState==='visible'&&mensaTodayTimeOpen41()&&selectedDay===mensaLocalDay()&&mensaOffer(state,mensaLocalDay())&&(journalSyncStatus!=='ok'||!mensaConsumed(state,mensaLocalDay()))&&Date.now()-lastActivity>=2000&&!nutritionQuickOpen&&!selectedAgendaEventId&&!pendingNutrition59)automaticJournalResume743();},20000);
 let weeklyOffset746=0;
 let journalSyncTimer=null,journalSyncInFlight=null,journalRevision=0,journalLastConfirmedAt=0;
 function journalFingerprint(s){return JSON.stringify([s?.quickWorktime||null,s?.timeJournal||null,s?.nutritionJournal||null,s?.touchJournal||null,s?.giftPlanner58||null,s?.strengthJournal||null,s?.dreamJournal||null,s?.receiptJournal||null,s?.mensaCatalog||null,s?.miracleMorning||null,s?.feelingCheckins||null,s?.habitsQuick||null,s?.calendarArchive?.updatedAt||null,s?.outlookCalendar61?.updatedAt||null,s?.familyRadar||null,s?.teachingRadar||null,s?.taskInspiration||null,s?.habitTimeSessions||null,s?.makkoHoSessions||null,s?.strengthGuidedSessions||null,s?.strengthCycle||null,s?.financeMobileDecisions||null,s?.lifeWeekEvents||null,s?.healthspan191||null,s?.peopleSyncEnabled?{people:s.people||{},deleted:s.peopleDeleted||{}}:null]);}
-function scheduleJournalSync(delay=0){
+function scheduleJournalSync(delay=0,urgent=false){
  clearTimeout(journalSyncTimer);journalSyncTimer=null;
  if(!state||!authToken||!state.privateDeviceMirror?.key||!navigator.onLine)return;
  // On a phone a confirmed set must reach the E2EE cloud shortly after it was
  // saved, not only after >=10 idle seconds (when the PWA may already be closed).
  journalSyncTimer=setTimeout(()=>{journalSyncTimer=null;
    syncPersonalJournal().catch(ex=>{journalLastError=ex.message;console.warn('Journal-Abgleich ausstehend:',ex.message);});
- },Math.max(1800,delay));
+ },Math.max(urgent?0:1800,delay));
 }
 
 
@@ -1127,6 +1132,7 @@ function persist() {
   // Never checkpoint a pre-punch snapshot over an already queued punch.
   if(pendingClock56)return pendingClock56.catch(()=>{}).then(()=>persist());
   if(pendingAgenda58)return pendingAgenda58.catch(()=>{}).then(()=>persist());
+  if(pendingNutrition59)return pendingNutrition59.catch(()=>{}).then(()=>persist());
   const measurement=performanceTrace.start();
   const snapshot=structuredClone(state);
   saveQueue=vault.save(snapshot).finally(()=>performanceTrace.end('Tresor speichern',tab,measurement));
@@ -1160,7 +1166,7 @@ let ui230FeedbackTimer=null;
 function uiFeedback230(message,isError=false){const node=publishUiFeedback230(app,message,{error:isError});clearTimeout(ui230FeedbackTimer);if(node)ui230FeedbackTimer=setTimeout(()=>{node.hidden=true;},isError?8000:4500);}
 function toast(s,isError=false,interactive=false) {if(isError){error=s;notice='';}else{notice=s;error='';}const painted=render(interactive);if(interactive||painted===false)uiFeedback230(s,isError);}
 const nutritionWriteGate230=createUiWriteGate230();
-function nutritionWriteStatus230(busy){for(const host of app.querySelectorAll('.pj92-food-panel,.ni81-inspector')){host.setAttribute('aria-busy',String(busy));const prev=host.querySelector('.ui230-write-status');if(!busy){prev?.remove();continue;}if(!prev){const node=document.createElement('p');node.className='ui230-write-status';node.setAttribute('role','status');node.textContent='Wird lokal gespeichert …';(host.querySelector('.quick-panel-head,.ni81-inspector-heading')||host).after(node);}}}
+function nutritionWriteStatus230(busy){for(const btn of app.querySelectorAll('[data-action="mensa-eat-today"]')){btn.disabled=busy;btn.setAttribute('aria-busy',String(busy));if(busy){btn.dataset.label59=btn.textContent;btn.textContent='Wird gespeichert …';}else if(btn.dataset.label59){btn.textContent=btn.dataset.label59;delete btn.dataset.label59;}}for(const host of app.querySelectorAll('.pj92-food-panel,.ni81-inspector')){host.setAttribute('aria-busy',String(busy));const prev=host.querySelector('.ui230-write-status');if(!busy){prev?.remove();continue;}if(!prev){const node=document.createElement('p');node.className='ui230-write-status';node.setAttribute('role','status');node.textContent='Wird lokal gespeichert …';(host.querySelector('.quick-panel-head,.ni81-inspector-heading')||host).after(node);}}}
 function guardedNutritionWrite230(work){return nutritionWriteGate230.run(work,()=>uiFeedback230('Speichern läuft bereits …'),()=>nutritionWriteStatus230(true),()=>nutritionWriteStatus230(false));}
 function dismissNutritionQuick230(){nutritionQuickOpen=false;nutritionQuickQuantityId180='';app.querySelector('.pj92-food-panel')?.closest('.quick-panel-backdrop')?.remove();}
 function dismissNutritionInspector230(){nutritionEditId='';app.querySelector('[data-nutrition-inspector]')?.remove();}
@@ -1194,6 +1200,7 @@ function core259FamilyAfterPaint(){
  },{workerFactory:()=>new Worker(new URL('./today-family-worker-v5775940259.js',import.meta.url),{type:'module'})});
 }
 async function mutate(fn,committedEditForm=null,skipFinalRender=false,options=null) {
+  if(pendingNutrition59)await pendingNutrition59.catch(()=>{});
   if(pendingAgenda58)await pendingAgenda58.catch(()=>{});
   if(pendingClock56)await pendingClock56.catch(()=>{});
   let draftBackup=null;
@@ -1680,6 +1687,7 @@ function scheduleClockRefresh56(){
  },1500);
 }
 async function punchClock56(entry){
+ if(pendingNutrition59)await pendingNutrition59.catch(()=>{});
  if(pendingAgenda58)await pendingAgenda58.catch(()=>{});
  if(pendingClock56)return;
  const started=performanceTrace.start(),target=state;
@@ -2534,7 +2542,7 @@ function refreshTodayContext41(){
  if(!state||tab!=='today'||document.visibilityState!=='visible')return;
  refreshPlanningNotice49();
  // Update only the lunch island at opening/closing time, never the food journal.
- const lunch=app.querySelector('.mensa-today-slot');if(lunch){const markup=mensaTodayCompact();if(lunch.innerHTML!==markup){lunch.innerHTML=markup;compass55BindDataActions(lunch);}lunch.hidden=!markup;}
+ refreshMensaIsland59();
  const meetings=app.querySelector('[data-cc51-meetings]');if(meetings){const markup=mobileMeetingPreview51(selectedDay);if(meetings.innerHTML!==markup){meetings.innerHTML=markup;compass55BindDataActions(meetings);}}
  const panel=app.querySelector('#uko228-agenda[data-uko-mode41="auto"]');
  if(!panel||todayUkoVisible41(selectedDay))return;
@@ -2652,6 +2660,39 @@ function ensureMensaForNutrition(){
  }).finally(()=>{mensaLoadPending=null;});
 }
 const mensaLocalDay=()=>localDateString(new Date());
+function refreshMensaIsland59(force=false){
+ if(!state||tab!=='today'||(!force&&nutritionWriteGate230.busy))return;
+ const lunch=app.querySelector('.mensa-today-slot');if(!lunch)return;
+ const markup=mensaTodayCompact();if(lunch.dataset.markup59!==markup){lunch.innerHTML=markup;lunch.dataset.markup59=markup;compass55BindDataActions(lunch);}lunch.hidden=!markup;
+}
+function scheduleNutritionRefresh59(){
+ nutritionRefreshDirty59=true;clearTimeout(nutritionRefreshTimer59);
+ nutritionRefreshTimer59=setTimeout(()=>{
+  if(!state||document.visibilityState==='hidden')return;
+  if(pendingNutrition59||pendingAgenda58||pendingClock56||nutritionQuickOpen||worktimeQuickOpen||selectedAgendaEventId||Date.now()-lastActivity<1500||editDraftGuard.shouldDefer(true)||app.querySelector('dialog[open]')){scheduleNutritionRefresh59();return;}
+  if(render()!==false)nutritionRefreshDirty59=false;
+ },1800);
+}
+async function captureNutrition59(input){
+ if(!state)throw Error('Tresor gesperrt.');
+ if(pendingNutrition59)throw Error('Ernährung wird bereits gespeichert.');
+ // The UI gate is acquired before waiting for another journal writer.
+ if(pendingClock56)await pendingClock56.catch(()=>{});
+ if(pendingAgenda58)await pendingAgenda58.catch(()=>{});
+ if(!state||pendingNutrition59)throw Error('Tresor gesperrt oder Speicherung läuft.');
+ const started=performanceTrace.start(),result=stageNutrition59(state,input);
+ if(!result.added)return result;
+ const write=(async()=>{await vault.appendCoreGtdDelta(result.delta);if(state){applyGtdDelta(state,result.delta);journalRevision++;journalSyncStatus='lokal';invalidateDerivedInsights();}})();
+ pendingNutrition59=write;
+ try{await write;performanceTrace.end('Ernährung: lokal sicher',tab,started);}
+ finally{if(pendingNutrition59===write)pendingNutrition59=null;}
+ scheduleCoreCompaction();scheduleCloudRecoveryBackup();scheduleJournalSync(0,true);
+ return result;
+}
+function nutritionCaptured59(message,{close=true}={}){
+ if(close)dismissNutritionQuick230();
+ refreshMensaIsland59(true);uiFeedback230(message);scheduleNutritionRefresh59();
+}
 function mensaQuickStatus(){
  const day=mensaLocalDay(),offer=mensaOffer(state,day),eaten=mensaConsumed(state,day);
  return {day,offer,eaten};
@@ -2839,7 +2880,7 @@ async function syncPersonalJournal(){
  if(!state||!authToken||!state.privateDeviceMirror?.key||!navigator.onLine){journalSyncStatus='lokal';return false;}
  const startRevision=journalRevision, journalMeasurement=performanceTrace.start();
  journalSyncInFlight=(async()=>{
-  journalSyncBusy=true;journalSyncStatus='abgleich';render();
+  journalSyncBusy=true;journalSyncStatus='abgleich';if(tab!=='today')render();
   const cfg=state.privateDeviceMirror;
   const syncKey=cfg.key,syncSalt=cfg.salt,syncAuth=authToken;
   const assertSession=()=>{if(!state||state.privateDeviceMirror!==cfg||cfg.key!==syncKey||cfg.salt!==syncSalt||authToken!==syncAuth)throw Error('Tresor oder Synchronisierung geändert – Abgleich abgebrochen.');};
@@ -2850,11 +2891,12 @@ async function syncPersonalJournal(){
     const remoteData=remote?await decryptSection(cfg.key,'journal',remote):{};
     if(pendingClock56)await pendingClock56.catch(()=>{});
     if(pendingAgenda58)await pendingAgenda58.catch(()=>{});
+    if(pendingNutrition59)await pendingNutrition59.catch(()=>{});
     assertSession();
     journalLastReadAt=Date.now();journalRemoteActiveStart=remoteData.quickWorktime?.activeStart||'';journalRemoteVersion=Number(remote?.version||0);journalLastError='';
     let merged=mergeJournalData(journalSyncPayload(state),remoteData);
     if(JSON.stringify(merged)!==JSON.stringify(journalSyncPayload(state))){
-     applyJournalPayload(state,merged);await persist();syncQuickPublicFromState();if(worktimeQuickOpen&&clockPanel56()&&!clockPanel56().querySelector('.work117-backfill[open]')){clockRefreshDirty56=true;refreshClockButton56();paintClock56();}else render();
+     applyJournalPayload(state,merged);refreshMensaIsland59();await persist();syncQuickPublicFromState();if(worktimeQuickOpen&&clockPanel56()&&!clockPanel56().querySelector('.work117-backfill[open]')){clockRefreshDirty56=true;refreshClockButton56();paintClock56();}else if(tab==='today')scheduleNutritionRefresh59();else render();
     }
     // Receiver decisions are immutable encrypted journal commands, not finance-mirror writes.
     // Only the primary device applies a decision after validating its exact base snapshot.
@@ -2901,7 +2943,7 @@ async function syncPersonalJournal(){
    journalSyncBusy=false;
    journalSyncInFlight=null;
    if(journalRevision!==startRevision){journalSyncStatus='lokal';scheduleJournalSync(0);}
-   render();performanceTrace.end('Journal-Abgleich',tab,journalMeasurement);
+   if(tab!=='today')render();else refreshMensaIsland59();performanceTrace.end('Journal-Abgleich',tab,journalMeasurement);
   }
  })();
  return journalSyncInFlight;
@@ -3575,7 +3617,7 @@ function render(interactive=false){
  const renderMeasurement=performanceTrace.start();
  const editingContact=document.activeElement?.closest?.('#person-contact-form');
  const sameView=editRenderSignature()===lastEditRenderSignature;
- if(!interactive&&sameView&&pendingAgenda58)return false;
+ if(!interactive&&sameView&&(pendingAgenda58||pendingNutrition59))return false;
  if(!interactive&&worktimeQuickOpen&&clockPanel56()&&(pendingClock56||sameView)){clockRefreshDirty56=true;return false;}
  if(deferUiRender230({interactive:interactive===true,sameView,unlocked:!!state,nutritionMounted:!!app.querySelector('.pj92-food-panel'),nutritionOpen:nutritionQuickOpen,editDeferred:editDraftGuard.shouldDefer(sameView),contactEditing:tab==='people'&&!contactSaving&&!!editingContact&&['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName),journalEditing:(tab==='insights'&&insightTab==='habits'&&document.activeElement?.id==='mm571-journal-text')||(morningPlayerOpen&&document.activeElement?.id==='mm570-journal')}))return false;
  workday57BindDragSources=null;
@@ -3834,6 +3876,7 @@ function refreshAgenda58(kind,{preserve=true}={}){
 }
 function agendaPreview58(){const host=app.querySelector('[data-cc51-meetings]');if(host){host.innerHTML=mobileMeetingPreview51(selectedDay);compass55BindDataActions(host);}}
 async function commitAgenda58(command,form,kind,message,toggledId=null){
+ if(pendingNutrition59)await pendingNutrition59.catch(()=>{});
  if(!state)throw Error('Tresor gesperrt.');
  if(pendingAgenda58)throw Error('Gesprächspunkt wird bereits gespeichert.');
  const day=selectedDay,eventId=selectedAgendaEventId;
@@ -5175,7 +5218,7 @@ async function placeInDailyPlan(taskId,start,moveId=null){
  toast('Arbeitsblock im lokalen Tagesplan gespeichert – kein Google-Termin erstellt.');
 }
 async function runAction(action,id,stepId=null,plannerDay=null) {
- const write=action==='pj180-qty-confirm'||action==='pj92-food-delete'||action==='fc189-archive'||(action==='pj92-food-tap'&&!quantityFood180(id));
+ const write=action==='mensa-eat-today'||action==='pj180-qty-confirm'||action==='pj92-food-delete'||action==='fc189-archive'||(action==='pj92-food-tap'&&!quantityFood180(id));
  if(write)return guardedNutritionWrite230(()=>runActionImpl230(action,id,stepId,plannerDay));
  return runActionImpl230(action,id,stepId,plannerDay);
 }
@@ -5623,8 +5666,8 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
    const amount=quantityAmount180(nutritionQuickQuantityId180,count);
    const item={id:crypto.randomUUID(),foodId:amount.foodId,at:stamp(),amount:amount.amount};
    if(!state){await vault.appendSealedNutrition(item);foodQueuedCount++;nutritionSaved230('Menge verschlüsselt vorgemerkt.');}
-   else{journalSyncStatus='lokal';await mutate(st=>addNutrition(st,item),null,true);nutritionSaved230(`${amount.quantity} ${quantityFood180(amount.foodId).plural} erfasst.`);}
-  }catch(ex){toast(ex.message,true);}return;
+   else{await captureNutrition59({item});nutritionCaptured59(`${amount.quantity} ${quantityFood180(amount.foodId).plural} erfasst.`);}
+  }catch(ex){uiFeedback230(ex.message,true);}return;
  }
  if(action==='pj92-food-tap'&&quantityFood180(id)){
   const food=quantityFood180(id),picker=app.querySelector('#pj180-qty-form'),input=app.querySelector('#pj180-qty-count');
@@ -5639,21 +5682,17 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
  if(action==='pj92-food-tap'&&id==='mensa-study-veggie'){
   if(!state)return toast('Bitte Tresor entsperren, damit der Study-Teller eindeutig erfasst wird.',true);
   try{const {day,offer}=mensaQuickStatus();if(!offer)return toast('Heute kein Mensa-Menü gespeichert. Unter Insights → Ernährung → Mensa recherchieren und importieren.',true);
-   let result;await mutate(st=>{result=logMensaMeal(st,day);},null,true);
-   nutritionSaved230(result.added?'Study-Teller für heute erfasst.':'Study-Teller ist heute bereits erfasst.');return;
-  }catch(ex){toast('Mensa-Teller: '+ex.message,true);return;}
+   const result=await captureNutrition59({day,at:stamp()});
+   nutritionCaptured59(result.added?'Study-Teller für heute erfasst.':'Study-Teller ist heute bereits erfasst.');return;
+  }catch(ex){uiFeedback230('Mensa-Teller: '+ex.message,true);return;}
  }
  if(action==='pj92-food-tap'){
   try{
    const isFlax=id==='spar-bio-flaxseed';
    const item={id:crypto.randomUUID(),foodId:id,at:stamp(),...(isFlax?{amount:'1 TL (3 g)',note:'Vor dem Schlucken gekaut (roh). Packungswarnung: nur zum Kochen/Backen.'}:{})};
    if(!state){await vault.appendSealedNutrition(item);foodQueuedCount++;nutritionSaved230('Ernährung verschlüsselt vorgemerkt.');}
-   else{journalSyncStatus='lokal';await mutate(s=>addNutrition(s,item),null,true);
-     // A committed food entry is confirmed even if the optional energy calculation fails.
-     let goal;try{goal=dayEnergyStatus(state,{foods:nutritionFoods(state),estimate:nutritionKcalEstimate});}catch(ex){console.warn('Compass: Energiebilanz nach Erfassung nicht verfügbar',ex);}
-     nutritionSaved230('Ernährung erfasst.'+(goal?.message?' '+goal.message:''));
-    }
-  }catch(ex){toast(ex.message,true);}return;
+   else{await captureNutrition59({item});nutritionCaptured59('Ernährung erfasst.');}
+  }catch(ex){uiFeedback230(ex.message,true);}return;
  }
  if(action==='pj92-open-timejournal'){tab='insights';insightTab='timejournal';calmNavGroup='insights';render(true);if(state?.privateDeviceMirror?.key&&authToken)syncPersonalJournal().catch(ex=>toast('Journal-Abgleich: '+ex.message,true));return;}
  if(action==='pj92-period'){timeJournalPeriod=Number(id)||7;render(true);return;}
@@ -5668,9 +5707,8 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
  }
  if(action==='mensa-eat-today'){
   if(!state)return;if(!mensaTodayTimeOpen41())return toast('Mensa ist derzeit geschlossen. Ernährung kann weiterhin manuell erfasst werden.');const {day,offer}=mensaQuickStatus();if(!offer)return toast('Noch kein Menü für heute vorhanden.',true);
-  try{let outcome;
-   await mutate(st=>{outcome=logMensaMeal(st,day);});toast(outcome.added?'Study-Teller für heute erfasst.':'Heute bereits erfasst.');}
-  catch(ex){toast('Mensa: '+ex.message,true);}return;
+  try{const outcome=await captureNutrition59({day,at:stamp()});nutritionCaptured59(outcome.added?'Study-Teller für heute erfasst.':'Heute bereits erfasst.',{close:false});}
+  catch(ex){uiFeedback230('Mensa: '+ex.message,true);}return;
  }
  if(action==='mensa-email-copy-prompt'){
   if(!mensaApi)return;try{const raw=app.querySelector('#mensa-email-form textarea[name="emailText"]')?.value||mensaEmailDraftRaw;const prompt=mensaApi.mensaEmailToPrompt(raw);await navigator.clipboard.writeText(prompt);toast('GPT-Prompt mit eingefügter Mensa-E-Mail kopiert.');}
@@ -7113,7 +7151,7 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
       if(!confirm('Alle lokal importierten Garmin- und Fitdays-Messungen auf diesem Gerät löschen? Health-Connect-Daten in der Cloud bleiben unverändert.'))return;
       await mutate(s=>{delete s.healthImports;});selectedGarminNight='';healthFilePreview=null;toast('Lokale Garmin- und Fitdays-Daten gelöscht.');return;
     }
-    if(action==='lock'){if(pendingClock56)await pendingClock56.catch(()=>{});if(pendingAgenda58)await pendingAgenda58.catch(()=>{});await morningBeforeLock();feelingOverlayOpen=false;feelingDraft=newFeelingDraft();captureOverlayOpen=false;captureSkipNextSnapshot=true;captureDraft={title:'',note:'',noteOpen:false};dashboardCaptureDraft='';smartHubEntries=[];smartHubStage=null;smartHubFolders.health=null;smartHubFolders.finance=null;delete smartHubFolderStatus.health;delete smartHubFolderStatus.finance;healthFilePreview=null;selectedGarminNight='';clearTimeout(syncTimer);calendarToken='';calendarEvents=[];calendarExpires=0;healthDays=[];healthDevices=[];healthPairCode='';healthError='';widgetPairCode='';widgetDevices=[];await editDraftGuard.flush().catch(()=>{});await vault.flushCoreWrites().catch(()=>{});editDraftGuard.reset();forgetCloudRecovery();researchWatchToken215='';healthDaysReady216=false;healthRequest216++;resetCalendars218();intelligence213.stop();vault.lock();state=null;outlook724Token='';outlook724Connected=false;outlook61Connected=false;outlook724Preview=[];authToken='';currentUser='';notice='';error='';render(true);return;}
+    if(action==='lock'){if(pendingClock56)await pendingClock56.catch(()=>{});if(pendingNutrition59)await pendingNutrition59.catch(()=>{});if(pendingAgenda58)await pendingAgenda58.catch(()=>{});await morningBeforeLock();feelingOverlayOpen=false;feelingDraft=newFeelingDraft();captureOverlayOpen=false;captureSkipNextSnapshot=true;captureDraft={title:'',note:'',noteOpen:false};dashboardCaptureDraft='';smartHubEntries=[];smartHubStage=null;smartHubFolders.health=null;smartHubFolders.finance=null;delete smartHubFolderStatus.health;delete smartHubFolderStatus.finance;healthFilePreview=null;selectedGarminNight='';clearTimeout(syncTimer);calendarToken='';calendarEvents=[];calendarExpires=0;healthDays=[];healthDevices=[];healthPairCode='';healthError='';widgetPairCode='';widgetDevices=[];await editDraftGuard.flush().catch(()=>{});await vault.flushCoreWrites().catch(()=>{});editDraftGuard.reset();forgetCloudRecovery();researchWatchToken215='';healthDaysReady216=false;healthRequest216++;resetCalendars218();intelligence213.stop();vault.lock();state=null;outlook724Token='';outlook724Connected=false;outlook61Connected=false;outlook724Preview=[];authToken='';currentUser='';notice='';error='';render(true);return;}
     if(action==='widget-pair'){if(!authToken)return;try{const out=await request(config.apiUrl,authToken,'/api/widget/pair/start',{method:'POST'});widgetPairCode=out.code;widgetConnectError='';render();}catch(ex){widgetConnectError=ex.message;render();}return;}
     if(action==='widget-revoke'){if(!authToken||!confirm('Widget-Gerät wirklich trennen? Der Widget-Zugang wird sofort ungültig.'))return;try{await request(config.apiUrl,authToken,'/api/widget/device/revoke',{method:'POST',body:JSON.stringify({deviceHash:id})});await reloadWidgetDevices();}catch(ex){widgetConnectError=ex.message;render();}return;}
     if(action==='health-pair'){
@@ -7509,7 +7547,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('offline',render);
 for(const e of ['pointerdown','keydown','touchstart','wheel','touchmove','input'])document.addEventListener(e,()=>{lastActivity=Date.now();coreIdlePolicy.noteActivity(lastActivity);},{passive:true});
 let idleLockInProgress210=false;
-setInterval(async()=>{if(state&&!idleLockInProgress210&&vaultIdleElapsed163({now:Date.now(),lastActivity,minutes:vaultIdleMinutes163,activeRoutine:document.documentElement.dataset.compassRoutineActive==='yes',graceUntil:Number(document.documentElement.dataset.compassRoutineGraceUntil||0)})){idleLockInProgress210=true;try{if(pendingClock56)await pendingClock56.catch(()=>{});await morningBeforeLock();feelingOverlayOpen=false;feelingDraft=newFeelingDraft();captureOverlayOpen=false;captureDraft={title:'',note:'',noteOpen:false};dashboardCaptureDraft='';captureSkipNextSnapshot=true;smartHubEntries=[];smartHubStage=null;smartHubFolders.health=null;smartHubFolders.finance=null;delete smartHubFolderStatus.health;delete smartHubFolderStatus.finance;clearTimeout(syncTimer);await editDraftGuard.flush().catch(()=>{});await vault.flushCoreWrites().catch(()=>{});editDraftGuard.reset();forgetCloudRecovery();researchWatchToken215='';healthDaysReady216=false;healthRequest216++;resetCalendars218();intelligence213.stop();vault.lock();state=null;healthDays=[];healthDevices=[];authToken='';currentUser='';calendarToken='';calendarEvents=[];calendarExpires=0;notice='Wegen Inaktivität automatisch gesperrt.';render();}finally{idleLockInProgress210=false;}}},60000);
+setInterval(async()=>{if(state&&!idleLockInProgress210&&vaultIdleElapsed163({now:Date.now(),lastActivity,minutes:vaultIdleMinutes163,activeRoutine:document.documentElement.dataset.compassRoutineActive==='yes',graceUntil:Number(document.documentElement.dataset.compassRoutineGraceUntil||0)})){idleLockInProgress210=true;try{if(pendingNutrition59)await pendingNutrition59.catch(()=>{});if(pendingAgenda58)await pendingAgenda58.catch(()=>{});if(pendingClock56)await pendingClock56.catch(()=>{});await morningBeforeLock();feelingOverlayOpen=false;feelingDraft=newFeelingDraft();captureOverlayOpen=false;captureDraft={title:'',note:'',noteOpen:false};dashboardCaptureDraft='';captureSkipNextSnapshot=true;smartHubEntries=[];smartHubStage=null;smartHubFolders.health=null;smartHubFolders.finance=null;delete smartHubFolderStatus.health;delete smartHubFolderStatus.finance;clearTimeout(syncTimer);await editDraftGuard.flush().catch(()=>{});await vault.flushCoreWrites().catch(()=>{});editDraftGuard.reset();forgetCloudRecovery();researchWatchToken215='';healthDaysReady216=false;healthRequest216++;resetCalendars218();intelligence213.stop();vault.lock();state=null;healthDays=[];healthDevices=[];authToken='';currentUser='';calendarToken='';calendarEvents=[];calendarExpires=0;notice='Wegen Inaktivität automatisch gesperrt.';render();}finally{idleLockInProgress210=false;}}},60000);
 (async()=>{
   try{config=await fetch(`${import.meta.env.BASE_URL}runtime-config.json`,{cache:'no-store'}).then(r=>r.json());}
   catch{config={};}

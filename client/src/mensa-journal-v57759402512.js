@@ -15,10 +15,18 @@ export function mergeMensaCatalog(a={},b={}){
  return {schemaVersion:1,seedImported:Boolean(a?.seedImported||b?.seedImported),entries:[...m.values()].sort((x,y)=>x.menuDate.localeCompare(y.menuDate))};
 }
 
+// Reuse one formatter; only candidate Mensa entries need timezone conversion.
+const mensaDateFormat59=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Vienna',year:'numeric',month:'2-digit',day:'2-digit'});
+const quickMensa59=e=>e&&!e.deleted&&(String(e.catalogOfferId||'').startsWith('mensa-stremayrgasse-study-')||e.foodId==='mensa-study-veggie');
+const entryDay59=e=>{const ms=Date.parse(e.at);return Number.isFinite(ms)?mensaDateFormat59.format(ms):'';};
+export const mensaCaptureId59=day=>`mensa-quick-${day}`;
 export function mensaConsumed(state,date){
- const day=date;
- return (state?.nutritionJournal?.entries||[]).some(e=>!e.deleted&&typeof e.at==='string'&&new Date(e.at).toLocaleDateString('sv-SE',{timeZone:'Europe/Vienna'})===day&&
-  (e.catalogOfferId===stableId(day)||e.foodId==='mensa-study-veggie'));
+ return (state?.nutritionJournal?.entries||[]).some(e=>quickMensa59(e)&&(e.id===mensaCaptureId59(date)||((e.catalogOfferId===stableId(date)||e.foodId==='mensa-study-veggie')&&entryDay59(e)===date)));
+}
+// Historical/older-client duplicates are only flagged, never silently deleted.
+export function mensaDuplicateDays59(state){
+ const counts=new Map();for(const e of state?.nutritionJournal?.entries||[]){if(!quickMensa59(e))continue;const day=entryDay59(e);if(day)counts.set(day,(counts.get(day)||0)+1);}
+ return [...counts].filter(([,n])=>n>1).map(([day,count])=>({day,count})).sort((a,b)=>b.day.localeCompare(a.day));
 }
 export function logMensaMeal(state,date,at=new Date().toISOString()){
  const offer=mensaOffer(state,date);if(!offer)throw Error('Für diesen Tag ist kein Study-Teller im Katalog.');
@@ -30,7 +38,7 @@ export function logMensaMeal(state,date,at=new Date().toISOString()){
    state.nutritionJournal.customFoods.push({id:foodId,title:offer.title,emoji:'🥗',group:'Mahlzeiten',defaultAmount:'1 Study-Teller',
     kcalLow:kcal?.min??null,kcalHigh:kcal?.max??null,source:'mensa-catalog-snapshot',catalogOfferId:offer.id,catalogVersion:offer.catalogVersion});
  }
- const logged=addNutrition(state,{foodId,at,amount:'1 Study-Teller',note:'Mensa Rooftop · grobe Nährwertschätzung'});
+ const logged=addNutrition(state,{id:mensaCaptureId59(date),foodId,at,amount:'1 Study-Teller',note:'Mensa Rooftop · grobe Nährwertschätzung'});
  logged.catalogOfferId=offer.id;logged.catalogVersion=offer.catalogVersion;logged.consumedAt=at;
  logged.menuSnapshot=structuredClone({title:offer.title,menuDate:offer.menuDate,venueId:offer.venueId,nutrientEstimates:offer.nutrientEstimates,
     ingredientsNamedInMenu:offer.ingredientsNamedInMenu,ingredientWeightsGrams:offer.ingredientWeightsGrams,
@@ -39,7 +47,7 @@ export function logMensaMeal(state,date,at=new Date().toISOString()){
  return {added:true,entry:logged};
 }
 
-const viennaDay=(date=new Date())=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Vienna',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);
+const viennaDay=(date=new Date())=>mensaDateFormat59.format(date);
 const daysAhead=(day,count=5)=>Array.from({length:count},(_,i)=>{const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+i);return d.toISOString().slice(0,10);});
 export function mensaResearchReminder(state,today=viennaDay()){
  const weekdays=daysAhead(today,12).filter(isAustrianWorkday).slice(0,3);

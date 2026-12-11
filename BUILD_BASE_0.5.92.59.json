@@ -1,0 +1,6 @@
+{
+  "version": "0.5.92.59",
+  "base": "0.5.92.58",
+  "baseSha256": "d0e2aab03f50fd20d15b44fbf06f1b256154c20262a78b2448dc7f00f31a65db",
+  "scope": "Instant Nutrition; stable daily Mensa IDs; scoped UI; named ESM link validation"
+}

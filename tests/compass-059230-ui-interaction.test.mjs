@@ -30,7 +30,7 @@ test('failed write releases gate and does not claim success',async()=>{
 const tap=src.slice(src.indexOf(" if(action==='pj92-food-tap'){"),src.indexOf(" if(action==='pj92-open-timejournal')"));
 const remove=src.slice(src.indexOf(" if(action==='pj92-food-delete'){"),src.indexOf(" if(action==='str742-sync-now')"));
 function fixture(branch,{fail=false}={}){
- const code=`return async function(action,id){let state={nutritionJournal:{entries:[{id:'a',foodId:'banana'}]}},journalSyncStatus='',foodQueuedCount=0;const confirm=()=>true,stamp=()=> '2026-12-09T12:00:00Z',crypto={randomUUID:()=> 'fresh'},nutritionFoods=()=>[],nutritionKcalEstimate=()=>null,dayEnergyStatus=()=>({message:''}),ensureJournal=s=>s,addNutrition=(s,item)=>s.nutritionJournal.entries.push(item);const mutate=async(fn,form,skip)=>{events.push('begin');if(!skip)throw Error('extra render before dismissal');if(fail)throw Error('disk write failed');fn(state);events.push('persisted');};const nutritionSaved230=m=>events.push('closed:'+m),nutritionInspectorSaved230=m=>events.push('closed:'+m),toast=(m,e)=>events.push((e?'error:':'notice:')+m);${branch.replace(/return;/g,'return state;')}return state;}`;
+ const code=`return async function(action,id){let state={nutritionJournal:{entries:[{id:'a',foodId:'banana'}]}},journalSyncStatus='',foodQueuedCount=0;const confirm=()=>true,stamp=()=> '2026-12-09T12:00:00Z',crypto={randomUUID:()=> 'fresh'},nutritionFoods=()=>[],nutritionKcalEstimate=()=>null,dayEnergyStatus=()=>({message:''}),ensureJournal=s=>s,addNutrition=(s,item)=>s.nutritionJournal.entries.push(item);const mutate=async(fn,form,skip)=>{events.push('begin');if(!skip)throw Error('extra render before dismissal');if(fail)throw Error('disk write failed');fn(state);events.push('persisted');};const captureNutrition59=async({item})=>mutate(s=>addNutrition(s,item),null,true),nutritionCaptured59=m=>events.push('closed:'+m),uiFeedback230=(m,e)=>events.push((e?'error:':'notice:')+m),nutritionSaved230=m=>events.push('closed:'+m),nutritionInspectorSaved230=m=>events.push('closed:'+m),toast=(m,e)=>events.push((e?'error:':'notice:')+m);${branch.replace(/return;/g,'return state;')}return state;}`;
  const events=[];return {events,run:new Function('events','fail',code)(events,fail)};
 }
 test('actual food tile branch acknowledges and closes only after the write succeeds',async()=>{
@@ -49,5 +49,5 @@ test('all nutrition writes use the gate, explicit close and Escape bypass deferr
  assert.match(src,/if\(ev.key==='Escape'&&nutritionQuickOpen\)\{ev.preventDefault\(\);dismissNutritionQuick230\(\);render\(true\);/);
  assert.match(src,/if\(action==='today-inspector-close'\)\{todayInspectorOpen=false;selectedTaskId=null;render\(true\);/);
  assert.match(src,/selectedTaskId=null;todayInspectorOpen=false;render\(true\);uiFeedback230\('Aufgabe archiviert\.'\)/);
- assert.match(src,/COMPASS_CLIENT_VERSION='0.5.92.35'/);
+ assert.ok(src.includes("COMPASS_CLIENT_VERSION='"+JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8')).version+"'"));
 });
