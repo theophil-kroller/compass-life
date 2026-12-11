@@ -2,7 +2,7 @@
  * Blocks are stored in the encrypted local vault under uiPreferences.dailyPlanBlocks.
  * A block is a personal intention, NOT a calendar reservation or task completion.
  */
-import {isActionAvailable,isTemplateTask} from './tasks.js';
+import {isActionAvailable,isTemplateTask,actionIndex57} from './tasks.js';
 import {remainingTaskMinutes} from './proactive-planner-v47.js';
 import {deadlineUrgency} from './urgency-intelligence-v48.js';
 import {deadlineIntelligence} from './deadline-intelligence-v45.js';
@@ -19,11 +19,12 @@ export function dayCandidates(state,day,limit=48,{forecast=null,today=forecast?.
  if(!safeDay(day))return [];
  const pressure=deadlineUrgency(state,forecast,{today});
  const assignments=dayPlanBlocks(state,day);
- const inDay=new Set(assignments.map(b=>b.taskId));
- return Object.values(state?.tasks||{}).filter(t=>t&&isActionAvailable(state,t,day)&&!isTemplateTask(state,t)&&!state?.taskConflicts?.[t.id])
+ const scheduledByTask=new Map();for(const b of assignments)scheduledByTask.set(b.taskId,(scheduledByTask.get(b.taskId)||0)+b.minutes);
+ const inDay=new Set(scheduledByTask.keys()),index=actionIndex57(state);
+ return Object.values(state?.tasks||{}).filter(t=>t&&isActionAvailable(state,t,day,index)&&!isTemplateTask(state,t)&&!state?.taskConflicts?.[t.id])
   .map(task=>{
    const minutes=remainingTaskMinutes(task);
-   const scheduled=assignments.filter(b=>b.taskId===task.id).reduce((n,b)=>n+b.minutes,0);
+   const scheduled=scheduledByTask.get(task.id)||0;
    const urgency=pressure.get(task.id)||{score:null,level:0,tone:'neutral',label:'Keine harte Frist',detail:'',due:null};
    const due=urgency.due;
    const score=(urgency.score??0)+(task.plannedDate===day?12:0)+(task.flagged?8:0)+(inDay.has(task.id)?3:0);

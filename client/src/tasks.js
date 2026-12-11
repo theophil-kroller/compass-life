@@ -26,16 +26,24 @@ export function isShoppingItem(state,task){
  }
  return false;
 }
-export function isActionAvailable(state,t,day=localDate()){
+/** Ephemeral index for one synchronous read of the task collection. Never retain across mutations. */
+export function actionIndex57(state){
+ const open=Object.values(state?.tasks||{}).filter(t=>t&&!t.archived&&!t.completed),parents=new Set(open.map(t=>t.parentTaskId)),first=new Map();
+ for(const t of ordered(open.filter(t=>state?.projects?.[t.projectId]?.projectType==='sequential'))){
+  if(!first.has(t.projectId))first.set(t.projectId,new Map());const group=first.get(t.projectId),parent=t.parentTaskId||null;if(!group.has(parent))group.set(parent,t.id);
+ }
+ return {parents,first};
+}
+export function isActionAvailable(state,t,day=localDate(),index=null){
  if(t.archived||t.completed||isTemplateTask(state,t)||isShoppingItem(state,t)||(t.workflow||'next')!=='next'||(t.deferUntil&&t.deferUntil>day))return false;
  if(t.projectId&&!projectIsActive(state,t.projectId))return false;
  if(t.parentTaskId){const parent=state?.tasks?.[t.parentTaskId];if(parent&&(!parent.projectId||parent.projectId!==t.projectId||parent.completed||parent.archived))return false;}
- if(Object.values(state?.tasks||{}).some(child=>!child.archived&&!child.completed&&child.parentTaskId===t.id))return false;
+ if(index?index.parents.has(t.id):Object.values(state?.tasks||{}).some(child=>!child.archived&&!child.completed&&child.parentTaskId===t.id))return false;
  if(t.projectId&&state?.projects?.[t.projectId]?.projectType==='sequential'){
-   const siblings=taskChildren(state,t.projectId,t.parentTaskId||null).filter(x=>!x.completed);
-   if(siblings.length&&siblings[0].id!==t.id)return false;
+   const firstAt=parent=>index?index.first.get(t.projectId)?.get(parent):taskChildren(state,t.projectId,parent).find(x=>!x.completed)?.id;
+   const firstSibling=firstAt(t.parentTaskId||null);if(firstSibling!==undefined&&firstSibling!==t.id)return false;
    let parentId=t.parentTaskId,guard=new Set([t.id]);
-   while(parentId){if(guard.has(parentId))return false;guard.add(parentId);const parent=state.tasks[parentId];if(!parent)return false;const level=taskChildren(state,t.projectId,parent.parentTaskId||null).filter(x=>!x.completed);if(level.length&&level[0].id!==parent.id)return false;parentId=parent.parentTaskId;}
+   while(parentId){if(guard.has(parentId))return false;guard.add(parentId);const parent=state.tasks[parentId];if(!parent)return false;const firstParent=firstAt(parent.parentTaskId||null);if(firstParent!==undefined&&firstParent!==parent.id)return false;parentId=parent.parentTaskId;}
  }
  return true;
 }
@@ -65,7 +73,7 @@ export function tasksForDay(state,day,{includeOverdue=false}={}){
    String(a.dueDate||'').localeCompare(String(b.dueDate||''))):0)||a.title.localeCompare(b.title,'de'));
 }
 export function dueTasks(state,limit=120){return Object.values(state?.tasks||{}).filter(t=>!t.archived&&!isTemplateTask(state,t)&&!isShoppingItem(state,t)&&!t.completed&&t.dueDate).sort((a,b)=>a.dueDate.localeCompare(b.dueDate)||a.title.localeCompare(b.title,'de')).slice(0,limit);}
-export function nextActions(state,day=localDate()){return Object.values(state?.tasks||{}).filter(t=>isActionAvailable(state,t,day)).sort((a,b)=>Number(!!b.flagged)-Number(!!a.flagged)||(a.dueDate||'9999').localeCompare(b.dueDate||'9999')||a.title.localeCompare(b.title,'de'));}
+export function nextActions(state,day=localDate()){const index=actionIndex57(state);return Object.values(state?.tasks||{}).filter(t=>isActionAvailable(state,t,day,index)).sort((a,b)=>Number(!!b.flagged)-Number(!!a.flagged)||(a.dueDate||'9999').localeCompare(b.dueDate||'9999')||a.title.localeCompare(b.title,'de'));}
 export function flaggedTasks(state){return Object.values(state?.tasks||{}).filter(t=>!t.archived&&!isTemplateTask(state,t)&&!t.completed&&t.flagged===true).sort((a,b)=>a.title.localeCompare(b.title,'de'));}
 export function heldTasks(state){return Object.values(state?.tasks||{}).filter(t=>!t.archived&&!isTemplateTask(state,t)&&!t.completed&&['hold','waiting'].includes(t.workflow)).sort((a,b)=>a.title.localeCompare(b.title,'de'));}
 export function blockedByProject(state){return Object.values(state?.tasks||{}).filter(t=>!t.archived&&!isTemplateTask(state,t)&&!t.completed&&(t.workflow||'next')==='next'&&t.projectId&&!projectIsActive(state,t.projectId)).sort((a,b)=>a.title.localeCompare(b.title,'de'));}

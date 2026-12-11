@@ -19,7 +19,8 @@ export function deadlineIntelligence(state,forecast,{today=forecast?.from,warnin
  if(forecast?.status!=='ready')return {status:'unavailable',reason:forecast?.status||'unknown',items:[],unknown:0};
  const tasks=Object.values(state?.tasks||{}).filter(t=>!t.archived&&!t.completed&&!isTemplateTask(state,t)&&(!t.projectId||projectIsActive(state,t.projectId)));
  const dated=[],undated=[],soft=[];
- const hasOpenChildren=id=>tasks.some(x=>x.parentTaskId===id);
+ const parents=new Set(tasks.map(x=>x.parentTaskId));
+ const hasOpenChildren=id=>parents.has(id);
  for(const t of tasks){
   const due=[t.dueDate,inheritedDue(state,t.projectId)].filter(isDate).sort()[0]||null;
   if(!due){if(isDate(t.plannedDate))soft.push(t);continue;}

@@ -11,6 +11,7 @@ context=main[main.index('let mobileMonth50='):main.index('function compass56Reco
 handlers=main[main.index(" if(action==='workday37-toggle')"):main.index(" if(action==='today224-calendar-filter')")]
 daynav=main[main.index(" if(action==='daynav38')"):main.index(" if(action==='balance-view38')")]
 bind=main[main.index(" const wdDuration=app.querySelector('#wd37-duration')"):main.index('\n}\nasync function placeInDailyPlan')]
+action_bind=main[main.index('function compass55BindDataActions(root)'):main.index('function compass55RefreshInspector()')]
 # Blob modules preserve actual ES-module semantics without a network or HTTP server.
 modules={}
 def collect(name):
@@ -21,12 +22,12 @@ for name in ['workday-v059237.js','workweek-v059243.js','workday-capacity-v05923
 imports=r'''
 const load=name=>import(window.module43(name));
 const {THEMES44,enabled44,setEnabled44,preset44,saveDayThemes44,dayThemes44,parseWall44,conflicts44}=await load('time-theming-v059244.js');
-const {workdayModel237,workdayMarkup237}=await load('workday-v059237.js');
+const {workdayModel237,workdayMarkup237,workdayPool57}=await load('workday-v059237.js');
 const {rollingModel45,rollingMarkup45,acceptRolling45}=await load('rolling-planning-v059245.js');
 const {lifeBalance48,lifeBalancePanel48}=await load('life-balance-v059248.js');
 const {teachingPanel47,teachingForecast47}=await load('teaching-intelligence-v059247.js');
 const {teachingRadarEntries}=await load('teaching-preparation-radar-v05919.js');
-const {workweekModel43,workweekMarkup43,weekDays43,weekTargetDay43,shiftWeekDay43}=await load('workweek-v059243.js');
+const {workweekModel43,workweekMarkup43,workweekPool57,weekDays43,weekTargetDay43,shiftWeekDay43}=await load('workweek-v059243.js');
 const {workdayCapacity238,workdayOwnEvents238}=await load('workday-capacity-v059238.js');
 const {firstWorkClockIn239}=await load('workday-schedule-v059239.js');
 const {researchCockpitModel221}=await load('research-cockpit-v059221.js');
@@ -34,6 +35,7 @@ const {dayPlanBlocks,placeDayBlock,updateDayBlock}=await load('daily-planning-v4
 const {NEXT_ACTION_AREAS_235}=await load('next-action-organization-v059235.js');
 const {isActionAvailable}=await load('tasks.js');
 const {localDay42:localDateString}=await load('dissertation-first-v059242.js');
+const performanceTrace={start:()=>performance.now(),end:()=>{}};
 const app=document.getElementById('app'),localDate=()=>localDateString(new Date());
 const h=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const capacityTime=x=>new Date(x).toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'}),capacityDuration=n=>`${Math.floor(n/60)} h ${n%60} min`;
@@ -59,8 +61,11 @@ if(action==='daily-plan-done'||action==='daily-plan-remove'){state.uiPreferences
 function bind(){
 '''+bind+r'''
 }
-function render(){const scroll=app.querySelector('.ww43-scroll')?.scrollLeft??0;app.innerHTML=tab==='review'?lifeBalanceReview49():`<nav><button data-action=daynav38 data-id=previous>‹</button><button data-action=daynav38 data-id=today>Heute</button><button data-action=daynav38 data-id=next>›</button></nav>`+workday37Panel();app.querySelectorAll('[data-action]').forEach(el=>el.onclick=()=>runAction(el.dataset.action,el.dataset.id,el.dataset.step,el.dataset.day));bind();const sc=app.querySelector('.ww43-scroll');if(sc)sc.scrollLeft=scroll;}
-window.test43={state,messages,ts,render,review(){tab='review';lifeBalance49Day=selectedDay;render();},today(){tab='today';render();},get selectedDay(){return selectedDay},get view(){return workday43View}};render();
+'''+action_bind+r'''
+const uiFeedback230=(message,error)=>toast(message,error);
+let renders57=0;
+function render(){renders57++;const scroll=app.querySelector('.ww43-scroll')?.scrollLeft??0;app.innerHTML=tab==='review'?lifeBalanceReview49():`<nav><button data-action=daynav38 data-id=previous>‹</button><button data-action=daynav38 data-id=today>Heute</button><button data-action=daynav38 data-id=next>›</button></nav>`+workday37Panel();compass55BindDataActions(app);bind();const sc=app.querySelector('.ww43-scroll');if(sc)sc.scrollLeft=scroll;}
+window.test43={state,messages,ts,render,get renders(){return renders57},review(){tab='review';lifeBalance49Day=selectedDay;render();},today(){tab='today';render();},get selectedDay(){return selectedDay},get view(){return workday43View}};render();
 '''
 try:
  with sync_playwright() as p:
@@ -103,6 +108,16 @@ try:
    assert page.locator('.ww43-allday').count()==7
    # Native picker selects an actual destination day, not the selected anchor day.
    if not page.locator('.wd37-candidates').is_visible():page.locator('[data-action=workday37-pool49]').click()
+   # Area filters keep the actual calendar node and scroll; new buttons remain interactive.
+   assert page.locator('.ww43-hours .wd38-hour').first.inner_text()=='07:00'
+   page.evaluate("window.wd57track=document.querySelector('[data-ww43-track]');window.wd57renders=test43.renders;window.wd57scroll=document.querySelector('.ww43-scroll').scrollLeft")
+   page.locator('[data-action=workday37-area][data-id=teaching]').click()
+   assert page.locator('.wd37-task').count()==1 and page.locator('.wd37-task').get_attribute('data-id')=='b'
+   page.locator('[data-action=workday37-area][data-id=admin]').click()
+   assert page.locator('.wd37-task').count()==0
+   page.locator('[data-action=workday37-area][data-id=all]').click()
+   assert page.evaluate("test43.renders===window.wd57renders && document.querySelector('[data-ww43-track]')===window.wd57track && document.querySelector('.ww43-scroll').scrollLeft===window.wd57scroll")
+   print(f'{w}px: week area filter preserves calendar and skips full render')
    page.locator('[data-action="workday37-pick"][data-id="b"]').click()
    select=page.locator('#ww43-place select[name=target]');target=page.evaluate('test43.ts("2026-12-15","10:00")');select.select_option(str(target));page.locator('#ww43-place button').click()
    assert page.evaluate('test43.state.uiPreferences.dailyPlanBlocks.some(b=>b.taskId==="b"&&b.day==="2026-12-15")')
@@ -112,10 +127,19 @@ try:
    assert page.evaluate('test43.state.uiPreferences.dailyPlanBlocks.some(b=>b.id==="old"&&b.day==="2026-12-16"&&b.firstPlannedDay==="2026-12-14")')
    # Desktop drag and drop, then a conflicting click is rejected by production validation.
    if w==1440:
+    page.locator('[data-action=workday37-area][data-id=research]').click()
     source=page.locator('[data-action="workday37-pick"][data-id="c"]');target=page.evaluate('test43.ts("2026-12-17","09:00")');dest=page.locator(f'[data-day-drop="{target}"]');source.drag_to(dest)
     assert page.evaluate('test43.state.uiPreferences.dailyPlanBlocks.some(b=>b.taskId==="c"&&b.day==="2026-12-17")')
     page.locator('[data-action="workday37-pick"][data-id="c"]').click();target=page.evaluate('test43.ts("2026-12-14","10:30")');page.locator(f'[data-day-drop="{target}"]').click();assert page.evaluate('test43.messages.at(-1).error') is True
+    page.locator('[data-action=workday37-area][data-id=all]').click()
    page.locator('[data-action="workday37-open-day"][data-id="2026-12-16"]').click();assert page.evaluate('test43.view')=='day';assert page.evaluate('test43.selectedDay')=='2026-12-16';assert page.locator('.wd38-calendar').count()==1
+   if not page.locator('.wd37-candidates').is_visible():page.locator('[data-action=workday37-pool49]').click()
+   page.evaluate("window.wd57track=document.querySelector('.wd38-calendar');window.wd57renders=test43.renders")
+   page.locator('[data-action=workday37-area][data-id=research]').click()
+   assert page.locator('[data-action=workday37-pick][data-id=c]').count()==1
+   page.locator('[data-action=workday37-area][data-id=all]').click()
+   assert page.evaluate("test43.renders===window.wd57renders && document.querySelector('.wd38-calendar')===window.wd57track")
+   print(f'{w}px: day area filter preserves calendar and skips full render')
    if w<=500:
     # Phone: tap a task, close the pool, adjust duration, choose a validated start.
     if not page.locator('.wd37-candidates').is_visible():page.locator('[data-action=workday37-pool49]').click()
