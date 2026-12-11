@@ -1,0 +1,6 @@
+Release tests: 274/274 default and Europe/Vienna.
+Import graph: 396 modules, no missing relative imports.
+Worker syntax and client entry syntax: passed.
+New tests: effective area inheritance, count after assignment, primary bar markup, selected state, zero count, no draggable general chip.
+Vite build blocked: vite not found.
+No browser, live vault, full historical suite or deployment test.

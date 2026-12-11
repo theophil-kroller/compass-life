@@ -1,0 +1,20 @@
+{
+  "version": "0.5.92.54",
+  "base_version": "0.5.92.53",
+  "base_artifact": "Compass_Life_0.5.92.53_Full_Source.zip",
+  "base_sha256": "1ac502c4df0e560f390005b40c5ad0fa6cf6bcec2a70d0b8e33d8a922629c43e",
+  "scope": "Expose existing unassigned filter in primary Next Actions area bar",
+  "data_migration": false,
+  "worker_change": false,
+  "verification": {
+    "release_tests": "274/274 default and Europe/Vienna",
+    "import_graph": "396 modules",
+    "worker_syntax": "passed",
+    "client_entry_syntax": "passed",
+    "vite_build": "blocked: vite not found",
+    "browser": "not run; extracted markup and functional unit tests passed",
+    "live_vault_sync": "not tested",
+    "full_suite": "not run",
+    "deployment": "not deployed"
+  }
+}
