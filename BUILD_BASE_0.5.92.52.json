@@ -1,0 +1,21 @@
+{
+  "version": "0.5.92.52",
+  "base_version": "0.5.92.51",
+  "base_artifact": "Compass_Life_0.5.92.51_Full_Source.zip",
+  "base_sha256": "442b1182adf58d624b0127b778f003c6c1d26179c90251e38c9299b202f99827",
+  "scope": "Fitness: Radical Simplicity; mobile icon-only quick capture",
+  "data_migration": false,
+  "worker_change": false,
+  "verification": {
+    "release_tests": "269/269 default and Europe/Vienna",
+    "additional_coach_tests": "53/53",
+    "import_graph": "396 modules",
+    "chromium": "real Coach and companion component at five widths; guided workout opening; mocked clipboard",
+    "worker_syntax": "passed",
+    "vite_build": "blocked: vite not found",
+    "live_vault_sync": "not tested",
+    "full_suite": "not run",
+    "performance_profiling": "not performed",
+    "deployment": "not deployed"
+  }
+}

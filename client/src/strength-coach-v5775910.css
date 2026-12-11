@@ -97,3 +97,25 @@
 .str135-equipment-future input[type=checkbox]{flex:none;margin-top:2px}
 
 .str143-focus-note{font-size:12px;line-height:1.5;border-left:3px solid #4f9688;padding:8px 12px;margin:8px 0 12px;background:rgba(78,151,137,.09);border-radius:8px}.str143-focus-note strong{color:inherit}
+
+/* .52 — action first; diagnostic evidence and controls stay opt-in. */
+.str52-disclosure{margin:8px 0;border-top:1px solid #dce5df;padding-top:4px}
+.str52-disclosure>summary{cursor:pointer;font-size:14px;font-weight:650;color:#315d48;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+.str52-disclosure>summary::before{content:'›';font-size:20px;line-height:1}.str52-disclosure[open]>summary::before{transform:rotate(90deg)}
+.str52-disclosure>summary::-webkit-details-marker{display:none}
+.str52-rhythm{font-size:12px;color:#567062;margin:8px 0 12px}
+.str52-load small{font-size:10px;font-weight:400}.str52-review-link{border:0;background:transparent;color:inherit;text-decoration:underline;cursor:pointer;padding:5px}
+.str619-dialog .str610-close{min-width:44px;min-height:44px}.str619-dialog .str620-launch{min-height:44px}
+@media(max-width:700px){
+ .str619-dialog .str619-plan-head{margin:5px 0 8px;padding:10px;gap:7px}
+ .str619-dialog .str620-cta-stack{gap:6px;display:grid;grid-template-columns:1fr 1fr}
+ .str619-dialog .str620-launch{grid-column:1/-1;width:100%}
+ .str619-dialog .str619-copy,.str619-dialog .str131-library-launch{min-height:44px;white-space:normal}
+ .str619-dialog .str619-workout{gap:6px;margin:8px 0}.str619-dialog .str619-exercise{padding:9px;gap:8px}
+ .str619-dialog .str619-description h4{margin:0 0 4px;font-size:14px}
+ .str619-dialog .str619-description details{margin-top:5px;padding-top:4px}
+ .str619-dialog .sl88-safety{margin:6px 0;padding:7px;font-size:12px}
+ .str619-dialog .str52-warning{margin:6px 0}
+}
+
+.str52-challenge{font-size:12px;color:#315d48;font-weight:600;margin:5px 0 0;line-height:1.35}

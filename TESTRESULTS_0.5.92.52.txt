@@ -1,0 +1,36 @@
+Compass 0.5.92.52
+Release tests default:
+1..269
+# tests 269
+# suites 0
+# pass 269
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1762.564116
+Release tests Europe/Vienna:
+1..269
+# tests 269
+# suites 0
+# pass 269
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1801.411876
+Additional coach tests:
+1..53
+# tests 53
+# suites 0
+# pass 53
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 333.738085
+Import graph: 396 modules, no missing relative imports.
+Changed JS syntax and worker syntax: passed.
+Pure planning and preferences/copy functions unchanged byte-for-byte.
+Chromium: Coach and companion tests at 320,390,600,1024,1440 px passed; actual Coach ES modules via in-memory import map; synthetic data; guided workout opened, clipboard mocked.
+Vite production build: blocked, vite not found. No full historical suite, live vault, real phone, performance profiling or deployment.
