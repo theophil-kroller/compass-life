@@ -1,0 +1,9 @@
+npm run check:deploy: PASS (329 passed, 0 failed, 1 skipped optional benchmark)
+Import graph and named ESM links: 402 JS modules; worker syntax PASS
+TZ=Europe/Vienna release suite: 329 pass, 1 skip (before final icon-only change)
+Chromium sort browser: PASS, 5 widths (mouse/touch, sort toggle, filter, simulated device preference, calendar drag, failure rollback)
+Chromium nutrition browser: PASS, 5 widths (simulated storage and repeated taps)
+Chromium strategic priority browser: PASS, 5 widths
+Workweek harness: all five width assertion sequences printed OK; process exit unconfirmed due to timeout. Not counted as a fully passed run.
+Production Vite build: BLOCKED (vite not found)
+Live phone/desktop synchronization: NOT TESTED

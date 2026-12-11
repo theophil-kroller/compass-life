@@ -18,12 +18,14 @@ def collect(name):
  if name in modules:return
  src=(root/'client/src'/name).read_text();modules[name]=src
  for dep in re.findall(r"(?:from\s*|import\s*)['\"]\./([^'\"]+)['\"]",src):collect(dep)
-for name in ['workday-v059237.js','workweek-v059243.js','workday-capacity-v059238.js','workday-schedule-v059239.js','research-cockpit-v059221.js','daily-planning-v48.js','next-action-organization-v059235.js','tasks.js','dissertation-first-v059242.js','rolling-planning-v059245.js','teaching-intelligence-v059247.js','teaching-preparation-radar-v05919.js','life-balance-v059248.js']:collect(name)
+for name in ['workday-v059237.js','workweek-v059243.js','workday-capacity-v059238.js','workday-schedule-v059239.js','research-cockpit-v059221.js','daily-planning-v48.js','next-action-organization-v059235.js','tasks.js','dissertation-first-v059242.js','rolling-planning-v059245.js','teaching-intelligence-v059247.js','teaching-preparation-radar-v05919.js','life-balance-v059248.js','strategic-priority-v059263.js']:collect(name)
 imports=r'''
 const load=name=>import(window.module43(name));
 const {THEMES44,enabled44,setEnabled44,preset44,saveDayThemes44,dayThemes44,parseWall44,conflicts44}=await load('time-theming-v059244.js');
 const {workdayModel237,workdayMarkup237,workdayPool57}=await load('workday-v059237.js');
 const {calendarGesture60,resizePlan60}=await load('calendar-fluidity-v059260.js');
+const {ordered62,moveOrder62,priorityChange62,bindPriority62,readPrioritySort64,writePrioritySort64}=await load('priority-control-v059262.js');
+const {paintPriorityHints63,priorityMatrix63}=await load('strategic-priority-v059263.js');
 const {rollingModel45,rollingMarkup45,acceptRolling45}=await load('rolling-planning-v059245.js');
 const {lifeBalance48,lifeBalancePanel48}=await load('life-balance-v059248.js');
 const {teachingPanel47,teachingForecast47}=await load('teaching-intelligence-v059247.js');

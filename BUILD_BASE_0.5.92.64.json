@@ -1,0 +1,6 @@
+{
+  "version": "0.5.92.64",
+  "base": "0.5.92.63",
+  "baseSha256": "d995cc81c5aa092f55ffea3cb0f0db800b126b5c7f70673ce3ce39acd0cf428d",
+  "scope": "Priority sort toggle in day/week task pool, local view preference, stability regression and browser harness repair"
+}
