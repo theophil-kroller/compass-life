@@ -1,0 +1,6 @@
+{
+  "version": "0.5.92.60",
+  "base": "0.5.92.59",
+  "baseSha256": "612417e8b220f0eb03f457720618e385d98b534b3fb3cb101f458982cb5a2b6e",
+  "scope": "Calendar Fluidity; stable delegated drag/drop, resize, scoped repaint"
+}

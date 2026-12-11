@@ -152,6 +152,7 @@ import './people-agenda-v57717.css';
 import './people-scope-v57720.css';
 import './style.css';
 import {workdayModel237,workdayMarkup237,workdayPool57} from './workday-v059237.js';
+import {calendarGesture60,resizePlan60} from './calendar-fluidity-v059260.js';
 import {THEMES44,enabled44,setEnabled44,preset44,saveDayThemes44,dayThemes44,parseWall44,conflicts44} from './time-theming-v059244.js';
 import {workweekModel43,workweekMarkup43,workweekPool57,weekDays43,weekTargetDay43,shiftWeekDay43} from './workweek-v059243.js';
 import {rollingModel45,rollingMarkup45,acceptRolling45} from './rolling-planning-v059245.js';
@@ -359,7 +360,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.59';
+const COMPASS_CLIENT_VERSION='0.5.92.60';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -2478,7 +2479,7 @@ function workday43Model(){const {own,now}=workday38Context();return workweekMode
 function workday45Model(){const now=new Date(),day=localDateString(now),{own}=workday38Context(day,now);return rollingModel45(state,d=>workday38Context(d,now,own),{now,dissertationIds:researchCockpitModel221(state,day).ids,actualMinutes:researchModel215().dissertation.actual});}
 function workday47Model(){const now=new Date(),today=localDateString(now),{own}=workday38Context(today,now);return teachingForecast47(state,calendarEvents,today,{coverageFor:d=>{const f=workday38Context(d,now,own).forecast;return f.status==='ready'&&!f.workday.provisional;}});}
 function workday48Model(day=selectedDay){const ready=!!authToken&&researchWatchToken215===authToken;return lifeBalance48(state,day,{activities:activeActivities(ready?watchSessions:[],state),watchStatus:ready&&!watchError?(watchHistoryComplete?'complete':'recent'):'unavailable',dissertationIds:researchCockpitModel221(state,day).ids});}
-let workday57Snapshot=null,workday57BindDragSources=null;
+let workday57Snapshot=null,workday57BindDragSources=null,workday60Gesture=null,workday60Saving=false;
 function workday37Panel(){const opts={compact:mobileCompanion51(),h,time:capacityTime,duration:capacityDuration,selection:workday37Selection,minutes:workday37Duration,showAll:workday37All,area:workday37Area,today:localDate(),themeEditor:workday44Editor,planning:workday49Planning,mobileTasks:workday49MobileTasks,reviewMarkup:workday49Planning?rollingMarkup45(workday45Review?workday45Model():null,{h,time:capacityTime,duration:capacityDuration,open:workday45Review})+teachingPanel47(state,workday47Teaching?workday47Model():null,{open:workday47Teaching,unassigned:workday47Teaching?teachingRadarEntries(calendarEvents,state,{today:localDate(),limit:60}):[]})+'<button type="button" class="text-link" data-tab="review">Wochenreview &amp; Zeitbilanz →</button>':''};const model=workday43View==='week'?workday43Model():workday37Model();workday57Snapshot={state,day:selectedDay,view:workday43View,model};return workday43View==='week'?workweekMarkup43(state,model,opts):workdayMarkup237(state,model,opts);}
 // A filter is a view operation, not a calendar/health calculation or a vault write.
 function workday57RefreshPool(){
@@ -2511,15 +2512,44 @@ function lifeBalanceReview49(){const day=lifeBalance49Day||localDate();return `<
 
 function workday37Launch(){return `<button type="button" class="wd37-launch" data-action="workday37-toggle"><span class="wd37-launch-icon">${ico('calendar',22)}</span><span><strong>Mein Arbeitstag</strong><small>Aufgaben und Zeitfenster planen</small></span><span aria-hidden="true">→</span></button>`;}
 function confirmTheme44(taskId,day,start,minutes){const exceptions=conflicts44(state,state.tasks?.[taskId],day,start,start+minutes*60000,researchCockpitModel221(state,day).ids);return !exceptions.length||confirm('Geschütztes Themenfenster: '+[...new Set(exceptions.map(z=>THEMES44[z.theme]))].join(', ')+'. Aufgabe bewusst trotzdem einplanen?');}
+// Scoped calendar repaint: preserve Today, the side rails and open overlays.
+function workday60Refresh(){
+ const old=app.querySelector('.wd37-shell');if(!old||!state||tab!=='today'||!workday37Active)return false;
+ if(workday49Planning||old.querySelector('.wd49-planning'))return false;
+ const scroll=old.querySelector('.ww43-scroll')?.scrollLeft??0,top=old.querySelector('.ww43-scroll')?.scrollTop??0,focused=document.activeElement?.dataset?.wd60Resize;
+ const holder=document.createElement('template');holder.innerHTML=workday37Panel();const shell=holder.content.firstElementChild;if(!shell)return false;
+ old.replaceWith(shell);compass55BindDataActions(shell);bindTabNavigation53(shell);bindWorkday60(shell);
+ const sc=shell.querySelector('.ww43-scroll');if(sc){sc.scrollLeft=scroll;sc.scrollTop=top;}
+ if(focused)[...shell.querySelectorAll('[data-wd60-resize]')].find(x=>x.dataset.wd60Resize===focused)?.focus({preventScroll:true});
+ return true;
+}
+function workday60Paint(){if(!workday60Refresh())render(true);}
+async function workday60Commit(change,message){
+ if(workday60Saving)throw Error('Arbeitsblock wird bereits gespeichert.');
+ const owner=state,day=selectedDay,view=workday43View;workday60Saving=true;
+ try{await mutate(st=>{if(st!==owner)throw Error('Tresor wurde gewechselt.');change(st);},null,true);
+  if(state===owner&&tab==='today'&&workday37Active&&day===selectedDay&&view===workday43View){workday37Selection=null;workday60Paint();}
+  uiFeedback230(message);
+ }catch(ex){if(state&&tab==='today'&&workday37Active)workday60Paint();throw ex;}finally{workday60Saving=false;}
+}
 async function workday37Place(taskId,start,moveId=null,targetDay=null){
- const day=workday43View==='week'?weekTargetDay43(selectedDay,targetDay,start):selectedDay,context=workday38Context(day),{forecast}=context,model=workday37Model(day,context);
+ const day=workday43View==='week'?weekTargetDay43(selectedDay,targetDay,start):selectedDay,context=workday38Context(day),{forecast}=context;
  const block=moveId?dayPlanBlocks(state).find(b=>b.id===moveId):null;
- const candidate=model.candidates.find(x=>x.task.id===taskId);
- if(moveId&&!block||!moveId&&!candidate)throw Error('Aufgabe oder Arbeitsblock nicht mehr verfügbar.');
+ const candidate=moveId?null:workday37Model(day,context).candidates.find(x=>x.task.id===taskId);
+ if(moveId&&!block||!moveId&&!candidate)throw Error('Aufgabe oder Arbeitsblock an diesem Tag nicht verfügbar.');
  const minutes=block?block.minutes:candidate.remaining===null?Math.min(workday37Duration,30):Math.min(workday37Duration,candidate.remaining);
+ // Validate before asking about theme exceptions, then validate again at commit.
+ placeDayBlock(state,forecast,{taskId,day,start,minutes,moveId},{idFactory:()=> 'preview-60'});
  if(!confirmTheme44(taskId,day,start,minutes))return;
- await mutate(st=>{const entries=placeDayBlock(st,forecast,{taskId,day,start,minutes,moveId},{idFactory:()=>crypto.randomUUID()});st.uiPreferences??={};st.uiPreferences.dailyPlanBlocks=entries;});
- workday37Selection=null;render(true);toast('Arbeitsblock gespeichert · Kalender unverändert.');
+ await workday60Commit(st=>{const entries=placeDayBlock(st,workday38Context(day).forecast,{taskId,day,start,minutes,moveId},{idFactory:()=>crypto.randomUUID()});st.uiPreferences??={};st.uiPreferences.dailyPlanBlocks=entries;},'Arbeitsblock gespeichert · Kalender unverändert.');
+}
+async function workday60Resize(id,minutes,original,start){
+ const b=dayPlanBlocks(state).find(x=>x.id===id);if(!b||b.minutes!==original||b.start!==start)throw Error('Arbeitsblock wurde inzwischen geändert.');
+ const now=new Date(),forecast=workday38Context(b.day,new Date(Math.min(+now,b.start))).forecast;
+ const proposal=resizePlan60(state,forecast,id,minutes,{now});
+ if(proposal.requiresEstimate&&!confirm('Geschätzten Aufgabenaufwand auf '+proposal.estimateMinutes+' Minuten erhöhen?'))return;
+ if(minutes>b.minutes&&!confirmTheme44(b.taskId,b.day,b.start,minutes))return;
+ await workday60Commit(st=>{const current=dayPlanBlocks(st).find(x=>x.id===id);if(!current||current.minutes!==original||current.start!==start)throw Error('Arbeitsblock wurde inzwischen geändert.');const n=new Date(),fresh=resizePlan60(st,workday38Context(b.day,new Date(Math.min(+n,b.start))).forecast,id,minutes,{now:n,allowEstimate:proposal.requiresEstimate});if(fresh.requiresEstimate||fresh.estimateMinutes!==proposal.estimateMinutes)throw Error('Aufgabenaufwand wurde inzwischen geändert.');if(fresh.estimateMinutes!==null){st.tasks[fresh.taskId]={...st.tasks[fresh.taskId],estimateMinutes:fresh.estimateMinutes,updatedAt:stamp()};st.taskPending??={};st.taskPending[fresh.taskId]=true;}st.uiPreferences??={};st.uiPreferences.dailyPlanBlocks=fresh.entries;},'Blockdauer gespeichert · '+minutes+' min.');
 }
 function compass56RecommendationButton(){
  return '<section class="compass56-inspector-peek"><button type="button" class="compass56-smart-button" data-action="compass56-recommend" title="Empfehlungen jetzt berechnen">'+ico('spark',17)+' Empfehlungen berechnen</button>'+(state?proteinTodayMarkup88(state,selectedDay,{compact:true})+(selectedDay===localDate()?proteinBudgetAlert180(state,{showSolutions:proteinSolutionsOpen180,compact:true}):''):'')+'</section>'; 
@@ -3604,6 +3634,8 @@ function compass59FocusDreamField(){
  return true;
 }
 function render(interactive=false){
+ if(!interactive&&state&&tab==='today'&&editRenderSignature()===lastEditRenderSignature&&(workday60Gesture?.active()||workday60Saving))return false;
+ if(interactive)workday60Gesture?.cancel();
  workday57Snapshot=null;
  refreshCurrentDayIfNeeded();
  if(!state||tab!=='today'||ukoAgendaManual41?.day!==selectedDay)ukoAgendaManual41=null;
@@ -5175,17 +5207,12 @@ function bind() {
   const planDetails=app.querySelector('#v48-daily-plan');
   if(planDetails)planDetails.addEventListener('toggle',()=>{dailyPlanExpanded=planDetails.open;});
   const wdSchedule=app.querySelector('#wd239-schedule');if(wdSchedule)wdSchedule.onsubmit=async ev=>{ev.preventDefault();const fd=new FormData(wdSchedule),day=wdSchedule.dataset.day,end=String(fd.get('end')||''),raw=String(fd.get('commute')||'');if(day!==selectedDay)return;const commute=raw===''?null:Number(raw);if((end&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(end))||(commute!==null&&(!Number.isInteger(commute)||commute<0||commute>180)))return toast('Arbeitsende oder Heimfahrt prüfen.',true);try{await mutate(st=>{st.uiPreferences??={};const p=st.uiPreferences.workday239??={};p.ends??={};if(end)p.ends[day]=end;else delete p.ends[day];p.commuteMinutes=commute;});render(true);toast('Arbeitsrahmen gespeichert.');}catch(ex){toast(ex.message,true);}};
- const wdDuration=app.querySelector('#wd37-duration');if(wdDuration)wdDuration.onchange=()=>{workday37Duration=Number(wdDuration.value);if(workday37Selection)render(true);};
- const themeScope=app.querySelector('#tt44-scope'),themeDay=app.querySelector('#tt44-day'),themeForm=app.querySelector('#tt44-form');
- if(themeScope&&themeDay){const change=()=>{workday44Editor={day:themeDay.value,scope:themeScope.value};render(true);};themeScope.onchange=change;themeDay.onchange=change;}
- if(themeForm)themeForm.onsubmit=async ev=>{ev.preventDefault();const e=workday44Editor;if(!e||!weekDays43(selectedDay).includes(e.day)||!themeForm.dataset.id.startsWith(e.day+'|'+e.scope+'|'))return;try{const fd=new FormData(themeForm),zones=dayThemes44(state,e.day,{template:e.scope==='template',ignoreEnabled:true}),z={theme:String(fd.get('theme')),start:parseWall44(String(fd.get('start'))),end:parseWall44(String(fd.get('end')))};if(Number.isInteger(e.index)){if(!zones[e.index]||JSON.stringify(zones[e.index])!==e.original)throw Error('Zeitfenster wurde inzwischen geändert. Bitte erneut auswählen.');zones[e.index]=z;}else zones.push(z);await mutate(st=>saveDayThemes44(st,e.day,e.scope,zones),themeForm);workday44Editor={day:e.day,scope:e.scope};render(true);toast('Themenfenster gespeichert. Kalender unverändert.');}catch(ex){toast(ex.message,true);}};
- app.querySelectorAll('[data-wd50-duration]').forEach(el=>el.onchange=()=>{workday37Duration=Number(el.value);render(true);});
- const dayPicker=app.querySelector('#wd50-place');if(dayPicker)dayPicker.onsubmit=async ev=>{ev.preventDefault();const start=Number(dayPicker.elements.target.value);if(!start||!workday37Selection)return;try{await workday37Place(workday37Selection.taskId,start,workday37Selection.moveId);}catch(ex){toast(ex.message,true);}};
- const weekPicker=app.querySelector('#ww43-place');if(weekPicker)weekPicker.onsubmit=async ev=>{ev.preventDefault();const opt=weekPicker.elements.target.selectedOptions[0];if(!opt?.value||!workday37Selection)return;try{await workday37Place(workday37Selection.taskId,Number(opt.value),workday37Selection.moveId,opt.dataset.day);}catch(ex){toast(ex.message,true);}};
+ bindWorkday60(app);
   const planDuration=app.querySelector('#v48-duration');
   if(planDuration)planDuration.onchange=()=>{dailyPlanDuration=Number(planDuration.value);};
   let dragItem=null;
   workday57BindDragSources=root=>root.querySelectorAll('[data-day-drag]').forEach(el=>{
+    if(el.closest('.wd37-shell'))return;
     el.addEventListener('dragstart',ev=>{
       if(!el.draggable){ev.preventDefault();return;}
       dragItem={taskId:el.dataset.dayDrag,moveId:el.dataset.dayMove||null};
@@ -5196,6 +5223,7 @@ function bind() {
   });
   workday57BindDragSources(app);
   app.querySelectorAll('[data-day-drop]').forEach(el=>{
+    if(el.closest('.wd37-shell'))return;
     el.addEventListener('dragover',ev=>{if(!dragItem)return;ev.preventDefault();ev.dataTransfer.dropEffect='move';el.classList.add('v48-hover');});
     el.addEventListener('dragleave',()=>el.classList.remove('v48-hover'));
     el.addEventListener('drop',async ev=>{
@@ -5205,6 +5233,17 @@ function bind() {
     });
   });
 }
+function bindWorkday60(root){
+ workday60Gesture=calendarGesture60(app,{place:workday37Place,resize:workday60Resize,feedback:uiFeedback230,time:capacityTime});
+ const wdDuration=root.querySelector('#wd37-duration');if(wdDuration)wdDuration.onchange=()=>{workday37Duration=Number(wdDuration.value);if(workday37Selection)workday60Paint();};
+ const themeScope=root.querySelector('#tt44-scope'),themeDay=root.querySelector('#tt44-day'),themeForm=root.querySelector('#tt44-form');
+ if(themeScope&&themeDay){const change=()=>{workday44Editor={day:themeDay.value,scope:themeScope.value};workday60Paint();};themeScope.onchange=change;themeDay.onchange=change;}
+ if(themeForm)themeForm.onsubmit=async ev=>{ev.preventDefault();const e=workday44Editor;if(!e||!weekDays43(selectedDay).includes(e.day)||!themeForm.dataset.id.startsWith(e.day+'|'+e.scope+'|'))return;try{const fd=new FormData(themeForm),zones=dayThemes44(state,e.day,{template:e.scope==='template',ignoreEnabled:true}),z={theme:String(fd.get('theme')),start:parseWall44(String(fd.get('start'))),end:parseWall44(String(fd.get('end')))};if(Number.isInteger(e.index)){if(!zones[e.index]||JSON.stringify(zones[e.index])!==e.original)throw Error('Zeitfenster wurde inzwischen geändert. Bitte erneut auswählen.');zones[e.index]=z;}else zones.push(z);await mutate(st=>saveDayThemes44(st,e.day,e.scope,zones),themeForm);workday44Editor={day:e.day,scope:e.scope};workday60Paint();toast('Themenfenster gespeichert. Kalender unverändert.');}catch(ex){uiFeedback230(ex.message,true);}};
+ root.querySelectorAll('[data-wd50-duration]').forEach(el=>el.onchange=()=>{workday37Duration=Number(el.value);workday60Paint();});
+ const dayPicker=root.querySelector('#wd50-place');if(dayPicker)dayPicker.onsubmit=async ev=>{ev.preventDefault();const start=Number(dayPicker.elements.target.value);if(!start||!workday37Selection)return;try{await workday37Place(workday37Selection.taskId,start,workday37Selection.moveId);}catch(ex){uiFeedback230(ex.message,true);}};
+ const weekPicker=root.querySelector('#ww43-place');if(weekPicker)weekPicker.onsubmit=async ev=>{ev.preventDefault();const opt=weekPicker.elements.target.selectedOptions[0];if(!opt?.value||!workday37Selection)return;try{await workday37Place(workday37Selection.taskId,Number(opt.value),workday37Selection.moveId,opt.dataset.day);}catch(ex){uiFeedback230(ex.message,true);}};
+}
+
 async function placeInDailyPlan(taskId,start,moveId=null){
  const from=localDateString(new Date()),forecast=localCapacity(from,14);
  const day=selectedForecastDay;
@@ -5241,7 +5280,7 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
    if(action==='workday37-teaching47'){workday47Teaching=!workday47Teaching;render(true);return;}
    if(action==='workday37-review'){workday45Review=!workday45Review;render(true);return;}
    if(action==='workday37-roll45'){if(!workday45Review)return;const start=Number(stepId),current=workday45Model(),p=current.proposals.find(x=>x.key===id&&x.start===start);if(!p)throw Error('Vorschlag nicht mehr aktuell. Planung erneut prüfen.');if(p.provisional&&!confirm('Kalenderstand vorläufig. Diesen Arbeitsblock trotzdem lokal einplanen?'))return;await mutate(st=>{const fresh=workday45Model();const proposal=fresh.proposals.find(x=>x.key===id&&x.start===start);if(!proposal||proposal.minutes!==p.minutes||proposal.taskId!==p.taskId||proposal.provisional!==p.provisional)throw Error('Planung geändert. Bitte erneut prüfen.');st.uiPreferences??={};st.uiPreferences.dailyPlanBlocks=acceptRolling45(st,fresh,id,start,{now:new Date(),dissertationIds:researchCockpitModel221(st,localDate()).ids,idFactory:()=>crypto.randomUUID()});});workday37Selection=null;render(true);toast('Arbeitsblock neu eingeplant · Deadline und Kalender unverändert.');return;}
-   if(action==='workday37-view'){setWorkday43View(id);render(true);return;}
+   if(action==='workday37-view'){setWorkday43View(id);workday60Paint();return;}
    if(action==='workday37-open-day'){if(!weekDays43(selectedDay).includes(id))throw Error('Tag nicht in dieser Woche.');selectedDay=id;manuallyChosenDay=selectedDay!==localDate();const d=new Date(id+'T12:00:00');calendarMonth=new Date(d.getFullYear(),d.getMonth(),1);setWorkday43View('day');render(true);return;}
    if(action==='workday37-day'){workday44Editor=null;selectedDay=shiftWeekDay43(selectedDay,(id==='-1'?-1:1)*(workday43View==='week'?7:1));const d=new Date(selectedDay+'T12:00:00');manuallyChosenDay=selectedDay!==localDate();calendarMonth=new Date(d.getFullYear(),d.getMonth(),1);if(workday43View==='week')workday37Selection=null;render(true);return;}
    if(action==='workday37-area'){if(['all','dissertation',...NEXT_ACTION_AREAS_235.map(x=>x.id)].includes(id))workday37Area=id;workday37All=false;if(!workday57RefreshPool())render(true);return;}
@@ -5257,9 +5296,9 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
     workday44Editor={day:e.day,scope:e.scope};render(true);return;
    }
    if(action==='workday37-more'){workday37All=!workday37All;if(!workday57RefreshPool())render(true);return;}
-   if(action==='workday37-clear'){workday37Selection=null;render(true);return;}
-   if(action==='workday37-pick'){workday49MobileTasks=false;if(!(workday43View==='week'?workday43Model():workday37Model()).candidates.some(x=>x.task.id===id))throw Error('Aufgabe nicht verfügbar.');workday37Selection=workday37Selection?.taskId===id&&!workday37Selection?.moveId?null:{taskId:id};render(true);if(workday37Selection)requestAnimationFrame(()=>{const el=app.querySelector('.wd37-selection');if(el&&app.querySelector('.wd37-shell')?.clientWidth<=500)el.scrollIntoView({block:'nearest'});});return;}
-   if(action==='workday37-move'){const b=dayPlanBlocks(state).find(x=>x.id===id);if(!b||b.done||!state.tasks?.[b.taskId]||state.taskConflicts?.[b.taskId]||!(workday43View==='week'?weekDays43(selectedDay).some(day=>day>=localDate()&&isActionAvailable(state,state.tasks[b.taskId],day)):isActionAvailable(state,state.tasks[b.taskId],selectedDay)))throw Error('Arbeitsblock nicht verfügbar.');workday37Selection={taskId:b.taskId,moveId:b.id};workday49MobileTasks=false;render(true);requestAnimationFrame(()=>{const el=app.querySelector('.wd37-selection');if(el&&app.querySelector('.wd37-shell')?.clientWidth<=500)el.scrollIntoView({block:'nearest'});});return;}
+   if(action==='workday37-clear'){workday37Selection=null;workday60Paint();return;}
+   if(action==='workday37-pick'){workday49MobileTasks=false;if(!((workday57Snapshot?.state===state&&workday57Snapshot.day===selectedDay&&workday57Snapshot.view===workday43View?workday57Snapshot.model:null)||(workday43View==='week'?workday43Model():workday37Model())).candidates.some(x=>x.task.id===id))throw Error('Aufgabe nicht verfügbar.');workday37Selection=workday37Selection?.taskId===id&&!workday37Selection?.moveId?null:{taskId:id};workday60Paint();if(workday37Selection)requestAnimationFrame(()=>{const el=app.querySelector('.wd37-selection');if(el&&app.querySelector('.wd37-shell')?.clientWidth<=500)el.scrollIntoView({block:'nearest'});});return;}
+   if(action==='workday37-move'){const b=dayPlanBlocks(state).find(x=>x.id===id);if(!b||b.done||!state.tasks?.[b.taskId]||state.taskConflicts?.[b.taskId]||!(workday43View==='week'?weekDays43(selectedDay).some(day=>day>=localDate()&&isActionAvailable(state,state.tasks[b.taskId],day)):isActionAvailable(state,state.tasks[b.taskId],selectedDay)))throw Error('Arbeitsblock nicht verfügbar.');workday37Selection={taskId:b.taskId,moveId:b.id};workday49MobileTasks=false;workday60Paint();requestAnimationFrame(()=>{const el=app.querySelector('.wd37-selection');if(el&&app.querySelector('.wd37-shell')?.clientWidth<=500)el.scrollIntoView({block:'nearest'});});return;}
    if(action==='workday37-place'){if(!workday37Selection&&workday44Editor&&workday43View==='week'){const start=Number(stepId),day=weekTargetDay43(selectedDay,plannerDay,start),d=new Date(start),m=d.getHours()*60+d.getMinutes();workday44Editor={day,scope:workday44Editor.scope,start:m,end:Math.min(1440,m+60)};render(true);app.querySelector('#tt44-form')?.scrollIntoView({block:'nearest'});return;}if(!workday37Selection)throw Error('Zuerst eine Aufgabe oder einen Arbeitsblock auswählen.');await workday37Place(workday37Selection.taskId,Number(stepId),workday37Selection.moveId,plannerDay);return;}
 
   }catch(ex){toast(ex.message,true);}return;

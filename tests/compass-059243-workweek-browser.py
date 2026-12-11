@@ -10,7 +10,7 @@ css='\n'.join((root/'client/src'/p).read_text() for p in re.findall(r"^import ['
 context=main[main.index('let mobileMonth50='):main.index('function compass56RecommendationButton()')]
 handlers=main[main.index(" if(action==='workday37-toggle')"):main.index(" if(action==='today224-calendar-filter')")]
 daynav=main[main.index(" if(action==='daynav38')"):main.index(" if(action==='balance-view38')")]
-bind=main[main.index(" const wdDuration=app.querySelector('#wd37-duration')"):main.index('\n}\nasync function placeInDailyPlan')]
+bind=main[main.index('function bindWorkday60(root)'):main.index('async function placeInDailyPlan')]
 action_bind=main[main.index('function compass55BindDataActions(root)'):main.index('function compass55RefreshInspector()')]
 # Blob modules preserve actual ES-module semantics without a network or HTTP server.
 modules={}
@@ -23,6 +23,7 @@ imports=r'''
 const load=name=>import(window.module43(name));
 const {THEMES44,enabled44,setEnabled44,preset44,saveDayThemes44,dayThemes44,parseWall44,conflicts44}=await load('time-theming-v059244.js');
 const {workdayModel237,workdayMarkup237,workdayPool57}=await load('workday-v059237.js');
+const {calendarGesture60,resizePlan60}=await load('calendar-fluidity-v059260.js');
 const {rollingModel45,rollingMarkup45,acceptRolling45}=await load('rolling-planning-v059245.js');
 const {lifeBalance48,lifeBalancePanel48}=await load('life-balance-v059248.js');
 const {teachingPanel47,teachingForecast47}=await load('teaching-intelligence-v059247.js');
@@ -49,7 +50,9 @@ const calendarCoverage={complete:true,start:'2026-12-14',end:'2026-12-28'},calen
 const authToken=null,researchWatchToken215='',watchHistoryComplete=false,watchError='',watchSessions=[],activeActivities=()=>[],reloadWatchSessions=async()=>{};
 const researchModel215=()=>({dissertation:{actual:0}});
 const timeEntries=()=>[],worktimeSource=()=>({}),messages=[],toast=(message,error=false)=>messages.push({message,error});
-async function mutate(fn){fn(state);render(true);}
+const stamp=()=>new Date().toISOString();
+async function mutate(fn,form=null,skip=false){fn(state);if(!skip)render(true);}
+function bindTabNavigation53(){}
 '''
 body=imports+context+r'''
 workday37Active=true;setWorkday43View('week');
@@ -58,10 +61,8 @@ async function runAction(action,id,stepId,plannerDay){
 if(action==='reset-today'){selectedDay=localDate();render(true);return;}
 if(action==='daily-plan-done'||action==='daily-plan-remove'){state.uiPreferences.dailyPlanBlocks=updateDayBlock(state,id,action==='daily-plan-done'?'toggleDone':'remove');render(true);}
 }
-function bind(){
-'''+bind+r'''
-}
-'''+action_bind+r'''
+function bind(){workday57BindDragSources=()=>{};bindWorkday60(app);}
+'''+bind+action_bind+r'''
 const uiFeedback230=(message,error)=>toast(message,error);
 let renders57=0;
 function render(){renders57++;const scroll=app.querySelector('.ww43-scroll')?.scrollLeft??0;app.innerHTML=tab==='review'?lifeBalanceReview49():`<nav><button data-action=daynav38 data-id=previous>‹</button><button data-action=daynav38 data-id=today>Heute</button><button data-action=daynav38 data-id=next>›</button></nav>`+workday37Panel();compass55BindDataActions(app);bind();const sc=app.querySelector('.ww43-scroll');if(sc)sc.scrollLeft=scroll;}
@@ -125,6 +126,16 @@ try:
    page.locator('[data-action="workday37-move"][data-id="old"]').click()
    target=page.evaluate('test43.ts("2026-12-16","10:00")');page.locator('#ww43-place select[name=target]').select_option(str(target));page.locator('#ww43-place button').click()
    assert page.evaluate('test43.state.uiPreferences.dailyPlanBlocks.some(b=>b.id==="old"&&b.day==="2026-12-16"&&b.firstPlannedDay==="2026-12-14")')
+   # Real resize gesture: week card 60 -> 90, live preview, no whole page render.
+   handle=page.locator('[data-wd60-resize="old"]');handle.scroll_into_view_if_needed();box=handle.bounding_box()
+   page.evaluate("window.wd60nav=document.querySelector('nav');window.wd60renders=test43.renders")
+   page.mouse.move(box['x']+box['width']/2,box['y']+box['height']/2);page.mouse.down();page.mouse.move(box['x']+box['width']/2,box['y']+box['height']/2+36,steps=4)
+   assert page.locator('.wd60-resizing .wd38-block-text small').inner_text().endswith('90 min')
+   page.mouse.up();page.wait_for_function('test43.state.uiPreferences.dailyPlanBlocks.find(b=>b.id==="old").minutes===90')
+   assert page.evaluate("test43.renders===window.wd60renders && document.querySelector('nav')===window.wd60nav")
+   handle=page.locator('[data-wd60-resize="old"]');handle.press('ArrowUp');page.wait_for_function('test43.state.uiPreferences.dailyPlanBlocks.find(b=>b.id==="old").minutes===75');handle.press('ArrowUp')
+   page.wait_for_function('test43.state.uiPreferences.dailyPlanBlocks.find(b=>b.id==="old").minutes===60')
+   print(f'{w}px: live week resize and keyboard shortening, scoped repaint OK')
    # Desktop drag and drop, then a conflicting click is rejected by production validation.
    if w==1440:
     page.locator('[data-action=workday37-area][data-id=research]').click()
@@ -140,6 +151,22 @@ try:
    page.locator('[data-action=workday37-area][data-id=all]').click()
    assert page.evaluate("test43.renders===window.wd57renders && document.querySelector('.wd38-calendar')===window.wd57track")
    print(f'{w}px: day area filter preserves calendar and skips full render')
+   handle=page.locator('[data-wd60-resize="old"]');handle.scroll_into_view_if_needed();box=handle.bounding_box();scale=handle.evaluate("e=>Number(e.closest('[data-wd60-day]').dataset.wd60Scale)")
+   page.mouse.move(box['x']+box['width']/2,box['y']+box['height']/2);page.mouse.down();page.mouse.move(box['x']+box['width']/2,box['y']+box['height']/2+15*scale,steps=3);page.mouse.up()
+   page.wait_for_function('test43.state.uiPreferences.dailyPlanBlocks.find(b=>b.id==="old").minutes===75')
+   page.locator('[data-wd60-resize="old"]').press('ArrowUp');page.wait_for_function('test43.state.uiPreferences.dailyPlanBlocks.find(b=>b.id==="old").minutes===60')
+   print(f'{w}px: day resize and keyboard shortening OK')
+   if w==390:
+    # Chromium touch input, not a synthetic mouse event at phone width.
+    handle=page.locator('[data-wd60-resize="old"]');handle.scroll_into_view_if_needed();box=handle.bounding_box();x=box['x']+box['width']/2;y=box['y']+box['height']/2
+    cdp=page.context.new_cdp_session(page);cdp.send('Emulation.setTouchEmulationEnabled',{'enabled':True,'maxTouchPoints':1})
+    cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
+    cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x,'y':y+15*scale}]})
+    cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+    page.wait_for_function('test43.state.uiPreferences.dailyPlanBlocks.find(b=>b.id==="old").minutes===75')
+    cdp.send('Emulation.setTouchEmulationEnabled',{'enabled':False});cdp.detach()
+    page.locator('[data-wd60-resize="old"]').press('ArrowUp');page.wait_for_function('test43.state.uiPreferences.dailyPlanBlocks.find(b=>b.id==="old").minutes===60')
+    print('390px: touch resize OK')
    if w<=500:
     # Phone: tap a task, close the pool, adjust duration, choose a validated start.
     if not page.locator('.wd37-candidates').is_visible():page.locator('[data-action=workday37-pool49]').click()
@@ -244,6 +271,22 @@ try:
     assert page.locator('.date-rail').is_visible()
     a,b=page.locator('.wd37-timeline').bounding_box(),page.locator('.wd37-candidates').bounding_box()
     assert b and b['x']>a['x'] and abs(a['y']-b['y'])<2,(w,'outer shell side by side',a,b)
+   if w>=1024:
+    # Real outer three-column workspace, drop on an overlay instead of a slot button.
+    page.evaluate("test43.state.timeJournal.themes44.enabled.value=false;test43.state.tasks.fluid={id:'fluid',title:'Fluidity Test',workflow:'next',category:'Lehre',estimateMinutes:30,dueDate:'2026-12-14'};test43.render()")
+    page.locator('[data-action=workday37-view][data-id=week]').click()
+    if page.locator('.wd49-planning').count():page.locator('[data-action=workday37-planning49]').click()
+    page.locator('[data-action=workday37-area][data-id=teaching]').click()
+    source=page.locator('[data-action=workday37-pick][data-id=fluid]')
+    target=page.evaluate('test43.ts("2026-12-14","14:00")')
+    dest=page.locator(f'[data-day-drop="{target}"]')
+    dest.evaluate("e=>{const overlay=document.createElement('span');overlay.id='wd60-overlay-test';overlay.style.cssText='position:absolute;z-index:8;inset-inline:0;top:'+ (e.parentElement.offsetTop+e.offsetTop)+'px;height:12px;background:transparent';e.closest('[data-wd60-day]').append(overlay)}")
+    page.evaluate("window.wd60nav=document.querySelector('nav');window.wd60renders=test43.renders")
+    page.locator('#wd60-overlay-test').scroll_into_view_if_needed()
+    source.drag_to(page.locator('#wd60-overlay-test'))
+    page.wait_for_function('test43.state.uiPreferences.dailyPlanBlocks.some(b=>b.taskId==="fluid"&&b.start===test43.ts("2026-12-14","14:00"))')
+    assert page.evaluate("test43.renders===window.wd60renders && document.querySelector('nav')===window.wd60nav")
+    print(f'{w}px: outer workspace week drag/drop on overlay, correct day/time, no global render OK')
    print(f'{w}px: outer workspace layout OK')
    page.close()
   browser.close()
