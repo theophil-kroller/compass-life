@@ -48,14 +48,14 @@ test('area, status and text filters combine without changing task data',()=>{
  assert.deepEqual(tasks,original);
 });
 
-test('Next Actions UI exposes search and filters while disabling manual reorder in filtered views',()=>{
+test('Next Actions UI exposes search and filters while disabling manual reorder in priority-sorted views',()=>{
  const source=readFileSync(new URL('../client/src/main-full-v57759402510.js',import.meta.url),'utf8');
  assert.match(source,/id="next35-search-input"/);
  assert.match(source,/data-action="next-area-filter"/);
  assert.match(source,/data-action="next-status-filter"/);
  assert.match(source,/data-next-carried=/);
  assert.match(source,/data-next-search=/);
- assert.match(source,/const allowNextReorder=!activeNextFilters/);
+ assert.match(source,/const allowNextReorder=prioritySort64==='manual'/);
  assert.match(source,/if\(action==='next-filters-reset'\)/);
 });
 

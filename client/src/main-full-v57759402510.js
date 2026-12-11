@@ -1,5 +1,5 @@
 import {paintPriorityHints63,priorityMatrix63} from './strategic-priority-v059263.js';
-import {ordered62,moveOrder62,priorityChange62,bindPriority62,readPrioritySort64,writePrioritySort64} from './priority-control-v059262.js';
+import {ordered62,ordered64,moveOrder62,priorityChange62,priority62,priorityControl62,priorityFilters62,poolRow62,mergePriority62,priorityField65,projectPriorityView65,bindPriority62,readPrioritySort64,writePrioritySort64} from './priority-control-v059262.js';
 import {stageNutrition59} from './instant-nutrition-v059259.js';
 import {stageAgenda58,agendaDetails58,restoreAgendaDetails58} from './instant-agenda-v059258.js';
 import {clockDelta56,applyClockDelta56} from './instant-clock-v059256.js';
@@ -357,13 +357,13 @@ import {OCCASION_STEPS,OCCASION_LEAD_DAYS,daysUntil,occasionStepKey,occasionTask
 import {occasionsWithPeople,validPersonBirthday} from './people-occasions.js';
 import {contextChoices,filterContextTasks} from './context-perspectives.js';
 import {NEXT_ACTION_AREAS_235,nextActionArea235,nextActionAreaLabel235,nextActionAreaCounts235,nextActionFlags235,nextActionStatusCounts235,nextActionSearchText235,normalizeNextActionSearch235,matchesNextActionFilters235,nextActionCategoryForArea235,parseAreaDrag239,nextActionLabels240,nextActionLabelChoices240,editCategory240,checkedLabels240,assignArea240} from './next-action-organization-v059235.js';
-import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sameTask,localDate,tasksForDay,dueTasks,mergeTaskSnapshot,parseTags,dateIsValid,advanceTaskCounter,nextActions,isActionAvailable,isTemplateTask,flaggedTasks,heldTasks,projectTasks,validProject,projectPlain,sameProject,mergeProjectSnapshot,agendaForEvent,projectNeedsReview,contextsFor,blockedByProject,isDreamRecord,dreamRecords,inboxRecords,childProjects,projectDescendantIds,validProjectParent,validTaskParent,hierarchicalProjectTasks,taskChildren,ordered} from './tasks.js';
+import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sameTask,localDate,tasksForDay,dueTasks,mergeTaskSnapshot,parseTags,dateIsValid,advanceTaskCounter,nextActions,isActionAvailable,actionIndex57,isTemplateTask,flaggedTasks,heldTasks,projectTasks,validProject,projectPlain,sameProject,mergeProjectSnapshot,agendaForEvent,projectNeedsReview,contextsFor,blockedByProject,isDreamRecord,dreamRecords,inboxRecords,childProjects,projectDescendantIds,validProjectParent,validTaskParent,hierarchicalProjectTasks,taskChildren,ordered} from './tasks.js';
 
 
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.64';
+const COMPASS_CLIENT_VERSION='0.5.92.65';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -1224,7 +1224,7 @@ async function mutate(fn,committedEditForm=null,skipFinalRender=false,options=nu
   const trackJournal=!!(state.privateDeviceMirror?.key&&authToken)&&!fastPlanning;
   const journalBefore=trackJournal?journalFingerprint(state):null;
   try {
-    workday57Snapshot=null;
+    workday57Snapshot=null;priorityRadar63=null;
     fn(state);
     if(!fastPlanning&&(previous?.healthspan191||state.healthspan191))state.healthspan191=stampHealthspanChanges212(previous.healthspan191,state.healthspan191);
     invalidateDerivedInsights();
@@ -1252,6 +1252,7 @@ async function mutate(fn,committedEditForm=null,skipFinalRender=false,options=nu
     if(fastPlanning){
       const durStart=performanceTrace.start();
       await gtdDurableWrite;
+      if(options?.priorityWrite65){journalRevision++;journalSyncStatus='lokal';scheduleJournalSync(0,true);}
       performanceTrace.end('GTD Journal sicher',tab,durStart);
       scheduleCoreCompaction();
     }else await persist();
@@ -2090,7 +2091,7 @@ function workflowOptions(selected='next'){
  return [['next','Next Action'],['waiting','Waiting For'],['hold','On Hold']].map(([value,label])=>`<option value="${value}" ${selected===value?'selected':''}>${label}</option>`).join('');
 }
 function taskCreateForm(defaultDay='',defaultProject='',defaultParent='',defaultCategory='Allgemein'){
- return `<form class="task-create-form" id="task-create-form" ${defaultProject?`data-context-project-id="${h(defaultProject)}"`:``}><div class="task-form-title"><strong>Neue Aufgabe</strong><span>Ohne künstliche Deadline</span></div><input name="title" aria-label="Aufgabentitel" maxlength="180" required placeholder="Was ist der nächste konkrete Schritt?"/>${checklistMarkup228()}<details class="tree-advanced"><summary>Weitere Einstellungen</summary><div class="task-field-grid">
+ return `<form class="task-create-form" id="task-create-form" ${defaultProject?`data-context-project-id="${h(defaultProject)}"`:``}><div class="task-form-title"><strong>Neue Aufgabe</strong><span>Ohne künstliche Deadline</span></div><input name="title" aria-label="Aufgabentitel" maxlength="180" required placeholder="Was ist der nächste konkrete Schritt?"/>${state?.projects?.[defaultProject]?.isTemplate?'':priorityField65(h)}${checklistMarkup228()}<details class="tree-advanced"><summary>Weitere Einstellungen</summary><div class="task-field-grid">
  ${dateControl('plannedDate','Planned · Wunschtermin',defaultDay,'Für Heute / Forecast; keine Frist')}
  ${dateControl('dueDate','Due · harte Deadline')}
  ${dateControl('deferUntil','Defer · frühestens ab','','Bis dahin keine Next Action')}
@@ -2116,7 +2117,8 @@ function taskList(items,scope,hideEmpty=false,options={}){
   const area=nextScope?nextActionArea235(t,state):'general';
   const search=nextScope?nextActionSearchText235(t,state):'';
   const carryLabel=t.plannedDate&&t.plannedDate<today?(t.plannedDate===previousLocalDay(today)?'Gestern geplant':`Geplant am ${t.plannedDate.slice(8,10)}.${t.plannedDate.slice(5,7)}.`):yesterdayIds.has(t.id)?'Gestern im Fokus':'';
-  return `<div class="task-row ${nextScope?'next38-row':''} ${nextScope&&flags.carried?'next35-carried':''} ${nextScope&&flags.plannedToday?'next35-today-planned':''} ${nextScope?'next35-area-'+area:''} ${selectedTaskId===t.id?'is-selected':''} ${t.completed?'completed':''} ${overdueTask59(t,today)?'is-overdue':''}" ${nextScope?`data-next-row="${h(t.id)}" data-next-area="${h(area)}" data-next-carried="${flags.carried?'true':'false'}" data-next-today="${flags.plannedToday?'true':'false'}" data-next-overdue="${flags.overdue?'true':'false'}" data-next-search="${h(search)}"`:''}>${scope==='day'?`<span class="p49-today-move"><button type="button" data-action="p49-today-up" data-id="${h(t.id)}" title="Nach oben" aria-label="${h(t.title)} nach oben" ${i===0||t.completed?'disabled':''}>↑</button><button type="button" data-action="p49-today-down" data-id="${h(t.id)}" title="Nach unten" aria-label="${h(t.title)} nach unten" ${i===items.length-1||t.completed?'disabled':''}>↓</button></span>`:''}${allowReorder?`<span class="next38-drag" draggable="true" data-next-drag="${h(t.id)}" role="img" aria-label="${h(t.title)} zum Sortieren ziehen" title="Ziehen zum Sortieren, alternativ Pfeiltasten">⠿</span>`:''}<button type="button" class="task-check" data-action="task-toggle" data-id="${h(t.id)}" aria-label="${t.completed?'Wieder öffnen':'Erledigen'}">${t.completed?'✓':''}</button><button type="button" class="flag-button ${t.flagged?'is-flagged':''}" data-action="task-flag" data-id="${h(t.id)}" title="Flagged umschalten">${ico('flag',17)}</button>${inlineTaskTitle(t,`<span ${Number.isInteger(t.depth)?`style="padding-left:${Math.min(t.depth,8)*17}px"`:''}><strong>${t.depth?'↳ ':''}${h(t.title)}</strong>${overdueTask59(t,today)?'<span class="task-overdue-badge59">Überfällig</span>':''}<small>${nextScope?'':h(nextActionAreaLabel235(nextActionArea235(t,state)))}${t.dueDate?' · '+(!t.completed&&t.dueDate<today?'Überfällig seit ':'Deadline ')+h(t.dueDate):''}${t.workflow==='waiting'?' · Waiting For':t.workflow==='hold'?' · On Hold':''}${t.deferUntil&&t.deferUntil>today?' · ab '+h(t.deferUntil):''}${t.estimateMinutes?' · '+t.estimateMinutes+' min':''}${checklist228(t.note).length?' · ✓ '+checklist228(t.note).filter(x=>x.done).length+'/'+checklist228(t.note).length:''}${(t.contextTags||[]).length?' · @'+h(t.contextTags.join(' @')):''}${state?.taskPending?.[t.id]?' · Lokal gespeichert':''}${nextScope&&t.plannedDate===today?' · Für heute vorgemerkt':''}</small>${nextScope&&flags.carried?`<span class="next35-status-label next35-status-carried">↶ ${h(carryLabel||'Liegengeblieben')}</span>`:''}${nextScope&&flags.plannedToday?'<span class="next35-status-label next35-status-today">Heute geplant</span>':''}${nextScope?`<span class="next35-area-tag next35-area-tag-${area}">${h(nextActionAreaLabel235(area))}</span>`:''}${nextActionLabels240(t).length?`<span class="task-tags">${nextActionLabels240(t).map(tag=>'<i>#'+h(tag)+'</i>').join('')}</span>`:''}</span>`)}${taskProgressInline(t)}${nextScope?`<button type="button" class="next38-today ${t.plannedDate===today?'is-planned':''}" data-action="next-plan-today" data-id="${h(t.id)}" aria-pressed="${t.plannedDate===today}" title="${t.plannedDate===today?'Heute-Vormerkung entfernen':'Ohne Fälligkeitsdatum für heute vormerken'}">${ico('calendar',14)} <span>${t.plannedDate===today?'Heute ✓':'Heute'}</span></button>${allowReorder?`<span class="next38-move"><button type="button" data-action="next-move-up" data-id="${h(t.id)}" aria-label="${h(t.title)} nach oben" title="Nach oben" ${i===0?'disabled':''}>↑</button><button type="button" data-action="next-move-down" data-id="${h(t.id)}" aria-label="${h(t.title)} nach unten" title="Nach unten" ${i===items.length-1?'disabled':''}>↓</button></span>`:''}`:''}${state?.taskConflicts?.[t.id]?'<span class="task-conflict-pill">Konflikt</span>':''}</div>`;
+  const row=`<div class="task-row ${nextScope?'next38-row':''} ${nextScope&&flags.carried?'next35-carried':''} ${nextScope&&flags.plannedToday?'next35-today-planned':''} ${nextScope?'next35-area-'+area:''} ${selectedTaskId===t.id?'is-selected':''} ${t.completed?'completed':''} ${overdueTask59(t,today)?'is-overdue':''}" ${nextScope?`data-next-row="${h(t.id)}" data-next-area="${h(area)}" data-next-carried="${flags.carried?'true':'false'}" data-next-today="${flags.plannedToday?'true':'false'}" data-next-overdue="${flags.overdue?'true':'false'}" data-next-search="${h(search)}"`:''}>${scope==='day'?`<span class="p49-today-move"><button type="button" data-action="p49-today-up" data-id="${h(t.id)}" title="Nach oben" aria-label="${h(t.title)} nach oben" ${i===0||t.completed?'disabled':''}>↑</button><button type="button" data-action="p49-today-down" data-id="${h(t.id)}" title="Nach unten" aria-label="${h(t.title)} nach unten" ${i===items.length-1||t.completed?'disabled':''}>↓</button></span>`:''}<button type="button" class="task-check" data-action="task-toggle" data-id="${h(t.id)}" aria-label="${t.completed?'Wieder öffnen':'Erledigen'}">${t.completed?'✓':''}</button><button type="button" class="flag-button ${t.flagged?'is-flagged':''}" data-action="task-flag" data-id="${h(t.id)}" title="Flagged umschalten">${ico('flag',17)}</button>${inlineTaskTitle(t,`<span ${Number.isInteger(t.depth)?`style="padding-left:${Math.min(t.depth,8)*17}px"`:''}><strong>${t.depth?'↳ ':''}${h(t.title)}</strong>${overdueTask59(t,today)?'<span class="task-overdue-badge59">Überfällig</span>':''}<small>${nextScope?'':h(nextActionAreaLabel235(nextActionArea235(t,state)))}${t.dueDate?' · '+(!t.completed&&t.dueDate<today?'Überfällig seit ':'Deadline ')+h(t.dueDate):''}${t.workflow==='waiting'?' · Waiting For':t.workflow==='hold'?' · On Hold':''}${t.deferUntil&&t.deferUntil>today?' · ab '+h(t.deferUntil):''}${t.estimateMinutes?' · '+t.estimateMinutes+' min':''}${checklist228(t.note).length?' · ✓ '+checklist228(t.note).filter(x=>x.done).length+'/'+checklist228(t.note).length:''}${(t.contextTags||[]).length?' · @'+h(t.contextTags.join(' @')):''}${state?.taskPending?.[t.id]?' · Lokal gespeichert':''}${nextScope&&t.plannedDate===today?' · Für heute vorgemerkt':''}</small>${nextScope&&flags.carried?`<span class="next35-status-label next35-status-carried">↶ ${h(carryLabel||'Liegengeblieben')}</span>`:''}${nextScope&&flags.plannedToday?'<span class="next35-status-label next35-status-today">Heute geplant</span>':''}${nextScope?`<span class="next35-area-tag next35-area-tag-${area}">${h(nextActionAreaLabel235(area))}</span>`:''}${nextActionLabels240(t).length?`<span class="task-tags">${nextActionLabels240(t).map(tag=>'<i>#'+h(tag)+'</i>').join('')}</span>`:''}</span>`)}${taskProgressInline(t)}${scope==='day'&&!t.completed&&!isTemplateTask(state,t)?priorityControl62(state,t.id,h):''}${nextScope?`<button type="button" class="next38-today ${t.plannedDate===today?'is-planned':''}" data-action="next-plan-today" data-id="${h(t.id)}" aria-pressed="${t.plannedDate===today}" title="${t.plannedDate===today?'Heute-Vormerkung entfernen':'Ohne Fälligkeitsdatum für heute vormerken'}">${ico('calendar',14)} <span>${t.plannedDate===today?'Heute ✓':'Heute'}</span></button>`:''}${state?.taskConflicts?.[t.id]?'<span class="task-conflict-pill">Konflikt</span>':''}</div>`;
+  return nextScope?poolRow62(state,t.id,row,h,allowReorder?'manual':'priority'):row;
  }).join('')}</div>`:hideEmpty?'':`<div class="task-empty">Keine passenden Aufgaben.</div>`;
 }
 function waitingSourceAction(t){
@@ -2148,6 +2150,7 @@ function taskEditor(){const t=state?.tasks?.[selectedTaskId];if(!t||t.archived)r
  return `${template?'<p class="shopping-master-help">Dieser Eintrag gehört zur bearbeitbaren Vorlage. Änderungen gelten für künftige Kopien, nicht für bereits erstellte Einkaufslisten.</p>':''}<div class="task-gpt712" ${template?'hidden':''}><button type="button" class="task-gpt712-copy" data-action="task-gpt712-copy" data-id="${h(t.id)}" title="Gesprächseinstieg für ChatGPT kopieren">✦ GPT-Hilfe für diese Aufgabe</button><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" title="ChatGPT in neuem Tab öffnen">ChatGPT ↗</a><small>Nur auf Klick: Gesprächsprompt mit Aufgabentitel und vorhandener Notiz kopieren. Nichts wird automatisch gesendet.</small></div>${!template&&t.completed?waitingFollowupInspector(t):t.workflow==='waiting'?waitingSourceAction(t):''}<form id="task-edit-form" data-id="${h(t.id)}" class="task-edit-form v559-inspector-form">
  ${template?`<label class="shopping713-master-title">Vorlageneintrag bearbeiten<input name="title" maxlength="180" required value="${h(t.title)}"/></label>`: ''}
  <div class="v559-progress-row"><span>Stückfortschritt</span><span class="v559-progress-actions">${progress?`<strong>${current}/${t.progressTarget}</strong><button type="button" data-action="task-progress-minus" data-id="${h(t.id)}" ${locked||current<=0?'disabled':''} aria-label="Ein Stück zurücknehmen">−1</button><button type="button" data-action="task-progress-plus" data-id="${h(t.id)}" ${locked||current>=t.progressTarget?'disabled':''} aria-label="Ein Stück hinzufügen">+1</button>`:'<small>Kein Zählziel</small>'}</span></div>
+ ${!locked?`<div class="pc65-inspector-priority"><span>Priorität</span>${priorityControl62(state,t.id,h)}<small>Wird direkt gespeichert</small></div>`:''}
  <div class="v559-main-dates" aria-label="Aufgabenplanung">${compactInspectorDate('deferUntil','Defer',t.deferUntil,'Frühestens verfügbar; keine Deadline')}${compactInspectorDate('plannedDate','Geplant',t.plannedDate,'Gewünschter Planungstag; keine Deadline')}${compactInspectorDate('dueDate','Due',t.dueDate,'Tatsächliche Fälligkeit')}</div>
  <div class="next35-area-assign" data-next-area-drop><label for="next35-task-area">Bereich</label><select id="next35-task-area" name="category">${categoryOptions(editCategory240(t,state))}</select><small><strong>Bereich hierher ziehen</strong> oder auswählen · danach Speichern. Ohne Bereich übernimmt ggf. den Projektbereich.${editCategory240(t,state)==='Allgemein'&&nextActionArea235(t,state)!=='general'?` Aktuell: ${h(nextActionAreaLabel235(nextActionArea235(t,state)))} (Projekt).`: ''}</small></div>
  <div class="v559-compact-field"><label for="next40-labels">Labels</label><input id="next40-labels" name="tags" data-smart-tags maxlength="450" value="${h(nextActionLabels240(t).join(', '))}" placeholder="UKO, Meeting, Weiterbildung …"/></div><div class="v559-compact-field"><label for="v559-task-duration">${ico('clock',15)} Dauer (Min.)</label><input id="v559-task-duration" name="estimateMinutes" type="number" min="5" max="1440" step="5" value="${t.estimateMinutes??''}" placeholder="Optional"/></div>
@@ -2181,13 +2184,14 @@ function gtdProjectHealthPanel(){
 }
 function workflowScreen(which){
  const titles={next:'Next Actions',flagged:'Flagged',hold:'On Hold & Waiting For'};
- const tasks=which==='next'?ordered62(state,nextActions(state)):which==='flagged'?flaggedTasks(state):heldTasks(state);
+ const tasks=which==='next'?ordered64(state,nextActions(state),prioritySort64):which==='flagged'?flaggedTasks(state):heldTasks(state);
  const contextTasks=which==='next'?filterContextTasks(tasks,contextFilter):tasks;
  const today=localDate(),yesterdayIds=which==='next'?new Set(yesterdayIntentions(state,today).map(x=>x.task.id)):new Set();
  const areaCounts=which==='next'?nextActionAreaCounts235(contextTasks,state):{};
  const statusCounts=which==='next'?nextActionStatusCounts235(contextTasks,today,yesterdayIds):{};
  const shown=which==='next'?contextTasks.filter(t=>matchesNextActionFilters235(t,state,{area:nextAreaFilter235,status:nextStatusFilter235,label:nextLabel240,energy:nextEnergy240,today,yesterdayIds})):tasks;
- const searchShown=which==='next'&&nextSearchTerm235?shown.filter(t=>nextActionSearchText235(t,state).includes(normalizeNextActionSearch235(nextSearchTerm235))):shown;
+ const priorityShown=which==='next'&&nextPriorityFilter65!=='all'?shown.filter(t=>priority62(state,t.id)===nextPriorityFilter65):shown;
+ const searchShown=which==='next'&&nextSearchTerm235?priorityShown.filter(t=>nextActionSearchText235(t,state).includes(normalizeNextActionSearch235(nextSearchTerm235))):priorityShown;
  const availableContexts=contextChoices(tasks);
  const waiting=which==='hold'?shown.filter(t=>t.workflow==='waiting'):[];
  const paused=which==='hold'?shown.filter(t=>t.workflow==='hold'):[];
@@ -2195,8 +2199,8 @@ function workflowScreen(which){
  const pausedProjects=which==='hold'?Object.values(state?.projects||{}).filter(p=>p.status==='hold'):[];
  const flaggedInbox=which==='flagged'?inboxRecords(state).filter(inboxFlagged):[];
  const perspectiveItems=which==='hold'?[...shown,...blocked]:which==='next'?tasks:[...shown,...flaggedInbox];
- const activeNextFilters=nextAreaFilter235!=='all'||nextStatusFilter235!=='all'||!!nextSearchTerm235||!!contextFilter||!!nextLabel240||!!nextEnergy240;
- const allowNextReorder=!activeNextFilters;
+ const activeNextFilters=nextAreaFilter235!=='all'||nextStatusFilter235!=='all'||!!nextSearchTerm235||!!contextFilter||!!nextLabel240||!!nextEnergy240||nextPriorityFilter65!=='all';
+ const allowNextReorder=prioritySort64==='manual';
  if(!perspectiveItems.some(t=>t.id===selectedTaskId))selectedTaskId=null;
  const noActions=which==='next'&&!searchShown.length?`<div class="task-empty perspective-empty"><strong>${tasks.length?'Keine Treffer für diese Filter.':'Keine verfügbaren Next Actions.'}</strong><p>${tasks.length?'Suche oder Filter lockern, um weitere Aufgaben zu sehen.':'Prüfe die Inbox, kläre deine nächsten Schritte im Review oder lege eine konkrete Aufgabe an. Verschobene und pausierte Aufgaben erscheinen hier nicht.'}</p>${tasks.length?'<button type="button" class="secondary-btn" data-action="next-filters-reset">Filter zurücksetzen</button>':'<button type="button" class="secondary-btn" data-tab="review">Inbox im Review klären</button> <button type="button" class="secondary-btn" data-tab="inbox">Inbox öffnen</button>'}</div>`:'';
  const areaFilters=which==='next'?`<div class="next35-filter-group" role="group" aria-label="Lebensbereich filtern"><span class="next35-filter-label">Bereich</span><button type="button" class="next35-filter-chip ${nextAreaFilter235==='all'?'is-active':''}" data-action="next-area-filter" data-id="all" aria-pressed="${nextAreaFilter235==='all'}">Alle <small>${contextTasks.length}</small></button>${NEXT_ACTION_AREAS_235.filter(a=>a.id!=='general').map(a=>`<button type="button" draggable="true" class="next35-filter-chip ${nextAreaFilter235===a.id?'is-active':''}" data-next-area-drag="${a.id}" title="Klicken zum Filtern · auf Aufgabe oder Bereichsfeld ziehen" data-action="next-area-filter" data-id="${a.id}" aria-pressed="${nextAreaFilter235===a.id}">${h(a.label)} <small>${areaCounts[a.id]}</small></button>`).join('')}<button type="button" class="next35-filter-chip ${nextAreaFilter235==='general'?'is-active':''}" data-action="next-area-filter" data-id="general" aria-pressed="${nextAreaFilter235==='general'}">Ohne Bereich <small>${areaCounts.general}</small></button></div>`:'';
@@ -2205,32 +2209,33 @@ function workflowScreen(which){
  return (partial?x=>x:chrome)(`<div class="workflow-layout"><section class="work-card"><div class="work-heading"><span>${ico(which==='flagged'?'flag':which==='hold'?'pause':'target',20)} ${titles[which]}</span><span class="quiet-tag">${perspectiveItems.length} offen</span></div>
  ${which==='next'?`<p class="next38-hint">Finde eine passende nächste Handlung. Liegengebliebene Planungen werden amber markiert; echte überfällige Deadlines bleiben rot. Bereich anklicken = filtern. Bereich auf eine Aufgabe ziehen = zuordnen. Kontext bleibt separat.</p>
  <div class="next35-search-row"><label class="next35-search" for="next35-search-input">${ico('search',16)}<input id="next35-search-input" type="search" value="${h(nextSearchTerm235)}" placeholder="Aufgabe, Projekt oder Notiz suchen …" autocomplete="off"/></label><span class="next35-results" data-next-results>${searchShown.length} von ${contextTasks.length} angezeigt</span></div>
- ${areaFilters}<details class="next40-more" ${nextMore240||nextStatusFilter235!=='all'||nextLabel240||nextEnergy240||contextFilter?'open':''}><summary>Weitere Filter <span>${statusCounts.overdue?`${statusCounts.overdue} Deadline überfällig`:''}${nextLabel240?' · #'+h(nextLabel240):''}</span></summary>
+ ${areaFilters}${priorityFilters62(nextPriorityFilter65,prioritySort64,'next')}<details class="next40-more" ${nextMore240||nextStatusFilter235!=='all'||nextLabel240||nextEnergy240||contextFilter?'open':''}><summary>Weitere Filter <span>${statusCounts.overdue?`${statusCounts.overdue} Deadline überfällig`:''}${nextLabel240?' · #'+h(nextLabel240):''}</span></summary>
  ${statusFilters}
  <div class="next40-selects"><label>Label <select id="next40-label-filter"><option value="">Alle Labels</option>${nextActionLabelChoices240(tasks).map(label=>`<option value="${h(label)}" ${nextLabel240===label?'selected':''}>#${h(label)}</option>`).join('')}</select></label><label>Energie <select id="next40-energy-filter"><option value="">Alle</option>${EFFORT.filter(([id])=>id).map(([id,label])=>`<option value="${id}" ${nextEnergy240===id?'selected':''}>${h(label)}</option>`).join('')}</select></label></div>
  <div class="context-filter"><label>Kontext <select id="context-filter"><option value="">Alle verfügbaren Kontexte</option>${availableContexts.map(c=>`<option value="${h(c.value)}" ${contextFilter===c.value?'selected':''}>${c.group?'▸ ':''}${h(c.label)}</option>`).join('')}</select></label></div></details>${activeNextFilters?'<button type="button" class="text-link" data-action="next-filters-reset">Alle Filter zurücksetzen</button>':''}
- ${!allowNextReorder?'<p class="next35-filter-note">Sortieren ist in gefilterten Ansichten pausiert. Für die manuelle Reihenfolge „Alle“ auswählen und die Filter zurücksetzen.</p>':''}`:''}
+ ${!allowNextReorder?'<p class="next35-filter-note">Zum manuellen Verschieben auf die manuelle Reihenfolge wechseln.</p>':''}`:''}
  ${which==='flagged'?'<p class="muted-line">Markierte Aufgaben und ungeklärte Inbox-Einträge. Flaggen dienen zum Hervorheben, nicht als Deadline.</p>':''}
  ${which==='hold'?`<div class="held-sections"><div class="gtd-waiting-hint">${ico('clock',16)} <span>${waitingReview(state).attention} Waiting-For-Einträge seit mindestens 7 Tagen nicht bearbeitet. Das ist ein Review-Hinweis, keine Deadline.</span></div><h3>Waiting For · ${waiting.length}</h3>${taskList(waiting,'waiting')}<h3>On Hold · ${paused.length}</h3>${taskList(paused,'paused')}<h3>Durch pausierte Projekte zurückgestellt · ${blocked.length}</h3>${taskList(blocked,'project-hold')}<h3>Pausierte Projekte · ${pausedProjects.length}</h3>${pausedProjects.length?pausedProjects.map(p=>`<button type="button" class="held-project-link" data-action="hold-open-project" data-id="${h(p.id)}">${ico('folder',15)} ${h(p.title)} ${ico('arrow',13)}</button>`).join(''):'<p class="muted-line">Keine Projekte pausiert.</p>'}</div>`:`${taskList(which==='next'?searchShown.slice(0,nextActionsVisibleLimit):shown,which,which==='next'||which==='flagged'&&flaggedInbox.length>0,{allowReorder:allowNextReorder,yesterdayIds})}${which==='next'&&searchShown.length>nextActionsVisibleLimit?`<button type="button" class="secondary-btn" data-action="next-load-more">Weitere ${Math.min(NEXT_ACTIONS_BATCH,searchShown.length-nextActionsVisibleLimit)} Next Actions anzeigen (${searchShown.length} Treffer)</button>`:''}${noActions}${which==='flagged'&&flaggedInbox.length?`<div class="flagged-inbox-section"><h3>Markierte Inbox-Einträge · ${flaggedInbox.length}</h3>${flaggedInbox.map(r=>`<div class="flagged-inbox-row"><button type="button" data-action="inbox-flag" data-id="${h(r.id)}" class="inbox-row-flag is-flagged" aria-label="Flagge entfernen" aria-pressed="true">${ico('flag',16)}</button><button type="button" class="flagged-inbox-open" data-action="select-inbox" data-id="${h(r.id)}">${h(r.title)}<small>Inbox · noch ungeklärt</small></button></div>`).join('')}</div>`:''}${which==='flagged'?`<details class="calm-create calm-flag-picker"><summary>${ico('flag',15)} Bestehende Aufgabe markieren</summary>${Object.values(state?.tasks||{}).filter(t=>!t.archived&&!state.projects?.[t.projectId]?.isTemplate&&!t.completed&&!t.flagged).slice(0,80).map(t=>`<button type="button" class="calm-flag-option" data-action="flag-existing" data-id="${h(t.id)}">${ico('flag',14)} ${h(t.title)}</button>`).join('')||'<p class="muted-line">Keine weiteren offenen Aufgaben.</p>'}</details>`:(partial?'':`<details class="calm-create"><summary>${ico('plus',15)} Neue Aufgabe hinzufügen</summary>${taskCreateForm('','','',nextActionCategoryForArea235(which==='next'?nextAreaFilter235:'all'))}</details>`)}`}
  </section><aside class="work-card"><div class="work-heading"><span>${ico('pencil',18)} Aufgabendetails</span></div>${partial?'':taskEditor()}</aside></div>`);
 }
-function treeTaskRows(projectId,parentTaskId=null,depth=0,visited=new Set(),index=buildPlanTreeIndex(state)){
+function treeTaskRows(projectId,parentTaskId=null,depth=0,visited=new Set(),index=buildPlanTreeIndex(state),availability=actionIndex57(state),view=null,day=localDate()){
  if(depth>15)return '';
- return index.taskChildren(projectId,parentTaskId).filter(t=>!visited.has(t.id)).map(t=>{
+ return (view?view.children(parentTaskId):index.taskChildren(projectId,parentTaskId)).filter(t=>!visited.has(t.id)).map(t=>{
   visited.add(t.id);
-  const hasChildren=index.taskChildren(projectId,t.id).length>0,collapsed=treeTaskCollapsed.has(t.id);
-  const due=t.dueDate&&t.dueDate<=localDate()?`<span class="tree-critical">${h(t.dueDate)}</span>`:t.dueDate?`<span class="tree-muted">${h(t.dueDate)}</span>`:'';
+  const hasChildren=(view?view.children(t.id):index.taskChildren(projectId,t.id)).length>0,collapsed=treeTaskCollapsed.has(t.id)&&!view?.filtered;
+  const due=t.dueDate&&t.dueDate<=day?`<span class="tree-critical">${h(t.dueDate)}</span>`:t.dueDate?`<span class="tree-muted">${h(t.dueDate)}</span>`:'';
   return `<div class="tree-entry tree-task" data-drag-type="task" data-drag-id="${h(t.id)}"><div class="tree-line tree-drop-target ${selectedTaskId===t.id?'selected':''}" data-drop-type="task" data-drop-id="${h(t.id)}" style="--depth:${depth+1}">
-   ${hasChildren?`<button type="button" class="tree-expander" data-action="tree-task-toggle" data-id="${h(t.id)}" aria-label="Unteraufgaben ${collapsed?'anzeigen':'verbergen'}" aria-expanded="${!collapsed}">${collapsed?'▸':'▾'}</button>`:'<span class="tree-expander-space"></span>'}
-   <span class="tree-drag-handle" draggable="true" data-drag-type="task" data-drag-id="${h(t.id)}" title="Ziehen zum Verschieben" aria-label="Aufgabe ziehen">⋮⋮</span>
+   ${hasChildren?`<button type="button" class="tree-expander" data-action="tree-task-toggle" data-id="${h(t.id)}" ${view?.filtered?'disabled':''} aria-label="Unteraufgaben ${collapsed?'anzeigen':'verbergen'}" aria-expanded="${!collapsed}">${collapsed?'▸':'▾'}</button>`:'<span class="tree-expander-space"></span>'}
+   <span class="tree-drag-handle" draggable="${!view?.locked}" data-drag-type="task" data-drag-id="${h(t.id)}" title="${view?.locked?'Zum Verschieben manuelle, ungefilterte Projektansicht wählen':'Ziehen zum Verschieben'}" aria-label="Aufgabe ziehen">⋮⋮</span>
    ${isTemplateTask(state,t)?`<span class="shopping-master-icon" title="Vorlagen-Eintrag, kein abzuhakender Einkauf">◇</span>`:`<button type="button" class="task-check" data-action="task-toggle" data-id="${h(t.id)}" aria-label="${t.completed?'Wieder öffnen':'Erledigen'}">${t.completed?'✓':''}</button>`}
    ${inlineTaskTitle(t,`<span>${h(t.title)}</span>${due}`,'tree-task-select')}
    ${taskProgressInline(t)}
-   ${!t.completed&&!isTemplateTask(state,t)?`<button type="button" class="tree-today-check ${t.plannedDate===localDate()?'is-planned':''}" data-action="tree-plan-today" data-id="${h(t.id)}" aria-pressed="${t.plannedDate===localDate()}" aria-label="${h(t.title)}: ${t.plannedDate===localDate()?'Aus Heute entfernen':'Für Heute auswählen'}" title="${t.plannedDate===localDate()?'Aus Heute entfernen':'Für Heute auswählen – keine Deadline'}" ${!isActionAvailable(state,t,localDate())&&t.plannedDate!==localDate()?'disabled':''}><span class="tree-today-box" aria-hidden="true">${t.plannedDate===localDate()?'✓':''}</span><span>Heute</span></button>`:''}
+   ${!t.completed&&!isTemplateTask(state,t)?priorityControl62(state,t.id,h):''}
+   ${!t.completed&&!isTemplateTask(state,t)?`<button type="button" class="tree-today-check ${t.plannedDate===localDate()?'is-planned':''}" data-action="tree-plan-today" data-id="${h(t.id)}" aria-pressed="${t.plannedDate===localDate()}" aria-label="${h(t.title)}: ${t.plannedDate===localDate()?'Aus Heute entfernen':'Für Heute auswählen'}" title="${t.plannedDate===localDate()?'Aus Heute entfernen':'Für Heute auswählen – keine Deadline'}" ${!isActionAvailable(state,t,day,availability)&&t.plannedDate!==day?'disabled':''}><span class="tree-today-box" aria-hidden="true">${t.plannedDate===localDate()?'✓':''}</span><span>Heute</span></button>`:''}
    <button type="button" ${isTemplateTask(state,t)?'disabled':''} class="tree-flag-toggle ${t.flagged?'is-flagged':''}" data-action="task-flag" data-id="${h(t.id)}" aria-label="${t.flagged?'Flagge entfernen':'Flagge setzen'}" aria-pressed="${!!t.flagged}" title="${t.flagged?'Flagge entfernen':'Flagge setzen'}">${ico('flag',15)}</button>
    ${!isTemplateTask(state,t)?`<span class="p49-task-row-actions"><button type="button" data-action="task-archive" data-id="${h(t.id)}" title="Aufgabe archivieren" aria-label="${h(t.title)} archivieren">${ico('archive',13)}</button><button type="button" data-action="task49-trash" data-id="${h(t.id)}" title="Aufgabe in Papierkorb" aria-label="${h(t.title)} in Papierkorb">${ico('trash',13)}</button></span>`:''}
    <button type="button" class="tree-inline-add" data-action="tree-add-subtask" data-id="${h(t.id)}" title="Unteraufgabe hinzufügen" aria-label="Unteraufgabe hinzufügen">${ico('plus',15)}</button>
-  </div>${collapsed?'':treeTaskRows(projectId,t.id,depth+1,visited,index)}</div>`;
+  </div>${collapsed?'':treeTaskRows(projectId,t.id,depth+1,visited,index,availability,view,day)}</div>`;
  }).join('');
 }
 function folderIconPicker(project){
@@ -2368,15 +2373,19 @@ function compass58CreatePanel(){
 function compass49VaultNavigation(){
  return '<nav class="p49-vault-nav" aria-label="Archiv und Papierkorb"><button type="button" data-action="p48-view-archive" aria-pressed="'+(projectVaultView48==='archived')+'">'+ico('archive',15)+' Archiv</button><button type="button" data-action="p48-view-trash" aria-pressed="'+(projectVaultView48==='trash')+'">'+ico('trash',15)+' Papierkorb</button>'+(projectVaultView48?'<button type="button" data-action="p48-close">'+ico('arrow',14)+' Projekte</button>':'')+'</nav>';
 }
+function projectOutline65(selection,treeIndex=buildPlanTreeIndex(state)){
+ const view=projectPriorityView65(state,selection.id,treeIndex,projectPriorityFilter65,prioritySort64);
+ const tasks=treeTaskRows(selection.id,null,0,new Set(),treeIndex,actionIndex57(state),view);
+ return '<div class="pc65-project-tasks">'+priorityFilters62(projectPriorityFilter65,prioritySort64,'project')+(view.locked?'<small class="pc65-project-note">Ansichtssortierung · Projektstruktur und Abhängigkeiten unverändert</small>':'')+'<div class="compass58-outline tree-work-card unified-tree" role="tree" aria-label="Aufgaben von '+h(selection.title)+'">'+(tasks||'<p class="compass58-empty">Keine passenden Aufgaben</p>')+'</div></div>';
+}
 function compass58ProjectLayout({treeIndex,selection,selectedTask,settings,active,partial=false}){
  const tree=compass58Navigator(treeIndex)||'<p class="compass58-muted">Noch keine Ordner oder Projekte</p>';
  const ownTask=selectedTask&&selection?.kind==='project'&&selectedTask.projectId===selection.id?selectedTask:null;
  const children=selection?compass58VisibleChildren(treeIndex,selection.id):compass58VisibleChildren(treeIndex);
- const tasks=selection?.kind==='project'?treeTaskRows(selection.id,null,0,new Set(),treeIndex):'';
  const rootCount=selection?.kind==='project'?treeIndex.counts.get(selection.id)||0:children.length;
  const name=projectVaultView48?(projectVaultView48==='archived'?'Archiv':'Papierkorb'):(selection?.title||'Projekte');
  const content=projectVaultView48?(projectVaultPanel48(state,projectVaultView48,ico)+taskLifecycleView49(state,projectVaultView48,ico,h)):selection?.kind==='project'? 
-   '<div class="compass58-outline tree-work-card unified-tree" role="tree" aria-label="Aufgaben von '+h(name)+'">'+(tasks||'<p class="compass58-empty">Noch keine Aufgaben</p>')+'</div>':
+   projectOutline65(selection,treeIndex):
    '<div class="compass58-collection">'+(children.map(p=>'<button type="button" class="compass58-project-tile" data-action="project-select" data-id="'+h(p.id)+'">'+ico(p.kind==='folder'?folderIcon(p):'list',18)+'<span>'+h(p.title)+'</span>'+ico('arrow',15)+'</button>').join('')||'<p class="compass58-empty">Noch keine Projekte in diesem Ordner</p>')+'</div>';
  const inspector=projectVaultView48?'':compass58InspectorHidden?'':(ownTask?'<div class="compass58-inspector-fields">'+taskEditor()+'<form id="tree-move-task-form" class="tree-move-form" data-id="'+h(ownTask.id)+'"><label>Verschieben nach<select name="target" required>'+treeTaskDestinationOptions(ownTask)+'</select></label><button type="submit" class="secondary-btn">Verschieben</button></form></div>':(selection?'<div class="p48-inspector-actions"><button type="button" data-action="p48-archive" data-id="'+h(selection.id)+'">'+ico('archive',15)+' Archivieren</button><button type="button" class="p48-trash" data-action="p48-trash" data-id="'+h(selection.id)+'">'+ico('trash',15)+' Papierkorb</button></div>':'')+settings);
  const selectedDetails=!!(selection||ownTask)&&!compass58InspectorHidden;
@@ -2388,7 +2397,7 @@ function compass58ProjectLayout({treeIndex,selection,selectedTask,settings,activ
    (selection?.kind==='project'?'<button type="button" data-action="tree-add-task" data-id="'+h(selection.id)+'" aria-label="Aufgabe hinzufügen" title="Aufgabe hinzufügen">'+ico('plus',18)+'</button>':'<button type="button" data-action="tree-add-project" data-id="'+h(selection?.id||'')+'" aria-label="Projekt hinzufügen" title="Projekt hinzufügen">'+ico('plus',18)+'</button>')+
    (selection?'<button type="button" data-action="compass58-inspector-toggle" aria-label="Inspector '+(selectedDetails?'schließen':'öffnen')+'" title="Inspector">'+ico('layers',18)+'</button>':'')+'</div></div>'+ 
    '<details class="compass58-mobile-explorer"><summary>'+ico('folder',17)+' Ordner & Projekte</summary><div class="compass58-mobile-tree">'+tree+compass49VaultNavigation()+'</div></details>'+ 
-   compass58CreatePanel()+(!projectVaultView48&&selection&&researchProjectScope61(state).ids.has(selection.id)?researchCockpit221(state,localDate(),researchModel215()):'')+content+ 
+   compass58CreatePanel()+(!projectVaultView48&&selection&&researchProjectScope61(state).ids.has(selection.id)?'<button type="button" class="secondary-btn pc65-research-toggle" data-action="project65-research" aria-expanded="'+(projectResearch65===selection.id)+'">Research First '+(projectResearch65===selection.id?'schließen':'öffnen')+'</button>'+(projectResearch65===selection.id?researchCockpit221(state,localDate(),researchModel215()):''):'')+content+ 
    '<button type="button" class="compass58-tools-button" data-action="compass58-tools" aria-expanded="'+compass58ToolsOpen+'">'+ico('settings',15)+' Projektwerkzeuge</button>'+ 
    (compass58ToolsOpen?'<section class="compass58-extra">'+projectExchangePanel()+'<details class="tree-secondary"><summary>Lebensziele & Projektgesundheit</summary>'+lifeGoalsPanel()+gtdProjectHealthPanel()+'</details></section>':'')+
    '</section>'+inspectorMarkup+'</div>');
@@ -2485,6 +2494,7 @@ function workday45Model(){const now=new Date(),day=localDateString(now),{own}=wo
 function workday47Model(){const now=new Date(),today=localDateString(now),{own}=workday38Context(today,now);return teachingForecast47(state,calendarEvents,today,{coverageFor:d=>{const f=workday38Context(d,now,own).forecast;return f.status==='ready'&&!f.workday.provisional;}});}
 function workday48Model(day=selectedDay){const ready=!!authToken&&researchWatchToken215===authToken;return lifeBalance48(state,day,{activities:activeActivities(ready?watchSessions:[],state),watchStatus:ready&&!watchError?(watchHistoryComplete?'complete':'recent'):'unavailable',dissertationIds:researchCockpitModel221(state,day).ids});}
 let priorityFilter62='all',priorityGesture62=null,prioritySort64='manual';
+let nextPriorityFilter65='all',projectPriorityFilter65='all',projectResearch65=null;
 try{prioritySort64=readPrioritySort64(localStorage);}catch{}
 let workday57Snapshot=null,workday57BindDragSources=null,workday60Gesture=null,workday60Saving=false;
 function workday37Panel(){priorityRadar63=null;const opts={compact:mobileCompanion51(),h,time:capacityTime,duration:capacityDuration,selection:workday37Selection,minutes:workday37Duration,showAll:workday37All,area:workday37Area,priorityFilter:priorityFilter62,sortMode:prioritySort64,today:localDate(),themeEditor:workday44Editor,planning:workday49Planning,mobileTasks:workday49MobileTasks,reviewMarkup:workday49Planning?rollingMarkup45(workday45Review?workday45Model():null,{h,time:capacityTime,duration:capacityDuration,open:workday45Review})+teachingPanel47(state,workday47Teaching?workday47Model():null,{open:workday47Teaching,unassigned:workday47Teaching?teachingRadarEntries(calendarEvents,state,{today:localDate(),limit:60}):[]})+'<button type="button" class="text-link" data-tab="review">Wochenreview &amp; Zeitbilanz →</button>':''};const model=workday43View==='week'?workday43Model():workday37Model();workday57Snapshot={state,day:selectedDay,view:workday43View,model};return workday43View==='week'?workweekMarkup43(state,model,opts):workdayMarkup237(state,model,opts);}
@@ -2516,6 +2526,16 @@ function refreshMatrix63(){const host=app.querySelector('[data-pc63-review]');if
 
 function showDeadline51(){const dialog=app.querySelector('#cc51-deadline');if(!dialog||!deadline51Snapshot)return;dialog.innerHTML=deadlineDetails51(deadline51Snapshot,{duration:capacityDuration});compass55BindDataActions(dialog);dialog.onclose=()=>{if(dialog.isConnected)deadline51Snapshot=null;};if(!dialog.open)dialog.showModal();}
 function closeDeadline51(){deadline51Snapshot=null;app.querySelector('#cc51-deadline')?.close();}
+let priorityHintsQueued65=false;
+function queuePriorityHints65(){
+ if(!state||!['next','projects'].includes(tab)||priorityHintsQueued65)return;
+ refreshPriorityHints63();
+ if(!app.querySelector('.pc62-q2')||priorityRadar63?.owner===state&&priorityRadar63.today===localDate()&&Date.now()-priorityRadar63.at<120000)return;
+ priorityHintsQueued65=true;const owner=state;
+ const run=()=>{priorityHintsQueued65=false;if(state!==owner||!['next','projects'].includes(tab)||document.visibilityState==='hidden'||priorityGesture62?.active()||!app.querySelector('.pc62-q2'))return;
+ try{priorityRadar63={owner:state,today:localDate(),at:Date.now(),model:workday45Model()};refreshPriorityHints63();}catch(ex){console.warn('Compass Prioritätshinweise',ex);}};
+ if(typeof requestIdleCallback==='function')requestIdleCallback(run,{timeout:1500});else setTimeout(run,100);
+}
 function queuePlanningNotice49(){if(planningNoticeQueued49)return;planningNoticeQueued49=true;const run=()=>{planningNoticeQueued49=false;refreshPlanningNotice49(true);};if(typeof requestIdleCallback==='function')requestIdleCallback(run,{timeout:1000});else requestAnimationFrame(run);}
 function refreshPlanningNotice49(force=false){
  const host=app.querySelector('[data-planning-notice49]');if(!host||!state||tab!=='today'||document.visibilityState==='hidden')return;
@@ -2538,10 +2558,11 @@ async function commitPriority62(change){
  try{await write;}finally{if(pendingAgenda58===write)pendingAgenda58=null;}
  if(state!==owner)return;
  scheduleCoreCompaction();scheduleCloudRecoveryBackup();scheduleJournalSync(0,true);
- if(tab==='today'&&workday37Active){if(!workday57RefreshPool())render(true);}else if(tab==='next')renderGtd61();else if(tab==='review')refreshMatrix63();
+ if(tab==='today'&&workday37Active){if(!workday57RefreshPool())render(true);}else if(tab==='next')renderGtd61();else if(tab==='projects')refreshProjectOutline65();else if(tab==='review')refreshMatrix63();
+ paintPriorityControls65(app);queuePriorityHints65();
 }
 function movePriority62(source,target,after){
- if(tab==='today'&&workday37Active&&prioritySort64==='priority')return;
+ if((tab==='today'&&workday37Active||tab==='next')&&prioritySort64==='priority')return;
  const candidates=tab==='today'&&workday57Snapshot?.state===state?workday57Snapshot.model.candidates.map(x=>x.task.id):[];
  const all=[...new Set([...candidates,...nextActions(state).map(x=>x.id)])];
  return commitPriority62(moveOrder62(state,all,source,target,after,stamp()));
@@ -2909,7 +2930,7 @@ function reviewScreen(){
 // Opt-in E2EE device mirror. The Worker cannot read the records or derive this device's key.
 // Source device is authoritative. Receiver is an offline-capable read-only mirror.
 function journalSyncPayload(st){const copy=ensureJournal(st);return {...(st.nextPriority62?{nextPriority62:st.nextPriority62}:{}),...(st.healthspan191?{healthspan191:st.healthspan191}:{}),quickWorktime:copy.quickWorktime||{},timeJournal:copy.timeJournal,nutritionJournal:copy.nutritionJournal,touchJournal:copy.touchJournal||{entries:[]},giftPlanner58:st.giftPlanner58||{entries:[]},outlookCalendar61:st.outlookCalendar61||null,strengthJournal:st.strengthJournal||{annotations:[]},dreamJournal:st.dreamJournal||{entries:[]},receiptJournal:st.receiptJournal||{entries:[]},mensaCatalog:st.mensaCatalog||{schemaVersion:1,entries:[]},miracleMorning:ensureMorning(st),feelingCheckins:Array.isArray(st?.feelingCheckins)?st.feelingCheckins:[],habitsQuick:ensureHabitState(st),calendarArchive:st.calendarArchive||null,taskInspiration:st.taskInspiration||[],habitTimeSessions:st.habitTimeSessions||[],makkoHoSessions:st.makkoHoSessions||[],strengthGuidedSessions:st.strengthGuidedSessions||[],...(st.strengthCycle?{strengthCycle:st.strengthCycle}:{}),financeMobileDecisions:st.financeMobileDecisions||[],lifeWeekEvents:st.lifeWeekEvents||[],...(st.familyRadar?{familyRadar:st.familyRadar}:{}),...(st.teachingRadar?{teachingRadar:st.teachingRadar}:{}),...(st.peopleSyncEnabled===true?{people:st.people||{},peopleDeleted:st.peopleDeleted||{}}:{})};}
-function applyJournalPayload(st,payload){const m=mergeJournalData(journalSyncPayload(st),payload);if(m.nextPriority62)st.nextPriority62=m.nextPriority62;if(m.healthspan191)st.healthspan191=m.healthspan191;invalidateDerivedInsights();st.quickWorktime=m.quickWorktime;st.timeJournal=m.timeJournal;st.nutritionJournal=m.nutritionJournal;st.touchJournal=m.touchJournal;st.giftPlanner58=m.giftPlanner58||{entries:[]};if(m.outlookCalendar61){st.outlookCalendar61=m.outlookCalendar61;restoreCalendarFromVault(st);}st.strengthJournal=m.strengthJournal;st.dreamJournal=m.dreamJournal;st.receiptJournal=m.receiptJournal;st.mensaCatalog=m.mensaCatalog;st.feelingCheckins=m.feelingCheckins;st.taskInspiration=m.taskInspiration||[];st.habitTimeSessions=m.habitTimeSessions||[];st.makkoHoSessions=m.makkoHoSessions||[];st.strengthGuidedSessions=m.strengthGuidedSessions||[];if(m.strengthCycle)st.strengthCycle=m.strengthCycle;st.financeMobileDecisions=m.financeMobileDecisions||[];st.lifeWeekEvents=m.lifeWeekEvents||[];if(st.peopleSyncEnabled===true&&m.people){st.people=m.people;st.peopleDeleted=m.peopleDeleted||{};}if(m.habitsQuick)st.habitsQuick=m.habitsQuick;if(m.calendarArchive){st.calendarArchive=m.calendarArchive;restoreCalendarFromVault(st);}if(m.familyRadar)st.familyRadar=m.familyRadar;if(m.teachingRadar)st.teachingRadar=m.teachingRadar;if(m.miracleMorning){st.miracleMorning=m.miracleMorning;for(const session of m.miracleMorning.sessions||[]){if(!session.finishedAt||!session.steps?.some(x=>!x.skipped))continue;const habits=ensureHabitState(st);if(!habits.items.some(h=>h.id==='miracle-morning'))habits.items.push({id:'miracle-morning',title:'Miracle Morning',slot:'Morgen',active:true});const day=session.day||session.finishedAt.slice(0,10);if(!habits.completions.some(c=>c.habitId==='miracle-morning'&&c.day===day))setHabitDoneState(st,'miracle-morning',day,true,session.finishedAt);}}}
+function applyJournalPayload(st,payload){priorityRadar63=null;const m=mergeJournalData(journalSyncPayload(st),payload);if(m.nextPriority62)st.nextPriority62=m.nextPriority62;if(m.healthspan191)st.healthspan191=m.healthspan191;invalidateDerivedInsights();st.quickWorktime=m.quickWorktime;st.timeJournal=m.timeJournal;st.nutritionJournal=m.nutritionJournal;st.touchJournal=m.touchJournal;st.giftPlanner58=m.giftPlanner58||{entries:[]};if(m.outlookCalendar61){st.outlookCalendar61=m.outlookCalendar61;restoreCalendarFromVault(st);}st.strengthJournal=m.strengthJournal;st.dreamJournal=m.dreamJournal;st.receiptJournal=m.receiptJournal;st.mensaCatalog=m.mensaCatalog;st.feelingCheckins=m.feelingCheckins;st.taskInspiration=m.taskInspiration||[];st.habitTimeSessions=m.habitTimeSessions||[];st.makkoHoSessions=m.makkoHoSessions||[];st.strengthGuidedSessions=m.strengthGuidedSessions||[];if(m.strengthCycle)st.strengthCycle=m.strengthCycle;st.financeMobileDecisions=m.financeMobileDecisions||[];st.lifeWeekEvents=m.lifeWeekEvents||[];if(st.peopleSyncEnabled===true&&m.people){st.people=m.people;st.peopleDeleted=m.peopleDeleted||{};}if(m.habitsQuick)st.habitsQuick=m.habitsQuick;if(m.calendarArchive){st.calendarArchive=m.calendarArchive;restoreCalendarFromVault(st);}if(m.familyRadar)st.familyRadar=m.familyRadar;if(m.teachingRadar)st.teachingRadar=m.teachingRadar;if(m.miracleMorning){st.miracleMorning=m.miracleMorning;for(const session of m.miracleMorning.sessions||[]){if(!session.finishedAt||!session.steps?.some(x=>!x.skipped))continue;const habits=ensureHabitState(st);if(!habits.items.some(h=>h.id==='miracle-morning'))habits.items.push({id:'miracle-morning',title:'Miracle Morning',slot:'Morgen',active:true});const day=session.day||session.finishedAt.slice(0,10);if(!habits.completions.some(c=>c.habitId==='miracle-morning'&&c.day===day))setHabitDoneState(st,'miracle-morning',day,true,session.finishedAt);}}}
 // A single explicit user action checks both independent E2EE transports. Never
 // report success for the health mirror merely because the journal was uploaded.
 // If one path fails, still attempt the other, without replacing local vault data.
@@ -3700,7 +3721,7 @@ function render(interactive=false){
  const feelingScrollBefore=feelingOverlayOpen?app.querySelector('#fw65-dialog')?.scrollTop||0:0;
  const captureFocus=snapshotCaptureDraft();
  morningSaveNoteFromScreen();
- if(!state){cm930MobileMenuOpen=false;mobileTodayInitialized51=false;deadline51Snapshot=null;lastPlanningModel51=null;priorityRadar63=null;matrix63Open=false;mobileMonth50=false;mobileHintsOpen50=false;workday37Selection=null;workday49Planning=false;workday49MobileTasks=false;workday45Review=false;workday47Teaching=false;workday48Balance=false;lifeBalance49Day=null;const feedback=document.getElementById('ui230-feedback');if(feedback){feedback.textContent='';feedback.hidden=true;}prep226Open.clear();prep226Open.add('health');core259FamilyCache.clear();core259FamilyKey=null;app.innerHTML=vaultScreen()+(feelingOverlayOpen?feelingOverlay({...feelingDraft,locked:true},[],{inputMode:feelingInputMode,captureReady:sealedCaptureAvailable}):'')+(nutritionQuickOpen?nutritionQuickOverlay():'')+(worktimeQuickOpen?worktimeQuickOverlay():'')+(habitQuickOpen?habitQuickOverlay():'')+(morningPlayerOpen?morningRenderOverlay():'');bind();restoreCaptureDraft(captureFocus);editDraftGuard.afterRender(editDraftFocus);lastEditRenderSignature=editRenderSignature();return;}
+ if(!state){cm930MobileMenuOpen=false;mobileTodayInitialized51=false;deadline51Snapshot=null;lastPlanningModel51=null;priorityRadar63=null;matrix63Open=false;nextPriorityFilter65='all';projectPriorityFilter65='all';projectResearch65=null;mobileMonth50=false;mobileHintsOpen50=false;workday37Selection=null;workday49Planning=false;workday49MobileTasks=false;workday45Review=false;workday47Teaching=false;workday48Balance=false;lifeBalance49Day=null;const feedback=document.getElementById('ui230-feedback');if(feedback){feedback.textContent='';feedback.hidden=true;}prep226Open.clear();prep226Open.add('health');core259FamilyCache.clear();core259FamilyKey=null;app.innerHTML=vaultScreen()+(feelingOverlayOpen?feelingOverlay({...feelingDraft,locked:true},[],{inputMode:feelingInputMode,captureReady:sealedCaptureAvailable}):'')+(nutritionQuickOpen?nutritionQuickOverlay():'')+(worktimeQuickOpen?worktimeQuickOverlay():'')+(habitQuickOpen?habitQuickOverlay():'')+(morningPlayerOpen?morningRenderOverlay():'');bind();restoreCaptureDraft(captureFocus);editDraftGuard.afterRender(editDraftFocus);lastEditRenderSignature=editRenderSignature();return;}
  try{sessionStorage.setItem('compass.calm.lastView',JSON.stringify({tab,insight:insightTab,finance:financePane}));}catch{}
  app.querySelectorAll('[data-prep226-group]').forEach(el=>{if(el.open)prep226Open.add(el.dataset.prep226Group);else prep226Open.delete(el.dataset.prep226Group);});
  const screenMeasurement=performanceTrace.start();
@@ -3722,7 +3743,7 @@ function render(interactive=false){
  const history46=tab==='today'&&state?meetingHistoryView46(app):null;
  const weekScroll43=app.querySelector('.ww43-scroll')?.scrollLeft??0;
  const teachingDetails47=new Map([...app.querySelectorAll('[data-ti47-details]')].map(el=>[el.dataset.ti47Details,el.open]));
- preserveEarlyWarning214(app,()=>{app.innerHTML=html;});compass55BindDataActions(app);bind();try{refreshEarlyWarningIsland214();queuePlanningNotice49();}catch(ex){console.warn('Compass: Hinweis-Aktualisierung fehlgeschlagen',ex);}if(deadline51Snapshot&&tab==='today')showDeadline51();if(reopen225){const dialog=app.querySelector('#rc225-dialog');dialog?.showModal();if(dialog)dialog.scrollTop=df42Scroll;}for(const el of app.querySelectorAll('[data-r49-group]'))if(researchGroups49.has(el.dataset.r49Group))el.open=true;if(df42SettingsOpen){const settings=app.querySelector('[data-df42-settings]');if(settings)settings.open=true;}if(history234)restoreUkoHistory234(app,history234);if(history46)restoreMeetingHistory46(app,history46);for(const el of app.querySelectorAll('[data-ti47-details]'))if(teachingDetails47.get(el.dataset.ti47Details)===true)el.open=true;const weekScroller43=app.querySelector('.ww43-scroll');if(weekScroller43)weekScroller43.scrollLeft=weekScroll43;if(tab==='today'&&state){ctx42BindHover();ctx39ScheduleAuto();}void mountPremiumAnatomy(app).catch(err=>console.warn('Compass Anatomiekarte konnte nicht geladen werden:',err));
+ preserveEarlyWarning214(app,()=>{app.innerHTML=html;});compass55BindDataActions(app);bind();try{refreshEarlyWarningIsland214();queuePlanningNotice49();queuePriorityHints65();}catch(ex){console.warn('Compass: Hinweis-Aktualisierung fehlgeschlagen',ex);}if(deadline51Snapshot&&tab==='today')showDeadline51();if(reopen225){const dialog=app.querySelector('#rc225-dialog');dialog?.showModal();if(dialog)dialog.scrollTop=df42Scroll;}for(const el of app.querySelectorAll('[data-r49-group]'))if(researchGroups49.has(el.dataset.r49Group))el.open=true;if(df42SettingsOpen){const settings=app.querySelector('[data-df42-settings]');if(settings)settings.open=true;}if(history234)restoreUkoHistory234(app,history234);if(history46)restoreMeetingHistory46(app,history46);for(const el of app.querySelectorAll('[data-ti47-details]'))if(teachingDetails47.get(el.dataset.ti47Details)===true)el.open=true;const weekScroller43=app.querySelector('.ww43-scroll');if(weekScroller43)weekScroller43.scrollLeft=weekScroll43;if(tab==='today'&&state){ctx42BindHover();ctx39ScheduleAuto();}void mountPremiumAnatomy(app).catch(err=>console.warn('Compass Anatomiekarte konnte nicht geladen werden:',err));
  performanceTrace.end('DOM + Events',tab,domMeasurement);
  editDraftGuard.afterRender(editDraftFocus);if(agendaOpen58)for(const host of app.querySelectorAll('[data-agenda58-host]')){const view=agendaOpen58.get(host.dataset.agenda58Host);if(view)restoreAgendaDetails58(host,view);}lastEditRenderSignature=editRenderSignature();restoreCaptureDraft(captureFocus);restorePeopleScroll(scrollBeforeRender);if(insightScrollBefore){const target=app.querySelector('.fw681-full-log');if(target)target.scrollTop=insightScrollBefore.log;const content=app.querySelector('.content');if(content)content.scrollTop=insightScrollBefore.content;requestAnimationFrame(()=>window.scrollTo?.({top:insightScrollBefore.page,behavior:'instant'}));}if(feelingOverlayOpen){const modal=app.querySelector('#fw65-dialog');if(modal)modal.scrollTop=feelingScrollBefore;}
  if(feelingFocused){let field=feelingFocused.id?app.querySelector('#'+feelingFocused.id):null;if(!field&&feelingFocused.name)field=app.querySelector('.fw65-emotion[data-id="'+feelingFocused.name+'"]');if(field?.focus){field.focus({preventScroll:true});if(Number.isInteger(feelingFocused.start)&&Number.isInteger(feelingFocused.end)&&typeof field.setSelectionRange==='function')try{field.setSelectionRange(feelingFocused.start,feelingFocused.end);}catch{}}}
@@ -4017,11 +4038,12 @@ function bindTaskCreate61(root=app){
     try{t.note=withChecklist228(t.note,checklistFromForm228(taskForm));}catch(e){toast(e.message,true);return;}
     if(!validLocalTask(t)||!validTaskParent(state,t.id,t.projectId,t.parentTaskId)||t.projectId&&!state.projects?.[t.projectId]){toast('Aufgabenfelder bzw. Hierarchie prüfen. Bitte Projektzuordnung kontrollieren.',true);return;}
     t.sortOrder=Math.min(1000000,100+Math.max(0,...taskChildren(state,t.projectId,t.parentTaskId).map(x=>x.sortOrder||0)));
+    const chosenPriority=String(fd.get('priority65')||'');let priorityDelta=null;try{if(chosenPriority)priorityDelta=priorityChange62(t.id,chosenPriority,t.updatedAt);}catch(ex){toast(ex.message,true);return;}
     const beforeUi={selectedTaskId,selectedProjectId,treeCreateKind,treeCreateParent,treeTaskParent};
     try{
       taskForm.dataset.saving61="1";
-      await mutate(s=>{prepareTasks(s);s.tasks[t.id]=t;s.taskPending[t.id]=true;for(const tag of [...t.tags,...t.contextTags])rememberTag(s,tag);},taskForm,true,{
-       fastPlanning:true,inlineGtd:true,onApplied:()=>{selectedTaskId=t.id;selectedProjectId=t.projectId;treeCreateKind='';treeCreateParent=null;treeTaskParent=null;if(tab!=='projects'||!refreshProject61())render();},
+      await mutate(s=>{prepareTasks(s);s.tasks[t.id]=t;s.taskPending[t.id]=true;if(priorityDelta)s.nextPriority62=mergePriority62(s.nextPriority62,priorityDelta);for(const tag of [...t.tags,...t.contextTags])rememberTag(s,tag);},taskForm,true,{
+       fastPlanning:true,fastGtd:true,inlineGtd:true,priorityWrite65:!!priorityDelta,onApplied:()=>{selectedTaskId=t.id;selectedProjectId=t.projectId;treeCreateKind='';treeCreateParent=null;treeTaskParent=null;if(tab!=='projects'||!refreshProject61())render();},
        onFailed:()=>{({selectedTaskId,selectedProjectId,treeCreateKind,treeCreateParent,treeTaskParent}=beforeUi);}
       });uiFeedback230('Aufgabe lokal gespeichert.');
     }catch(ex){toast(ex.message,true);}finally{delete taskForm.dataset.saving61;}
@@ -4078,10 +4100,12 @@ function bindTreeDrag61(root=app){
   root.querySelectorAll('.tree-drop-target,.tree-root-drop').forEach(el=>{
     el.ondragover=ev=>{if(!dragData)return;
       const targetType=el.dataset.dropType;
+      if(el.closest('.pc65-project-tasks')&&(prioritySort64==='priority'||projectPriorityFilter65!=='all'))return;
       if(dragData.type==='project'&&!['project','project-root'].includes(targetType)||dragData.type==='task'&&!['project','task'].includes(targetType))return;
       ev.preventDefault();ev.dataTransfer.dropEffect='move';el.classList.add('tree-drop-hover');};
     el.ondragleave=ev=>{if(!el.contains(ev.relatedTarget))el.classList.remove('tree-drop-hover');};
     el.ondrop=async ev=>{ev.preventDefault();el.classList.remove('tree-drop-hover');const payload=dragData;dragData=null;if(!payload)return;
+      if(el.closest('.pc65-project-tasks')&&(prioritySort64==='priority'||projectPriorityFilter65!=='all'))return;
       const targetType=el.dataset.dropType,targetId=el.dataset.dropId||null,rect=el.getBoundingClientRect(),ratio=(ev.clientY-rect.top)/(rect.height||1);
       const where=targetType==='project-root'||payload.type==='task'&&targetType==='project'?'inside':ratio<0.23?'before':ratio>0.77?'after':'inside';
       try{const quick=true;
@@ -4178,16 +4202,31 @@ function refreshNext61(){
  }
  compass55BindDataActions(old);bindTabNavigation53(old);bindNextFilters61(old);bindNextDrag61(old);bindAreaChips61(old);bindRename61(old);
  if(focused&&search){search.focus({preventScroll:true});try{search.setSelectionRange(caret,caret);}catch{}}
- performanceTrace.end('GTD: Next Actions Filter',tab,start);return true;
+ refreshPriorityHints63(old);queuePriorityHints65();performanceTrace.end('GTD: Next Actions Filter',tab,start);return true;
 }
 function refreshProject61(){
  if(!state||tab!=='projects'||projectVaultView48||compass58ToolsOpen||!compass58InspectorHidden||inlineEditingTaskId||inspirationRatingTask23||app.querySelector('dialog[open]'))return false;
- const old=app.querySelector('.compass58-workspace');if(!old||old.querySelector('.rc221-card,.compass58-extra,.compass58-inspector')||researchProjectScope61(state).ids.has(selectedProjectId))return false;
+ const old=app.querySelector('.compass58-workspace');if(!old||old.querySelector('.rc221-card,.compass58-extra,.compass58-inspector')||(projectResearch65===selectedProjectId&&researchProjectScope61(state).ids.has(selectedProjectId)))return false;
  const start=performanceTrace.start(),tpl=document.createElement('template');tpl.innerHTML=projectScreen(true);const fresh=tpl.content.querySelector('.compass58-workspace');if(!fresh)return false;
  const focus=editDraftGuard.beforeRender(old),sidebar=old.querySelector('.compass58-sidebar-list'),scroll=sidebar?.scrollTop||0,mobileOpen=old.querySelector('.compass58-mobile-explorer')?.open;
  old.replaceWith(fresh);compass55BindDataActions(fresh);bindTabNavigation53(fresh);bindChecklist228(fresh);bindTaskCreate61(fresh);bindProjectForms61(fresh);bindTreeDrag61(fresh);bindRename61(fresh);wireSmartTags(fresh,()=>state);editDraftGuard.afterRender(focus,fresh);
  const nextSidebar=fresh.querySelector('.compass58-sidebar-list');if(nextSidebar)nextSidebar.scrollTop=scroll;const mobile=fresh.querySelector('.compass58-mobile-explorer');if(mobile)mobile.open=!!mobileOpen;
- lastEditRenderSignature=editRenderSignature();performanceTrace.end('GTD: Projekt-Teilansicht',tab,start);return true;
+ lastEditRenderSignature=editRenderSignature();refreshPriorityHints63(fresh);queuePriorityHints65();performanceTrace.end('GTD: Projekt-Teilansicht',tab,start);return true;
+}
+function paintPriorityControls65(root){
+ for(const el of root.querySelectorAll('[data-pc62-priority]')){
+  const id=el.dataset.pc62Priority,task=state?.tasks?.[id],label=el.closest('.pc62-priority');if(!task||!label)continue;
+  const current=[...el.options].find(o=>o.defaultSelected)?.value??'';
+  if(current===priority62(state,id))continue;
+  const tpl=document.createElement('template');tpl.innerHTML=priorityControl62(state,id,h);label.replaceWith(tpl.content.firstElementChild);
+ }
+ refreshPriorityHints63(root);
+}
+function refreshProjectOutline65(){
+ const old=app.querySelector('.pc65-project-tasks'),p=state?.projects?.[selectedProjectId];
+ if(!old||p?.kind!=='project'||inlineEditingTaskId)return false;
+ const tpl=document.createElement('template');tpl.innerHTML=projectOutline65(p);const fresh=tpl.content.firstElementChild;
+ old.replaceWith(fresh);compass55BindDataActions(fresh);bindTreeDrag61(app);bindRename61(fresh);refreshPriorityHints63(fresh);queuePriorityHints65();return true;
 }
 function renderGtd61(){if(tab==='next'&&refreshNext61())return true;if(tab==='projects'&&refreshProject61())return true;return render();}
 
@@ -5372,6 +5411,17 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
  if(action==='deadline51-task'){closeDeadline51();return runActionImpl230('task-select',id);}
  if(action==='deadline51-plan'){closeDeadline51();await runActionImpl230('workday37-review-launch');requestAnimationFrame(()=>app.querySelector('.rp45-panel')?.scrollIntoView({block:'start'}));return;}
 
+ if(action==='next65-priority-filter'||action==='project65-priority-filter'){
+  if(!state||!['all','q1','q2','q3','q4'].includes(id)||priorityGesture62?.active())return;
+  if(action==='next65-priority-filter'&&tab==='next'){nextPriorityFilter65=id;nextActionsVisibleLimit=80;renderGtd61();}
+  if(action==='project65-priority-filter'&&tab==='projects'){projectPriorityFilter65=id;if(!refreshProjectOutline65())render(true);}return;
+ }
+ if(action==='next65-sort'||action==='project65-sort'){
+  if(!state||priorityGesture62?.active()||tab!==(action==='next65-sort'?'next':'projects'))return;
+  prioritySort64=prioritySort64==='priority'?'manual':'priority';try{writePrioritySort64(localStorage,prioritySort64);}catch{}
+  if(tab==='next')renderGtd61();else if(!refreshProjectOutline65())render(true);return;
+ }
+ if(action==='project65-research'&&tab==='projects'&&state){projectResearch65=projectResearch65===selectedProjectId?null:selectedProjectId;render(true);return;}
  if(action==='workday62-priority-filter'){if(!state||tab!=='today'||!workday37Active)return;if(['all','q1','q2','q3','q4'].includes(id))priorityFilter62=id;workday37All=false;if(!workday57RefreshPool())render(true);return;}
  if(action==='workday64-sort'){if(!state||tab!=='today'||!workday37Active||priorityGesture62?.active())return;const mode=prioritySort64==='priority'?'manual':'priority';prioritySort64=mode;try{writePrioritySort64(localStorage,mode);}catch{}if(!workday57RefreshPool())render(true);return;}
  if(action==='priority63-matrix'&&state&&tab==='review'){matrix63Open=!matrix63Open;refreshMatrix63();return;}
@@ -5450,7 +5500,7 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
   nextStatusFilter235=id;nextActionsVisibleLimit=80;renderGtd61();return;
  }
  if(action==='next-filters-reset'){
-  nextAreaFilter235='all';nextStatusFilter235='all';nextSearchTerm235='';nextLabel240='';nextEnergy240='';nextMore240=false;contextFilter='';nextActionsVisibleLimit=80;renderGtd61();return;
+  nextAreaFilter235='all';nextStatusFilter235='all';nextSearchTerm235='';nextLabel240='';nextEnergy240='';nextMore240=false;contextFilter='';nextPriorityFilter65='all';nextActionsVisibleLimit=80;renderGtd61();return;
  }
  if(action==='next-load-more'){nextActionsVisibleLimit+=NEXT_ACTIONS_BATCH;renderGtd61();return;}
  if(action==='smart-tape-region'){if(BODY_MEASUREMENT_REGIONS.some(x=>x.id===id)){smartTapeRegion=id;render();requestAnimationFrame(()=>app.querySelector('#bm918-detail')?.scrollIntoView?.({behavior:'smooth',block:'nearest'}));}return;}
@@ -6865,7 +6915,7 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
       const p=state?.projects?.[id];if(!p)return;
       // The title must both navigate to the inspector and reveal a collapsed project's children.
       // Today's task toggle is a separate control and must never intercept navigation.
-      projectCollapsed.delete(id);selectedProjectId=id;selectedTaskId=null;compass58InspectorHidden=true;if(p.kind==='folder')compass58Expanded.add(id);
+      projectCollapsed.delete(id);if(selectedProjectId!==id)projectResearch65=null;selectedProjectId=id;selectedTaskId=null;compass58InspectorHidden=true;if(p.kind==='folder')compass58Expanded.add(id);
       if(p.isTemplate)tab='templates';else if(tab==='templates')tab='projects';
       renderGtd61();const details=app.querySelector('.project-properties');if(details)details.open=true;return;
     }
@@ -7517,7 +7567,7 @@ async function syncProjects(){
  const data=await request(config.apiUrl,authToken,'/api/projects');
  if(mergeProjectSnapshot(state,data.projects||[]))await persist();
 }
-async function syncTasks(){
+async function syncTasks(){priorityRadar63=null;
   prepareTasks(state);
   // Keep local task mutations until the server confirms them.
   for(const id of Object.keys(state.taskPending).sort((a,b)=>{const depth=id=>{let n=0,c=state.tasks[id],seen=new Set();while(c?.parentTaskId&&n<50&&!seen.has(c.id)){seen.add(c.id);c=state.tasks[c.parentTaskId];n++;}return n;};return depth(a)-depth(b);}).slice(0,75)){

@@ -31,6 +31,6 @@ test('primary area bar renders unassigned once, including zero count, without a 
  assert.equal(render('hold','general',[],{},NEXT_ACTION_AREAS_235,String),'');
  const screen=main.slice(main.indexOf('function workflowScreen(which)'),main.indexOf('\nfunction ',main.indexOf('function workflowScreen(which)')+10));
  assert.equal((screen.match(/data-id="general"/g)||[]).length,1);
- assert.match(screen,/\$\{areaFilters\}<details class="next40-more"/);
+ assert.match(screen,/\$\{areaFilters\}\$\{priorityFilters62\(nextPriorityFilter65,prioritySort64,\x27next\x27\)\}<details class="next40-more"/);
  assert.doesNotMatch(screen,/nextMore240\|\|nextAreaFilter235==='general'/);
 });

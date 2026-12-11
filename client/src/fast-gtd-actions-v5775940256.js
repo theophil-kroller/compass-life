@@ -7,7 +7,7 @@ export function gtdCheckpoint(state,{singleTaskId=null,singleRecordId=null}={}){
  const tasks=singleTaskId?{...taskItems,[singleTaskId]:taskItems[singleTaskId]?{...taskItems[singleTaskId]}:undefined}:
    Object.fromEntries(Object.entries(taskItems).map(([id,t])=>[id,{...t}]));
  return {tasks,projects:Object.fromEntries(Object.entries(projectItems).map(([id,p])=>[id,{...p}])),taskPending:{...(state.taskPending||{})},
-  projectPending:{...(state.projectPending||{})},recentTags:Array.isArray(state.recentTags)?[...state.recentTags]:state.recentTags,
+  projectPending:{...(state.projectPending||{})},nextPriority62:state.nextPriority62,recentTags:Array.isArray(state.recentTags)?[...state.recentTags]:state.recentTags,
   ...(singleRecordId?{records:{...(state.records||{}),[singleRecordId]:state.records?.[singleRecordId]?{...state.records[singleRecordId]}:undefined},pending:[...(state.pending||[])]}:{})};
 }
 export function paintGtdProgress(root,id,task){

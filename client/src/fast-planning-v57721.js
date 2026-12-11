@@ -7,7 +7,7 @@ export function planningCheckpoint(state){
   return {
     tasks:{...(state.tasks||{})},projects:{...(state.projects||{})},
     taskPending:{...(state.taskPending||{})},projectPending:{...(state.projectPending||{})},
-    recentTags:Array.isArray(state.recentTags)?[...state.recentTags]:state.recentTags
+    nextPriority62:state.nextPriority62,recentTags:Array.isArray(state.recentTags)?[...state.recentTags]:state.recentTags
   };
 }
 export function restorePlanningCheckpoint(state,checkpoint){
@@ -17,6 +17,7 @@ export function restorePlanningCheckpoint(state,checkpoint){
   state.projectPending=checkpoint.projectPending;
   if(Object.prototype.hasOwnProperty.call(checkpoint,'records'))state.records=checkpoint.records;
   if(Object.prototype.hasOwnProperty.call(checkpoint,'pending'))state.pending=checkpoint.pending;
+  if(Object.hasOwn(checkpoint,'nextPriority62')){if(checkpoint.nextPriority62===undefined)delete state.nextPriority62;else state.nextPriority62=checkpoint.nextPriority62;}
   if(checkpoint.recentTags===undefined)delete state.recentTags;
   else state.recentTags=checkpoint.recentTags;
   return state;

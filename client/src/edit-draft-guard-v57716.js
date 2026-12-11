@@ -109,7 +109,8 @@ export function createEditDraftGuard({root,getState,getContext,persist,traceInpu
    status.hidden=!draft;
    status.textContent=draft?'Ungespeicherter Entwurf wiederhergestellt':'Entwurf wird im verschlüsselten Tresor gesichert';
    form.appendChild(status);
-   const track=()=>{
+   const track=event=>{
+    if(event?.target?.closest?.('[data-pc62-priority]'))return; // priority is saved independently of this draft
     const started=traceInputStart?.();
     keep(form);status.hidden=false;status.textContent='Entwurf wird gesichert …';
     if(started!=null)traceInputEnd?.(id.split('|',1)[0],started);

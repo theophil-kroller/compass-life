@@ -17,6 +17,11 @@ function objectChanges(before,after){
 export function gtdDelta(before,after){
  const delta={kind:'gtd',tasks:objectChanges(before.tasks,after.tasks),projects:objectChanges(before.projects,after.projects),
  taskPending:objectChanges(before.taskPending,after.taskPending),projectPending:objectChanges(before.projectPending,after.projectPending)};
+ if(Object.hasOwn(before,'nextPriority62')&&before.nextPriority62!==after.nextPriority62&&after.nextPriority62){
+  const priorities=objectChanges(before.nextPriority62?.priorities,after.nextPriority62.priorities);
+  for(const id of Object.keys(priorities))if(priorities[id]===null)delete priorities[id];
+  delta.nextPriority62={priorities};if(JSON.stringify(before.nextPriority62?.order)!==JSON.stringify(after.nextPriority62.order)&&after.nextPriority62.order)delta.nextPriority62.order=structuredClone(after.nextPriority62.order);
+ }
  if(JSON.stringify(before.recentTags)!==JSON.stringify(after.recentTags))delta.recentTags=structuredClone(after.recentTags??[]);
  if(Object.prototype.hasOwnProperty.call(before,'records')){
   delta.records=objectChanges(before.records,after.records);

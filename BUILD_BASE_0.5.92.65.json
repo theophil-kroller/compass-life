@@ -1,0 +1,6 @@
+{
+  "version": "0.5.92.65",
+  "base": "0.5.92.64",
+  "baseSha256": "f95b812d44dc88b3c2c8a04e3baea61fc1192d32b7a78fcb301b0cf9a53819c6",
+  "scope": "Consistent task priority controls and indexed project availability"
+}
