@@ -146,3 +146,11 @@ test('encrypted food delta survives immediate lock, replay, and checkpoint',asyn
  const delta=stageNutrition59(s,{day,at}).delta;await vault.appendCoreGtdDelta(delta);assert.doesNotMatch(JSON.stringify(fake.data.get('core_gtd_journal_v1')),/Private lunch|mensa-quick/);vault.lock();s=await vault.unlock(pass);assert.equal(s.nutritionJournal.entries.length,1);assert.equal(s.nutritionJournal.customFoods[0].title,'Private lunch');assert.equal(s.health.secret,'keep');await vault.save(s);vault.lock();s=await vault.unlock(pass);assert.equal(s.nutritionJournal.entries.length,1);assert.equal(stageNutrition59(s,{day,at}).added,false);
  }finally{vault.lock();globalThis.indexedDB=original;}
 });
+
+test('priority and personal order are encrypted and survive lock/unlock and compaction',async()=>{
+ const original=globalThis.indexedDB,fake=fakeIndexedDB();globalThis.indexedDB=fake.api;const vault=await import('../client/src/vault.js');
+ try{const pass='priority-control-test-passphrase';const st=await vault.create(pass);st.tasks={a:{id:'a',sortOrder:7}};await vault.save(st);
+ const at='2026-12-11T12:00:00.000Z';await vault.appendCoreGtdDelta({kind:'gtd',nextPriority62:{order:{ids:['b','a'],updatedAt:at},priorities:{a:{value:'q2',updatedAt:at}}}});
+ assert.doesNotMatch(JSON.stringify(fake.data.get('core_gtd_journal_v1')), /nextPriority62|priorities/);vault.lock();const restored=await vault.unlock(pass);assert.equal(restored.nextPriority62.priorities.a.value,'q2');assert.deepEqual(restored.nextPriority62.order.ids,['b','a']);assert.equal(restored.tasks.a.sortOrder,7);await vault.save(restored);vault.lock();assert.equal((await vault.unlock(pass)).nextPriority62.priorities.a.value,'q2');
+ }finally{vault.lock();globalThis.indexedDB=original;}
+});

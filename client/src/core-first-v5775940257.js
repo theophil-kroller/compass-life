@@ -1,3 +1,4 @@
+import {mergePriority62} from './priority-control-v059262.js';
 import {applyNutrition59} from './instant-nutrition-v059259.js';
 import {applyAgenda58} from './instant-agenda-v059258.js';
 import {applyClockDelta56} from './instant-clock-v059256.js';
@@ -31,6 +32,7 @@ export function gtdDelta(before,after){
 }
 export function applyGtdDelta(state,delta){
  if(delta?.kind!=='gtd')throw Error('Unbekannter GTD-Journaleintrag');
+ if(delta.nextPriority62)state.nextPriority62=mergePriority62(state.nextPriority62,delta.nextPriority62);
  if(delta.clock56)applyClockDelta56(state,delta.clock56);
  if(delta.meetings58)applyAgenda58(state,delta.meetings58);
  if(delta.nutrition59)applyNutrition59(state,delta.nutrition59);

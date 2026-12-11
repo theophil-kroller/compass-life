@@ -1,0 +1,2 @@
+# Patch 0.5.92.61 → 0.5.92.62
+Extract into the repository root, preserving paths. Replace files in place. Upload the `client` and `tests` folders plus root files. Do not flatten. No Worker deployment or migration required. Wait for successful GitHub Actions compile and publish. Update both devices before using new priority metadata; old clients do not understand it. Existing encrypted journal pairing is required for cross-device order and priorities. Do not roll back past journal-format updates without a full vault compaction/backup.

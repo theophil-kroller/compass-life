@@ -1,3 +1,4 @@
+import {ordered62,moveOrder62,priorityChange62,bindPriority62} from './priority-control-v059262.js';
 import {stageNutrition59} from './instant-nutrition-v059259.js';
 import {stageAgenda58,agendaDetails58,restoreAgendaDetails58} from './instant-agenda-v059258.js';
 import {clockDelta56,applyClockDelta56} from './instant-clock-v059256.js';
@@ -339,6 +340,7 @@ import './life-report-v577594018.css';
 import './calm-workspace-v059249.css';
 import './mobile-first-v059250.css';
 import './context-companion-v059251.css';
+import './priority-control-v059262.css';
 import {annualDocument,annualSetupView} from './life-annual-v577594019.js';
 import {annualCoverage86} from './annual-coverage-v059186.js';
 import {reviewImportHub} from './review-import-hub.js';
@@ -360,7 +362,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.61';
+const COMPASS_CLIENT_VERSION='0.5.92.62';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -596,7 +598,7 @@ if(typeof document!=='undefined')document.addEventListener('visibilitychange',()
 setInterval(()=>{if(state&&tab==='today'&&document.visibilityState==='visible'&&mensaTodayTimeOpen41()&&selectedDay===mensaLocalDay()&&mensaOffer(state,mensaLocalDay())&&(journalSyncStatus!=='ok'||!mensaConsumed(state,mensaLocalDay()))&&Date.now()-lastActivity>=2000&&!nutritionQuickOpen&&!selectedAgendaEventId&&!pendingNutrition59)automaticJournalResume743();},20000);
 let weeklyOffset746=0;
 let journalSyncTimer=null,journalSyncInFlight=null,journalRevision=0,journalLastConfirmedAt=0;
-function journalFingerprint(s){return JSON.stringify([s?.quickWorktime||null,s?.timeJournal||null,s?.nutritionJournal||null,s?.touchJournal||null,s?.giftPlanner58||null,s?.strengthJournal||null,s?.dreamJournal||null,s?.receiptJournal||null,s?.mensaCatalog||null,s?.miracleMorning||null,s?.feelingCheckins||null,s?.habitsQuick||null,s?.calendarArchive?.updatedAt||null,s?.outlookCalendar61?.updatedAt||null,s?.familyRadar||null,s?.teachingRadar||null,s?.taskInspiration||null,s?.habitTimeSessions||null,s?.makkoHoSessions||null,s?.strengthGuidedSessions||null,s?.strengthCycle||null,s?.financeMobileDecisions||null,s?.lifeWeekEvents||null,s?.healthspan191||null,s?.peopleSyncEnabled?{people:s.people||{},deleted:s.peopleDeleted||{}}:null]);}
+function journalFingerprint(s){return JSON.stringify([s?.nextPriority62||null,s?.quickWorktime||null,s?.timeJournal||null,s?.nutritionJournal||null,s?.touchJournal||null,s?.giftPlanner58||null,s?.strengthJournal||null,s?.dreamJournal||null,s?.receiptJournal||null,s?.mensaCatalog||null,s?.miracleMorning||null,s?.feelingCheckins||null,s?.habitsQuick||null,s?.calendarArchive?.updatedAt||null,s?.outlookCalendar61?.updatedAt||null,s?.familyRadar||null,s?.teachingRadar||null,s?.taskInspiration||null,s?.habitTimeSessions||null,s?.makkoHoSessions||null,s?.strengthGuidedSessions||null,s?.strengthCycle||null,s?.financeMobileDecisions||null,s?.lifeWeekEvents||null,s?.healthspan191||null,s?.peopleSyncEnabled?{people:s.people||{},deleted:s.peopleDeleted||{}}:null]);}
 function scheduleJournalSync(delay=0,urgent=false){
  clearTimeout(journalSyncTimer);journalSyncTimer=null;
  if(!state||!authToken||!state.privateDeviceMirror?.key||!navigator.onLine)return;
@@ -2178,7 +2180,7 @@ function gtdProjectHealthPanel(){
 }
 function workflowScreen(which){
  const titles={next:'Next Actions',flagged:'Flagged',hold:'On Hold & Waiting For'};
- const tasks=which==='next'?inboxOrdered(nextActions(state),state?.uiPreferences?.nextActionManualOrder||[]):which==='flagged'?flaggedTasks(state):heldTasks(state);
+ const tasks=which==='next'?ordered62(state,nextActions(state)):which==='flagged'?flaggedTasks(state):heldTasks(state);
  const contextTasks=which==='next'?filterContextTasks(tasks,contextFilter):tasks;
  const today=localDate(),yesterdayIds=which==='next'?new Set(yesterdayIntentions(state,today).map(x=>x.task.id)):new Set();
  const areaCounts=which==='next'?nextActionAreaCounts235(contextTasks,state):{};
@@ -2481,18 +2483,20 @@ function workday43Model(){const {own,now}=workday38Context();return workweekMode
 function workday45Model(){const now=new Date(),day=localDateString(now),{own}=workday38Context(day,now);return rollingModel45(state,d=>workday38Context(d,now,own),{now,dissertationIds:researchCockpitModel221(state,day).ids,actualMinutes:researchModel215().dissertation.actual});}
 function workday47Model(){const now=new Date(),today=localDateString(now),{own}=workday38Context(today,now);return teachingForecast47(state,calendarEvents,today,{coverageFor:d=>{const f=workday38Context(d,now,own).forecast;return f.status==='ready'&&!f.workday.provisional;}});}
 function workday48Model(day=selectedDay){const ready=!!authToken&&researchWatchToken215===authToken;return lifeBalance48(state,day,{activities:activeActivities(ready?watchSessions:[],state),watchStatus:ready&&!watchError?(watchHistoryComplete?'complete':'recent'):'unavailable',dissertationIds:researchCockpitModel221(state,day).ids});}
+let priorityFilter62='all',priorityGesture62=null;
 let workday57Snapshot=null,workday57BindDragSources=null,workday60Gesture=null,workday60Saving=false;
-function workday37Panel(){const opts={compact:mobileCompanion51(),h,time:capacityTime,duration:capacityDuration,selection:workday37Selection,minutes:workday37Duration,showAll:workday37All,area:workday37Area,today:localDate(),themeEditor:workday44Editor,planning:workday49Planning,mobileTasks:workday49MobileTasks,reviewMarkup:workday49Planning?rollingMarkup45(workday45Review?workday45Model():null,{h,time:capacityTime,duration:capacityDuration,open:workday45Review})+teachingPanel47(state,workday47Teaching?workday47Model():null,{open:workday47Teaching,unassigned:workday47Teaching?teachingRadarEntries(calendarEvents,state,{today:localDate(),limit:60}):[]})+'<button type="button" class="text-link" data-tab="review">Wochenreview &amp; Zeitbilanz →</button>':''};const model=workday43View==='week'?workday43Model():workday37Model();workday57Snapshot={state,day:selectedDay,view:workday43View,model};return workday43View==='week'?workweekMarkup43(state,model,opts):workdayMarkup237(state,model,opts);}
+function workday37Panel(){const opts={compact:mobileCompanion51(),h,time:capacityTime,duration:capacityDuration,selection:workday37Selection,minutes:workday37Duration,showAll:workday37All,area:workday37Area,priorityFilter:priorityFilter62,today:localDate(),themeEditor:workday44Editor,planning:workday49Planning,mobileTasks:workday49MobileTasks,reviewMarkup:workday49Planning?rollingMarkup45(workday45Review?workday45Model():null,{h,time:capacityTime,duration:capacityDuration,open:workday45Review})+teachingPanel47(state,workday47Teaching?workday47Model():null,{open:workday47Teaching,unassigned:workday47Teaching?teachingRadarEntries(calendarEvents,state,{today:localDate(),limit:60}):[]})+'<button type="button" class="text-link" data-tab="review">Wochenreview &amp; Zeitbilanz →</button>':''};const model=workday43View==='week'?workday43Model():workday37Model();workday57Snapshot={state,day:selectedDay,view:workday43View,model};return workday43View==='week'?workweekMarkup43(state,model,opts):workdayMarkup237(state,model,opts);}
 // A filter is a view operation, not a calendar/health calculation or a vault write.
 function workday57RefreshPool(){
  const snap=workday57Snapshot,root=app.querySelector('.wd37-shell [data-wd57-pool]');
  if(!root||!snap||snap.state!==state||snap.day!==selectedDay||snap.view!==workday43View||!workday57BindDragSources)return false;
- const active=document.activeElement,focus=root.contains(active)?{action:active.dataset.action,id:active.dataset.id}:null;
- const opts={h,selection:workday37Selection,showAll:workday37All,area:workday37Area,today:workday43View==='week'?snap.model.today:localDate()};
+ const active=document.activeElement,focus=root.contains(active)?{action:active.dataset.action,id:active.dataset.id,grip:active.dataset.pc62Grip,priority:active.dataset.pc62Priority}:null;const scroll=root.querySelector('.wd37-candidate-list')?.scrollTop||0;
+ const opts={h,selection:workday37Selection,showAll:workday37All,area:workday37Area,priorityFilter:priorityFilter62,today:workday43View==='week'?snap.model.today:localDate()};
  const start=performanceTrace.start();
  root.innerHTML=(workday43View==='week'?workweekPool57:workdayPool57)(state,snap.model,opts);
  compass55BindDataActions(root);workday57BindDragSources(root);
- if(focus){const target=[...root.querySelectorAll('[data-action]')].find(el=>el.dataset.action===focus.action&&el.dataset.id===focus.id);target?.focus({preventScroll:true});}
+ const list=root.querySelector('.wd37-candidate-list');if(list)list.scrollTop=scroll;
+ if(focus){const target=[...root.querySelectorAll('[data-action],[data-pc62-grip],[data-pc62-priority]')].find(el=>focus.grip?el.dataset.pc62Grip===focus.grip:focus.priority?el.dataset.pc62Priority===focus.priority:el.dataset.action===focus.action&&el.dataset.id===focus.id);target?.focus({preventScroll:true});}
  performanceTrace.end('Arbeitstag · Aufgabenfilter',tab,start);return true;
 }
 function workday57TogglePool(){
@@ -2512,6 +2516,27 @@ function refreshPlanningNotice49(force=false){
 }
 function lifeBalanceReview49(){const day=lifeBalance49Day||localDate();return `<section class="work-card wd49-review-balance">${lifeBalancePanel48(workday48Balance?workday48Model(day):null,{open:workday48Balance})}${workday48Balance?`<div class="wd49-balance-nav"><button type="button" class="secondary-btn" data-action="life49-week" data-id="-1">‹ Woche</button><button type="button" class="secondary-btn" data-action="life49-week" data-id="today">Aktuelle Woche</button><button type="button" class="secondary-btn" data-action="life49-week" data-id="1">Woche ›</button></div>`:''}</section>`;}
 
+async function commitPriority62(change){
+ if(!change)return;
+ const owner=state;if(!owner)throw Error('Tresor gesperrt.');
+ if(pendingNutrition59)await pendingNutrition59.catch(()=>{});
+ if(pendingClock56)await pendingClock56.catch(()=>{});
+ if(pendingAgenda58)await pendingAgenda58.catch(()=>{});
+ if(state!==owner||pendingAgenda58)throw Error('Tresor gewechselt oder Speicherung läuft.');
+ const delta={kind:'gtd',tasks:{},projects:{},taskPending:{},projectPending:{},nextPriority62:change};
+ const write=(async()=>{await vault.appendCoreGtdDelta(delta);if(state===owner){applyGtdDelta(state,delta);journalRevision++;journalSyncStatus='lokal';}})();
+ pendingAgenda58=write;
+ try{await write;}finally{if(pendingAgenda58===write)pendingAgenda58=null;}
+ if(state!==owner)return;
+ scheduleCoreCompaction();scheduleCloudRecoveryBackup();scheduleJournalSync(0,true);
+ if(tab==='today'&&workday37Active){if(!workday57RefreshPool())render(true);}else if(tab==='next')renderGtd61();
+}
+function movePriority62(source,target,after){
+ const candidates=tab==='today'&&workday57Snapshot?.state===state?workday57Snapshot.model.candidates.map(x=>x.task.id):[];
+ const all=[...new Set([...candidates,...nextActions(state).map(x=>x.id)])];
+ return commitPriority62(moveOrder62(state,all,source,target,after,stamp()));
+}
+function setPriority62(id,value){if(!state?.tasks?.[id]||state.tasks[id].archived||state.tasks[id].completed)throw Error('Aufgabe nicht verfügbar.');return commitPriority62(priorityChange62(id,value,stamp()));}
 function workday37Launch(){return `<button type="button" class="wd37-launch" data-action="workday37-toggle"><span class="wd37-launch-icon">${ico('calendar',22)}</span><span><strong>Mein Arbeitstag</strong><small>Aufgaben und Zeitfenster planen</small></span><span aria-hidden="true">→</span></button>`;}
 function confirmTheme44(taskId,day,start,minutes){const exceptions=conflicts44(state,state.tasks?.[taskId],day,start,start+minutes*60000,researchCockpitModel221(state,day).ids);return !exceptions.length||confirm('Geschütztes Themenfenster: '+[...new Set(exceptions.map(z=>THEMES44[z.theme]))].join(', ')+'. Aufgabe bewusst trotzdem einplanen?');}
 // Scoped calendar repaint: preserve Today, the side rails and open overlays.
@@ -2871,8 +2896,8 @@ function reviewScreen(){
 }
 // Opt-in E2EE device mirror. The Worker cannot read the records or derive this device's key.
 // Source device is authoritative. Receiver is an offline-capable read-only mirror.
-function journalSyncPayload(st){const copy=ensureJournal(st);return {...(st.healthspan191?{healthspan191:st.healthspan191}:{}),quickWorktime:copy.quickWorktime||{},timeJournal:copy.timeJournal,nutritionJournal:copy.nutritionJournal,touchJournal:copy.touchJournal||{entries:[]},giftPlanner58:st.giftPlanner58||{entries:[]},outlookCalendar61:st.outlookCalendar61||null,strengthJournal:st.strengthJournal||{annotations:[]},dreamJournal:st.dreamJournal||{entries:[]},receiptJournal:st.receiptJournal||{entries:[]},mensaCatalog:st.mensaCatalog||{schemaVersion:1,entries:[]},miracleMorning:ensureMorning(st),feelingCheckins:Array.isArray(st?.feelingCheckins)?st.feelingCheckins:[],habitsQuick:ensureHabitState(st),calendarArchive:st.calendarArchive||null,taskInspiration:st.taskInspiration||[],habitTimeSessions:st.habitTimeSessions||[],makkoHoSessions:st.makkoHoSessions||[],strengthGuidedSessions:st.strengthGuidedSessions||[],...(st.strengthCycle?{strengthCycle:st.strengthCycle}:{}),financeMobileDecisions:st.financeMobileDecisions||[],lifeWeekEvents:st.lifeWeekEvents||[],...(st.familyRadar?{familyRadar:st.familyRadar}:{}),...(st.teachingRadar?{teachingRadar:st.teachingRadar}:{}),...(st.peopleSyncEnabled===true?{people:st.people||{},peopleDeleted:st.peopleDeleted||{}}:{})};}
-function applyJournalPayload(st,payload){const m=mergeJournalData(journalSyncPayload(st),payload);if(m.healthspan191)st.healthspan191=m.healthspan191;invalidateDerivedInsights();st.quickWorktime=m.quickWorktime;st.timeJournal=m.timeJournal;st.nutritionJournal=m.nutritionJournal;st.touchJournal=m.touchJournal;st.giftPlanner58=m.giftPlanner58||{entries:[]};if(m.outlookCalendar61){st.outlookCalendar61=m.outlookCalendar61;restoreCalendarFromVault(st);}st.strengthJournal=m.strengthJournal;st.dreamJournal=m.dreamJournal;st.receiptJournal=m.receiptJournal;st.mensaCatalog=m.mensaCatalog;st.feelingCheckins=m.feelingCheckins;st.taskInspiration=m.taskInspiration||[];st.habitTimeSessions=m.habitTimeSessions||[];st.makkoHoSessions=m.makkoHoSessions||[];st.strengthGuidedSessions=m.strengthGuidedSessions||[];if(m.strengthCycle)st.strengthCycle=m.strengthCycle;st.financeMobileDecisions=m.financeMobileDecisions||[];st.lifeWeekEvents=m.lifeWeekEvents||[];if(st.peopleSyncEnabled===true&&m.people){st.people=m.people;st.peopleDeleted=m.peopleDeleted||{};}if(m.habitsQuick)st.habitsQuick=m.habitsQuick;if(m.calendarArchive){st.calendarArchive=m.calendarArchive;restoreCalendarFromVault(st);}if(m.familyRadar)st.familyRadar=m.familyRadar;if(m.teachingRadar)st.teachingRadar=m.teachingRadar;if(m.miracleMorning){st.miracleMorning=m.miracleMorning;for(const session of m.miracleMorning.sessions||[]){if(!session.finishedAt||!session.steps?.some(x=>!x.skipped))continue;const habits=ensureHabitState(st);if(!habits.items.some(h=>h.id==='miracle-morning'))habits.items.push({id:'miracle-morning',title:'Miracle Morning',slot:'Morgen',active:true});const day=session.day||session.finishedAt.slice(0,10);if(!habits.completions.some(c=>c.habitId==='miracle-morning'&&c.day===day))setHabitDoneState(st,'miracle-morning',day,true,session.finishedAt);}}}
+function journalSyncPayload(st){const copy=ensureJournal(st);return {...(st.nextPriority62?{nextPriority62:st.nextPriority62}:{}),...(st.healthspan191?{healthspan191:st.healthspan191}:{}),quickWorktime:copy.quickWorktime||{},timeJournal:copy.timeJournal,nutritionJournal:copy.nutritionJournal,touchJournal:copy.touchJournal||{entries:[]},giftPlanner58:st.giftPlanner58||{entries:[]},outlookCalendar61:st.outlookCalendar61||null,strengthJournal:st.strengthJournal||{annotations:[]},dreamJournal:st.dreamJournal||{entries:[]},receiptJournal:st.receiptJournal||{entries:[]},mensaCatalog:st.mensaCatalog||{schemaVersion:1,entries:[]},miracleMorning:ensureMorning(st),feelingCheckins:Array.isArray(st?.feelingCheckins)?st.feelingCheckins:[],habitsQuick:ensureHabitState(st),calendarArchive:st.calendarArchive||null,taskInspiration:st.taskInspiration||[],habitTimeSessions:st.habitTimeSessions||[],makkoHoSessions:st.makkoHoSessions||[],strengthGuidedSessions:st.strengthGuidedSessions||[],...(st.strengthCycle?{strengthCycle:st.strengthCycle}:{}),financeMobileDecisions:st.financeMobileDecisions||[],lifeWeekEvents:st.lifeWeekEvents||[],...(st.familyRadar?{familyRadar:st.familyRadar}:{}),...(st.teachingRadar?{teachingRadar:st.teachingRadar}:{}),...(st.peopleSyncEnabled===true?{people:st.people||{},peopleDeleted:st.peopleDeleted||{}}:{})};}
+function applyJournalPayload(st,payload){const m=mergeJournalData(journalSyncPayload(st),payload);if(m.nextPriority62)st.nextPriority62=m.nextPriority62;if(m.healthspan191)st.healthspan191=m.healthspan191;invalidateDerivedInsights();st.quickWorktime=m.quickWorktime;st.timeJournal=m.timeJournal;st.nutritionJournal=m.nutritionJournal;st.touchJournal=m.touchJournal;st.giftPlanner58=m.giftPlanner58||{entries:[]};if(m.outlookCalendar61){st.outlookCalendar61=m.outlookCalendar61;restoreCalendarFromVault(st);}st.strengthJournal=m.strengthJournal;st.dreamJournal=m.dreamJournal;st.receiptJournal=m.receiptJournal;st.mensaCatalog=m.mensaCatalog;st.feelingCheckins=m.feelingCheckins;st.taskInspiration=m.taskInspiration||[];st.habitTimeSessions=m.habitTimeSessions||[];st.makkoHoSessions=m.makkoHoSessions||[];st.strengthGuidedSessions=m.strengthGuidedSessions||[];if(m.strengthCycle)st.strengthCycle=m.strengthCycle;st.financeMobileDecisions=m.financeMobileDecisions||[];st.lifeWeekEvents=m.lifeWeekEvents||[];if(st.peopleSyncEnabled===true&&m.people){st.people=m.people;st.peopleDeleted=m.peopleDeleted||{};}if(m.habitsQuick)st.habitsQuick=m.habitsQuick;if(m.calendarArchive){st.calendarArchive=m.calendarArchive;restoreCalendarFromVault(st);}if(m.familyRadar)st.familyRadar=m.familyRadar;if(m.teachingRadar)st.teachingRadar=m.teachingRadar;if(m.miracleMorning){st.miracleMorning=m.miracleMorning;for(const session of m.miracleMorning.sessions||[]){if(!session.finishedAt||!session.steps?.some(x=>!x.skipped))continue;const habits=ensureHabitState(st);if(!habits.items.some(h=>h.id==='miracle-morning'))habits.items.push({id:'miracle-morning',title:'Miracle Morning',slot:'Morgen',active:true});const day=session.day||session.finishedAt.slice(0,10);if(!habits.completions.some(c=>c.habitId==='miracle-morning'&&c.day===day))setHabitDoneState(st,'miracle-morning',day,true,session.finishedAt);}}}
 // A single explicit user action checks both independent E2EE transports. Never
 // report success for the health mirror merely because the journal was uploaded.
 // If one path fails, still attempt the other, without replacing local vault data.
@@ -3636,8 +3661,8 @@ function compass59FocusDreamField(){
  return true;
 }
 function render(interactive=false){
- if(!interactive&&state&&tab==='today'&&editRenderSignature()===lastEditRenderSignature&&(workday60Gesture?.active()||workday60Saving))return false;
- if(interactive)workday60Gesture?.cancel();
+ if(!interactive&&state&&tab==='today'&&editRenderSignature()===lastEditRenderSignature&&(workday60Gesture?.active()||workday60Saving||priorityGesture62?.active()))return false;
+ if(interactive){workday60Gesture?.cancel();priorityGesture62?.cancel();}
  workday57Snapshot=null;
  refreshCurrentDayIfNeeded();
  if(!state||tab!=='today'||ukoAgendaManual41?.day!==selectedDay)ukoAgendaManual41=null;
@@ -4060,7 +4085,7 @@ function bindTreeDrag61(root=app){
 }
 
 function bindNextDrag61(root=app){
-  // Next Actions: personal display order is a device-local preference, never project sortOrder.
+  // Next Actions: personal display order uses encrypted journal metadata, never project sortOrder.
   let draggedNextId='';
   const nextFullList=()=>nextActions(state);
   root.querySelectorAll('[data-next-drag]').forEach(handle=>{
@@ -4093,9 +4118,8 @@ function bindNextDrag61(root=app){
       if(!draggedNextId||draggedNextId===row.dataset.nextRow)return;
       ev.preventDefault();
       const rect=row.getBoundingClientRect(),after=ev.clientY>rect.top+rect.height/2;
-      const updated=inboxMove(state?.uiPreferences?.nextActionManualOrder||[],nextFullList(),draggedNextId,row.dataset.nextRow,after);
-      draggedNextId='';
-      if(updated)try{await mutate(s=>{s.uiPreferences??={};s.uiPreferences.nextActionManualOrder=updated;});}catch(ex){toast(ex.message,true);}
+      const source=draggedNextId;draggedNextId='';
+      try{await movePriority62(source,row.dataset.nextRow,after);}catch(ex){uiFeedback230(ex.message,true);}
     });
   });
 
@@ -4424,7 +4448,7 @@ function bind() {
   }
   const recoveryToggle=app.querySelector('[data-action="vault-recovery-toggle"]');if(recoveryToggle)recoveryToggle.onclick=()=>{vaultRecoveryMode=!vaultRecoveryMode;notice='';error='';render();};
   const vaultForm=app.querySelector('#vault-form');if(vaultForm)vaultForm.onsubmit=async ev=>{
-    ev.preventDefault();const unlockMeasurement=performanceTrace.start();const form=new FormData(vaultForm),p=String(form.get('passphrase')||'');
+    ev.preventDefault();if(vaultForm.dataset.unlocking62)return;vaultForm.dataset.unlocking62='1';const unlockMeasurement=performanceTrace.start();const form=new FormData(vaultForm),p=String(form.get('passphrase')||'');const submit=vaultForm.querySelector('button[type=submit]');if(submit){submit.disabled=true;submit.textContent='Entsperren …';}vaultForm.setAttribute('aria-busy','true');
     try {reportUnlockStage137('decrypt');const compass55UnlockStep=performanceTrace.start();
       if(hasVault){state=await vault.unlock(p);lastActivity=Date.now();coreIdlePolicy.noteActivity(lastActivity);}
       else if(vaultRecoveryMode){
@@ -4476,8 +4500,8 @@ function bind() {
       try{localStorage.setItem(COMPASS55_MODE_KEY,'focus');}catch{}
       if(!captureAfterUnlock&&!bootView){tab='today';selectedDay=localDateString(new Date());calendarMonth=new Date(selectedDay+'T12:00:00');lastObservedLocalDay=selectedDay;manuallyChosenDay=false;todayInspectorOpen=false;calmNavGroup='';}
       if(captureAfterUnlock){captureOverlayOpen=true;captureAfterUnlock=false;}lastActivity=Date.now();coreIdlePolicy.noteActivity(lastActivity);
-      healthDaysReady216=false;healthRequest216++;await restoreOutlook218();await intelligence213.start({eager:true});
-      reportUnlockStage137('render');toast('Lokaler Tresor bereit'+recoveryMessage+'.');resumeSession().catch(()=>{});resumeCalendars218();}catch(ex){reportUnlockStage137('error');toast(ex.message,true);}finally{performanceTrace.end('Tresor entsperren',tab,unlockMeasurement);}
+      healthDaysReady216=false;healthRequest216++;await restoreOutlook218();intelligence213.start({eager:false});
+      reportUnlockStage137('render');toast('Lokaler Tresor bereit'+recoveryMessage+'.');resumeSession().catch(()=>{});resumeCalendars218();}catch(ex){reportUnlockStage137('error');toast(ex.message,true);}finally{delete vaultForm.dataset.unlocking62;vaultForm.removeAttribute('aria-busy');if(submit){submit.disabled=false;submit.textContent='Entsperren';}performanceTrace.end('Tresor entsperren',tab,unlockMeasurement);}
   };
 
 
@@ -5302,6 +5326,7 @@ function bind() {
   });
 }
 function bindWorkday60(root){
+ priorityGesture62=bindPriority62(app,{move:movePriority62,priority:setPriority62,feedback:uiFeedback230});
  workday60Gesture=calendarGesture60(app,{place:workday37Place,resize:workday60Resize,feedback:uiFeedback230,time:capacityTime});
  const wdDuration=root.querySelector('#wd37-duration');if(wdDuration)wdDuration.onchange=()=>{workday37Duration=Number(wdDuration.value);if(workday37Selection)workday60Paint();};
  const themeScope=root.querySelector('#tt44-scope'),themeDay=root.querySelector('#tt44-day'),themeForm=root.querySelector('#tt44-form');
@@ -5351,6 +5376,7 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
    if(action==='workday37-view'){setWorkday43View(id);workday60Paint();return;}
    if(action==='workday37-open-day'){if(!weekDays43(selectedDay).includes(id))throw Error('Tag nicht in dieser Woche.');selectedDay=id;manuallyChosenDay=selectedDay!==localDate();const d=new Date(id+'T12:00:00');calendarMonth=new Date(d.getFullYear(),d.getMonth(),1);setWorkday43View('day');render(true);return;}
    if(action==='workday37-day'){workday44Editor=null;selectedDay=shiftWeekDay43(selectedDay,(id==='-1'?-1:1)*(workday43View==='week'?7:1));const d=new Date(selectedDay+'T12:00:00');manuallyChosenDay=selectedDay!==localDate();calendarMonth=new Date(d.getFullYear(),d.getMonth(),1);if(workday43View==='week')workday37Selection=null;render(true);return;}
+   if(action==='workday62-priority-filter'){if(['all','q1','q2','q3','q4'].includes(id))priorityFilter62=id;workday37All=false;if(!workday57RefreshPool())render(true);return;}
    if(action==='workday37-area'){if(['all','dissertation',...NEXT_ACTION_AREAS_235.map(x=>x.id)].includes(id))workday37Area=id;workday37All=false;if(!workday57RefreshPool())render(true);return;}
    if(action==='workday37-theme-filter'){if(!Object.hasOwn(THEMES44,id))return;workday37Area=id==='flex'?'all':id;workday49MobileTasks=true;workday37All=false;workday37Selection=null;render(true);return;}
    if(action==='workday37-theme-open'){workday44Editor=workday44Editor?null:{day:selectedDay,scope:'template'};workday37Selection=null;render(true);return;}
@@ -6257,11 +6283,10 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
       toast(action==='daily-plan-done'?'Arbeitsblock-Status aktualisiert; Aufgabe bleibt unverändert.':'Arbeitsblock entfernt; Aufgabe bleibt bestehen.');return;
     }
     if(action==='next-move-up'||action==='next-move-down'){
-      const full=nextActions(state),visible=inboxOrdered(full,state?.uiPreferences?.nextActionManualOrder||[]).filter(t=>!contextFilter||(t.contextTags||[]).includes(contextFilter));
+      const full=nextActions(state),visible=ordered62(state,full).filter(t=>!contextFilter||(t.contextTags||[]).includes(contextFilter));
       const index=visible.findIndex(t=>t.id===id),other=visible[index+(action==='next-move-up'?-1:1)];
       if(index<0||!other)return;
-      const updated=inboxMove(state?.uiPreferences?.nextActionManualOrder||[],full,id,other.id,action==='next-move-down');
-      if(updated)await mutate(s=>{s.uiPreferences??={};s.uiPreferences.nextActionManualOrder=updated;});return;
+      await movePriority62(id,other.id,action==='next-move-down');return;
     }
     if(action==='planner-mark'){
       // Recompute rather than trusting DOM attributes; the calendar or task may have changed.
