@@ -1,0 +1,74 @@
+Release suite default timezone:
+
+# tests 291
+# suites 0
+# pass 290
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 2458.493671
+
+
+Release suite Europe/Vienna:
+
+# tests 291
+# suites 0
+# pass 290
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 2234.884219
+
+
+Import graph: 397 modules, no missing relative imports. Worker syntax passed. Vite build blocked: vite not found.
+
+Chromium component integration:
+320px: calm default, explicit planning, review-only life balance OK
+320px: week area filter preserves calendar and skips full render
+320px: day area filter preserves calendar and skips full render
+320px: touch day picker, duration change, real placement handler OK
+320px: .45 collapsed review, real accept handler, preserved original day and deadline, day/week switch, no overflow OK
+320px: .44 preset, graphical prefill, edit/reset override, filter, explicit exception and daily layer OK
+320px: 7 aligned columns, contained scroll, native picker, cross-day move, day/week navigation and persistence OK
+320px: outer workspace layout OK
+390px: calm default, explicit planning, review-only life balance OK
+390px: week area filter preserves calendar and skips full render
+390px: day area filter preserves calendar and skips full render
+390px: touch day picker, duration change, real placement handler OK
+390px: .45 collapsed review, real accept handler, preserved original day and deadline, day/week switch, no overflow OK
+390px: .44 preset, graphical prefill, edit/reset override, filter, explicit exception and daily layer OK
+390px: 7 aligned columns, contained scroll, native picker, cross-day move, day/week navigation and persistence OK
+390px: outer workspace layout OK
+600px: calm default, explicit planning, review-only life balance OK
+600px: week area filter preserves calendar and skips full render
+600px: day area filter preserves calendar and skips full render
+600px: .45 collapsed review, real accept handler, preserved original day and deadline, day/week switch, no overflow OK
+600px: .44 preset, graphical prefill, edit/reset override, filter, explicit exception and daily layer OK
+600px: 7 aligned columns, contained scroll, native picker, cross-day move, day/week navigation and persistence OK
+600px: outer workspace layout OK
+1024px: calm default, explicit planning, review-only life balance OK
+1024px: week area filter preserves calendar and skips full render
+1024px: day area filter preserves calendar and skips full render
+1024px: .45 collapsed review, real accept handler, preserved original day and deadline, day/week switch, no overflow OK
+1024px: .44 preset, graphical prefill, edit/reset override, filter, explicit exception and daily layer OK
+1024px: 7 aligned columns, contained scroll, native picker, cross-day move, day/week navigation and persistence OK
+1024px: outer workspace layout OK
+1440px: calm default, explicit planning, review-only life balance OK
+1440px: week area filter preserves calendar and skips full render
+1440px: day area filter preserves calendar and skips full render
+1440px: .45 collapsed review, real accept handler, preserved original day and deadline, day/week switch, no overflow OK
+1440px: .44 preset, graphical prefill, edit/reset override, filter, explicit exception and daily layer OK
+1440px: 7 aligned columns, contained scroll, native picker, cross-day move, day/week navigation and persistence OK; desktop drag/drop and collision rejection OK
+1440px: outer workspace layout OK
+
+
+Node benchmark (median ms, 9 runs, identical model results; synthetic):
+{"tasks":100,"next56":3.356690999999998,"next57":3.2871779999999973,"day56":4.107725999999985,"day57":2.4786180000000115}
+{"tasks":500,"next56":33.60850700000003,"next57":0.35791699999992943,"day56":35.38751500000001,"day57":2.968939999999975}
+{"tasks":1000,"next56":127.53913000000011,"next57":0.5790419999998448,"day56":121.72898799999984,"day57":3.1700859999996283}
+{"tasks":3000,"next56":1227.0014989999981,"next57":2.1205530000006547,"day56":1262.784098,"day57":6.873387999999977}
+
+
+No real vault, physical device, live sync or full historical suite tested. No deployment.

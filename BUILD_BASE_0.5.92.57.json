@@ -1,0 +1,19 @@
+{
+  "version": "0.5.92.57",
+  "base_version": "0.5.92.56",
+  "base_artifact": "Compass_Life_0.5.92.56_Full_Source.zip",
+  "base_sha256": "3dc6ad1597da5517084b156aa6478e8ee0d206e4d5898a912b47d967b45db9a7",
+  "scope": "Smooth Workday: scoped task pool, 07:00 weekly grid, ephemeral task hierarchy and allocation indexes",
+  "data_migration": false,
+  "worker_change": false,
+  "verification": {
+    "release_tests": "290 passed, 0 failed, 1 optional benchmark skipped; default and Europe/Vienna",
+    "import_graph": "397 modules",
+    "worker_syntax": "passed",
+    "browser": "320/390/600/1024/1440 px synthetic component integration; production markup and extracted handlers",
+    "vite_build": "blocked: vite not found",
+    "live_vault_sync": "not tested",
+    "full_suite": "not run",
+    "deployment": "not deployed"
+  }
+}
