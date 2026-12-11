@@ -1,0 +1,20 @@
+{
+  "version": "0.5.92.53",
+  "base_version": "0.5.92.52",
+  "base_artifact": "Compass_Life_0.5.92.52_Full_Source.zip",
+  "base_sha256": "d19a3d676bfad8c6ae6e20a8d4a69bf55b0580adea2c88f0e17d8a40f0961047",
+  "scope": "Performance & Responsiveness: scoped navigation and local timing",
+  "data_migration": false,
+  "worker_change": false,
+  "verification": {
+    "release_tests": "272/272 default and Europe/Vienna",
+    "import_graph": "396 modules",
+    "chromium": "10 navigation configurations; companion and fitness five widths each; synthetic state",
+    "worker_syntax": "passed",
+    "vite_build": "blocked: vite not found",
+    "live_vault_sync": "not tested",
+    "full_suite": "not run",
+    "device_performance": "not measured",
+    "deployment": "not deployed"
+  }
+}

@@ -356,7 +356,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.52';
+const COMPASS_CLIENT_VERSION='0.5.92.53';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -431,7 +431,7 @@ try{performanceTrace.setEnabled(localStorage.getItem('compass.perf.v57719')==='o
 function performancePanel(){
  const rows=performanceTrace.summary().slice(0,18);
  return `<section class="work-card perf719" aria-label="Laufzeitmessung"><div class="work-heading"><span>${ico('clock',18)} Laufzeitmessung · Gerät</span><span class="quiet-tag">Nur lokal · kein Aufgabeninhalt</span></div>
- <p class="muted-line">Misst Browseraktionen, Bildschirmaufbau, Tresorspeicherung und Abgleiche auf diesem Gerät. Standardmäßig deaktiviert. Keine Inhalte, Namen oder Aufgabentitel werden erfasst.</p>
+ <p class="muted-line">Misst Browseraktionen, Bildschirmaufbau, Tresorspeicherung und Abgleiche auf diesem Gerät. Standardmäßig deaktiviert. Für Menü-Lag: Messung starten, zurück zu Heute, Menü mehrmals öffnen und schließen, anschließend Messwerte exportieren. Keine Inhalte, Namen oder Aufgabentitel werden erfasst.</p>
  <div class="system-actions"><button type="button" class="secondary-btn" data-action="perf719-toggle">${performanceTrace.enabled?'Messung beenden':'Messung starten'}</button><button type="button" class="secondary-btn" data-action="perf719-export" ${!performanceTrace.entries().length?'disabled':''}>Messwerte exportieren</button><button type="button" class="secondary-btn" data-action="perf719-clear" ${!performanceTrace.entries().length?'disabled':''}>Messwerte löschen</button></div>
  <small>${performanceTrace.enabled?'Messung aktiv':'Messung aus'} · ${performanceTrace.entries().length} Messungen im Arbeitsspeicher · bei Neuladen verworfen</small>
  ${rows.length?`<div class="perf719-table"><div><strong>Vorgang / Ansicht</strong><strong>Anzahl</strong><strong>Ø ms</strong><strong>Max. ms</strong></div>${rows.map(r=>`<div><span>${h(r.label)}</span><span>${r.count}</span><span>${r.avg}</span><span>${r.max}</span></div>`).join('')}</div>`:'<p class="muted-line">Noch keine Messungen. Messung starten und Heute, Inbox, Planen oder Menschen benutzen.</p>'}</section>`;
@@ -1384,6 +1384,63 @@ function ctx39ScheduleAuto(){
 }
 let familyRadarJumpPersonId401=null;
 const prep226Open=new Set(['health']);
+// Navigation-only updates must not rebuild the calendar, health models or editors.
+function navigationMarkup53(num){return `<nav class="side-nav calm-side-nav" aria-label="Hauptnavigation">
+ ${navItem('today','Heute','sun')}
+ ${navItem('inbox','Inbox','inbox',{count:num})}
+ <div class="calm-nav-group">
+ <button type="button" class="calm-group-toggle ${calmNavGroup==='plan'?'is-open':''}" data-action="calm-nav-group" data-id="plan" aria-expanded="${calmNavGroup==='plan'}" aria-controls="calm-nav-plan">${ico('folder',19)}<span>Planen</span>${ico('arrow',14)}</button>
+ ${calmNavGroup==='plan'?`<div class="calm-subitems" id="calm-nav-plan">
+ <button type="button" class="calm-mobile-nav-back" data-action="calm-nav-group" data-id="plan" aria-label="Zur Hauptnavigation zurück">${ico('arrow',15)}<span>Menü</span></button>
+ ${navItem('next','Next Actions','target')}
+ ${navItem('projects','Projekte','folder')}
+ ${navItem('forecast','Kalender & Forecast','calendar')}
+ ${navItem('recovery','Freizeit & Erholung','heart')}
+ ${navItem('shopping','Einkaufslisten','list')}
+ <details class="plan610-more" ${['overview','templates','radar','flagged','hold','someday'].includes(tab)?'open':''}><summary>Weitere Planung</summary>
+ ${navItem('flagged','Flagged','flag')}
+ ${navItem('hold','On Hold','pause')}
+ ${navItem('someday','Dreams · Someday','spark')}
+ ${navItem('templates','Vorlagen','bookmark')}
+ ${navItem('radar','Konferenzen','book')}
+ ${navItem('overview','Übersicht','layers')}
+ </details>
+ </div>`:''}
+ </div>
+ ${navItem('people','Menschen','people')}
+ <div class="calm-nav-group compass55-extended-only">
+ <button type="button" class="calm-group-toggle ${calmNavGroup==='insights'?'is-open':''}" data-action="calm-nav-group" data-id="insights" aria-expanded="${calmNavGroup==='insights'}" aria-controls="calm-nav-insights">${ico('layers',19)}<span>Insights</span>${ico('arrow',14)}</button>
+ ${calmNavGroup==='insights'?`<div class="calm-subitems" id="calm-nav-insights">
+ <button type="button" class="calm-mobile-nav-back" data-action="calm-nav-group" data-id="insights" aria-label="Zur Hauptnavigation zurück">${ico('arrow',15)}<span>Menü</span></button>
+ ${insights750Sidebar(tab,insightTab,ico)}
+ </div>`:''}
+ </div>
+ <div class="calm-nav-group compass55-extended-only">
+ <button type="button" class="calm-group-toggle ${calmNavGroup==='finance'?'is-open':''}" data-action="calm-nav-group" data-id="finance" aria-expanded="${calmNavGroup==='finance'}" aria-controls="calm-nav-finance">${ico('folder',19)}<span>Finanzen</span>${ico('arrow',14)}</button>
+ ${calmNavGroup==='finance'?`<div class="calm-subitems" id="calm-nav-finance">
+ <button type="button" class="calm-mobile-nav-back" data-action="calm-nav-group" data-id="finance" aria-label="Zur Hauptnavigation zurück">${ico('arrow',15)}<span>Menü</span></button>
+ ${FINANCE_GROUPS.map(group=>`<button type="button" class="nav-item fin43-side-item ${tab==='finance'&&financeGroupForPane(financePane).title===group.title?'is-active':''}" data-action="calm-finance-group" data-id="${h(group.title)}" aria-current="${tab==='finance'&&financeGroupForPane(financePane).title===group.title?'page':'false'}">${ico(({Überblick:'layers',Ausgaben:'activity',Vermögen:'folder',Planung:'target',Werkzeuge:'settings'})[group.title],17)}<span>${h(group.title)}</span></button>`).join('')}
+ </div>`:''}</div>
+ ${navItem('review','Wochenreview','sync')}
+ <div class="nav-separator"></div>
+ ${navItem('system','Einstellungen','settings')}
+ </nav>`;}
+function paintMobileMenu53(){
+ const sidebar=app.querySelector('.shell > .sidebar');if(!sidebar)return false;
+ sidebar.dataset.cm930MenuOpen=String(cm930MobileMenuOpen);
+ for(const button of sidebar.querySelectorAll('[data-action="cm930-menu-toggle"]'))button.setAttribute('aria-expanded',String(cm930MobileMenuOpen));
+ return true;
+}
+function refreshNavigation53(id){
+ const old=app.querySelector('.shell > .sidebar > .calm-side-nav');if(!old)return false;
+ const focused=old.contains(document.activeElement);
+ const count=Object.values(state?.records||{}).reduce((n,r)=>n+(!r.deleted&&!isDreamRecord(r)?1:0),0);
+ const template=document.createElement('template');template.innerHTML=navigationMarkup53(count);
+ const next=template.content.firstElementChild;if(!next)return false;
+ old.replaceWith(next);compass55BindDataActions(next);bindTabNavigation53(next);paintMobileMenu53();
+ if(focused){const candidates=[...next.querySelectorAll('[data-action="calm-nav-group"]')].filter(el=>el.dataset.id===id);const target=candidates.find(el=>el.getClientRects().length);target?.focus({preventScroll:true});}
+ return true;
+}
 function chrome(content,{todayMensaMarkup=''}={}){
  if(state&&tab==='forecast'){
   const today=localDate();
@@ -1447,46 +1504,7 @@ function chrome(content,{todayMensaMarkup=''}={}){
   <button type="button" data-tab="finance" aria-label="Finanzen" class="${tab==='finance'?'active':''}">${ico('folder',18)}<span>Finanzen</span></button>
   <button type="button" data-tab="insights" aria-label="Insights" class="${tab==='insights'?'active':''}">${ico('layers',18)}<span>Insights</span></button>
   <button type="button" data-action="cm930-menu-toggle" aria-expanded="${cm930MobileMenuOpen}" aria-label="Weiteres Menü">${ico('menu',18)}<span>Mehr</span></button>
- </nav>`:''}<nav class="side-nav calm-side-nav" aria-label="Hauptnavigation">
- ${navItem('today','Heute','sun')}
- ${navItem('inbox','Inbox','inbox',{count:num})}
- <div class="calm-nav-group">
- <button type="button" class="calm-group-toggle ${calmNavGroup==='plan'?'is-open':''}" data-action="calm-nav-group" data-id="plan" aria-expanded="${calmNavGroup==='plan'}" aria-controls="calm-nav-plan">${ico('folder',19)}<span>Planen</span>${ico('arrow',14)}</button>
- ${calmNavGroup==='plan'?`<div class="calm-subitems" id="calm-nav-plan">
- <button type="button" class="calm-mobile-nav-back" data-action="calm-nav-group" data-id="plan" aria-label="Zur Hauptnavigation zurück">${ico('arrow',15)}<span>Menü</span></button>
- ${navItem('next','Next Actions','target')}
- ${navItem('projects','Projekte','folder')}
- ${navItem('forecast','Kalender & Forecast','calendar')}
- ${navItem('recovery','Freizeit & Erholung','heart')}
- ${navItem('shopping','Einkaufslisten','list')}
- <details class="plan610-more" ${['overview','templates','radar','flagged','hold','someday'].includes(tab)?'open':''}><summary>Weitere Planung</summary>
- ${navItem('flagged','Flagged','flag')}
- ${navItem('hold','On Hold','pause')}
- ${navItem('someday','Dreams · Someday','spark')}
- ${navItem('templates','Vorlagen','bookmark')}
- ${navItem('radar','Konferenzen','book')}
- ${navItem('overview','Übersicht','layers')}
- </details>
- </div>`:''}
- </div>
- ${navItem('people','Menschen','people')}
- <div class="calm-nav-group compass55-extended-only">
- <button type="button" class="calm-group-toggle ${calmNavGroup==='insights'?'is-open':''}" data-action="calm-nav-group" data-id="insights" aria-expanded="${calmNavGroup==='insights'}" aria-controls="calm-nav-insights">${ico('layers',19)}<span>Insights</span>${ico('arrow',14)}</button>
- ${calmNavGroup==='insights'?`<div class="calm-subitems" id="calm-nav-insights">
- <button type="button" class="calm-mobile-nav-back" data-action="calm-nav-group" data-id="insights" aria-label="Zur Hauptnavigation zurück">${ico('arrow',15)}<span>Menü</span></button>
- ${insights750Sidebar(tab,insightTab,ico)}
- </div>`:''}
- </div>
- <div class="calm-nav-group compass55-extended-only">
- <button type="button" class="calm-group-toggle ${calmNavGroup==='finance'?'is-open':''}" data-action="calm-nav-group" data-id="finance" aria-expanded="${calmNavGroup==='finance'}" aria-controls="calm-nav-finance">${ico('folder',19)}<span>Finanzen</span>${ico('arrow',14)}</button>
- ${calmNavGroup==='finance'?`<div class="calm-subitems" id="calm-nav-finance">
- <button type="button" class="calm-mobile-nav-back" data-action="calm-nav-group" data-id="finance" aria-label="Zur Hauptnavigation zurück">${ico('arrow',15)}<span>Menü</span></button>
- ${FINANCE_GROUPS.map(group=>`<button type="button" class="nav-item fin43-side-item ${tab==='finance'&&financeGroupForPane(financePane).title===group.title?'is-active':''}" data-action="calm-finance-group" data-id="${h(group.title)}" aria-current="${tab==='finance'&&financeGroupForPane(financePane).title===group.title?'page':'false'}">${ico(({Überblick:'layers',Ausgaben:'activity',Vermögen:'folder',Planung:'target',Werkzeuge:'settings'})[group.title],17)}<span>${h(group.title)}</span></button>`).join('')}
- </div>`:''}</div>
- ${navItem('review','Wochenreview','sync')}
- <div class="nav-separator"></div>
- ${navItem('system','Einstellungen','settings')}
- </nav><div class="sidebar-foot">${ico('shield',16)} <span>Dein persönlicher Arbeitsraum</span></div>
+ </nav>`:''}${navigationMarkup53(num)}<div class="sidebar-foot">${ico('shield',16)} <span>Dein persönlicher Arbeitsraum</span></div>
  </aside><main class="workspace"><div class="utility-bar">
  <button type="button" class="search-shell capture-shortcut" data-action="capture-focus" title="Zur Schnellerfassung">${ico('search',17)}<span>Schnell erfassen ...</span><kbd>Ctrl / ⌘ K</kbd></button>
  <div class="utility-right"><button type="button" class="cc51-capture quick-utility-button" data-action="capture-focus" aria-label="Inbox schnell erfassen" title="Inbox schnell erfassen">${ico('inbox',18)}</button><div class="compass57-desktop-mode"><div class="compass55-mode-switch compass56-mode-switch" role="group" aria-label="Anzeigemodus"><button type="button" data-action="compass55-mode" data-id="${compass55Mode==='focus'?'extended':'focus'}" class="compass56-mode-button ${compass55Mode==='focus'?'is-active':''}" aria-label="${compass55Mode==='focus'?'Focus aktiv. Zu Extended wechseln':'Extended aktiv. Zu Focus wechseln'}" aria-pressed="${compass55Mode==='focus'}" title="${compass55Mode==='focus'?'Focus (zu Extended wechseln)':'Extended (zu Focus wechseln)'}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.25"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg></button></div></div><button class="fw65-top-trigger" type="button" data-action="feeling-open" aria-label="Feeling Wheel öffnen – Gefühl erfassen" title="Wie fühlst du dich gerade? · Feeling Wheel" aria-haspopup="dialog"><span class="fw65-top-wheel" aria-hidden="true">✦</span><span class="fw65-top-caption">Gefühl</span></button>${shopping741QuickButton()}<button type="button" class="quick-utility-button dream743-quick" data-action="dream743-open" title="Traumwelt · schnelle Erfassung" aria-label="Nachttraum, Tagtraum oder Fantasie erfassen">🌙<span class="quick-utility-label">Traum</span></button>${worktimeQuickButton()}${habitQuickButton()}<button type="button" class="quick-utility-button pj92-food-trigger" data-action="pj92-food-open" title="Ernährung schnell erfassen" aria-label="Ernährung erfassen" aria-haspopup="dialog">${ico('food',18)}<span class="quick-utility-label">Ernährung</span></button><button type="button" class="quick-utility-button t577-top-trigger" data-action="t577-open" aria-label="Berührung & Nähe erfassen" title="Berührung & Nähe erfassen" aria-haspopup="dialog">🫂<span class="quick-utility-label">Nähe</span></button><button class="icon-utility" type="button" data-action="smart49-open" title="Smart Import Hub öffnen" aria-label="Dateien zentral importieren">${ico('upload',18)}</button>${weather.status==='loaded'?`<button class="weather-quick" type="button" data-action="weather-city" title="Wetterstandort ändern">${ico('sun',15)} <span>${h(weather.city)} · ${h(weather.temperature)} °C · ${h(weather.label)}</span></button>`:`<button class="weather-quick" type="button" data-action="weather-load" title="Wetter für Graz abrufen">${ico('sun',15)} <span>${weather.status==='loading'?'Wetter lädt …':'Wetter · Graz'}</span></button>`}
@@ -3477,7 +3495,7 @@ function render(interactive=false){
  const feelingScrollBefore=feelingOverlayOpen?app.querySelector('#fw65-dialog')?.scrollTop||0:0;
  const captureFocus=snapshotCaptureDraft();
  morningSaveNoteFromScreen();
- if(!state){mobileTodayInitialized51=false;deadline51Snapshot=null;lastPlanningModel51=null;mobileMonth50=false;mobileHintsOpen50=false;workday37Selection=null;workday49Planning=false;workday49MobileTasks=false;workday45Review=false;workday47Teaching=false;workday48Balance=false;lifeBalance49Day=null;const feedback=document.getElementById('ui230-feedback');if(feedback){feedback.textContent='';feedback.hidden=true;}prep226Open.clear();prep226Open.add('health');core259FamilyCache.clear();core259FamilyKey=null;app.innerHTML=vaultScreen()+(feelingOverlayOpen?feelingOverlay({...feelingDraft,locked:true},[],{inputMode:feelingInputMode,captureReady:sealedCaptureAvailable}):'')+(nutritionQuickOpen?nutritionQuickOverlay():'')+(worktimeQuickOpen?worktimeQuickOverlay():'')+(habitQuickOpen?habitQuickOverlay():'')+(morningPlayerOpen?morningRenderOverlay():'');bind();restoreCaptureDraft(captureFocus);editDraftGuard.afterRender(editDraftFocus);lastEditRenderSignature=editRenderSignature();return;}
+ if(!state){cm930MobileMenuOpen=false;mobileTodayInitialized51=false;deadline51Snapshot=null;lastPlanningModel51=null;mobileMonth50=false;mobileHintsOpen50=false;workday37Selection=null;workday49Planning=false;workday49MobileTasks=false;workday45Review=false;workday47Teaching=false;workday48Balance=false;lifeBalance49Day=null;const feedback=document.getElementById('ui230-feedback');if(feedback){feedback.textContent='';feedback.hidden=true;}prep226Open.clear();prep226Open.add('health');core259FamilyCache.clear();core259FamilyKey=null;app.innerHTML=vaultScreen()+(feelingOverlayOpen?feelingOverlay({...feelingDraft,locked:true},[],{inputMode:feelingInputMode,captureReady:sealedCaptureAvailable}):'')+(nutritionQuickOpen?nutritionQuickOverlay():'')+(worktimeQuickOpen?worktimeQuickOverlay():'')+(habitQuickOpen?habitQuickOverlay():'')+(morningPlayerOpen?morningRenderOverlay():'');bind();restoreCaptureDraft(captureFocus);editDraftGuard.afterRender(editDraftFocus);lastEditRenderSignature=editRenderSignature();return;}
  try{sessionStorage.setItem('compass.calm.lastView',JSON.stringify({tab,insight:insightTab,finance:financePane}));}catch{}
  app.querySelectorAll('[data-prep226-group]').forEach(el=>{if(el.open)prep226Open.add(el.dataset.prep226Group);else prep226Open.delete(el.dataset.prep226Group);});
  const screenMeasurement=performanceTrace.start();
@@ -3695,6 +3713,15 @@ function compass55FastTaskPaint(id){
  return true;
 }
 
+function bindTabNavigation53(root){
+  root.querySelectorAll('[data-tab]').forEach(el=>el.onclick=ev=>{ev?.preventDefault?.();const target=el.dataset.tab;if(!target)return;cm930MobileMenuOpen=false;if(target==='today'){resetMobileToday51();todayInspectorOpen=false;selectedDay=localDateString(new Date());calendarMonth=new Date(selectedDay+'T12:00:00');manuallyChosenDay=false;}if(target==='people'){familyRadarJumpPersonId401=null;peopleScope=state&&typeof effectiveContext39==='function'&&effectiveContext39(state).kind==='work'?'work':'all';peopleTab='list';peopleShowAll=false;selectedPersonId=null;}if(target==='forecast')forecastInspectorOpen401=false;if(target==='recovery'){compass55Mode='extended';try{localStorage.setItem(COMPASS55_MODE_KEY,'extended');}catch{}}tab=target;calmNavGroup=['overview','projects','templates','shopping','next','forecast','radar','flagged','hold','someday','recovery'].includes(tab)?'plan':['insights','activity','progress'].includes(tab)?'insights':'';if(tab==='finance')calmNavGroup='finance';if(tab==='health'){tab='insights';insightTab='sources';}if(tab==='places'){tab='insights';insightTab='places';insightPeriod='all';}notice='';error='';render();
+  // Explicit navigation is allowed to refresh already-opted-in contacts, but
+  // never turns on sharing or makes Today wait for an extra network request.
+  if(tab==='people'&&state?.peopleSyncEnabled===true&&state?.privateDeviceMirror?.key&&authToken&&navigator.onLine&&Object.keys(state.people||{}).length===0&&journalSyncStatus!=='ok'){
+    void syncPersonalJournal().catch(ex=>{journalLastError=String(ex?.message||ex);journalSyncStatus='fehler';render();});
+  }
+  if((tab==='activity'||tab==='overview'||tab==='progress'||tab==='recovery')&&authToken)reloadWatchSessions().catch(()=>{});if((tab==='progress'||tab==='recovery')&&authToken){reloadHealth().catch(()=>{});reloadWidgetDevices().catch(()=>{});}});
+}
 function bind() {
  bindChecklist228(app);
  bindUkoHistory232(app);bindUkoEdit232(app);
@@ -3943,13 +3970,7 @@ function bind() {
  if(state)wireSmartTags(app,()=>state);
  if(tab==='finance'&&financePane==='Portfolio'&&krakenChartData?.candles?.length)app.querySelectorAll('.fin39-price-card .fin40-terminal').forEach(el=>wireTechnicalCrosshair(el,krakenChartData.candles,krakenChartSettings));
  if(tab==='finance'&&financePane==='Portfolio'&&flatexChartData?.candles?.length)app.querySelectorAll('.fin41-market-card .fin40-terminal').forEach(el=>wireTechnicalCrosshair(el,flatexChartData.candles,{...flatexChartSettings,currency:flatexChartData.currency}));
-  app.querySelectorAll('[data-tab]').forEach(el=>el.onclick=ev=>{ev?.preventDefault?.();const target=el.dataset.tab;if(!target)return;cm930MobileMenuOpen=false;if(target==='today'){resetMobileToday51();todayInspectorOpen=false;selectedDay=localDateString(new Date());calendarMonth=new Date(selectedDay+'T12:00:00');manuallyChosenDay=false;}if(target==='people'){familyRadarJumpPersonId401=null;peopleScope=state&&typeof effectiveContext39==='function'&&effectiveContext39(state).kind==='work'?'work':'all';peopleTab='list';peopleShowAll=false;selectedPersonId=null;}if(target==='forecast')forecastInspectorOpen401=false;if(target==='recovery'){compass55Mode='extended';try{localStorage.setItem(COMPASS55_MODE_KEY,'extended');}catch{}}tab=target;calmNavGroup=['overview','projects','templates','shopping','next','forecast','radar','flagged','hold','someday','recovery'].includes(tab)?'plan':['insights','activity','progress'].includes(tab)?'insights':'';if(tab==='finance')calmNavGroup='finance';if(tab==='health'){tab='insights';insightTab='sources';}if(tab==='places'){tab='insights';insightTab='places';insightPeriod='all';}notice='';error='';render();
-  // Explicit navigation is allowed to refresh already-opted-in contacts, but
-  // never turns on sharing or makes Today wait for an extra network request.
-  if(tab==='people'&&state?.peopleSyncEnabled===true&&state?.privateDeviceMirror?.key&&authToken&&navigator.onLine&&Object.keys(state.people||{}).length===0&&journalSyncStatus!=='ok'){
-    void syncPersonalJournal().catch(ex=>{journalLastError=String(ex?.message||ex);journalSyncStatus='fehler';render();});
-  }
-  if((tab==='activity'||tab==='overview'||tab==='progress'||tab==='recovery')&&authToken)reloadWatchSessions().catch(()=>{});if((tab==='progress'||tab==='recovery')&&authToken){reloadHealth().catch(()=>{});reloadWidgetDevices().catch(()=>{});}});
+  bindTabNavigation53(app);
   const nutritionConnSelect=app.querySelector('#ni727-outcome');
  if(nutritionConnSelect)nutritionConnSelect.onchange=()=>{
   nutritionConnOutcome727=nutritionConnSelect.value;refreshNutritionConnectionsPanel();
@@ -5263,14 +5284,14 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
   await mutate(s=>familyChoose(s,chosen.key,action==='fr31-dismiss'?'dismissed':'snoozed',localDate()));
   toast(action==='fr31-snooze'?'Familienhinweis für drei Tage zurückgestellt.':'Familienhinweis verworfen.');return;
  }
- if(action==='cm930-menu-toggle'){cm930MobileMenuOpen=!cm930MobileMenuOpen;render();return;}
+ if(action==='cm930-menu-toggle'){const started=performanceTrace.start();cm930MobileMenuOpen=!cm930MobileMenuOpen;if(!paintMobileMenu53())render(true);performanceTrace.end('Menü: DOM umschalten',tab,started);return;}
  // Handle Extended navigation before the legacy action branches. Do not rewrite
  // the old calm-nav-group handler: previous bridges may already have changed it.
  // Focus mode falls through unchanged to the existing implementation.
  if(action==='calm-nav-group'&&compass55Mode==='extended'){
   calmNavGroup=calmNavGroup===id?'':id;
   cm930MobileMenuOpen=true;
-  render();return;
+  const started=performanceTrace.start();if(!refreshNavigation53(id))render(true);performanceTrace.end('Menü: Gruppe aktualisieren',tab,started);return;
  }
  if(action==='clp-preview'){
   if(!state)return;
@@ -5347,7 +5368,7 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
  if(action==='outlook724-clear'){outlook724Preview=[];outlook724Status='Vorschau verworfen. In Outlook wurde nichts verändert.';render();return;}
  if(action==='perf719-toggle'){performanceTrace.setEnabled(!performanceTrace.enabled);try{localStorage.setItem('compass.perf.v57719',performanceTrace.enabled?'on':'off');}catch{}render();return;}
  if(action==='perf719-clear'){performanceTrace.clear();render();return;}
- if(action==='perf719-export'){download('compass-performance-0.5.77.23.json',{version:COMPASS_CLIENT_VERSION,measurements:performanceTrace.entries(),summary:performanceTrace.summary()});return;}
+ if(action==='perf719-export'){download('compass-performance-'+COMPASS_CLIENT_VERSION+'.json',{version:COMPASS_CLIENT_VERSION,measurements:performanceTrace.entries(),summary:performanceTrace.summary()});return;}
  if(action==='people-sync719-toggle'){
   if(!state?.privateDeviceMirror?.key){toast('Zuerst den verschlüsselten Geräteabgleich einrichten.',true);return;}
   if(!state.peopleSyncEnabled&&!confirm('Kontaktprofile einschließlich persönlicher Notizen werden Ende-zu-Ende verschlüsselt mit deinem verbundenen Gerät abgeglichen. Wirklich aktivieren?'))return;
@@ -6255,7 +6276,7 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
   if(target==='places')insightPeriod='all';
   render();return;
  }
- if(action==='calm-nav-group'){if(id==='insights'||id==='finance'){tab=id;calmNavGroup=id;if(id==='insights')insightTab='intelligence';else{financePane='Überblick';financeReviewPage=0;financeLedgerPage=0;}render();return;}calmNavGroup=calmNavGroup===id?'':id;render();return;}
+ if(action==='calm-nav-group'){if(id==='insights'||id==='finance'){tab=id;calmNavGroup=id;if(id==='insights')insightTab='intelligence';else{financePane='Überblick';financeReviewPage=0;financeLedgerPage=0;}render();return;}calmNavGroup=calmNavGroup===id?'':id;const started=performanceTrace.start();if(!refreshNavigation53(id))render(true);performanceTrace.end('Menü: Gruppe aktualisieren',tab,started);return;}
     if(action==='calm-insight-view'){if(id==='nutrition')nutritionView712='overview';if(id==='dreamworld'||id==='weekly'||id==='capacity'||INSIGHT_TABS.some(t=>t.id===id)||['touch','habits','feelings','balance','focus','worktime','timejournal','nutrition','places','explore','sources','sleep'].includes(id)){tab='insights';calmNavGroup='insights';insightTab=id;if(id==='places')insightPeriod='all';render();if(authToken){reloadWatchSessions().catch(()=>{});reloadHealth().catch(()=>{});}}return;}
     if(action==='nav-more'){await mutate(s=>{s.uiPreferences??={};s.uiPreferences.advancedNav=!(s.uiPreferences.advancedNav===true);});return;}
     if(action==='recovery-idea-remove'){if(!String(id).startsWith('idea-'))return;await mutate(s=>{s.recoveryIdeas=(s.recoveryIdeas||[]).filter(i=>i.id!==id);});return;}
@@ -7288,6 +7309,8 @@ if(typeof app.addEventListener==='function')for(const eventName of ['click','sub
  const safe=/^[a-z0-9:_-]{1,44}$/i.test(candidate)?candidate:'anderes';
  const kind=eventName==='submit'?'Formular: '+safe:target?.dataset?.tab?'Navigation: '+safe:'Aktion: '+safe;
  const started=performanceTrace.start(),view=tab;
+ // Modern event timestamps share performance.now()'s time origin. Ignore legacy epoch timestamps.
+ if(ev.isTrusted&&Number.isFinite(ev.timeStamp)&&ev.timeStamp>=0&&ev.timeStamp<=started)performanceTrace.end('Eingabewartezeit: '+safe,view,ev.timeStamp);
  if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>requestAnimationFrame(()=>performanceTrace.end(kind,view,started)));
 },{capture:true});
 document.addEventListener('keydown',ev=>{

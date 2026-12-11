@@ -1,0 +1,278 @@
+Compass Life 0.5.92.53
+Synthetic browser integration; not a full production build or device benchmark.
+
+=== release ===
+te full-release entry rewrites HTML to snapshot without duplicate scripts
+  ---
+  duration_ms: 1.63214
+  type: 'test'
+  ...
+# Subtest: visible release matches both package versions and the active application version
+ok 258 - visible release matches both package versions and the active application version
+  ---
+  duration_ms: 8.110734
+  type: 'test'
+  ...
+# Subtest: Easter and Christmas use Gregorian recurring dates, including year rollover
+ok 259 - Easter and Christmas use Gregorian recurring dates, including year rollover
+  ---
+  duration_ms: 2.465656
+  type: 'test'
+  ...
+# Subtest: Birthday events opt-in and filter canceled/hidden entries; no unrelated events
+ok 260 - Birthday events opt-in and filter canceled/hidden entries; no unrelated events
+  ---
+  duration_ms: 115.904227
+  type: 'test'
+  ...
+# Subtest: Holiday suggestions have staged deadlines and become ordinary validated synced Next Actions only by explicit creation
+ok 261 - Holiday suggestions have staged deadlines and become ordinary validated synced Next Actions only by explicit creation
+  ---
+  duration_ms: 3.046371
+  type: 'test'
+  ...
+# Subtest: Garmin edits and manual sessions aggregate correctly, soft delete restorable, purged invisible
+ok 262 - Garmin edits and manual sessions aggregate correctly, soft delete restorable, purged invisible
+  ---
+  duration_ms: 7.175035
+  type: 'test'
+  ...
+# Subtest: Timeline separates deadlines, planned tasks, milestones and calendar recovery
+ok 263 - Timeline separates deadlines, planned tasks, milestones and calendar recovery
+  ---
+  duration_ms: 1.017324
+  type: 'test'
+  ...
+# (node:11599) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: authenticated purge leaves a D1 tombstone: delayed Garmin upload cannot resurrect permanent deletion
+ok 264 - authenticated purge leaves a D1 tombstone: delayed Garmin upload cannot resurrect permanent deletion
+  ---
+  duration_ms: 34.43507
+  type: 'test'
+  ...
+# Subtest: separate sources merged only by the same observed local day, no inferred work days
+ok 265 - separate sources merged only by the same observed local day, no inferred work days
+  ---
+  duration_ms: 5.756696
+  type: 'test'
+  ...
+# Subtest: calendar counts real timed meeting/teaching, excludes cancelled, all-day, routine blocks
+ok 266 - calendar counts real timed meeting/teaching, excludes cancelled, all-day, routine blocks
+  ---
+  duration_ms: 5.423845
+  type: 'test'
+  ...
+# Subtest: no all-calendar comparison outside its loaded range, missing sessions remain unknown
+ok 267 - no all-calendar comparison outside its loaded range, missing sessions remain unknown
+  ---
+  duration_ms: 0.695779
+  type: 'test'
+  ...
+# Subtest: scatter requires three actual pairs and labels observed points rather than fake trend ribbon
+ok 268 - scatter requires three actual pairs and labels observed points rather than fake trend ribbon
+  ---
+  duration_ms: 8.111545
+  type: 'test'
+  ...
+# Subtest: local productivity insights render both real health links and explicit coverage limitations
+ok 269 - local productivity insights render both real health links and explicit coverage limitations
+  ---
+  duration_ms: 6.67457
+  type: 'test'
+  ...
+# Subtest: script does not pass health or Google titles to server; tab is wired as live
+ok 270 - script does not pass health or Google titles to server; tab is wired as live
+  ---
+  duration_ms: 3.252091
+  type: 'test'
+  ...
+# Subtest: strict watch input validation protects health data and sessions
+ok 271 - strict watch input validation protects health data and sessions
+  ---
+  duration_ms: 0.90905
+  type: 'test'
+  ...
+# Subtest: user-controlled pairing and idempotent watch upload
+ok 272 - user-controlled pairing and idempotent watch upload
+  ---
+  duration_ms: 40.968006
+  type: 'test'
+  ...
+1..272
+# tests 272
+# suites 0
+# pass 272
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2219.997018
+
+
+=== vienna ===
+te full-release entry rewrites HTML to snapshot without duplicate scripts
+  ---
+  duration_ms: 2.36221
+  type: 'test'
+  ...
+# Subtest: visible release matches both package versions and the active application version
+ok 258 - visible release matches both package versions and the active application version
+  ---
+  duration_ms: 5.911109
+  type: 'test'
+  ...
+# Subtest: Easter and Christmas use Gregorian recurring dates, including year rollover
+ok 259 - Easter and Christmas use Gregorian recurring dates, including year rollover
+  ---
+  duration_ms: 2.536393
+  type: 'test'
+  ...
+# Subtest: Birthday events opt-in and filter canceled/hidden entries; no unrelated events
+ok 260 - Birthday events opt-in and filter canceled/hidden entries; no unrelated events
+  ---
+  duration_ms: 141.842517
+  type: 'test'
+  ...
+# Subtest: Holiday suggestions have staged deadlines and become ordinary validated synced Next Actions only by explicit creation
+ok 261 - Holiday suggestions have staged deadlines and become ordinary validated synced Next Actions only by explicit creation
+  ---
+  duration_ms: 4.586913
+  type: 'test'
+  ...
+# Subtest: Garmin edits and manual sessions aggregate correctly, soft delete restorable, purged invisible
+ok 262 - Garmin edits and manual sessions aggregate correctly, soft delete restorable, purged invisible
+  ---
+  duration_ms: 9.62024
+  type: 'test'
+  ...
+# Subtest: Timeline separates deadlines, planned tasks, milestones and calendar recovery
+ok 263 - Timeline separates deadlines, planned tasks, milestones and calendar recovery
+  ---
+  duration_ms: 1.514373
+  type: 'test'
+  ...
+# (node:12657) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: authenticated purge leaves a D1 tombstone: delayed Garmin upload cannot resurrect permanent deletion
+ok 264 - authenticated purge leaves a D1 tombstone: delayed Garmin upload cannot resurrect permanent deletion
+  ---
+  duration_ms: 42.899088
+  type: 'test'
+  ...
+# Subtest: separate sources merged only by the same observed local day, no inferred work days
+ok 265 - separate sources merged only by the same observed local day, no inferred work days
+  ---
+  duration_ms: 4.419522
+  type: 'test'
+  ...
+# Subtest: calendar counts real timed meeting/teaching, excludes cancelled, all-day, routine blocks
+ok 266 - calendar counts real timed meeting/teaching, excludes cancelled, all-day, routine blocks
+  ---
+  duration_ms: 4.354554
+  type: 'test'
+  ...
+# Subtest: no all-calendar comparison outside its loaded range, missing sessions remain unknown
+ok 267 - no all-calendar comparison outside its loaded range, missing sessions remain unknown
+  ---
+  duration_ms: 0.572262
+  type: 'test'
+  ...
+# Subtest: scatter requires three actual pairs and labels observed points rather than fake trend ribbon
+ok 268 - scatter requires three actual pairs and labels observed points rather than fake trend ribbon
+  ---
+  duration_ms: 5.9576
+  type: 'test'
+  ...
+# Subtest: local productivity insights render both real health links and explicit coverage limitations
+ok 269 - local productivity insights render both real health links and explicit coverage limitations
+  ---
+  duration_ms: 5.187039
+  type: 'test'
+  ...
+# Subtest: script does not pass health or Google titles to server; tab is wired as live
+ok 270 - script does not pass health or Google titles to server; tab is wired as live
+  ---
+  duration_ms: 5.189211
+  type: 'test'
+  ...
+# Subtest: strict watch input validation protects health data and sessions
+ok 271 - strict watch input validation protects health data and sessions
+  ---
+  duration_ms: 1.598119
+  type: 'test'
+  ...
+# Subtest: user-controlled pairing and idempotent watch upload
+ok 272 - user-controlled pairing and idempotent watch upload
+  ---
+  duration_ms: 44.309352
+  type: 'test'
+  ...
+1..272
+# tests 272
+# suites 0
+# pass 272
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3053.763156
+
+
+=== import ===
+Import graph OK: 396 modules; no missing relative imports.
+
+
+=== worker ===
+
+> @compass/worker@0.5.90 check
+> node --check src/index.js && node --check src/validation.js && node --check src/watch.js && node --check src/schema.js && node --check src/health-daily.js && node --check src/widget-preview.js && node --check src/discovery-events.js && node --check src/weekly-review.js && node --check src/projects.js && node --check src/tasks.js && node --check src/private-device-mirror.js && node --check src/private-device-chunks-v552.js
+
+
+
+=== browser ===
+320px focus: menu and groups zero full renders; draft, disclosure, count and route OK
+320px extended: menu and groups zero full renders; draft, disclosure, count and route OK
+390px focus: menu and groups zero full renders; draft, disclosure, count and route OK
+390px extended: menu and groups zero full renders; draft, disclosure, count and route OK
+600px focus: menu and groups zero full renders; draft, disclosure, count and route OK
+600px extended: menu and groups zero full renders; draft, disclosure, count and route OK
+1024px focus: menu and groups zero full renders; draft, disclosure, count and route OK
+1024px extended: menu and groups zero full renders; draft, disclosure, count and route OK
+1440px focus: menu and groups zero full renders; draft, disclosure, count and route OK
+1440px extended: menu and groups zero full renders; draft, disclosure, count and route OK
+
+
+=== companion ===
+320px: named deadline, native dialog, repaint, explicit close and task link OK; mobile menu/default checked where applicable
+390px: named deadline, native dialog, repaint, explicit close and task link OK; mobile menu/default checked where applicable
+600px: named deadline, native dialog, repaint, explicit close and task link OK; mobile menu/default checked where applicable
+1024px: named deadline, native dialog, repaint, explicit close and task link OK; mobile menu/default checked where applicable
+1440px: named deadline, native dialog, repaint, explicit close and task link OK; mobile menu/default checked where applicable
+
+
+=== fitness ===
+320px: real Coach module, plan first, collapsed diagnostics/settings, preference redraw, block controls and pain flag OK
+390px: real Coach module, plan first, collapsed diagnostics/settings, preference redraw, block controls and pain flag OK
+600px: real Coach module, plan first, collapsed diagnostics/settings, preference redraw, block controls and pain flag OK
+1024px: real Coach module, plan first, collapsed diagnostics/settings, preference redraw, block controls and pain flag OK
+1440px: real Coach module, plan first, collapsed diagnostics/settings, preference redraw, block controls and pain flag OK
+
+
+=== build ===
+
+> compass-personal-life-manager@0.5.92.53 build
+> npm run build -w client
+
+
+> @compass/client@0.5.92.53 build
+> vite build --config vite.fullsource.config.js
+
+sh: 1: vite: not found
+npm error Lifecycle script `build` failed with error:
+npm error code 127
+npm error path /tmp/c53/client
+npm error workspace @compass/client@0.5.92.53
+npm error location /tmp/c53/client
+npm error command failed
+npm error command sh -c vite build --config vite.fullsource.config.js
