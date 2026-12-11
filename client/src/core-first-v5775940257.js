@@ -1,3 +1,4 @@
+import {applyAgenda58} from './instant-agenda-v059258.js';
 import {applyClockDelta56} from './instant-clock-v059256.js';
 /** Compass Core First: small encrypted GTD journal deltas and idle policy.
  * Pure functions are intentionally independent of browser and personal data.
@@ -30,6 +31,7 @@ export function gtdDelta(before,after){
 export function applyGtdDelta(state,delta){
  if(delta?.kind!=='gtd')throw Error('Unbekannter GTD-Journaleintrag');
  if(delta.clock56)applyClockDelta56(state,delta.clock56);
+ if(delta.meetings58)applyAgenda58(state,delta.meetings58);
  for(const field of ['tasks','projects','taskPending','projectPending']){
   const target=state[field] ||= {};
   for(const [id,value] of Object.entries(dict(delta[field]))){

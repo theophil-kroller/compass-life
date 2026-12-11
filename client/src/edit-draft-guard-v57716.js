@@ -47,7 +47,7 @@ export function restoreFormDraft(form,draft){
 export function createEditDraftGuard({root,getState,getContext,persist,traceInputStart=null,traceInputEnd=null,delay=2800}){
  const cache=new Map();let timer=null,loadedState=null,rendering=false;
  const doc=root?.ownerDocument || (typeof document!=='undefined'?document:null);
- const forms=()=>[...root.querySelectorAll('form[id]')].filter(form=>editorKey(form,getContext()));
+ const forms=(scope=root)=>[...scope.querySelectorAll('form[id]')].filter(form=>editorKey(form,getContext()));
  const key=form=>form?.dataset?.compassDraftKey||editorKey(form,getContext());
  function hydrate(){
   const state=getState();if(!state||state===loadedState)return;
@@ -92,16 +92,16 @@ export function createEditDraftGuard({root,getState,getContext,persist,traceInpu
   const el=doc?.activeElement,form=el?.closest?.('form');const id=key(form);
   return !!(id&&cache.has(id)&&form?.contains(el)&&['INPUT','TEXTAREA','SELECT'].includes(el.tagName));
  }
- function beforeRender(){
+ function beforeRender(scope=root){
   hydrate();const focus=focusSnapshot();
   // input/change handlers normally record every keystroke. Snapshot once more
   // immediately before DOM replacement for browser autofill/composition.
-  for(const form of forms())if(cache.has(key(form)))cache.set(key(form),captureFormDraft(form));
+  for(const form of forms(scope))if(cache.has(key(form)))cache.set(key(form),captureFormDraft(form));
   rendering=true;return focus;
  }
- function afterRender(focus){
+ function afterRender(focus,scope=root){
   hydrate();
-  for(const form of forms()){
+  for(const form of forms(scope)){
    const id=editorKey(form,getContext());form.dataset.compassDraftKey=id;
    const draft=cache.get(id);
    if(draft)restoreFormDraft(form,draft);

@@ -53,7 +53,7 @@ test('production Today wires time gates, foreground refresh, explicit reopen and
  assert.match(main,/setInterval\(refreshTodayContext41,10000\)/);assert.match(main,/visibilitychange',refreshTodayContext41/);
  assert.match(main,/lunch.hidden=!markup/);
  assert.match(main,/editDraftGuard.shouldDefer\(true\)\)return/);assert.match(main,/if\(action==='uko41-close'\)/);
- assert.match(main,/workday37Active\|\|!ukoAutoVisible41\(event,selectedDay,localDate\(\)\)/);
+ assert.match(main,/workday37Active\|\|!ukoAutoVisible41\(event,day,localDate\(\)\)/);
  const release=JSON.parse(readFileSync(new URL('../package.json',import.meta.url))).version;assert.equal(JSON.parse(readFileSync(new URL('../client/package.json',import.meta.url))).version,release);
  assert.ok(readFileSync(new URL('../client/src/compass-release-v57759402519.js',import.meta.url),'utf8').includes(`COMPASS_VISIBLE_RELEASE='${release}'`));assert.ok(main.includes(`COMPASS_CLIENT_VERSION='${release}'`));
 });

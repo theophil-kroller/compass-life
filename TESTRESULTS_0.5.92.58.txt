@@ -1,0 +1,6 @@
+Release tests: 295 pass, 0 fail, 1 skip (optional benchmark), default timezone and Europe/Vienna.
+Import graph: 398 modules, no missing relative imports.
+Worker syntax: passed.
+Chromium: 320, 390, 600, 1024, 1440 px; meeting and UKO add/edit/toggle, follow-up, carry, history, storage failure, unchanged calendar DOM; teaching regression passed.
+Encrypted journal: real WebCrypto AES-GCM with simulated IndexedDB; lock/unlock, checkpoint, follow-up and private note replay passed.
+Production Vite build: blocked, vite not found. Full historical suite, physical device, live sync and deployment not tested.

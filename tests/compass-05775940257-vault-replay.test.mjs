@@ -129,3 +129,12 @@ test('benchmark: full encrypted checkpoint versus small clock journal, synthetic
   console.log('CLOCK_BENCH '+JSON.stringify({fullMedianMs:median(full),deltaMedianMs:median(small),samples:9,syntheticMiB:8,storage:'mock IndexedDB, actual WebCrypto'}));
  }finally{vault.lock();globalThis.indexedDB=original;}
 });
+
+test('encrypted meeting delta survives lock/unlock and full checkpoint; follow-up and notes replay together',async()=>{
+ const original=globalThis.indexedDB,fake=fakeIndexedDB();globalThis.indexedDB=fake.api;
+ const vault=await import('../client/src/vault.js');const {stageAgenda58}=await import('../client/src/instant-agenda-v059258.js');const {meetingCommand46}=await import('../client/src/meeting-intelligence-v059246.js');const {applyGtdDelta}=await import('../client/src/core-first-v5775940257.js');
+ try{const pass='instant-agenda-test-passphrase',day='2026-12-11',now=new Date(day+'T08:00:00Z'),event={id:'a',summary:'Meeting',start:{dateTime:day+'T10:00:00Z'}},id='00000000-0000-4000-8000-000000000001';let s=await vault.create(pass);s.health={secret:'keep'};await vault.save(s);
+ const cmd=(st,input)=>meetingCommand46(st,event,day,input,{now,uuid:()=>id,available:[]});const add=stageAgenda58(s,x=>cmd(x,{op:'add',title:'Private agenda',note:'Private note'}));await vault.appendCoreGtdDelta(add);applyGtdDelta(s,add);
+ const follow=stageAgenda58(s,x=>cmd(x,{op:'next',id,title:'Private agenda',note:'Private note',followup:'Send paper',category:'Forschung'}));await vault.appendCoreGtdDelta(follow);assert.doesNotMatch(JSON.stringify(fake.data.get('core_gtd_journal_v1')),/Private note|Send paper/);vault.lock();s=await vault.unlock(pass);assert.equal(s.timeJournal.meetings46['g:a'].points[id].note,'Private note');assert.equal(s.tasks[id].title,'Send paper');assert.equal(s.tasks[id].note,'');assert.equal(s.health.secret,'keep');await vault.save(s);vault.lock();s=await vault.unlock(pass);assert.equal(s.timeJournal.meetings46['g:a'].points[id].status,'next');assert.equal(s.taskPending[id],true);
+ }finally{vault.lock();globalThis.indexedDB=original;}
+});

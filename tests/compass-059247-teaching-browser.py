@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 main=(root/'client/src/main-full-v57759402510.js').read_text()
 css='\n'.join((root/'client/src'/p).read_text() for p in re.findall(r"^import ['\"]\./([^'\"]+\.css)['\"];",main,re.M))
-handlers=main[main.index(" for(const f of app.querySelectorAll('[data-ti47-form]'))"):main.index(' bindMeetingHistory46(app);')]
+handlers=main[main.index(" for(const f of root.querySelectorAll('[data-ti47-form]'))"):main.index(' bindMeetingHistory46(root);')]
 modules={}
 def collect(name):
  if name in modules:return
@@ -19,7 +19,7 @@ const event=(id,day)=>({id,summary:'Entrepreneurship (kro)',recurringEventId:'r'
 const calendarEvents=[event('a','2026-12-15'),event('b','2026-12-22')],calendarDate=e=>e.start.dateTime.slice(0,10),isUko228=()=>false;
 let selectedAgendaEventId='a',selectedDay='2026-12-15',workday37Active=true,workday47Teaching=true;const messages=[],toast=(message,error=false)=>messages.push({message,error});
 async function mutate(fn){fn(state);render();}
-function bind(){
+function bind(){const root=app;
 '''+handlers+r'''
 }
 function render(){const opened=new Set([...app.querySelectorAll('[data-ti47-details][open]')].map(e=>e.dataset.ti47Details));app.innerHTML=teachingPanel47(state,teachingForecast47(state,calendarEvents,'2026-12-10',{coverageFor:()=>false}),{open:workday47Teaching})+teachingEventMarkup47(state,calendarEvents.find(e=>e.id===selectedAgendaEventId));bind();for(const el of app.querySelectorAll('[data-ti47-details]'))if(opened.has(el.dataset.ti47Details))el.open=true;}

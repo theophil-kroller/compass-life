@@ -1,0 +1,20 @@
+{
+  "version": "0.5.92.58",
+  "base_version": "0.5.92.57",
+  "base_artifact": "Compass_Life_0.5.92.57_Full_Source.zip",
+  "base_sha256": "d5e5014b06a62d534ae7ef2192a967854ac287f20b4e64ade9dde4226f8df437",
+  "scope": "Instant Meeting Agenda: scoped same-day agenda open/close and edits, small encrypted meeting and UKO deltas, scoped draft preservation",
+  "data_migration": false,
+  "worker_change": false,
+  "verification": {
+    "release_tests": "295 passed, 0 failed, 1 optional benchmark skipped; default and Europe/Vienna",
+    "import_graph": "398 modules",
+    "worker_syntax": "passed",
+    "browser": "320/390/600/1024/1440 px; production agenda handlers and modules, synthetic state and storage; teaching regression passed",
+    "vault_replay": "actual AES-GCM with simulated IndexedDB",
+    "vite_build": "blocked: vite not found",
+    "live_vault_sync": "not tested",
+    "full_suite": "not run",
+    "deployment": "not deployed"
+  }
+}
