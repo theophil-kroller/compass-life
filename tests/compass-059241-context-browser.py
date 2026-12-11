@@ -18,17 +18,19 @@ with sync_playwright() as p:
   page.add_style_tag(content=css)
   for key in ['open','eaten','missing']:
    page.locator('.mensa-today-slot').evaluate('(el,html)=>el.innerHTML=html',markup[key])
-   chip=page.locator('.mensa-today-chip');height=chip.bounding_box()['height'];assert height<=(64 if key=='eaten' else 150),(w,key,height)
+   chip=page.locator('.mensa-today-chip')
+   if key=='eaten':
+    assert chip.count()==0;print(f'{w}px · Mensa consumed: hidden');continue
+   height=chip.bounding_box()['height'];assert height<=150,(w,key,height)
    assert chip.evaluate('e=>e.scrollWidth<=e.clientWidth+1'),(w,key,'overflow')
    if key=='open':assert page.get_by_role('button',name='Als gegessen eintragen ✓').is_visible()
-   if key=='eaten':assert page.get_by_text('Bereits als gegessen erfasst',exact=False).is_visible()
    print(f'{w}px · Mensa {key}: {height:.1f}px')
   page.locator('.today-center').evaluate('(el,html)=>el.innerHTML=html',markup['auto'])
   page.add_script_tag(content=(root/'client/src/contextual-productivity-v059228.js').read_text().replace('export ',''))
-  page.add_script_tag(content='''const app=document.getElementById('app');let state={},tab='today',selectedDay='2026-12-10',lunchOpen=true,ukoOpen=true,paints=0;const mensaTodayTimeOpen41=()=>lunchOpen,todayUkoVisible41=()=>ukoOpen,editDraftGuard={shouldDefer:()=>false};function render(){paints++;app.querySelector('#uko228-agenda')?.remove();}'''+refresh+'\nbindUkoHistory232(document);bindUkoEdit232(document);')
+  page.add_script_tag(content='''const app=document.getElementById('app');let state={},tab='today',selectedDay='2026-12-10',lunchOpen=true,ukoOpen=true,paints=0;const mensaTodayCompact=()=>lunchOpen?'<div>Lunch</div>':'',compass55BindDataActions=()=>{},todayUkoVisible41=()=>ukoOpen,editDraftGuard={shouldDefer:()=>false};function render(){paints++;app.querySelector('#uko228-agenda')?.remove();}'''+refresh+'\nbindUkoHistory232(document);bindUkoEdit232(document);')
   page.evaluate('refreshTodayContext41()');assert page.locator('.mensa-today-slot').count()==1;assert page.locator('#uko228-agenda').count()==1;assert page.evaluate('paints')==0
   page.locator('[data-uko234-history-open]').click();page.locator('[data-uko232-search]').fill('Winterschool')
-  page.evaluate('lunchOpen=false;ukoOpen=false;refreshTodayContext41()');assert page.locator('.mensa-today-slot').count()==0;assert page.locator('#uko234-history-dialog[open]').is_visible();assert page.evaluate('paints')==0
+  page.evaluate('lunchOpen=false;ukoOpen=false;refreshTodayContext41()');assert not page.locator('.mensa-today-slot').is_visible();assert page.locator('#uko234-history-dialog[open]').is_visible();assert page.evaluate('paints')==0
   page.locator('[data-uko234-history-close]').click();page.locator('[data-uko232-edit]').click();page.locator('#uko228-note-a [name=note]').fill('Noch nicht gespeichert');page.evaluate('refreshTodayContext41()');assert page.locator('#uko228-agenda').count()==1;assert page.locator('#uko228-note-a [name=note]').input_value()=='Noch nicht gespeichert'
   page.locator('#uko228-note-a [name=note]').evaluate('e=>e.blur()');page.evaluate('refreshTodayContext41()');assert page.locator('#uko228-agenda').count()==0;assert page.evaluate('paints')==1
   page.locator('.today-center').evaluate('(el,html)=>el.innerHTML=html',markup['manual']);page.evaluate('refreshTodayContext41()');assert page.locator('#uko228-agenda').is_visible();assert page.get_by_role('button',name='Agenda schließen').is_visible();assert page.evaluate('paints')==1

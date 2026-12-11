@@ -9,21 +9,21 @@ const d='2026-12-10',later='2026-12-17';
 const event={id:'uko',summary:'UKO',start:{dateTime:d+'T10:00:00+01:00'},end:{dateTime:d+'T11:00:00+01:00'}};
 const ts=s=>Date.parse(s);
 const dt=s=>new Date(s);
-test('Mensa cutoff uses Vienna time in winter and summer, exactly at 15:00',()=>{
- for(const [before,after] of [['2026-12-10T13:59:59.999Z','2026-12-10T14:00:00Z'],['2026-07-09T12:59:59.999Z','2026-07-09T13:00:00Z']]){
+test('Mensa cutoff uses Vienna time in winter and summer, at 14:30 Monday–Thursday',()=>{
+ for(const [before,after] of [['2026-12-10T13:29:59.999Z','2026-12-10T13:30:00Z'],['2026-07-09T12:29:59.999Z','2026-07-09T12:30:00Z']]){
   assert.equal(mensaTodayTimeOpen41(dt(before)),true);assert.equal(mensaTodayTimeOpen41(dt(after)),false);
  }
  assert.equal(mensaTodayTimeOpen41(dt('invalid')),false);
 });
 test('Mensa quick log, consumed state and missing-menu reminder all respect cutoff; journal unchanged',()=>{
  const s={nutritionJournal:{entries:[],customFoods:[]}};installMensaSeed(s);
- const before=dt('2026-10-29T13:59:59Z'),after=dt('2026-10-29T14:00:00Z');
+ const before=dt('2026-10-29T13:29:59Z'),after=dt('2026-10-29T13:30:00Z');
  assert.match(mensaTodayButton(s,before),/mensa-eat-today/);assert.equal(mensaTodayButton(s,after),'');
  logMensaMeal(s,'2026-10-29',before.toISOString());const snapshot=structuredClone(s);
- assert.match(mensaTodayButton(s,before),/is-consumed/);assert.match(mensaTodayButton(s,before),/Bereits als gegessen erfasst/);
+ assert.equal(mensaTodayButton(s,before),'');
  assert.doesNotMatch(mensaTodayButton(s,before),/mensa-eat-today/);assert.equal(mensaTodayButton(s,after),'');
  assert.ok(mensaConsumed(s,'2026-10-29'));assert.deepEqual(s,snapshot);
- assert.match(mensaTodayButton({},dt('2026-12-10T13:59:59Z')),/Menü anzeigen/);assert.equal(mensaTodayButton({},dt('2026-12-10T14:00:00Z')),'');
+ assert.match(mensaTodayButton({},dt('2026-12-10T13:29:59Z')),/Menü anzeigen/);assert.equal(mensaTodayButton({},dt('2026-12-10T13:30:00Z')),'');
  assert.equal(mensaTodayButton({},dt('2026-12-12T10:00:00Z')),'');assert.equal(mensaTodayButton({},dt('2026-12-08T10:00:00Z')),'');
 });
 test('UKO remains visible before, during and until 60 minutes after the actual calendar end',()=>{
@@ -51,7 +51,7 @@ test('production Today wires time gates, foreground refresh, explicit reopen and
  const main=readFileSync(new URL('../client/src/main-full-v57759402510.js',import.meta.url),'utf8');
  assert.match(main,/todayUkoVisible41\(day,event\)\?ukoAgendaMarkup228/);assert.match(main,/!todayUkoVisible41\(day\)\?ukoHistoryMarkup232/);
  assert.match(main,/setInterval\(refreshTodayContext41,10000\)/);assert.match(main,/visibilitychange',refreshTodayContext41/);
- assert.match(main,/mensaTodayTimeOpen41\(\)\)app.querySelector\('\.mensa-today-slot'\)\?\.remove\(\)/);
+ assert.match(main,/lunch.hidden=!markup/);
  assert.match(main,/editDraftGuard.shouldDefer\(true\)\)return/);assert.match(main,/if\(action==='uko41-close'\)/);
  assert.match(main,/workday37Active\|\|!ukoAutoVisible41\(event,selectedDay,localDate\(\)\)/);
  const release=JSON.parse(readFileSync(new URL('../package.json',import.meta.url))).version;assert.equal(JSON.parse(readFileSync(new URL('../client/package.json',import.meta.url))).version,release);

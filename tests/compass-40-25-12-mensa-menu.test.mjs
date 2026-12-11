@@ -49,16 +49,16 @@ test('two devices merge safely without erasing original menu and receipts',()=>{
  assert.equal(merged.receiptJournal.entries.length,1);
  assert.deepEqual(mergeMensaCatalog(merged.mensaCatalog,{}),merged.mensaCatalog);
 });
-test('Today menu remains visible until 15:00 Vienna and clearly confirms one-click consumption',()=>{
+test('Today menu visible only during lunch; hides after consumption',()=>{
  const st=start();installMensaSeed(st);
  const midday=new Date('2026-10-29T11:00:00Z'); // Vienna 12:00
  const morning=new Date('2026-10-29T08:00:00Z'); // Vienna 09:00
  const late=new Date('2026-10-29T15:00:00Z'); // Vienna 16:00
- for(const now of [morning,midday])assert.match(mensaTodayButton(st,now),/Als gegessen eintragen/);
+ assert.equal(mensaTodayButton(st,morning),'');assert.match(mensaTodayButton(st,midday),/Als gegessen eintragen/);
  assert.equal(mensaTodayButton(st,late),'');
  logMensaMeal(st,'2026-10-29',midday.toISOString());
  const after=mensaTodayButton(st,midday);
- assert.match(after,/Bereits als gegessen erfasst/);
+ assert.equal(after,'');
  assert.doesNotMatch(after,/data-action="mensa-eat-today"/);
  assert.match(mensaTodayButton(st,new Date('2026-10-31T10:00:00Z')),/^$/); // weekend
  assert.match(mensaTodayButton(st,new Date('2026-11-02T10:00:00Z')),/Menü anzeigen/); // no menu saved
@@ -66,7 +66,7 @@ test('Today menu remains visible until 15:00 Vienna and clearly confirms one-cli
 });
 test('Today menu is a visible independent strip, not nested in collapsed preparation groups',()=>{
  const app=readFileSync(new URL('../client/src/main-full-v57759402510.js',import.meta.url),'utf8');
- assert.match(app,/const mensaSlot=selectedDay===familyNow&&todayMensaMarkup/);
+ assert.match(app,/const mensaSlot=selectedDay===familyNow/);
  assert.match(app,/today59-top-content[^;]*mensaSlot\+content/);
  assert.doesNotMatch(app,/preparationGroup226\('mensa'/);
  assert.match(app,/function mensaTodayCompact\(\)\{return state&&selectedDay===localDateString\(new Date\(\)\)/);

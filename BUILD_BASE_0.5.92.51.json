@@ -1,0 +1,19 @@
+{
+  "version": "0.5.92.51",
+  "base_version": "0.5.92.50",
+  "base_artifact": "Compass_Life_0.5.92.50_Full_Source.zip",
+  "base_sha256": "78337556216762a351bb81851dbe2113b5aa276ba53a1de89d4ccedb69b4925e",
+  "scope": "Context-aware Companion",
+  "data_migration": false,
+  "worker_change": false,
+  "verification": {
+    "release_tests": "266/266 default and Europe/Vienna",
+    "import_graph": "396 modules",
+    "chromium": "companion dialog and mobile navigation at five widths; Mensa/UKO at four widths; workday/week regression passed at five widths",
+    "worker_syntax": "passed",
+    "vite_build": "blocked: vite not found",
+    "live_vault_sync": "not tested",
+    "full_suite": "not run",
+    "deployment": "not deployed"
+  }
+}

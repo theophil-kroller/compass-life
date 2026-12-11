@@ -1,0 +1,98 @@
+Release tests default: # tests 266
+# suites 0
+# pass 266
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2178.443051
+
+Release tests Europe/Vienna: # tests 266
+# suites 0
+# pass 266
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1991.164737
+
+Import graph: 396 modules; no missing relative imports.
+Main syntax and worker syntax checks passed.
+
+Companion Chromium:
+320px: named deadline, native dialog, repaint, explicit close and task link OK; mobile menu/default checked where applicable
+390px: named deadline, native dialog, repaint, explicit close and task link OK; mobile menu/default checked where applicable
+600px: named deadline, native dialog, repaint, explicit close and task link OK; mobile menu/default checked where applicable
+1024px: named deadline, native dialog, repaint, explicit close and task link OK; mobile menu/default checked where applicable
+1440px: named deadline, native dialog, repaint, explicit close and task link OK; mobile menu/default checked where applicable
+
+
+Mensa/UKO Chromium:
+320px · Mensa open: 86.5px
+320px · Mensa consumed: hidden
+320px · Mensa missing: 103.8px
+320px · UKO: modal and focused edit protected; automatic expiry; explicit manual view retained
+390px · Mensa open: 86.5px
+390px · Mensa consumed: hidden
+390px · Mensa missing: 86.5px
+390px · UKO: modal and focused edit protected; automatic expiry; explicit manual view retained
+600px · Mensa open: 69.3px
+600px · Mensa consumed: hidden
+600px · Mensa missing: 86.5px
+600px · UKO: modal and focused edit protected; automatic expiry; explicit manual view retained
+1440px · Mensa open: 51.0px
+1440px · Mensa consumed: hidden
+1440px · Mensa missing: 51.0px
+1440px · UKO: modal and focused edit protected; automatic expiry; explicit manual view retained
+
+
+Workday/week Chromium:
+320px: calm default, explicit planning, review-only life balance OK
+320px: touch day picker, duration change, real placement handler OK
+320px: .45 collapsed review, real accept handler, preserved original day and deadline, day/week switch, no overflow OK
+320px: .44 preset, graphical prefill, edit/reset override, filter, explicit exception and daily layer OK
+320px: 7 aligned columns, contained scroll, native picker, cross-day move, day/week navigation and persistence OK
+320px: outer workspace layout OK
+390px: calm default, explicit planning, review-only life balance OK
+390px: touch day picker, duration change, real placement handler OK
+390px: .45 collapsed review, real accept handler, preserved original day and deadline, day/week switch, no overflow OK
+390px: .44 preset, graphical prefill, edit/reset override, filter, explicit exception and daily layer OK
+390px: 7 aligned columns, contained scroll, native picker, cross-day move, day/week navigation and persistence OK
+390px: outer workspace layout OK
+600px: calm default, explicit planning, review-only life balance OK
+600px: .45 collapsed review, real accept handler, preserved original day and deadline, day/week switch, no overflow OK
+600px: .44 preset, graphical prefill, edit/reset override, filter, explicit exception and daily layer OK
+600px: 7 aligned columns, contained scroll, native picker, cross-day move, day/week navigation and persistence OK
+600px: outer workspace layout OK
+1024px: calm default, explicit planning, review-only life balance OK
+1024px: .45 collapsed review, real accept handler, preserved original day and deadline, day/week switch, no overflow OK
+1024px: .44 preset, graphical prefill, edit/reset override, filter, explicit exception and daily layer OK
+1024px: 7 aligned columns, contained scroll, native picker, cross-day move, day/week navigation and persistence OK
+1024px: outer workspace layout OK
+1440px: calm default, explicit planning, review-only life balance OK
+1440px: .45 collapsed review, real accept handler, preserved original day and deadline, day/week switch, no overflow OK
+1440px: .44 preset, graphical prefill, edit/reset override, filter, explicit exception and daily layer OK
+1440px: 7 aligned columns, contained scroll, native picker, cross-day move, day/week navigation and persistence OK; desktop drag/drop and collision rejection OK
+1440px: outer workspace layout OK
+
+
+Production build:
+
+> compass-personal-life-manager@0.5.92.51 build
+> npm run build -w client
+
+
+> @compass/client@0.5.92.51 build
+> vite build --config vite.fullsource.config.js
+
+sh: 1: vite: not found
+npm error Lifecycle script `build` failed with error:
+npm error code 127
+npm error path /tmp/c51/client
+npm error workspace @compass/client@0.5.92.51
+npm error location /tmp/c51/client
+npm error command failed
+npm error command sh -c vite build --config vite.fullsource.config.js
+
+
+Full historical suite, actual phone, live vault and deployment not tested.

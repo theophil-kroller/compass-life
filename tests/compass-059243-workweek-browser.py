@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 main=(root/'client/src/main-full-v57759402510.js').read_text()
 css='\n'.join((root/'client/src'/p).read_text() for p in re.findall(r"^import ['\"]\./([^'\"]+\.css)['\"];",main,re.M))
-context=main[main.index('let workday37Active='):main.index('function compass56RecommendationButton()')]
+context=main[main.index('let mobileMonth50='):main.index('function compass56RecommendationButton()')]
 handlers=main[main.index(" if(action==='workday37-toggle')"):main.index(" if(action==='today224-calendar-filter')")]
 daynav=main[main.index(" if(action==='daynav38')"):main.index(" if(action==='balance-view38')")]
 bind=main[main.index(" const wdDuration=app.querySelector('#wd37-duration')"):main.index('\n}\nasync function placeInDailyPlan')]
@@ -129,7 +129,7 @@ try:
     assert page.evaluate('test43.state.uiPreferences.dailyPlanBlocks.some(b=>b.taskId==="c"&&b.day==="2026-12-16"&&b.minutes===30)')
     assert picker.count()==0
     print(f'{w}px: touch day picker, duration change, real placement handler OK')
-   page.locator('[data-action="workday37-view"][data-id="week"]').click();assert page.evaluate('localStorage.getItem("compass.workday43.view")')=='week'
+   page.locator('[data-action="workday37-view"][data-id="week"]').click();assert page.evaluate('test43.view')=='week';assert page.evaluate('localStorage.getItem("compass.workday43.view")')==('week' if w>760 else None)
    page.locator('[data-action="daynav38"][data-id="next"]').click();assert page.evaluate('test43.selectedDay')=='2026-12-23';assert page.locator('[data-ww43-track="2026-12-21"]').count()==1
    # .44: opt-in template, actual editor handlers, graphical placement, date-specific override, filter and explicit exceptions.
    page.locator('[data-action="daynav38"][data-id="previous"]').click()
@@ -183,6 +183,7 @@ try:
    # .45: real handlers, cross-day recovery, explicit provisional confirmation, no writes before click.
    page.evaluate("""()=>{const s=test43.state;s.tasks.roll={id:'roll',title:'Versäumte Korrektur',workflow:'next',category:'Lehre',estimateMinutes:60,dueDate:'2026-12-15'};s.uiPreferences.dailyPlanBlocks.push({id:'roll-old',taskId:'roll',day:'2026-12-09',start:test43.ts('2026-12-09','09:00'),end:test43.ts('2026-12-09','10:00'),minutes:60,done:false});test43.render();}""")
    assert page.locator('.rp45-panel h3').count()==0
+   if w<=760:page.locator('[data-action=workday37-planning49]').click()
    page.locator('[data-action="workday37-review"]').click()
    proposal=page.locator('[data-action="workday37-roll45"][data-id="roll-old"]')
    assert proposal.count()==1
@@ -197,6 +198,9 @@ try:
    assert page.evaluate('test43.state.tasks.roll.dueDate')=='2026-12-15'
    assert page.locator('[data-action="workday37-roll45"][data-id="roll-old"]').count()==0
    page.locator('[data-action="workday37-view"][data-id="week"]').click()
+   if w<=760:
+    assert page.locator('.rp45-panel').count()==0
+    page.locator('[data-action=workday37-planning49]').click();page.locator('[data-action="workday37-review"]').click()
    assert page.locator('.rp45-panel h3').count()==2
    page.locator('[data-action="workday37-review"]').click()
    assert page.locator('.rp45-panel h3').count()==0

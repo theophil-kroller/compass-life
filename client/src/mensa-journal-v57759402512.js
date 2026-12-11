@@ -50,7 +50,7 @@ export function mensaTodayButton(state,now=new Date()){
  const day=viennaDay(now),offer=mensaOffer(state,day);
  if(!isAustrianWorkday(day))return ''; // No campus-lunch prompt on weekends or Austrian public holidays.
  const eaten=mensaConsumed(state,day);
- if(offer&&eaten)return `<section class="mensa-today-chip is-consumed" aria-label="Mensa Rooftop Mittagessen"><span class="mensa-today-title" title="${esc(offer.title)}"><b>🥗 Mensa heute</b><span class="mensa-today-menu"> · ${esc(offer.title)}</span></span><span class="mensa-today-consumed">✓ Bereits als gegessen erfasst</span></section>`;
+ if(eaten)return ''; // The journal is the confirmation; no redundant Today card.
  if(offer)return `<section class="mensa-today-chip" aria-label="Mensa Rooftop Mittagessen"><span><b>🥗 Mensa heute</b> · ${esc(offer.title)}</span><button type="button" data-action="mensa-eat-today">Als gegessen eintragen ✓</button></section>`;
  const reminder=mensaResearchReminder(state,day);
  return `<section class="mensa-today-chip mensa-today-reminder" aria-label="Mensa-Menü für heute"><span><b>🍽️ Mensa heute</b> · Für heute ist noch kein Menü gespeichert.${reminder.needsResearch?` ${reminder.missing.length} der nächsten Werktage ohne Menü.`:''}</span><button type="button" data-action="mensa-open-insights">Menü anzeigen</button></section>`;

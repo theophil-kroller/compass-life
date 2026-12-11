@@ -1,3 +1,4 @@
+import {companionHealth51} from './context-companion-v059251.js';
 import {battery217,batteryTone217,batteryLabel217,hrvReference217,scoreGauge217,capacityVisual217} from './early-warning-visual-v059217.js';
 /** Presentational only: consumes the already-derived local snapshot, never computes or fetches health data. */
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -16,7 +17,8 @@ function spark(points,label){
  return `<svg class="ew214-spark" viewBox="0 0 100 28" role="img" aria-label="${esc(label)}"><path d="${path}" fill="none" stroke="currentColor" stroke-width="1.7"/>${dots.join('')}</svg>`;
 }
 function metric(label,value,sub,points,{tone="neutral",visual="",extra=""}={}){return `<div class="ew214-metric"><span>${esc(label)}</span><strong class="ew217-${tone}">${esc(value)}</strong><small>${esc(sub)}</small>${visual}${spark(points,label+' – Verlauf; fehlende Werte sind Lücken')||'<span class="ew214-spark ew215-empty-chart" aria-hidden="true"></span>'}${extra}</div>`;}
-export function todayEarlyWarningMarkup214(result,day,{expanded=false}={}){
+export function todayEarlyWarningMarkup214(result,day,{expanded=false,compact=false}={}){
+ if(compact)return companionHealth51(result,day);
  const candidate=result?.snapshot;
  const usable=dayOK(candidate?.day)&&candidate.day<=day&&Object.hasOwn(labels,candidate.warning?.status);
  const fresh=usable&&candidate.day===day&&result?.stale===false&&!result?.error;
@@ -42,13 +44,13 @@ export function todayEarlyWarningMarkup214(result,day,{expanded=false}={}){
 // Compare canonical markup, not browser-serialized innerHTML (SVG attributes may normalize).
 const lastPaint=new WeakMap();
 /** Update just this non-interactive island without rerendering task forms. */
-export function refreshTodayEarlyWarning214(root,result,day){
+export function refreshTodayEarlyWarning214(root,result,day,{compact=false}={}){
  const host=root?.querySelector('[data-early-warning-214]');if(!host||host.dataset.earlyWarning214!==day)return;
  const details=host.querySelector('details');
  const expanded=Boolean(details?.open);
- const key=todayEarlyWarningMarkup214(result,day);
+ const key=todayEarlyWarningMarkup214(result,day,{compact});
  if(lastPaint.get(host)===key)return;
- const next=expanded?todayEarlyWarningMarkup214(result,day,{expanded}):key;
+ const next=expanded?todayEarlyWarningMarkup214(result,day,{expanded,compact}):key;
  lastPaint.set(host,key);
  if(host.innerHTML===next)return;
  // A user working with the details should not lose keyboard focus during a refresh.
