@@ -40,9 +40,14 @@ render();window.original=document.querySelector('.workspace');window.originalNav
     switch.tap()
     direct=page.locator('.cm930-direct')
     assert direct.is_visible(),w
-    assert page.locator("#calm-nav-insights button").evaluate_all("bs=>bs.every(b=>b.getBoundingClientRect().right<=innerWidth && b.getBoundingClientRect().left>=0 && b.scrollWidth<=b.clientWidth+1)"),w
+    for rail in [direct,page.locator('#calm-nav-insights')]:
+     assert rail.evaluate('el=>getComputedStyle(el).overflowX==="auto" && new Set([...el.children].map(c=>Math.round(c.getBoundingClientRect().top+c.offsetHeight/2))).size<=2'),w
+     rail.evaluate('el=>el.scrollLeft=el.scrollWidth')
+     page.wait_for_timeout(60)
+     assert rail.evaluate('el=>el.lastElementChild.getBoundingClientRect().right<=innerWidth+1'),w
+     rail.evaluate('el=>el.scrollLeft=0')
     assert page.locator('#calm-nav-insights .ins750-side-item').first.is_visible(),w
-    assert direct.evaluate('el=>el.scrollWidth<=el.clientWidth+1')
+    assert direct.evaluate('el=>el.clientWidth<=innerWidth')
     page.locator('.cm930-direct [data-id=finance]').click()
     assert page.locator('#calm-nav-finance .fin43-side-item').first.is_visible()
     page.locator('.cm930-direct [data-id=insights]').click()

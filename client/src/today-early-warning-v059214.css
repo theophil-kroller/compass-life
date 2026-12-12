@@ -18,3 +18,12 @@ button.bp70today{box-sizing:border-box;display:grid;gap:4px;width:100%;margin:5p
 .bp70today[data-tone=urgent]{border-left-color:#c04443;background:#bc40401a}
 .bp70today b{font-weight:550}
 .ew71{border-left:3px solid #42958c;background:#40978d12;border-radius:8px;padding:9px;font-size:13px;line-height:1.5;margin:8px 0}
+.bp74scale{display:grid;grid-template-columns:42% 1fr;align-items:center;font-size:12px;gap:6px;margin:2px 0}
+.bp74track{display:block;position:relative;height:9px;border-radius:6px;background:linear-gradient(to right,#5698d8 0 var(--low),#44ad88 var(--low) var(--cut),#ebac35 var(--cut) var(--high),#db6464 var(--high))}
+.bp74track i{position:absolute;left:var(--point);top:50%;transform:translate(-50%,-50%);width:12px;height:12px;border:2px solid white;box-shadow:0 0 0 1px #163137;background:#163137;border-radius:50%}
+.ew74debt{background:#86928d33;border-radius:8px;overflow:hidden;height:8px}
+.ew74debt i{height:100%;display:block;background:#d49353}
+.ew74retry{margin:4px 0;font-size:12px}
+.ew74compact .ew214-grid,.ew74compact .ew217-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.ew74compact svg{max-width:100%}
+.ew74compact .ew214-metric{min-width:0;overflow-wrap:anywhere}

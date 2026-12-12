@@ -30,32 +30,27 @@
   .sidebar[data-cm930-mode="extended"] ~ .workspace .page-intro-compact{margin-bottom:5px}
 }
 
-/* Extended navigation shares the companion breakpoint and stays in normal flow. */
+
+/* One swipeable row per navigation level. Keep menu controls in flow. */
 @media(max-width:760px){
- .shell.compass55-extended .sidebar[data-cm930-mode="extended"]{height:auto!important;max-height:none!important;min-width:0}
- .shell.compass55-extended .sidebar[data-cm930-mode="extended"]>.cm930-direct{
-  display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;box-sizing:border-box;overflow:visible;margin:5px 0 0;padding:4px 0;width:100%
- }
- .shell.compass55-extended .sidebar .cm930-direct>button{min-width:0;width:100%;padding:4px 0;min-height:48px;box-sizing:border-box;font-size:clamp(9px,2.6vw,12px);border-radius:8px}
- .shell.compass55-extended .sidebar .cm930-direct>button[aria-expanded=true]{background:#dceee6;color:#184d3d;border-color:#76aa94}
- .shell.compass55-extended .sidebar[data-cm930-menu-open=true] .calm-side-nav:has(.calm-group-toggle.is-open)>:not(.calm-nav-group:has(.calm-group-toggle.is-open)){display:none!important}
- .shell.compass55-extended .sidebar[data-cm930-menu-open=true] .calm-subitems>.nav-item{height:auto!important;min-height:42px}
-}
-@media(max-width:359px){
- .shell.compass55-extended .sidebar[data-cm930-mode="extended"]>.cm930-direct{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
-@media(max-width:760px){
- .shell.compass55-extended .sidebar[data-cm930-menu-open=true] .calm-side-nav>.calm-nav-group:has(>.calm-group-toggle.is-open)>.calm-subitems{
-  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important;max-height:none!important;height:auto!important;overflow:visible!important
- }
- .shell.compass55-extended .sidebar[data-cm930-menu-open=true] .calm-subitems>button{
-  width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box;white-space:normal!important;line-height:1.25!important;padding:6px!important;justify-content:flex-start
- }
- .shell.compass55-extended .sidebar[data-cm930-menu-open=true] .calm-subitems>button span{min-width:0;white-space:normal!important;overflow-wrap:anywhere;line-height:1.25!important}
-}
-@media(max-width:760px){
+ .shell.compass55-extended .sidebar[data-cm930-mode=extended]{height:auto!important;max-height:none!important;min-width:0}
+ .shell.compass55-extended .sidebar[data-cm930-mode=extended]>.cm930-direct,
  .shell.compass55-extended .sidebar[data-cm930-menu-open=true]>.calm-side-nav,
- .shell.compass55-extended .sidebar[data-cm930-menu-open=true]>.calm-side-nav>.calm-nav-group:has(>.calm-group-toggle.is-open){
-  width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box
+ .shell.compass55-extended .sidebar[data-cm930-menu-open=true]>.calm-side-nav>.calm-nav-group:has(>.calm-group-toggle.is-open)>.calm-subitems{
+  display:flex!important;flex-flow:row nowrap!important;justify-content:flex-start!important;align-items:center;
+  width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box;overflow-x:auto!important;overflow-y:hidden!important;
+  scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain;gap:4px;padding:3px 0!important
  }
+ .shell.compass55-extended .sidebar[data-cm930-menu-open=true]>.calm-side-nav:has(.calm-group-toggle.is-open){overflow:visible!important}
+ .shell.compass55-extended .sidebar[data-cm930-menu-open=true]>.calm-side-nav>.calm-nav-group:has(>.calm-group-toggle.is-open){min-width:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box}
+ .shell.compass55-extended .sidebar[data-cm930-menu-open=true] .calm-side-nav:has(.calm-group-toggle.is-open)>:not(.calm-nav-group:has(.calm-group-toggle.is-open)){display:none!important}
+ .shell.compass55-extended .sidebar[data-cm930-mode=extended] .cm930-direct>button,
+ .shell.compass55-extended .sidebar[data-cm930-menu-open=true] .calm-subitems>button{
+  display:inline-flex!important;flex:0 0 auto!important;flex-direction:column;justify-content:center;align-items:center;gap:4px;
+  min-height:50px!important;height:auto!important;min-width:52px!important;width:auto!important;max-width:none!important;
+  padding:4px 8px!important;scroll-snap-align:start;white-space:nowrap!important;border:0!important;border-radius:0!important;
+  border-bottom:2px solid transparent!important;box-shadow:none!important;background:transparent!important;color:inherit;font-size:11px;font-weight:600;line-height:1.2
+ }
+ .shell.compass55-extended .sidebar[data-cm930-menu-open=true] .calm-subitems>button span{white-space:nowrap!important;font-size:11px!important}
+ .shell.compass55-extended .sidebar[data-cm930-mode=extended] :is(.cm930-direct,.calm-subitems)>button:is(.active,.is-active,[aria-expanded=true]){border-bottom-color:#439982!important;color:#32846d}
 }

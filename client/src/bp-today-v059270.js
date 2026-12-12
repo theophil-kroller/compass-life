@@ -2,6 +2,12 @@ import {bpModel209} from './healthspan-cardio-v059209.js';
 import {openOmron70} from './bp-dashboard-v059270.js';
 
 const fmt=n=>n.toLocaleString('de-AT',{maximumFractionDigits:1});
+function bar74(v,sys,office){
+ const [lo,low,cut,high,hi]=sys?[70,90,120,office?140:135,170]:[40,60,70,office?90:85,110];
+ const pos=x=>Math.max(0,Math.min(100,(x-lo)*100/(hi-lo)));
+ const label=v<low?'niedrig':v<cut?'grün':v<high?'erhöht':'hoch';
+ return `<span class="bp74scale"><span>${sys?'SYS':'DIA'} · ${label}</span><span class="bp74track" style="--low:${pos(low)}%;--cut:${pos(cut)}%;--high:${pos(high)}%;--point:${pos(v)}%"><i></i></span></span>`;
+}
 export function todayBP70(state,today){
  const clinical=(state?.healthspan191?.measurements||[]).filter(r=>r?.kind==='bp'&&r.day<=today&&Date.parse(today)-Date.parse(r.day)<14*86400000);
  if(!clinical.length)return '';
@@ -22,5 +28,5 @@ export function todayBP70(state,today){
  else if(current&&!urgent&&!category&&r.context==='home'&&r.movement!=='yes'&&(r.systolic>=135||r.diastolic>=85))advice.push('Einzelwert an oder über der Heimschwelle · in Ruhe nachmessen.');
  if(!advice.length&&current&&openOmron70(r))advice.push('Messort für den Heimvergleich prüfen.');
  const status=category?'Heimserie Ø '+fmt(home.sys)+' / '+fmt(home.dia)+' mmHg · '+home.days+' Tage bis '+home.end.split('-').reverse().join('.'):(current?'Noch keine vollständige Heimserie':'Letzte Messung · kein heutiger Wert');
- return `<button type="button" class="bp70today" data-action="bp70-detail" data-tone="${urgent?'urgent':advice.length?'watch':'info'}"><span>Blutdruck · ${stamp} ↗</span><strong>${r.systolic} / ${r.diastolic} mmHg${Number.isFinite(r.pulse)?' · Puls '+r.pulse:''}</strong><span>${status}</span>${advice.length?'<b>'+advice.join(' ')+'</b>':''}</button>`;
+ return `<button type="button" class="bp70today" data-action="bp70-detail" data-tone="${urgent?'urgent':advice.length?'watch':'info'}"><span>Blutdruck · ${stamp}</span><strong>${r.systolic} / ${r.diastolic} mmHg${Number.isFinite(r.pulse)?' · Puls '+r.pulse:''}</strong>${bar74(r.systolic,true,r.context==='office')}${bar74(r.diastolic,false,r.context==='office')}<span>${status}</span>${advice.length?'<b>'+advice.join(' ')+'</b>':''}</button>`;
 }

@@ -23,7 +23,7 @@ const coverage216=v=>[finite(v?.battery?.value)?1:0,v?.hrv?.recentN||0,v?.sleepD
 export async function snapshotSignature213({state,today,healthDays=[]}){
  const h=state.healthImports||{},j=state.nutritionJournal||{},b=state.healthspan191||{};
  // Include actual values, not just lengths/last dates: imports can correct historic rows.
- const input=JSON.stringify([SNAPSHOT_VERSION,"cardio271",today,h.garminNights,h.garminWellness,h.garminHrv,h.garminFitness,h.garminSessions,snapshotHealthDays216(healthDays,today),j.entries,j.customFoods,state.workTime?.days,b.measurements,b.labArchive192,b.profile?.hrvAnchor222]);
+ const input=JSON.stringify([SNAPSHOT_VERSION,"visual274",today,h.garminNights,h.garminWellness,h.garminHrv,h.garminFitness,h.garminSessions,snapshotHealthDays216(healthDays,today),j.entries,j.customFoods,state.workTime?.days,b.measurements,b.labArchive192,b.profile?.hrvAnchor222]);
  const digest=await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(input));
  return [...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,'0')).join('');
 }
@@ -50,10 +50,16 @@ export function validSnapshot213(v){return v?.version===SNAPSHOT_VERSION&&dayOK(
  */
 export function createSnapshotEngine213({context,load,save,visible=()=>true,defer,signature=snapshotSignature213,compute=computeSnapshot213,onChange=()=>{}}){
  let value=null,dirty=true,queued=false,running=false,epoch=0,revision=0,active=false,error=false,waitingSource=false,dropSource=false,verified=false;
- const notify=()=>{try{onChange(read());}catch{}};
+ const notify=()=>{try{onChange(read());}catch(ex){console.warn('Compass: Statusanzeige konnte nicht aktualisiert werden',ex);}};
+ let ticket=0,urgent=false;
+ function refreshNow(){
+   if(!active)return;
+   dirty=true;urgent=true;
+   if(!running&&visible()&&context()?.state){ticket++;queued=false;return run(epoch);}
+ }
  function read(){const c=context();return {snapshot:active&&c?.state?value:null,stale:!active||!value||dirty||waitingSource||value.day!==c?.today,pending:active&&(queued||running||dirty),verified:active&&verified&&!waitingSource&&value?.day===c?.today,error,waitingSource};}
- function enqueue(){if(!active||!dirty||queued||running||!visible()||!context()?.state)return;queued=true;const e=epoch;defer(()=>{if(e!==epoch)return;queued=false;void run(e);});}
- async function run(e){if(!active||e!==epoch||!visible()||!context()?.state)return;running=true;const rev=revision;let changed=false;try{
+ function enqueue(){if(!active||!dirty||queued||running||!visible()||!context()?.state)return;if(urgent){void run(epoch);return;}queued=true;const e=epoch,t=++ticket;defer(()=>{if(e!==epoch||t!==ticket)return;queued=false;void run(e);});}
+ async function run(e){if(!active||e!==epoch||!visible()||!context()?.state)return;urgent=false;running=true;const rev=revision;let changed=false;try{
    const raw=context(),confirmed=raw.healthDaysReady!==false;
    const cachedSource=Array.isArray(value?.sourceHealthDays)?value.sourceHealthDays:null;
    const c={...raw,healthDays:snapshotHealthDays216(confirmed?raw.healthDays:dropSource?[]:cachedSource||raw.healthDays,raw.today)};
@@ -69,17 +75,18 @@ export function createSnapshotEngine213({context,load,save,visible=()=>true,defe
      if(confirmed||cachedSource!==null||dropSource)next.sourceHealthDays=c.healthDays;
      // Commit before declaring fresh; on storage failure retain the computed values
      // in memory, report the failure and retry on the next actual event.
+     value=next;notify();
      try{await save(next);}catch(ex){if(current())value=next;throw ex;}
      if(!current()){changed=true;return;}value=next;
    }else if(raw.healthDaysReady===true&&cachedSource===null){
      const next={...value,sourceHealthDays:c.healthDays};await save(next);if(!current()){changed=true;return;}value=next;
    }
    waitingSource=!confirmed&&c.healthDays.length>0;verified=true;dirty=false;error=false;dropSource=false;
- }catch{if(e===epoch){error=true;verified=false;dirty=true;}}finally{if(e===epoch){running=false;notify();if(changed||rev!==revision)enqueue();}}}
+ }catch{if(e===epoch){error=true;verified=false;dirty=true;}}finally{if(e===epoch){running=false;notify();if(urgent)dirty=true;if(changed||rev!==revision||urgent)enqueue();}}}
  function request(){if(!active)return;revision++;dirty=true;enqueue();}
  function resume(){if(!active)return;if(value?.day!==context()?.today||!value)dirty=true;enqueue();}
  function forgetHealthSource(){if(!active)return;value=null;waitingSource=false;verified=false;dropSource=true;request();notify();}
- function stop(){epoch++;revision++;active=false;value=null;dirty=true;queued=false;running=false;error=false;waitingSource=false;dropSource=false;verified=false;}
+ function stop(){urgent=false;ticket++;epoch++;revision++;active=false;value=null;dirty=true;queued=false;running=false;error=false;waitingSource=false;dropSource=false;verified=false;}
  function start({eager=false}={}){stop();active=true;const e=epoch;running=true;
    const restore=async()=>{if(e!==epoch)return;try{const cached=await load();if(e===epoch&&active&&validSnapshot213(cached)){value=cached;waitingSource=context()?.healthDaysReady===false&&(!Array.isArray(cached.sourceHealthDays)||cached.sourceHealthDays.length>0);}}catch{}finally{if(e===epoch){running=false;notify();}}
      if(e!==epoch||!active)return;
@@ -87,5 +94,5 @@ export function createSnapshotEngine213({context,load,save,visible=()=>true,defe
    };
    if(eager)return restore();defer(restore);
  }
- return {start,stop,request,resume,read,forgetHealthSource};
+ return {start,stop,request,resume,read,forgetHealthSource,refreshNow};
 }

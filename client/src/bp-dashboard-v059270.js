@@ -20,7 +20,7 @@ function plot(rows,key,limits,peer){
  const x=r=>start===end?211:54+320*(Date.parse(r.day)-start)/(end-start);
  const y=v=>195-176*(v-lo)/(hi-lo);
  const label=sys?'Systolisch':'Diastolisch',ref=peer?.bp[sys?0:1];
- const bands=[[lo,low,'#4797e1','niedrig'],[low,cut,'#20b889','unter der Erhöhungsschwelle'],[cut,high,'#e8aa26','erhöht'],[high,hi,'#ec5659','Hypertonieschwelle erreicht']];
+ const bands=[[lo,low,'#4797e1','niedrig'],[low,cut,'#20b889','im grünen Bereich'],[cut,high,'#e8aa26','erhöht'],[high,hi,'#ec5659','hoch']];
  const last=vals.at(-1),band=bands.find(([a,b])=>last>=a&&last<b);
  return `<div class="bp71plot"><strong>${label} · mmHg</strong>
  <div class="bp71last"><i style="background:${band[2]}"></i>Ø ${f(last)} · ${band[3]}</div>
@@ -70,19 +70,17 @@ export function dashboard70(m,b,age){
  <div class="bp70hero"><small>LETZTE SITZUNG · ${day(last.day)} ${minute(last)!==null?last.measurementTime:''} · ${context}</small>
  <strong>${pair([s,d])} <small>mmHg</small></strong>
  <div>${session.length} ${session.length===1?"Messung":"Messungen"} innerhalb von 10 Minuten${session.length>1?' · Spanne '+range('systolic')+' / '+range('diastolic')+' mmHg':''}</div>
- <p>${ctx==='office'?'Praxiswerte bleiben getrennt.':s>=135||d>=85?'Mindestens ein Sitzungsmittel erreicht die Heimschwelle für Hypertonie.':s>=120||d>=70?'Mindestens ein Sitzungsmittel liegt im erhöhten Heim-Referenzbereich.':'Beide Sitzungsmittel liegen unter den Schwellen für erhöhten Heimblutdruck.'} ${d<60?'Der untere Mittelwert liegt unter 60 mmHg. Bei wiederholt niedrigen Werten oder Schwindel ärztlich besprechen.':''} Eine Sitzung allein erlaubt keine Diagnose.</p></div>
+ <p>${s>=180||d>=120?'Sehr hoch · erneut prüfen':s>=(ctx==='office'?140:135)||d>=(ctx==='office'?90:85)?'Hoher Sitzungsmittelwert':s<90||d<60?`${s<90&&d<60?'Beide Werte':d<60?'Unterer Wert':'Oberer Wert'} niedrig · bei Wiederholung oder Schwindel ärztlich besprechen.`:s>=120||d>=70?'Sitzungsmittel erhöht':'Beide Werte im grünen Bereich'}</p></div>
  <div class="bp70stats">${metric('Messpuls',f(pulse),'Ø Schläge/min')}
  ${metric('Pulsdruck',f(s-d),'mmHg · SYS − DIA') }${metric('Mitteldruck ≈',f(d+(s-d)/3),'mmHg · geschätzt')}</div>
- <p><b>${Number.isInteger(age)&&age>=18?'Mit '+age+' Jahren':'Für Erwachsene'} · ESC 2024</b> · Bei Heim-Mittelwerten beginnt der erhöhte Bereich ab 120 systolisch oder 70 diastolisch, die Hypertonieschwelle ab 135 oder 85 mmHg. Das sind keine Altersperzentile. Niedrigere Werte sind nicht automatisch besser.</p>
  ${pending.length?`<aside>${pending.length} OMRON-Werte mit offenem Messort. Nur bestätigen, wenn alle zu Hause gemessen wurden. <button class="secondary-btn" data-action="bp70-home" type="button">Messort für OMRON prüfen</button></aside>`:''}
  ${['home','unknown','office'].map(k=>{
  const rows=b.groups[k].points.map(r=>({day:r.day,systolic:r.sys,diastolic:r.dia}));if(!rows.length)return '';
- return `<h4>${k==='home'?'Heimwerte':k==='office'?'Praxiswerte':'Messort offen'} · Tagesmittel nach Datum</h4><small>Blau · niedrig &nbsp; Grün · unter der Erhöhungsschwelle &nbsp; Gelb · erhöht &nbsp; Rot · ${k==='office'?'Praxis':'Heim'}-Schwelle erreicht. Beide Werte zusammen betrachten. Tagesmittel sind keine Diagnose.</small>
- <div class="bp70plots">${plot(rows,'systolic',[120,k==='office'?140:135],peer)}${plot(rows,'diastolic',[70,k==='office'?90:85],peer)}</div>`;}).join('')}
+ return `<h4>${k==='home'?'Heimwerte':k==='office'?'Praxiswerte':'Messort offen'} · Tagesmittel nach Datum</h4><div class="bp70plots">${plot(rows,'systolic',[120,k==='office'?140:135],peer)}${plot(rows,'diastolic',[70,k==='office'?90:85],peer)}</div><div class="legend74">${[['#4797e1','Niedrig'],['#20b889','Grüner Bereich'],['#e8aa26','Erhöht'],['#ec5659','Hoch']].map(([color,label])=>`<span><i style="background:${color}"></i>${label}</span>`).join('')}</div>`;}).join('')}
  <h4>Heimprotokoll · letzte 7 Tage</h4>
  <div class="bp70week"><div><strong>Tag</strong><span>Morgens</span><span>Nachmittag</span><span>Abends</span><span>Ort offen</span><span>Weitere</span></div>${calendar}</div>
- <small>Zahl = Messungen · ✓ Paar im Abstand von 1–2 Minuten · – kein Wert. Nachmittag = 12–17 Uhr. Weitere = Praxis, ausgeschlossene Werte, Nacht oder fehlende Uhrzeit. Compass verwendet 05–12 und 17–24 Uhr als Zeitfenster. Je zwei Messungen morgens und abends für 3 bis 7 Tage. Nachmittagswerte bleiben im Verlauf.</small>
- ${view71(m,b)}${peerView71(peer,pulse)}<details><summary>Morgen, Abend und Vorwoche</summary>${trends(m,home)}</details>
+ <details><summary>Zeiten &amp; Symbole</summary><small>Zahl = Messungen · ✓ Paar im Abstand von 1–2 Minuten · – kein Wert. Nachmittag = 12–17 Uhr. Weitere = Praxis, ausgeschlossene Werte, Nacht oder fehlende Uhrzeit. Compass verwendet 05–12 und 17–24 Uhr als Zeitfenster. Je zwei Messungen morgens und abends für 3 bis 7 Tage. Nachmittagswerte bleiben im Verlauf.</small></details>
+ ${view71(m,b)}<details><summary>Vergleichsgruppe &amp; Ruhepuls</summary>${Number.isInteger(age)?`<small>Mit ${age} Jahren · Vergleich nach Altersgruppe</small>`:''}${peerView71(peer,pulse)}</details><details><summary>Morgen, Abend und Vorwoche</summary>${trends(m,home)}</details>
  <h4>Am selben Tag · ${day(last.day)}</h4>${night?`<div class="bp70stats">${night}</div><small>Vergleich mit den vorigen 28 Tagen ab sieben Werten pro Messgröße. Zeitliches Zusammentreffen belegt keine Ursache.</small>`:'<small>Für diesen Tag fehlen passende Schlaf-, HRV-, Stress- oder Gewichtsdaten.</small>'}
  </section>`;
 }

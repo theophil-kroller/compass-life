@@ -1,0 +1,5 @@
+# Compass Life 0.5.92.74
+Patch auf .73 mit Ordnerstruktur anwenden, Client veröffentlichen und auf beiden Geräten Versionsanzeige prüfen. Kein Worker-Update und kein erneuter Datenimport erforderlich.
+Extended zeigt je Navigationsebene eine horizontal wischbare Symbolleiste. Die Blutdrucklegende steht unter den Diagrammen. Die Vergleichsgruppe und Methodik lassen sich aufklappen. Der allgemeine Rettungshinweis entfällt im normalen Kartenkopf. Bei sehr hohen Einzelwerten bleibt der Hinweis erhalten.
+Heute zeigt die Grafiken auch auf schmalen Bildschirmen. Nach dem Import wird die Analyse direkt angefordert. Die verschlüsselte Speicherung läuft nach der ersten vorläufigen Anzeige weiter. Bei Bedarf kann die lokale Analyse manuell erneut gestartet werden. Ein fehlender mittlerer Schlafpuls wird nicht durch den Ruhepuls ersetzt.
+Beim Tageswechsel im mobilen Arbeitskalender wird bei gekoppelten Geräten mit aktiver Sitzung ein Journalabgleich angestoßen, wenn der letzte Abruf länger als fünf Sekunden zurückliegt. Geänderte Planblöcke aktualisieren den Arbeitskalender direkt, sofern keine Bearbeitung läuft. Keine Live-Prüfung mit persönlichen Geräten oder Konten.

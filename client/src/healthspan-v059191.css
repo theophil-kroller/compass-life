@@ -121,3 +121,6 @@
 .bp70week>*{min-width:0}
 @container(max-width:680px){.cv71grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bp70week{grid-template-columns:58px repeat(7,minmax(0,1fr));font-variant-numeric:tabular-nums}.bp70week>*{font-size:10px;min-width:0}.cv71{padding:8px}.cv71grid>div{padding:6px}.bp70 .bp70plots svg text{font-size:18px}}
 @container(max-width:420px){.bp70week>div:first-child span{font-size:9px;white-space:normal;overflow-wrap:anywhere}.bp70week>div>*{text-align:center;white-space:nowrap}.bp70week>div strong{font-size:9px}}
+.legend74{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 15px;font-size:12px}
+.legend74 span{display:inline-flex;align-items:center;gap:5px}
+.legend74 i{width:11px;height:11px;border-radius:3px}

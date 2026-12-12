@@ -80,13 +80,13 @@ export function view71(m,b){
  <div class="cv71grid">${Object.values(q.byId).map(x=>`<div class="${x.flag?'cv71flag':''}"><strong>${x.label}</strong><b>${f(x.mid)} <small>${x.unit}</small></b>
  ${spark(x.data)}<small>${x.count}/7 Tage · ${x.change==null?'Vorwoche offen':'Δ '+delta(x.change)+' zur Vorwoche'}</small>
  <small>${x.n>=14?`Eigene Spanne ${f(x.lo)}–${f(x.hi)} · Median ${f(x.ref)}`:`Basis ${x.n}/14 Tage`}</small></div>`).join('')}</div>
- <p>Wochenmedian · Linien zeigen 28 Tage bis heute, jede mit eigener Skala. Lücken bleiben sichtbar. Δ zeigt die Differenz zur Vorwoche.</p>
+ <details><summary>Schwankungen &amp; Berechnung</summary><p>Wochenmedian · Linien zeigen 28 Tage bis heute, jede mit eigener Skala. Lücken bleiben sichtbar. Δ zeigt die Differenz zur Vorwoche.</p>
  <strong>Schwankung der Heimwerte · 7 Tage</strong>
  <div>Systolisch · ${variability(sys.data)}</div><div>Diastolisch · ${variability(dia.data)}</div>
  <details><summary>Wie liest Compass die Entwicklung?</summary>
  <p>Der Wochenwert nutzt alle verfügbaren Tage, beim Blutdruck jeweils das Tagesmittel. Ab je drei Tagen in beiden Wochen erscheint die Differenz der Mediane. SD beschreibt die Streuung der Tagesmittel. Δ pro Folgetag ist die mittlere absolute Änderung über mindestens zwei benachbarte Tagespaare.</p>
  <p>Persönliche Spanne = mittlere 80 % der vorigen 90 Tage ohne aktuelle Woche. Ab 14 Referenztagen und vier aktuellen Tagen, davon einer heute oder gestern, markiert Compass erhöhte Druck-, Puls- und Stresswerte sowie niedrigere HRV oder Schlafdauer, falls der Wochenmedian und mindestens drei Tageswerte außerhalb liegen.</p>
- <p>Für das gemeinsame Signal zählen Blutdruck, HRV und nächtlicher Puls oder Nachtstress als drei Bereiche. Mindestens zwei müssen abweichen, bei mindestens drei gemeinsam erfassten Tagen und davon zwei mit gleichzeitiger Abweichung. Das sind Beobachtungsregeln, keine klinisch validierte Vorhersage. Messzeit und Messhäufigkeit können den Verlauf verändern.</p></details></section>`;
+ <p>Für das gemeinsame Signal zählen Blutdruck, HRV und nächtlicher Puls oder Nachtstress als drei Bereiche. Mindestens zwei müssen abweichen, bei mindestens drei gemeinsam erfassten Tagen und davon zwei mit gleichzeitiger Abweichung. Das sind Beobachtungsregeln, keine klinisch validierte Vorhersage. Messzeit und Messhäufigkeit können den Verlauf verändern.</p></details></details></section>`;
 }
 
 // RKI DEGS1, tables 1 and 2. Means and empirical category frequencies, not individual percentiles.
@@ -110,7 +110,7 @@ export function peerView71(peer,pulse){
  const [s,d,...bands]=peer.bp,a=peer.pulse;
  return `<section class="cv71"><small>BEVÖLKERUNGSVERGLEICH · ${peer.label}</small>
  <h3>${f(s)} / ${f(d)} mmHg · Gruppenmittel</h3>
- <p>Die RKI-Untersuchung in Deutschland fand folgende Verteilung. Vergleich zur Orientierung, kein persönlicher Zielbereich. Heimmessung und Studienmessung sind nur eingeschränkt vergleichbar.</p>
+ <p>RKI · Deutschland · Untersuchungsmessung, kein persönlicher Zielwert.</p>
  ${['unter 120 und 80','ab 120 oder 80','ab 130 oder 85','ab 140 oder 90'].map((l,i)=>`<div class="cv71bar"><span>${l}</span><i style="width:${bands[i]}%"></i><strong>${f(bands[i])} %</strong></div>`).join('')}
  <small>SYS / DIA in mmHg · höchste zutreffende Gruppe · historische Studiengrenzen. <a target="_blank" rel="noopener" href="https://edoc.rki.de/bitstream/handle/176904/1493/27o1T5kanfuvA.pdf#page=4">RKI · DEGS1, Tab. 1–2</a></small>
  ${a?`<h4>Ruhepuls · ${peer.group}–${peer.group+19} Jahre</h4>

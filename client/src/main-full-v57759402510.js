@@ -367,7 +367,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.73';
+const COMPASS_CLIENT_VERSION='0.5.92.74';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -1115,8 +1115,8 @@ const intelligence213=createSnapshotEngine213({
  context:()=>({state,today:localDateString(new Date()),healthDays,healthDaysReady:healthDaysReady216}),
  load:()=>vault.loadIntelligenceSnapshot(),save:v=>vault.saveIntelligenceSnapshot(v),
  visible:()=>document.visibilityState!=='hidden',
- defer:fn=>{if(typeof requestIdleCallback==='function')requestIdleCallback(fn,{timeout:2500});else setTimeout(fn,80);},
- onChange:result=>{const el=app.querySelector('[data-intelligence-status-213]');if(el)el.textContent=intelligenceStatus213(result);refreshTodayEarlyWarning214(app,result,localDateString(new Date()));refreshProactiveIsland216(result);}
+ defer:fn=>setTimeout(fn,80),
+ onChange:result=>{const el=app.querySelector('[data-intelligence-status-213]');if(el)el.textContent=intelligenceStatus213(result);refreshTodayEarlyWarning214(app,result,localDateString(new Date()),{compact:mobileCompanion51()});refreshProactiveIsland216(result);}
 });
 function intelligenceStatus213(r){return r.error?'Lokale Analyse konnte nicht vollständig aktualisiert werden.':r.stale?(r.snapshot?'Letzter gespeicherter Stand · Abgleich ausstehend.':'Lokale Analyse wird aktualisiert.'):`Lokal vorbereitet · ${new Date(r.snapshot.computedAt).toLocaleString('de-AT')} · ${r.snapshot.warning.status==='unknown'?'Baseline im Aufbau':'Frühwarnstatus berechnet'}`;}
 function readIntelligenceSnapshot213(){return intelligence213.read();}
@@ -1128,7 +1128,7 @@ function proactiveTodayHints216(result=readIntelligenceSnapshot213()){
  return [...familyAbsence217(calendarEvents,state,day,{coverage:calendarCoverage,updatedAt:calendarUpdatedAt}),...hints.filter(h=>!compactWarning||!['attention','watch'].includes(h.kind))];
 }
 function refreshProactiveIsland216(result=readIntelligenceSnapshot213()){if(state&&tab==='today'&&selectedDay===localDateString(new Date())){refreshPreparation226(app,selectedDay,proactiveTodayHints216(result));app.querySelectorAll('[data-prep226-hints]').forEach(host=>compass55BindDataActions(host));}}
-function todayEarlyWarningHost214(){const day=localDateString(new Date());if(!state||selectedDay!==day)return '';return `<div data-early-warning-214="${day}">${todayEarlyWarningMarkup214(readIntelligenceSnapshot213(),day,{compact:mobileCompanion51()})}</div>`;}
+function todayEarlyWarningHost214(){const day=localDateString(new Date());if(!state||selectedDay!==day)return '';return `<button type="button" class="text-link ew74retry" data-action="health74-refresh">↻ Analyse aktualisieren</button><div data-early-warning-214="${day}">${todayEarlyWarningMarkup214(readIntelligenceSnapshot213(),day,{compact:mobileCompanion51()})}</div>`;}
 // Use only Garmin sessions confirmed for this authenticated session; manual activities remain local.
 let researchWatchToken215='';
 function researchModel215(){const ready=!!authToken&&researchWatchToken215===authToken,opts={activities:activeActivities(ready?watchSessions:[],state),watchStatus:ready&&!watchError?(watchHistoryComplete?'complete':'recent'):'unavailable'};return {...researchBalance215(state,opts),dissertation:researchBalance215(state,{...opts,dissertationOnly:true,dissertationProjectIds:researchCockpitModel221(state,localDate()).ids})};}
@@ -3065,7 +3065,12 @@ async function syncPersonalJournal(){
     journalLastReadAt=Date.now();journalRemoteActiveStart=remoteData.quickWorktime?.activeStart||'';journalRemoteVersion=Number(remote?.version||0);journalLastError='';
     const localPayload=journalSyncPayload(state);let merged=mergeJournalData(localPayload,remoteData);
     if(JSON.stringify(merged)!==JSON.stringify(localPayload)){
-     applyJournalPayload(state,merged);refreshMensaIsland59();await persist();syncQuickPublicFromState();if(worktimeQuickOpen&&clockPanel56()&&!clockPanel56().querySelector('.work117-backfill[open]')){clockRefreshDirty56=true;refreshClockButton56();paintClock56();}else if(tab==='today')scheduleNutritionRefresh59();else render();
+     const planChanged74=JSON.stringify(localPayload.planning67||[])!==JSON.stringify(merged.planning67||[]);
+     applyJournalPayload(state,merged);refreshMensaIsland59();await persist();syncQuickPublicFromState();
+     if(planChanged74&&state&&tab==='today'&&workday37Active&&!workday60Gesture&&!workday60Saving&&!workday44Editor&&!workday37Selection&&!app.querySelector('.wd37-shell :is(input,textarea,select):focus')){
+       workday60Refresh();
+     }
+     if(worktimeQuickOpen&&clockPanel56()&&!clockPanel56().querySelector('.work117-backfill[open]')){clockRefreshDirty56=true;refreshClockButton56();paintClock56();}else if(tab==='today')scheduleNutritionRefresh59();else render();
     }
     // Receiver decisions are immutable encrypted journal commands, not finance-mirror writes.
     // Only the primary device applies a decision after validating its exact base snapshot.
@@ -3170,7 +3175,7 @@ async function receivePrivateMirror(force=false){
    state=applyPrivateSection(state,kind,data);
    configMirror.versions??={};configMirror.versions[kind]=remote.version;changed=true;
  }
- if(changed){configMirror.lastAt=new Date().toISOString();await persist();render();}
+ if(changed){configMirror.lastAt=new Date().toISOString();await persist();void intelligence213.refreshNow();render();}
 }
 let privateMirrorHandoverBusy185=false;
 async function promotePrivateMirror185(){
@@ -4704,7 +4709,7 @@ function bind() {
       try{localStorage.setItem(COMPASS55_MODE_KEY,'focus');}catch{}
       if(!captureAfterUnlock&&!bootView){tab='today';selectedDay=localDateString(new Date());calendarMonth=new Date(selectedDay+'T12:00:00');lastObservedLocalDay=selectedDay;manuallyChosenDay=false;todayInspectorOpen=false;calmNavGroup='';}
       if(captureAfterUnlock){captureOverlayOpen=true;captureAfterUnlock=false;}lastActivity=Date.now();coreIdlePolicy.noteActivity(lastActivity);
-      healthDaysReady216=false;healthRequest216++;await restoreOutlook218();intelligence213.start({eager:false});
+      healthDaysReady216=false;healthRequest216++;intelligence213.start({eager:false});await restoreOutlook218();
       reportUnlockStage137('render');toast('Lokaler Tresor bereit'+recoveryMessage+'.');resumeSession().catch(()=>{});resumeCalendars218();}catch(ex){reportUnlockStage137('error');toast(ex.message,true);}finally{delete vaultForm.dataset.unlocking62;vaultForm.removeAttribute('aria-busy');if(submit){submit.disabled=false;submit.textContent='Entsperren';}performanceTrace.end('Tresor entsperren',tab,unlockMeasurement);}
   };
 
@@ -5595,7 +5600,7 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
    if(action==='workday37-roll45'){if(!workday45Review)return;const start=Number(stepId),current=workday45Model(),p=current.proposals.find(x=>x.key===id&&x.start===start);if(!p)throw Error('Vorschlag nicht mehr aktuell. Planung erneut prüfen.');if(p.provisional&&!confirm('Kalenderstand vorläufig. Diesen Arbeitsblock trotzdem lokal einplanen?'))return;await mutate(st=>{const fresh=workday45Model();const proposal=fresh.proposals.find(x=>x.key===id&&x.start===start);if(!proposal||proposal.minutes!==p.minutes||proposal.taskId!==p.taskId||proposal.provisional!==p.provisional)throw Error('Planung geändert. Bitte erneut prüfen.');st.uiPreferences??={};setPlanning67(st,acceptRolling45(st,fresh,id,start,{now:new Date(),dissertationIds:researchCockpitModel221(st,localDate()).ids,idFactory:()=>crypto.randomUUID()}));});workday37Selection=null;render(true);toast('Arbeitsblock neu eingeplant · Deadline und Kalender unverändert.');return;}
    if(action==='workday37-view'){setWorkday43View(id);workday60Paint();return;}
    if(action==='workday37-open-day'){if(!weekDays43(selectedDay).includes(id))throw Error('Tag nicht in dieser Woche.');selectedDay=id;manuallyChosenDay=selectedDay!==localDate();const d=new Date(id+'T12:00:00');calendarMonth=new Date(d.getFullYear(),d.getMonth(),1);setWorkday43View('day');render(true);return;}
-   if(action==='workday37-day'){workday44Editor=null;selectedDay=shiftWeekDay43(selectedDay,(id==='-1'?-1:1)*(workday43View==='week'?7:1));const d=new Date(selectedDay+'T12:00:00');manuallyChosenDay=selectedDay!==localDate();calendarMonth=new Date(d.getFullYear(),d.getMonth(),1);if(workday43View==='week')workday37Selection=null;render(true);return;}
+   if(action==='workday37-day'){if(mobileCompanion51()&&state?.privateDeviceMirror?.key&&!journalSyncBusy&&Date.now()-journalLastReadAt>5000)scheduleJournalSync(0,true);workday44Editor=null;selectedDay=shiftWeekDay43(selectedDay,(id==='-1'?-1:1)*(workday43View==='week'?7:1));const d=new Date(selectedDay+'T12:00:00');manuallyChosenDay=selectedDay!==localDate();calendarMonth=new Date(d.getFullYear(),d.getMonth(),1);if(workday43View==='week')workday37Selection=null;render(true);return;}
    if(action==='workday37-area'){if(['all','dissertation',...NEXT_ACTION_AREAS_235.map(x=>x.id)].includes(id))workday37Area=id;workday37All=false;if(!workday57RefreshPool())render(true);return;}
    if(action==='workday37-theme-filter'){if(!Object.hasOwn(THEMES44,id))return;workday37Area=id==='flex'?'all':id;workday49MobileTasks=true;workday37All=false;workday37Selection=null;render(true);return;}
    if(action==='workday37-theme-open'){workday44Editor=workday44Editor?null:{day:selectedDay,scope:'template'};workday37Selection=null;render(true);return;}
@@ -6745,6 +6750,7 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
       }catch(ex){if(ex.name!=='AbortError')toast('Ordnerauswahl: '+ex.message,true);}return;
     }
     if(action==='smart49-rescan-folder'){await scanSmartFolder(id);return;}
+    if(action==='health74-refresh'){if(state){void intelligence213.refreshNow();refreshEarlyWarningIsland214();}return;}
     if(action==='bp70-detail'){
       if(!state)return;
       tab='insights';insightTab='healthspan';healthspanTab205='chronic';calmNavGroup='insights';
@@ -7522,7 +7528,7 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
             bpNotice='OMRON · '+added+' neu, '+skipped+' bereits vorhanden. ';
           }catch(ex){smartHubBusy=false;toast('OMRON: '+ex.message,true);return;}
           smartHubBusy=false;
-          if(!stage.entries.length){smartHubStage=null;healthFilePreview=null;smartHubNotice=bpNotice;toast(bpNotice,false,true);return;}
+          if(!stage.entries.length){void intelligence213.refreshNow();smartHubStage=null;healthFilePreview=null;smartHubNotice=bpNotice;toast(bpNotice,false,true);return;}
         }
         const queue=planHealthQueue(smartHubStage.entries);
         // Keep the exact first batch from preview; later batches are read lazily.
@@ -7562,10 +7568,10 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
         const c=healthImportCoverage(state?.healthImports||{});
         const remaining=smartHubEntries.filter(e=>e.kind==='health'&&!e.duplicate).length;
         smartHubNotice=bpNotice+`Gesundheitsimport${healthImportStop?' angehalten':''}: ${healthImportJob.ok} Archive vollständig verarbeitet, ${healthImportJob.partial+healthImportJob.failed} mit Fehlern, ${remaining} noch offen. Im Vault: Stress ${c.stress.first||'–'} bis ${c.stress.last||'–'}, Schlaf ${c.nights.first||'–'} bis ${c.nights.last||'–'}.${errorMessage?` Fehler: ${errorMessage}`:''}`;
-        healthImportJob=null;healthFilePreview=null;smartHubStage=null;insightWellnessDay='';
+        healthImportJob=null;healthFilePreview=null;smartHubStage=null;insightWellnessDay='';void intelligence213.refreshNow();
         toast(smartHubNotice,Boolean(errorMessage));return;
       }
-      try{let result=null;await mutate(s=>{const before=healthImportCoverage(s.healthImports||{});const changes=commitHealthImport(s,staged);const after=healthImportCoverage(s.healthImports||{});result={addedStress:after.stress.count-before.stress.count,latestStress:after.stress.last,newTape:changes.bodyTapeAdded};});healthFilePreview=null;insightWellnessDay='';toast(`Gesundheitsimport bestätigt: ${result.newTape} neue Smart-Tape-Umfänge · ${result.addedStress} Stresspunkte · gespeichert im Tresor.`);}
+      try{let result=null;await mutate(s=>{const before=healthImportCoverage(s.healthImports||{});const changes=commitHealthImport(s,staged);const after=healthImportCoverage(s.healthImports||{});result={addedStress:after.stress.count-before.stress.count,latestStress:after.stress.last,newTape:changes.bodyTapeAdded};});healthFilePreview=null;insightWellnessDay='';void intelligence213.refreshNow();toast(`Gesundheitsimport bestätigt: ${result.newTape} neue Smart-Tape-Umfänge · ${result.addedStress} Stresspunkte · gespeichert im Tresor.`);}
       catch(ex){toast(ex.message,true);}return;
     }
     if(action==='health-import-clear'){
