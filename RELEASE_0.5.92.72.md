@@ -1,0 +1,1 @@
+Compass Life 0.5.92.72 · Magnum Double Salted Caramel Billionaire unter Süßes & Snacks. Standardportion 1 Stück (71 g / 85 ml, 236 kcal). Patch auf .71 mit Ordnerstruktur anwenden und Client neu veröffentlichen.

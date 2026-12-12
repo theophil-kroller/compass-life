@@ -1,3 +1,4 @@
+import {magnum72,profile72,portion72} from './food-magnum-v059272.js';
 import {DRINK_FOODS_190,DRINK_PROFILES_190,drinkPortion190} from './food-nutrients-drinks-v059190.js';
 import {BRIE_FOOD_189,BRIE_PROFILE_189,foodQuantity189} from './food-user-catalog-v059189.js';
 import {MUCKI_ID_184,MUCKI_FOOD_184,MUCKI_PROFILE_184,muckiPortion184} from './food-mucki-schwedenbomben-v059184.js';
@@ -26,6 +27,7 @@ export const FOODS_148=Object.freeze([
   ...PACKAGED_FOODS_168,
   ...FOODS_169,
   ...FOODS_170,
+  magnum72,
   ROOBAR_FOOD_172,
   ...FROZEN_BERRIES_178,
   RAPUNZEL_DRIED_MANGO_FOOD_179,
@@ -101,6 +103,7 @@ export const PROFILES_148=Object.freeze({
   ...PACKAGED_PROFILES_168,
   ...PROFILES_169,
   ...PROFILES_170,
+  [magnum72.id]:profile72,
   [ROOBAR_ID_172]:ROOBAR_PROFILE_172,
   ...FROZEN_BERRY_PROFILES_178,
   [RAPUNZEL_DRIED_MANGO_ID_179]:RAPUNZEL_DRIED_MANGO_PROFILE_179,
@@ -604,6 +607,7 @@ export function foodPortion148(id,amount='',defaultAmount=''){
  if(Object.hasOwn(CHRISTMAS_MENU_BY_ID_182,id)||id==='aperol-spritz')return christmasMenuPortion182(id,amount,defaultAmount);
  if(id===RAPUNZEL_DRIED_MANGO_ID_179)return rapunzelDriedMangoPortion179(amount,defaultAmount);
  if(Object.hasOwn(FROZEN_BERRY_INDEX_178,id))return frozenBerryPortion178(id,amount,defaultAmount);
+ if(id===magnum72.id)return portion72(amount);
  if(id===ROOBAR_ID_172)return roobarPortion172(amount,defaultAmount);
  if(Object.hasOwn(FOOD_GRAMS_170,id))return foodPortion170(id,amount,defaultAmount);
  if(Object.hasOwn(FOOD_GRAMS_169,id))return foodPortion169(id,amount,defaultAmount);
