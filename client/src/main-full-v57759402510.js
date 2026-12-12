@@ -367,7 +367,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.72';
+const COMPASS_CLIENT_VERSION='0.5.92.73';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -1471,6 +1471,7 @@ function refreshNavigation53(id){
  const template=document.createElement('template');template.innerHTML=navigationMarkup53(count);
  const next=template.content.firstElementChild;if(!next)return false;
  old.replaceWith(next);compass55BindDataActions(next);bindTabNavigation53(next);paintMobileMenu53();
+ for(const button of next.parentElement.querySelectorAll('[data-action="extended73-group"]'))button.setAttribute('aria-expanded',String(cm930MobileMenuOpen&&calmNavGroup===button.dataset.id));
  if(focused){const candidates=[...next.querySelectorAll('[data-action="calm-nav-group"]')].filter(el=>el.dataset.id===id);const target=candidates.find(el=>el.getClientRects().length);target?.focus({preventScroll:true});}
  return true;
 }
@@ -1534,8 +1535,8 @@ function chrome(content,{todayMensaMarkup=''}={}){
   <button type="button" data-tab="today" aria-label="Heute" class="${tab==='today'?'active':''}">${ico('sun',18)}<span>Heute</span></button>
   <button type="button" data-tab="inbox" aria-label="Inbox" class="${tab==='inbox'?'active':''}">${ico('inbox',18)}<span>Inbox</span></button>
   <button type="button" data-tab="people" aria-label="Menschen" class="${tab==='people'?'active':''}">${ico('people',18)}<span>Menschen</span></button>
-  <button type="button" data-tab="finance" aria-label="Finanzen" class="${tab==='finance'?'active':''}">${ico('folder',18)}<span>Finanzen</span></button>
-  <button type="button" data-tab="insights" aria-label="Insights" class="${tab==='insights'?'active':''}">${ico('layers',18)}<span>Insights</span></button>
+  <button type="button" data-action="extended73-group" data-id="finance" aria-expanded="${cm930MobileMenuOpen&&calmNavGroup==='finance'}" aria-label="Finanzen" class="${tab==='finance'?'active':''}">${ico('folder',18)}<span>Finanzen</span></button>
+  <button type="button" data-action="extended73-group" data-id="insights" aria-expanded="${cm930MobileMenuOpen&&calmNavGroup==='insights'}" aria-label="Insights" class="${tab==='insights'?'active':''}">${ico('layers',18)}<span>Insights</span></button>
   <button type="button" data-action="cm930-menu-toggle" aria-expanded="${cm930MobileMenuOpen}" aria-label="Weiteres Menü">${ico('menu',18)}<span>Mehr</span></button>
  </nav>`:''}${navigationMarkup53(num)}<div class="sidebar-foot">${ico('shield',16)} <span>Dein persönlicher Arbeitsraum</span></div>
  </aside><main class="workspace"><div class="utility-bar">
@@ -5820,6 +5821,17 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
   await mutate(s=>familyChoose(s,chosen.key,action==='fr31-dismiss'?'dismissed':'snoozed',localDate()));
   toast(action==='fr31-snooze'?'Familienhinweis für drei Tage zurückgestellt.':'Familienhinweis verworfen.');return;
  }
+ if(action==='extended73-group'&&compass55Mode==='extended'){
+  cm930MobileMenuOpen=!(cm930MobileMenuOpen&&calmNavGroup===id);
+  calmNavGroup=cm930MobileMenuOpen?id:'';
+  if(!refreshNavigation53(id))render(true);
+  return;
+ }
+ if(action==='cm930-menu-toggle'&&compass55Mode==='extended'&&calmNavGroup){
+  calmNavGroup='';cm930MobileMenuOpen=true;
+  if(!refreshNavigation53(''))render(true);
+  return;
+ }
  if(action==='cm930-menu-toggle'){const started=performanceTrace.start();cm930MobileMenuOpen=!cm930MobileMenuOpen;if(!paintMobileMenu53())render(true);performanceTrace.end('Menü: DOM umschalten',tab,started);return;}
  // Handle Extended navigation before the legacy action branches. Do not rewrite
  // the old calm-nav-group handler: previous bridges may already have changed it.
@@ -6828,12 +6840,13 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
       }catch(ex){toast('Smart Import: '+ex.message,true);}return;
     }
     if(action==='calm-nav-group'&&id==='insights'){tab='insights';insightTab='balance';calmNavGroup='insights';render();return;}
-    if(action==='calm-finance-group'){const group=FINANCE_GROUPS.find(g=>g.title===id);if(group){tab='finance';calmNavGroup='finance';financePane=group.panes[0];financeReviewPage=0;financeLedgerPage=0;render();}return;}
+    if(action==='calm-finance-group'){cm930MobileMenuOpen=false;const group=FINANCE_GROUPS.find(g=>g.title===id);if(group){tab='finance';calmNavGroup='finance';financePane=group.panes[0];financeReviewPage=0;financeLedgerPage=0;render();}return;}
     if(action==='calm-finance-view'){if(FINANCE_TABS.some(p=>p.title===id)){tab='finance';calmNavGroup='finance';financePane=id;financeReviewPage=0;financeLedgerPage=0;render();}return;}
     if(action==='ins750-group'||action==='ins750-open'){
   const group=action==='ins750-group'?insights750Group(id):null;
   const target=group?(insights750Last[id]&&group.tabs.some(([key])=>key===insights750Last[id])?insights750Last[id]:group.default):id;
   if(!insights750Allowed(target))return;
+  cm930MobileMenuOpen=false;
   const owner=insights750GroupFor750(target);
   if(owner&&!INSIGHTS750_EXTERNAL.has(target))insights750Last[owner]=target;
   tab=INSIGHTS750_EXTERNAL.has(target)?target:'insights';
@@ -7256,8 +7269,11 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
       compass55Mode=id;
       try{localStorage.setItem(COMPASS55_MODE_KEY,id);}catch{}
       if(id==='focus'&&(tab==='insights'||tab==='finance'||['activity','recovery','progress'].includes(tab))){tab='today';todayInspectorOpen=false;calmNavGroup='';}
-      if(id==='extended'&&calmNavGroup==='')calmNavGroup='insights';
-      render();
+      if(mobileCompanion51()){
+        cm930MobileMenuOpen=id==='extended';
+        calmNavGroup=cm930MobileMenuOpen?(tab==='finance'?'finance':'insights'):'';
+      }else if(id==='extended'&&calmNavGroup==='')calmNavGroup='insights';
+      render(true);
      }
      return;
     }

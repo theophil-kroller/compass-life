@@ -8,7 +8,7 @@
  .shell .sidebar{position:relative}.shell .sidebar .brand{padding-right:100px!important}
  .shell .sidebar .cc51-menu{display:grid!important;place-items:center;position:absolute;right:10px;top:10px;z-index:5;width:44px;height:44px;border:1px solid #dce5df;border-radius:10px;background:transparent;color:inherit;cursor:pointer}
  .shell .sidebar .compass57-mobile-mode{display:flex!important;position:absolute;right:60px;top:13px;z-index:4}
- .shell .sidebar[data-cm930-mode] .cm930-direct{display:none!important}
+ .shell .sidebar[data-cm930-mode="focus"] .cm930-direct{display:none!important}
  .shell .sidebar[data-cm930-menu-open=false] .calm-side-nav{display:none!important}
  .shell .sidebar[data-cm930-menu-open=true] .calm-side-nav{display:flex!important;flex-wrap:wrap!important;overflow:visible!important;gap:4px;padding-top:6px}
  .shell .sidebar[data-cm930-menu-open=true] .calm-side-nav>.nav-item,.shell .sidebar[data-cm930-menu-open=true] .calm-side-nav>.calm-nav-group{flex:1 0 42px;max-width:none}
