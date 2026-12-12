@@ -81,3 +81,25 @@
 .today224-next{flex:1;min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;font-size:.84rem;color:inherit}.today224-cal summary>small{flex:none}.today224-cal summary>strong{flex:none}@media(max-width:600px){.today224-cal summary{flex-wrap:wrap}.today224-next{order:3;flex:0 0 100%}}
 
 .today224-mail[hidden]{display:none!important}.today224-roll summary{cursor:pointer}.today224-roll[open] summary{margin-bottom:10px}
+
+.hs209-grid .hs209-card{min-width:0}
+.hs209-grid.bp70layout{grid-template-columns:minmax(0,1fr)}
+.bp70{container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;line-height:1.45;margin:12px 0}
+.bp70 .bp70hero{background:linear-gradient(115deg,#113e3b,#166059);border-radius:18px;padding:20px;color:white}
+.bp70hero>strong{display:block;font-size:clamp(26px,6cqw,42px);letter-spacing:-.03em}
+.bp70 .bp70hero :is(small,strong,p,div){color:white}
+.bp70 .bp70hero small{display:inline;font-size:13px;letter-spacing:.04em}
+.bp70 p,.bp70 h4{margin:4px 0}
+.bp70stats,.bp70plots,.bp70week{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+.bp70stats>div,.bp70plots>div,.bp70 aside{background:rgba(78,154,144,.09);padding:12px;border-radius:12px;min-width:0}
+.bp70stats b{display:block;font-size:1.22em}
+.bp70plots{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bp70plots svg{display:block;width:100%;height:auto}
+.bp70plots text{fill:currentColor;font:14px system-ui}
+.bp70week{grid-template-columns:70px repeat(7,1fr);gap:4px;overflow:auto}
+.bp70week>*{display:grid;gap:4px;font-size:13px;text-align:center;min-width:36px}
+.bp70week span{background:rgba(130,150,155,.12);padding:5px 0;border-radius:6px}
+.bp70week .done{background:#14695d;color:white}
+@container(max-width:740px){.bp70plots{grid-template-columns:1fr}}
+@container(max-width:420px){.bp70week{grid-template-columns:53px repeat(7,1fr);gap:2px}.bp70week>*{min-width:29px;font-size:10px}.bp70stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bp70 .bp70plots svg{max-width:none;max-height:none;min-height:0;width:100%;height:auto}

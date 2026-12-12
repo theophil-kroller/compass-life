@@ -1,3 +1,5 @@
+import {todayBP70} from './bp-today-v059270.js';
+import {openOmron70} from './bp-dashboard-v059270.js';
 import {paintPriorityHints63,priorityMatrix63} from './strategic-priority-v059263.js';
 import {ordered62,ordered64,moveOrder62,priorityChange62,priority62,priorityControl62,priorityFilters62,poolRow62,mergePriority62,priorityField65,projectPriorityView65,bindPriority62,readPrioritySort64,writePrioritySort64} from './priority-control-v059262.js';
 import {stageNutrition59} from './instant-nutrition-v059259.js';
@@ -365,7 +367,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.69';
+const COMPASS_CLIENT_VERSION='0.5.92.70';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -2061,7 +2063,7 @@ function yesterday710Panel(day){
  <div class="yesterday710-list">${open.slice(0,12).map(({task:t,canPlan})=>`<div class="yesterday710-row"><span><span class="yesterday710-label">Gestern</span> ${h(t.title)}</span><button class="text-link" type="button" data-action="task-select" data-id="${h(t.id)}">Ansehen</button>${canPlan?`<button class="secondary-btn" type="button" data-action="yesterday710-plan-today" data-id="${h(t.id)}">Heute +</button>`:''}</div>`).join('')}</div>
  ${open.length>12?`<small>Weitere ${open.length-12} Aufgaben unter Next Actions mit Kennzeichnung „Gestern geplant“.</small>`:''}</section>`;
 }
-function todayHealth227(){const day=localDate();if(selectedDay!==day)return '';const hints=preparationHints226(proactiveTodayHints216()).health;return preparationGroup226('health','Gesundheit & Regeneration',preparationHost226('health',day,hints)+todayEarlyWarningHost214(),{open:prep226Open.has('health'),summary:preparationCount226(hints)});}
+function todayHealth227(){const day=localDate();if(selectedDay!==day)return '';const hints=preparationHints226(proactiveTodayHints216()).health;return preparationGroup226('health','Gesundheit & Regeneration',todayBP70(state,day)+preparationHost226('health',day,hints)+todayEarlyWarningHost214(),{open:prep226Open.has('health'),summary:preparationCount226(hints)});}
 function compass55InspectorContent(){return `${todayInspectorOpen&&state?.tasks?.[selectedTaskId]&&!state.tasks[selectedTaskId].archived?`<section class="work-card inspector-card today-focus-inspector"><div class="work-heading"><span>${ico('checkSquare',18)} Aufgabe bearbeiten</span><button type="button" class="today-inspector-close" data-action="today-inspector-close" title="Inspector schließen" aria-label="Inspector schließen – Was passt jetzt? anzeigen">${ico('x',17)}</button></div>${taskEditor()}</section>`:(compass56RecommendationMarkup&&compass56RecommendationDay===selectedDay?compass56RecommendationPanel():compass56RecommendationButton())+todayHealth227()}`;}
 let ctx40Expanded=false;
 function todayWork(locked=false){
@@ -3533,7 +3535,7 @@ function healthSummaryPanel(mode='full'){
  ${mode==='sources'?healthCoverageMarkup(healthDataCoverage({...state?.healthImports,clinicalBP:state?.healthspan191?.measurements||[]},today)):''}
  ${mode==='sources'&&healthImportIssues.length?`<details class="health493-issues health-import-preview"><summary>${healthImportIssues.length} Importhinweise · betroffene Archive anzeigen</summary><div>${healthImportIssues.slice(0,60).map(msg=>`<p class="muted-line">${h(msg)}</p>`).join('')}</div></details>`:''}
  ${healthImportJob?`<section class="health-import-preview health493-job" role="status"><strong>Gesundheitsimport · ${healthImportJob.done}/${healthImportJob.total}</strong><progress max="${healthImportJob.total}" value="${healthImportJob.done}"></progress><p>${h(healthImportJob.message)}</p><button type="button" class="secondary-btn" data-action="health-import-stop" ${healthImportStop?'disabled':''}>Nach diesem Stapel stoppen</button></section>`:''}
- ${healthFilePreview&&!healthImportJob?`<section class="health-import-preview"><strong>Importvorschau · noch nicht gespeichert</strong><p>${healthFilePreview.processed} Datei(en) gelesen · ${healthFilePreview.fitdays.length} Fitdays-Waagenwerte · ${(healthFilePreview.bodyTape||[]).length} Smart-Tape-Umfänge · ${healthFilePreview.garminNights.length} Garmin-Nächte · ${healthFilePreview.garminHrv.length} HRV-Tage · ${(healthFilePreview.garminWellness||[]).length} Stress-/Energie-Messpunkte · ${(healthFilePreview.garminFitness||[]).length} Garmin-Aktivitätstage · ${(healthFilePreview.garminSessions||[]).length} Trainingssessions.</p><p class="health492-coverage"><strong>Stress: ${showCoverage(previewHealth.stress)}</strong> · Body Battery: ${showCoverage(previewHealth.battery)} · Schlaf bis ${previewHealth.nights.last?h(previewHealth.nights.last):'–'}</p>${!previewHealth.stress.count?'<p class="muted-line">Achtung: Diese Vorschau enthält keine gültigen Stresswerte. Der Import ergänzt deshalb das Stressdiagramm nicht.</p>':''}${healthFilePreview.errors.length?`<details><summary>${healthFilePreview.errors.length} nicht lesbare Dateien anzeigen</summary><p class="error">${healthFilePreview.errors.slice(0,30).map(h).join('<br>')}${healthFilePreview.errors.length>30?'<br>Weitere Fehler im Stapel vorhanden.':''}</p></details>`:''}<div class="health-import-preview-actions"><button type="button" class="primary-btn" data-action="health-import-confirm">${smartHubStage?.kind==='health'?`Alle ${smartHubStage.entries.length} Archive übernehmen`:'Messwerte speichern'}</button><button type="button" class="secondary-btn" data-action="health-import-cancel">Verwerfen</button></div><small>Originaldateien werden weder gespeichert noch zur Cloud übertragen.</small></section>`:''}
+ ${healthFilePreview&&!healthImportJob&&!healthFilePreview.bp70?`<section class="health-import-preview"><strong>Importvorschau · noch nicht gespeichert</strong><p>${healthFilePreview.processed} Datei(en) gelesen · ${healthFilePreview.fitdays.length} Fitdays-Waagenwerte · ${(healthFilePreview.bodyTape||[]).length} Smart-Tape-Umfänge · ${healthFilePreview.garminNights.length} Garmin-Nächte · ${healthFilePreview.garminHrv.length} HRV-Tage · ${(healthFilePreview.garminWellness||[]).length} Stress-/Energie-Messpunkte · ${(healthFilePreview.garminFitness||[]).length} Garmin-Aktivitätstage · ${(healthFilePreview.garminSessions||[]).length} Trainingssessions.</p><p class="health492-coverage"><strong>Stress: ${showCoverage(previewHealth.stress)}</strong> · Body Battery: ${showCoverage(previewHealth.battery)} · Schlaf bis ${previewHealth.nights.last?h(previewHealth.nights.last):'–'}</p>${!previewHealth.stress.count?'<p class="muted-line">Achtung: Diese Vorschau enthält keine gültigen Stresswerte. Der Import ergänzt deshalb das Stressdiagramm nicht.</p>':''}${healthFilePreview.errors.length?`<details><summary>${healthFilePreview.errors.length} nicht lesbare Dateien anzeigen</summary><p class="error">${healthFilePreview.errors.slice(0,30).map(h).join('<br>')}${healthFilePreview.errors.length>30?'<br>Weitere Fehler im Stapel vorhanden.':''}</p></details>`:''}<div class="health-import-preview-actions"><button type="button" class="primary-btn" data-action="health-import-confirm">${smartHubStage?.kind==='health'?`Alle ${smartHubStage.entries.length} Archive übernehmen`:'Messwerte speichern'}</button><button type="button" class="secondary-btn" data-action="health-import-cancel">Verwerfen</button></div><small>Originaldateien werden weder gespeichert noch zur Cloud übertragen.</small></section>`:''}
  ${mode==='sources'?`<section class="work-card health-panel health-source-connection" aria-label="Health Connect"><div class="health-source-connection-head"><div><strong>${ico('activity',17)} Health Connect</strong><p>${healthDays.length} geladene Tageswerte · Cloud-Verbindung · maximal 90 Tage geladen</p></div><button type="button" class="secondary-btn" data-action="health-refresh" ${!authToken?'disabled':''}>${ico('sync',14)} Aktualisieren</button></div>${healthError?`<p class="error">${h(healthError)}</p>`:''}<details class="health-source-advanced"><summary>Geräte, Widget und Zugriffsrechte verwalten</summary>`:` <section class="work-card health-panel" aria-label="Gesundheitsüberblick"><div class="work-heading"><span>${ico('activity',18)} Gesundheit · Dein Überblick</span><button class="secondary-btn" data-action="health-refresh" ${!authToken?'disabled':''}>${ico('refresh',14)} Aktualisieren</button></div>
  <div class="health-hero"><div><span class="eyebrow">LETZTE ${healthSpan} TAGE</span><h3>Bewegung, Schlaf und Training</h3><p>Deine tatsächlichen Health-Connect-Messwerte. Fehlende Daten bleiben als Lücken sichtbar.</p></div><div class="health-span"><button class="secondary-btn ${healthSpan===7?'is-chosen':''}" data-action="health-range" data-id="7" aria-pressed="${healthSpan===7}">7 Tage</button><button class="secondary-btn ${healthSpan===30?'is-chosen':''}" data-action="health-range" data-id="30" aria-pressed="${healthSpan===30}">30 Tage</button></div></div>
  <div class="health-visual-grid">${cards}</div>
@@ -5381,6 +5383,8 @@ function bind() {
   const healthUpload=app.querySelector('#health-import-input');
   if(healthUpload)healthUpload.onchange=async()=>{
     if(!healthUpload.files?.length||healthFileReading)return;
+    if(smartHubBusy)return;
+    if(smartHubStage?.kind==='health')smartHubStage=null;
     healthFileReading=true;healthFilePreview=null;
     try{const preview=await inspectHealthFiles([...healthUpload.files]);
       if(!preview.processed)throw Error(preview.errors.join('\n')||'Keine unterstützten Dateien.');
@@ -6729,36 +6733,54 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
       }catch(ex){if(ex.name!=='AbortError')toast('Ordnerauswahl: '+ex.message,true);}return;
     }
     if(action==='smart49-rescan-folder'){await scanSmartFolder(id);return;}
+    if(action==='bp70-detail'){
+      if(!state)return;
+      tab='insights';insightTab='healthspan';healthspanTab205='chronic';calmNavGroup='insights';
+      render(true);
+      requestAnimationFrame(()=>app.querySelector('.bp70layout')?.scrollIntoView({block:'start'}));
+      return;
+    }
+    if(action==='bp70-home'){
+      const rows=(state.healthspan191?.measurements||[]).filter(openOmron70);
+      const dates=rows.map(r=>r.day).sort();
+      if(rows.length&&confirm(rows.length+' OMRON-Werte von '+dates[0]+' bis '+dates.at(-1)+' alle zu Hause gemessen? Der Messort wird für diese Werte gespeichert.')){
+        await mutate(st=>{for(const r of st.healthspan191.measurements)if(rows.includes(r)&&openOmron70(r))r.context='home';});
+        render(true);
+      }
+      return;
+    }
     if(action==='smart49-preview-kind'){
       if(smartHubBusy||!SMART_IMPORT_KINDS[id]||id==='unknown')return;
       const group=smartHubEntries.filter(e=>e.kind===id&&!e.duplicate);if(!group.length)return;
       try{
-        if(id==='omron'){
-          if(group.some(e=>e.size>2e6)||group.reduce((n,e)=>n+e.size,0)>10e6)throw Error('OMRON: maximal 2 MB je Datei und 10 MB je Gruppe.');
-          const today=localDate(),owner=state;
+        if(id==='omron'||id==='health'){
+          if(healthFileReading)return;
+          const owner=state,omron=smartHubEntries.filter(e=>e.kind==='omron'&&!e.duplicate);
+          const archives=smartHubEntries.filter(e=>e.kind==='health'&&!e.duplicate);
           smartHubBusy=true;
           try{
-            const texts=await Promise.all(group.map(e=>e.file.text()));
-            if(state!==owner||!state||!group.every(e=>smartHubEntries.includes(e)))return;
-            const days=texts.flatMap(text=>parseBP209(text,today,'unknown').map(r=>r.day)).sort();
-            const apply=target=>{
-              let added=0,skipped=0;
-              for(const text of texts){
-                const result=importBP209(target,text,today,'unknown');
-                added+=result.added;skipped+=result.skipped;
-              }
-              return {added,skipped};
-            };
-            const preview=apply({healthspan191:{version:1,measurements:[...(state.healthspan191?.measurements||[])]}});
-            if(!confirm('OMRON · '+days[0]+' – '+days.at(-1)+'\n'+preview.added+' neue Einzelmessungen · '+preview.skipped+' Duplikate.\nTruRead-Mittelwerte werden ausgelassen. Messort unbekannt.\nGemessene Werte übernehmen?'))return;
-            let result;
-            await mutate(st=>{
-              result=apply(st);
-              st.smartImportHistory=committedSmartImport(st.smartImportHistory,group,'omron');
-            },null,true);
-            group.forEach(e=>e.duplicate=true);
-            smartHubNotice='OMRON · '+result.added+' neu, '+result.skipped+' bereits vorhanden.';
-          }finally{smartHubBusy=false;render(true);}
+            if(omron.some(e=>e.size>2e6)||omron.reduce((n,e)=>n+e.size,0)>10e6)throw Error('OMRON: maximal 2 MB je Datei und 10 MB je Gruppe.');
+            const texts=await Promise.all(omron.map(e=>e.file.text()));
+            const today=localDate(),copy={healthspan191:{version:1,measurements:[...(state.healthspan191?.measurements||[])]}};
+            let added=0,skipped=0;
+            for(const text of texts){
+              const result=importBP209(copy,text,today,'unknown');
+              added+=result.added;skipped+=result.skipped;
+            }
+            const group=archives;
+            const queue=group.length?planHealthQueue(group):null;
+            const sample=queue?.batches[0]||[];
+            const preview=sample.length?await inspectHealthFiles(sample.map(e=>e.file)):{processed:0,garminNights:[]};
+            if(sample.length&&!preview.processed)throw Error('Keine lesbaren Archive in der Vorschau. '+preview.errors.slice(0,2).join(' · '));
+            if(!state||owner!==state||![...archives,...omron].every(e=>smartHubEntries.includes(e)))return;
+            healthFilePreview={...preview,bp70:omron.length?{added,skipped}:null};
+            smartHubStage={kind:'health',entries:archives,firstBatch:sample,omron,texts};
+            healthImportJob=null;healthImportIssues=[];
+            smartHubNotice='Gesundheitsdaten gemeinsam prüfen und einmal übernehmen.';
+            tab='system';calmNavGroup='';
+          }finally{smartHubBusy=false;}
+          render(true);
+          requestAnimationFrame(()=>app.querySelector('#smart49-health-review')?.scrollIntoView({block:'center'}));
           return;
         }
         if(id==='bank'){
@@ -6768,20 +6790,6 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
           const preview=previewBankFiles(items,state?.financeTransactions||[],state?.financeRules||[],state?.financePrivateRules||[]);
           if(!preview.rows.length){smartHubNotice='Bankvorschau: keine neuen Buchungen ('+preview.duplicates+' Duplikate).';render();return;}
           financePreview=preview;financePane='Prüfen';tab='finance';calmNavGroup='finance';
-        }else if(id==='health'){
-          // Inspect only a representative, newest-first sample. After ONE explicit
-          // confirmation, process every remaining archive in small, saved batches.
-          const queue=planHealthQueue(group);
-          const sample=queue.batches[0];
-          const preview=await inspectHealthFiles(sample.map(e=>e.file));
-          if(!preview.processed)throw Error(`Keines der ersten ${sample.length} Archive enthält lesbare Messungen. ${preview.errors.slice(0,2).join(' · ')}`);
-          const coverage=healthImportCoverage(preview);
-          healthFilePreview=preview;
-          healthImportJob=null;healthImportIssues=[];
-          smartHubStage={kind:'health',entries:queue.ordered,firstBatch:sample};
-          smartHubNotice=`Vorschau: ${sample.length} von ${queue.total} Dateien geprüft · ${(preview.bodyTape||[]).length} Smart-Tape-Messwerte · Stress bis ${coverage.stress.last||'kein Wert'} · Schlaf bis ${coverage.nights.last||'kein Wert'}. Nach einer Bestätigung werden ALLE ${queue.total} Archive schrittweise verarbeitet und gespeichert.`;
-          // Keep the preview in the Import Hub: no confusing navigation round-trip.
-          tab='system';calmNavGroup='';
         }else if(id==='worktime'){
           if(group.length!==1)throw Error('Arbeitszeit-Excel bitte einzeln prüfen.');
           workPreview=await inspectWorktimeFile(group[0].file,{today:localDate(),nowMinutes:new Date().getHours()*60+new Date().getMinutes()});
@@ -7476,8 +7484,30 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
     if(action==='health-import-cancel'){if(smartHubBusy)return;if(smartHubStage?.kind==='health')smartHubStage=null;healthFilePreview=null;healthImportJob=null;render();return;}
     if(action==='health-import-confirm'){
       if(!healthFilePreview||smartHubBusy)return;
+      if(healthFilePreview.bp70&&smartHubStage?.kind!=='health')return toast('Bitte Gesundheitsvorschau erneut öffnen.',true);
       const staged=healthFilePreview;
       if(smartHubStage?.kind==='health'){
+        const stage=smartHubStage,omron=stage.omron||[];
+        if([...stage.entries,...omron].some(e=>!smartHubEntries.includes(e)||e.duplicate||e.kind!==(omron.includes(e)?'omron':'health')))return toast('Dateiauswahl geändert. Bitte Vorschau neu öffnen.',true);
+        const context=app.querySelector('#bp70-context')?.checked?'home':'unknown';
+        let bpNotice='';
+        if(omron.length){
+          smartHubBusy=true;
+          try{
+            let added=0,skipped=0;
+            await mutate(st=>{
+              for(const text of stage.texts){
+                const result=importBP209(st,text,localDate(),context);
+                added+=result.added;skipped+=result.skipped;
+              }
+              st.smartImportHistory=committedSmartImport(st.smartImportHistory,omron,'omron');
+            },null,true);
+            omron.forEach(e=>e.duplicate=true);
+            bpNotice='OMRON · '+added+' neu, '+skipped+' bereits vorhanden. ';
+          }catch(ex){smartHubBusy=false;toast('OMRON: '+ex.message,true);return;}
+          smartHubBusy=false;
+          if(!stage.entries.length){smartHubStage=null;healthFilePreview=null;smartHubNotice=bpNotice;toast(bpNotice,false,true);return;}
+        }
         const queue=planHealthQueue(smartHubStage.entries);
         // Keep the exact first batch from preview; later batches are read lazily.
         const batches=queue.batches;
@@ -7515,7 +7545,7 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
         smartHubBusy=false;
         const c=healthImportCoverage(state?.healthImports||{});
         const remaining=smartHubEntries.filter(e=>e.kind==='health'&&!e.duplicate).length;
-        smartHubNotice=`Gesundheitsimport${healthImportStop?' angehalten':''}: ${healthImportJob.ok} Archive vollständig verarbeitet, ${healthImportJob.partial+healthImportJob.failed} mit Fehlern, ${remaining} noch offen. Im Vault: Stress ${c.stress.first||'–'} bis ${c.stress.last||'–'}, Schlaf ${c.nights.first||'–'} bis ${c.nights.last||'–'}.${errorMessage?` Fehler: ${errorMessage}`:''}`;
+        smartHubNotice=bpNotice+`Gesundheitsimport${healthImportStop?' angehalten':''}: ${healthImportJob.ok} Archive vollständig verarbeitet, ${healthImportJob.partial+healthImportJob.failed} mit Fehlern, ${remaining} noch offen. Im Vault: Stress ${c.stress.first||'–'} bis ${c.stress.last||'–'}, Schlaf ${c.nights.first||'–'} bis ${c.nights.last||'–'}.${errorMessage?` Fehler: ${errorMessage}`:''}`;
         healthImportJob=null;healthFilePreview=null;smartHubStage=null;insightWellnessDay='';
         toast(smartHubNotice,Boolean(errorMessage));return;
       }
@@ -7526,7 +7556,7 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
       if(!confirm('Alle lokal importierten Garmin- und Fitdays-Messungen auf diesem Gerät löschen? Health-Connect-Daten in der Cloud bleiben unverändert.'))return;
       await mutate(s=>{delete s.healthImports;});selectedGarminNight='';healthFilePreview=null;toast('Lokale Garmin- und Fitdays-Daten gelöscht.');return;
     }
-    if(action==='lock'){if(pendingClock56)await pendingClock56.catch(()=>{});if(pendingNutrition59)await pendingNutrition59.catch(()=>{});if(pendingAgenda58)await pendingAgenda58.catch(()=>{});await morningBeforeLock();feelingOverlayOpen=false;feelingDraft=newFeelingDraft();captureOverlayOpen=false;captureSkipNextSnapshot=true;captureDraft={title:'',note:'',noteOpen:false};dashboardCaptureDraft='';smartHubEntries=[];smartHubStage=null;smartHubFolders.health=null;smartHubFolders.finance=null;delete smartHubFolderStatus.health;delete smartHubFolderStatus.finance;healthFilePreview=null;selectedGarminNight='';clearTimeout(syncTimer);calendarToken='';calendarEvents=[];calendarExpires=0;healthDays=[];healthDevices=[];healthPairCode='';healthError='';widgetPairCode='';widgetDevices=[];await editDraftGuard.flush().catch(()=>{});await vault.flushCoreWrites().catch(()=>{});editDraftGuard.reset();forgetCloudRecovery();researchWatchToken215='';healthDaysReady216=false;healthRequest216++;resetCalendars218();intelligence213.stop();vault.lock();state=null;outlook724Token='';outlook724Connected=false;outlook61Connected=false;outlook724Preview=[];authToken='';currentUser='';notice='';error='';render(true);return;}
+    if(action==='lock'){if(pendingClock56)await pendingClock56.catch(()=>{});if(pendingNutrition59)await pendingNutrition59.catch(()=>{});if(pendingAgenda58)await pendingAgenda58.catch(()=>{});await morningBeforeLock();feelingOverlayOpen=false;feelingDraft=newFeelingDraft();captureOverlayOpen=false;captureSkipNextSnapshot=true;captureDraft={title:'',note:'',noteOpen:false};dashboardCaptureDraft='';smartHubEntries=[];smartHubStage=null;healthFilePreview=null;smartHubFolders.health=null;smartHubFolders.finance=null;delete smartHubFolderStatus.health;delete smartHubFolderStatus.finance;healthFilePreview=null;selectedGarminNight='';clearTimeout(syncTimer);calendarToken='';calendarEvents=[];calendarExpires=0;healthDays=[];healthDevices=[];healthPairCode='';healthError='';widgetPairCode='';widgetDevices=[];await editDraftGuard.flush().catch(()=>{});await vault.flushCoreWrites().catch(()=>{});editDraftGuard.reset();forgetCloudRecovery();researchWatchToken215='';healthDaysReady216=false;healthRequest216++;resetCalendars218();intelligence213.stop();vault.lock();state=null;outlook724Token='';outlook724Connected=false;outlook61Connected=false;outlook724Preview=[];authToken='';currentUser='';notice='';error='';render(true);return;}
     if(action==='widget-pair'){if(!authToken)return;try{const out=await request(config.apiUrl,authToken,'/api/widget/pair/start',{method:'POST'});widgetPairCode=out.code;widgetConnectError='';render();}catch(ex){widgetConnectError=ex.message;render();}return;}
     if(action==='widget-revoke'){if(!authToken||!confirm('Widget-Gerät wirklich trennen? Der Widget-Zugang wird sofort ungültig.'))return;try{await request(config.apiUrl,authToken,'/api/widget/device/revoke',{method:'POST',body:JSON.stringify({deviceHash:id})});await reloadWidgetDevices();}catch(ex){widgetConnectError=ex.message;render();}return;}
     if(action==='health-pair'){
@@ -7927,7 +7957,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('offline',render);
 for(const e of ['pointerdown','keydown','touchstart','wheel','touchmove','input'])document.addEventListener(e,()=>{lastActivity=Date.now();coreIdlePolicy.noteActivity(lastActivity);},{passive:true});
 let idleLockInProgress210=false;
-setInterval(async()=>{if(state&&!idleLockInProgress210&&vaultIdleElapsed163({now:Date.now(),lastActivity,minutes:vaultIdleMinutes163,activeRoutine:document.documentElement.dataset.compassRoutineActive==='yes',graceUntil:Number(document.documentElement.dataset.compassRoutineGraceUntil||0)})){idleLockInProgress210=true;try{if(pendingNutrition59)await pendingNutrition59.catch(()=>{});if(pendingAgenda58)await pendingAgenda58.catch(()=>{});if(pendingClock56)await pendingClock56.catch(()=>{});await morningBeforeLock();feelingOverlayOpen=false;feelingDraft=newFeelingDraft();captureOverlayOpen=false;captureDraft={title:'',note:'',noteOpen:false};dashboardCaptureDraft='';captureSkipNextSnapshot=true;smartHubEntries=[];smartHubStage=null;smartHubFolders.health=null;smartHubFolders.finance=null;delete smartHubFolderStatus.health;delete smartHubFolderStatus.finance;clearTimeout(syncTimer);await editDraftGuard.flush().catch(()=>{});await vault.flushCoreWrites().catch(()=>{});editDraftGuard.reset();forgetCloudRecovery();researchWatchToken215='';healthDaysReady216=false;healthRequest216++;resetCalendars218();intelligence213.stop();vault.lock();state=null;healthDays=[];healthDevices=[];authToken='';currentUser='';calendarToken='';calendarEvents=[];calendarExpires=0;notice='Wegen Inaktivität automatisch gesperrt.';render();}finally{idleLockInProgress210=false;}}},60000);
+setInterval(async()=>{if(state&&!idleLockInProgress210&&vaultIdleElapsed163({now:Date.now(),lastActivity,minutes:vaultIdleMinutes163,activeRoutine:document.documentElement.dataset.compassRoutineActive==='yes',graceUntil:Number(document.documentElement.dataset.compassRoutineGraceUntil||0)})){idleLockInProgress210=true;try{if(pendingNutrition59)await pendingNutrition59.catch(()=>{});if(pendingAgenda58)await pendingAgenda58.catch(()=>{});if(pendingClock56)await pendingClock56.catch(()=>{});await morningBeforeLock();feelingOverlayOpen=false;feelingDraft=newFeelingDraft();captureOverlayOpen=false;captureDraft={title:'',note:'',noteOpen:false};dashboardCaptureDraft='';captureSkipNextSnapshot=true;smartHubEntries=[];smartHubStage=null;healthFilePreview=null;smartHubFolders.health=null;smartHubFolders.finance=null;delete smartHubFolderStatus.health;delete smartHubFolderStatus.finance;clearTimeout(syncTimer);await editDraftGuard.flush().catch(()=>{});await vault.flushCoreWrites().catch(()=>{});editDraftGuard.reset();forgetCloudRecovery();researchWatchToken215='';healthDaysReady216=false;healthRequest216++;resetCalendars218();intelligence213.stop();vault.lock();state=null;healthDays=[];healthDevices=[];authToken='';currentUser='';calendarToken='';calendarEvents=[];calendarExpires=0;notice='Wegen Inaktivität automatisch gesperrt.';render();}finally{idleLockInProgress210=false;}}},60000);
 (async()=>{
   try{config=await fetch(`${import.meta.env.BASE_URL}runtime-config.json`,{cache:'no-store'}).then(r=>r.json());}
   catch{config={};}

@@ -1,0 +1,77 @@
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const f=x=>Number.isFinite(x)?x.toLocaleString('de-AT',{maximumFractionDigits:1}):'–';
+const day=d=>d.split('-').reverse().join('.');
+const back=(d,n)=>new Date(Date.parse(d)-86400000*n).toISOString().slice(0,10);
+const minute=r=>/^([01]\d|2[0-3]):[0-5]\d$/.test(r.measurementTime)?60*Number(r.measurementTime.slice(0,2))+Number(r.measurementTime.slice(3)):null;
+const period=r=>{const t=minute(r);return t===null?'':t>=300&&t<720?'am':t>=1020&&t<1440?'pm':'';};
+export const openOmron70=r=>r?.kind==='bp'&&!r.deleted&&r.context==='unknown'&&['OMRON','OMRON TruRead'].includes(r.source);
+export function pair70(rows,slot){
+ const times=rows.filter(r=>period(r)===slot).map(minute);
+ return times.some(t=>times.includes(t+1)||times.includes(t+2));
+}
+const meanBP=a=>[avg(a.map(r=>r.systolic)),avg(a.map(r=>r.diastolic))];
+const pair=a=>a.map(f).join(' / ');
+const metric=(label,value,unit)=>`<div><small>${label}</small><b>${value}</b><small>${unit}</small></div>`;
+function plot(rows,key,limits,color){
+ const vals=rows.map(r=>r[key]),lo=Math.floor((Math.min(...vals,...limits)-4)/10)*10,hi=Math.ceil((Math.max(...vals,...limits)+4)/10)*10;
+ const start=Date.parse(rows[0].day),end=Date.parse(rows.at(-1).day);
+ const x=r=>start===end?215:40+350*(Date.parse(r.day)-start)/(end-start),y=v=>110-93*(v-lo)/(hi-lo);
+ const label=key==='systolic'?'Systolisch':'Diastolisch';
+ return `<div><strong>${label} · mmHg</strong> <small>Zuletzt Ø ${f(vals.at(-1))}</small><svg viewBox="0 0 425 143" role="img" aria-label="${label}, Tagesmittel in mmHg nach Datum">
+ ${[hi,...limits,lo].map(v=>`<path d="M37 ${y(v)}H395" stroke="currentColor" opacity=".22" stroke-dasharray="3 3"/><text x="32" y="${y(v)+4}" text-anchor="end">${v}</text>`).join('')}
+ ${limits.map((v,i)=>`<path d="M37 ${y(v)}H395" stroke="${i?'#ce6552':'#c79130'}" stroke-dasharray="5 3"/>`).join('')}
+ ${rows.map((r,i)=>`${i&&back(r.day,1)===rows[i-1].day?`<path d="M${x(rows[i-1])} ${y(vals[i-1])}L${x(r)} ${y(vals[i])}" stroke="${color}" stroke-width="2"/>`:''}<circle cx="${x(r)}" cy="${y(vals[i])}" r="3.6" fill="${color}"><title>${day(r.day)} · ${f(vals[i])} mmHg</title></circle>`).join('')}
+ ${(start===end?[rows[0]]:[rows[0],rows.at(-1)]).map((r,i)=>`<text x="${x(r)}" y="133" text-anchor="${start===end?'middle':i?'end':'start'}">${day(r.day)}</text>`).join('')}</svg></div>`;
+}
+function trends(m,home){
+ const bins=[[],[]];
+ for(let i=0;i<14;i++){
+  const d=back(m.today,i),a=home.filter(r=>r.day===d);
+  if(a.length)bins[+(i>=7)].push(meanBP(a));
+ }
+ const means=bins.map(a=>[0,1].map(j=>avg(a.map(v=>v[j]))));
+ const delta=means[0].map((v,i)=>v-means[1][i]);
+ const slotMean=k=>{const a=home.filter(r=>r.day>=back(m.today,6)&&period(r)===k);return a.length?pair(meanBP(a)):'–';};
+ return `<h4>Heimtrend · letzte 7 Tage gegen Vorwoche</h4>
+ <div class="bp70stats">${metric('Morgens',slotMean('am'),'mmHg · Messmittel')}${metric('Abends',slotMean('pm'),'mmHg · Messmittel')}${metric('Wochenvergleich',bins.every(b=>b.length>=3)?delta.map(x=>(x>0?'+':'')+f(x)).join(' / '):'Noch offen','Δ mmHg · '+bins[0].length+' vs. '+bins[1].length+' Tage')}</div>
+ <small>Vergleich der Tagesmittel ab je drei Messtagen pro Woche. Unterschiedliche Messzeiten können den Vergleich verzerren.</small>`;
+}
+export function dashboard70(m,b,age){
+ const last=b.latest;if(!last)return '';
+ const ctx=last.context||'unknown',home=b.all.filter(r=>r.context==='home'&&r.movement!=='yes'&&(!r.position||['seated','unknown'].includes(r.position)));
+ const session=b.all.filter(r=>r.day===last.day&&(r.context||'unknown')===ctx&&(r===last||(minute(last)!==null&&minute(r)!==null&&Math.abs(minute(last)-minute(r))<=10)));
+ const [s,d]=meanBP(session),pulse=avg(session.map(r=>r.pulse).filter(Number.isFinite));
+ const range=k=>{const a=session.map(r=>r[k]);return Math.min(...a)+'–'+Math.max(...a);};
+ const pending=b.all.filter(openOmron70);
+ const context={home:'Zu Hause',office:'Praxis',unknown:'Messort offen'}[ctx]||'Messort offen';
+ const calendar=Array.from({length:7},(_,i)=>back(m.today,6-i)).map(date=>{
+  const rows=home.filter(r=>r.day===date);
+  return `<div><strong>${day(date).slice(0,5)}</strong>${['am','pm'].map(slot=>`<span class="${pair70(rows,slot)?'done':''}">${pair70(rows,slot)?'✓':rows.some(r=>period(r)===slot)?'1+':'–'}</span>`).join('')}</div>`;
+ }).join('');
+ const night=['hrv','sleep','nightStress','weight'].map(id=>{
+  const rows=m.metrics?.find(x=>x.id===id)?.allRows||[],v=rows.find(x=>x.day===last.day)?.value;
+  if(!Number.isFinite(v))return '';
+  const prev=rows.filter(x=>x.day<last.day&&x.day>=back(last.day,28)).map(x=>x.value).filter(Number.isFinite);
+  const [name,unit]={hrv:['Nacht-HRV','ms'],sleep:['Schlaf','h'],nightStress:['Nachtstress','/100'],weight:['Gewicht','kg']}[id];
+  return metric(name,f(v)+' '+unit,prev.length>=7?'Ø zuvor '+f(avg(prev))+' '+unit:'Vergleich offen');
+ }).join('');
+ return `<section class="bp70">
+ <div class="bp70hero"><small>LETZTE SITZUNG · ${day(last.day)} ${minute(last)!==null?last.measurementTime:''} · ${context}</small>
+ <strong>${pair([s,d])} <small>mmHg</small></strong>
+ <div>${session.length} ${session.length===1?"Messung":"Messungen"} innerhalb von 10 Minuten${session.length>1?' · Spanne '+range('systolic')+' / '+range('diastolic')+' mmHg':''}</div>
+ <p>${ctx==='office'?'Praxiswerte bleiben getrennt.':s>=135||d>=85?'Mindestens ein Sitzungsmittel erreicht die Heimschwelle für Hypertonie.':s>=120||d>=70?'Mindestens ein Sitzungsmittel liegt im erhöhten Heim-Referenzbereich.':'Beide Sitzungsmittel liegen unter den Schwellen für erhöhten Heimblutdruck.'} ${d<60?'Der untere Mittelwert liegt unter 60 mmHg. Bei wiederholt niedrigen Werten oder Schwindel ärztlich besprechen.':''} Eine Sitzung allein erlaubt keine Diagnose.</p></div>
+ <div class="bp70stats">${metric('Messpuls',f(pulse),'Ø Schläge/min')}
+ ${metric('Pulsdruck',f(s-d),'mmHg · SYS − DIA') }${metric('Mitteldruck ≈',f(d+(s-d)/3),'mmHg · geschätzt')}</div>
+ <p><b>${Number.isInteger(age)&&age>=18?'Mit '+age+' Jahren':'Für Erwachsene'} · ESC 2024</b> · Bei Heim-Mittelwerten beginnt der erhöhte Bereich ab 120 systolisch oder 70 diastolisch, die Hypertonieschwelle ab 135 oder 85 mmHg. Das sind keine Altersperzentile. Niedrigere Werte sind nicht automatisch besser.</p>
+ ${pending.length?`<aside>${pending.length} OMRON-Werte mit offenem Messort. Nur bestätigen, wenn alle zu Hause gemessen wurden. <button class="secondary-btn" data-action="bp70-home" type="button">Messort für OMRON prüfen</button></aside>`:''}
+ ${['home','unknown','office'].map(k=>{
+ const rows=b.groups[k].points.map(r=>({day:r.day,systolic:r.sys,diastolic:r.dia}));if(!rows.length)return '';
+ return `<h4>${k==='home'?'Heimwerte':k==='office'?'Praxiswerte':'Messort offen'} · Tagesmittel nach Datum</h4><small>Gold · erhöht ab 120 / 70 &nbsp; · &nbsp; Rot · ${k==='office'?'Praxis 140 / 90':'Heimvergleich 135 / 85'} mmHg</small>
+ <div class="bp70plots">${plot(rows,'systolic',[120,k==='office'?140:135],'#168caa')}${plot(rows,'diastolic',[70,k==='office'?90:85],'#9463c9')}</div>`;}).join('')}
+ <h4>Heimprotokoll · letzte 7 Tage</h4>
+ <div class="bp70week"><div><strong>Tag</strong><span>Morgens</span><span>Abends</span></div>${calendar}</div>
+ <small>✓ Paar im Abstand von 1–2 Minuten · 1+ ohne passendes Paar · – fehlt. Compass verwendet 05–12 und 17–24 Uhr als Zeitfenster. Je zwei Messungen morgens und abends für 3 bis 7 Tage. Nachmittagswerte bleiben im Verlauf.</small>
+ ${trends(m,home)}
+ <h4>Am selben Tag · ${day(last.day)}</h4>${night?`<div class="bp70stats">${night}</div><small>Vergleich mit den vorigen 28 Tagen ab sieben Werten pro Messgröße. Zeitliches Zusammentreffen belegt keine Ursache.</small>`:'<small>Für diesen Tag fehlen passende Schlaf-, HRV-, Stress- oder Gewichtsdaten.</small>'}
+ </section>`;
+}
