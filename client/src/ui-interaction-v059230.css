@@ -15,3 +15,8 @@
    after scrolling. Keep only the dialog title sticky; search remains in flow. */
 .pj92-food-panel .quick-panel-head,.ni81-inspector .ni81-inspector-heading{z-index:10}
 .pj92-food-panel .pj148-search-header{position:static;z-index:auto}
+
+.quick-panel.t577-capture-panel{box-sizing:border-box;max-width:100%;max-height:88dvh;overflow:auto;overscroll-behavior:contain}
+.quick-panel:is(.pj92-food-panel,.t577-capture-panel) .quick-panel-head{display:flex;position:sticky;top:0;z-index:12;background:var(--surface,#fff);justify-content:space-between;align-items:center;gap:8px;flex:none}
+.quick-panel:is(.pj92-food-panel,.t577-capture-panel) .quick-panel-head>div{min-width:0;overflow-wrap:anywhere}
+.quick-panel .quick-panel-head button.quick-close68{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;color:#173c36;background:#edf5f2;font:normal 30px/1 Arial;touch-action:manipulation}

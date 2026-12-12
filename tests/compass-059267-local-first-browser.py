@@ -23,8 +23,11 @@ function compass55BindDataActions(root){root.querySelectorAll('[data-action]').f
 '''+helpers+status+capture+actions+'''\nasync function runActionImpl230(action,id){'''+openclose+food+'''}
 compass55BindDataActions(app);window.test={get full(){return full},get writes(){return writes},get feedback(){return feedback},get syncs(){return syncs},get count(){return state.nutritionJournal.entries.length},set fail(v){fail=v}};
 '''
+touch=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {touchQuickView} from './client/src/touch-journal-v577.js';console.log(JSON.stringify(touchQuickView({people:{}})))"],cwd=root))
+script+="let touchDefaultPersonId='';const touchQuickView=()=>"+json.dumps(touch)+";const mutate=async fn=>fn(state),putTouch=()=>window.saved=true;"+main[main.index('function touchQuickOverlay()'):main.index('function journalSyncPanel()')]
+script=script.replace('async function runActionImpl230(action,id){','async function runActionImpl230(action,id){'+main[main.index(" if(action==='t577-open'"):main.index(" if(action==='t577-quick'")])
 with sync_playwright() as p:
- b=p.chromium.launch(executable_path=shutil.which('chromium'),args=['--no-sandbox'])
+ b=p.chromium.launch(executable_path=__import__('os').getenv('CHROMIUM') or shutil.which('chromium'),args=['--no-sandbox'])
  for w in [320,390,600,1024,1440]:
   page=b.new_page(viewport={'width':w,'height':844});page.set_default_timeout(5000)
   page.set_content('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><div id="app"><div class="shell"><main class="workspace"><input id="draft" value="unsaved"><button data-action="pj92-food-open">Food</button></main></div></div>')
@@ -32,9 +35,16 @@ with sync_playwright() as p:
   page.locator('[data-action=pj92-food-open]').click();panel=page.locator('.pj92-food-panel');assert panel.is_visible();assert page.locator('[data-food67-extra-host]').inner_html()==''
   field=page.locator('#pj148-food-search');field.fill('banana');tile=page.locator('[data-pj148-group] [data-id=banana]');assert tile.is_visible()
   page.evaluate('test.fail=true');tile.click();page.wait_for_function('test.feedback.includes("Disk failed")');assert field.input_value()=='banana';assert page.evaluate('test.count===0')
-  page.evaluate('test.fail=false');tile.click();page.wait_for_function('test.count===1');assert panel.is_visible();assert field.input_value()=='';assert page.locator('[data-food67-status]').is_visible()
-  field.fill('banana');tile.click();field.fill('skyr');page.wait_for_function('test.count===2');assert field.input_value()=='skyr';assert panel.is_visible()
-  field.fill('banana');page.evaluate('const t=document.querySelector("[data-pj148-group] [data-id=banana]");for(let i=0;i<10;i++)t.click()');page.wait_for_function('test.count===3');assert page.evaluate('test.writes===3 && test.syncs===3 && test.full===0')
+  page.evaluate('test.fail=false');tile.click();page.wait_for_function('test.count===1');assert not panel.count()
+  launch=page.locator('[data-action=pj92-food-open]')
+  launch.click();field.fill('banana');tile.click();page.locator('[data-action=pj92-food-close]').evaluate('b=>b.click()');launch.evaluate('b=>b.click()');page.wait_for_function('test.count===2');assert panel.is_visible()
+  field.fill('banana');page.evaluate('const t=document.querySelector("[data-pj148-group] [data-id=banana]");for(let i=0;i<10;i++)t.click()');page.wait_for_function('test.count===3');assert page.evaluate('test.writes===3 && test.syncs===4 && test.full===0')
+  assert not panel.count();launch.click()
   page.locator('[data-food67-extra] summary').click();page.locator('#meal723-compose-form').wait_for(state='visible');page.locator('[data-action=pj92-food-close]').click();assert not panel.count();assert page.locator('#draft').input_value()=='unsaved';assert page.evaluate('test.full===0')
-  print(f'{w}px: search, continuous logging, delayed/failing store, 10-tap guard, lazy details, zero workspace renders',flush=True);page.close()
+  for selector in ['button[data-action=t577-close]','button[data-action=t577-capture-cancel]','#t577-capture-form button[type=submit]']:
+   page.evaluate("runAction('t577-open')")
+   page.locator(selector).click()
+   assert not page.locator('.t577-capture-panel').count()
+  assert page.evaluate('window.saved && test.full===0')
+  print(f'{w}px: search, auto-close, reopen, delayed/failing store, 10-tap guard, lazy details, zero workspace renders',flush=True);page.close()
  b.close()

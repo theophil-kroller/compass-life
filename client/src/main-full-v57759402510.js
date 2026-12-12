@@ -365,7 +365,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.67';
+const COMPASS_CLIENT_VERSION='0.5.92.68';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -1746,7 +1746,7 @@ function habitQuickOverlay(){
  const items=habitItems(state);const doneSet=new Set(todayHabitIds(state));
  return `<div class="quick-panel-backdrop" data-action="habit-quick-close-backdrop"><section class="quick-panel" role="dialog" aria-modal="true" aria-labelledby="habit-quick-title"><div class="quick-panel-head"><div><p class="capture-eyebrow">HABITS · HEUTE ERLEDIGT</p><h2 id="habit-quick-title">Gewohnheiten abhaken</h2></div><button type="button" class="capture-modal-close" data-action="habit-quick-close" aria-label="Habits schließen">${ico('x',18)}</button></div><div class="habit569-summary"><strong>${doneSet.size}/${items.length}</strong><span>heute erledigt</span></div><div class="habit569-list">${items.map(item=>{const done=doneSet.has(item.id);const lockedDone=!state&&done;return item.id==='wim-hof'?'<button type="button" class="habit569-item wh621-trigger '+(done?'is-done':'')+'" data-action="wim-hof-start" aria-label="Wim-Hof-Player öffnen"><span><strong>▶ Wim-Hof · Atemroutine</strong><small>Morgen oder Abend · Audio-Player</small></span><span class="habit569-check">'+(done?'✓':'▶')+'</span></button>':item.id==='hakka-5'?'<button type="button" class="habit569-item makko610-trigger '+(done?'is-done':'')+'" data-action="makko-guide-start" aria-label="Makko-Ho Übungsfolge starten"><span><strong>▶ Makko-Ho · Meridian-Stretches</strong><small>6 geführte Übungen mit Timer</small></span><span class="habit569-check">'+(done?'✓':'▶')+'</span></button>':'<button type="button" class="habit569-item '+(done?'is-done':'')+'" data-action="habit-toggle" data-id="'+h(item.id)+'" '+(lockedDone?'disabled':'')+'><span><strong>'+h(item.title)+'</strong>'+(item.slot?'<small>'+h(item.slot)+'</small>':'')+'</span><span class="habit569-check">'+(done?'✓':'')+'</span></button>';}).join('')}</div><div class="quick-panel-row" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px"><button type="button" class="primary-btn" data-action="mm570-open" style="min-width:0">🌅 Miracle Morning</button><button type="button" class="primary-btn" data-action="strength-coach-open" style="min-width:0">💪 Coach</button></div><div class="quick-panel-row"><button type="button" class="secondary-btn" data-action="str131-library-open">＋ Einzelübung · Übungsbibliothek</button></div><div class="quick-panel-row"><button type="button" class="secondary-btn" data-action="habit-open-insights">Insights öffnen</button></div>${state?'':'<p class="quick-panel-hint">Verschlüsselt vorgemerkt</p>'}</section></div>`;
 }
-let nutritionMenuCache67=null,nutritionWarmTimer67=null,nutritionSearchAtWrite67=null;
+let nutritionMenuCache67=null,nutritionWarmTimer67=null,nutritionPanelAtWrite68=null;
 function nutritionMenu67(){
  const journal=state?.nutritionJournal,rev=journalRevision,bucket=Math.floor(Date.now()/300000);
  if(nutritionMenuCache67?.owner===state&&nutritionMenuCache67.journal===journal&&nutritionMenuCache67.rev===rev&&nutritionMenuCache67.bucket===bucket)return nutritionMenuCache67.html;
@@ -1757,7 +1757,7 @@ function warmNutrition67(){
  clearTimeout(nutritionWarmTimer67);nutritionWarmTimer67=setTimeout(()=>{if(state&&!nutritionQuickOpen&&document.visibilityState==='visible'&&Date.now()-lastActivity>=2500&&!journalSyncBusy)nutritionMenu67();},3000);
 }
 function nutritionQuickOverlay(){
- return `<div class="quick-panel-backdrop" data-action="pj92-food-close-backdrop"><section class="quick-panel pj92-food-panel" role="dialog" aria-modal="true" aria-labelledby="pj92-food-title"><div class="quick-panel-head"><div><p class="capture-eyebrow">ERNÄHRUNG · EIN TIPP GENÜGT</p><h2 id="pj92-food-title">Was gab es gerade?</h2></div><button type="button" class="capture-modal-close" data-action="pj92-food-close" aria-label="Ernährung schließen">${ico('x',18)}</button></div>${quantityPicker180()}${nutritionMenu67()}<p data-food67-status role="status" aria-live="polite" hidden></p><details data-food67-extra><summary>Tagesbilanz · weitere Erfassung</summary><div data-food67-extra-host></div></details><button type="button" data-action="pj92-food-insights" class="secondary-btn">Ernährungstagebuch ansehen →</button>${!state?'<small>Ohne Entsperren: Einträge bleiben bis zum nächsten Entsperren nur auf diesem Gerät gespeichert.</small>':''}</section></div>`;
+ return `<div class="quick-panel-backdrop" data-action="pj92-food-close-backdrop"><section class="quick-panel pj92-food-panel" role="dialog" aria-modal="true" aria-labelledby="pj92-food-title"><div class="quick-panel-head"><div><p class="capture-eyebrow">ERNÄHRUNG · EIN TIPP GENÜGT</p><h2 id="pj92-food-title">Was gab es gerade?</h2></div><button type="button" class="capture-modal-close quick-close68" data-action="pj92-food-close" aria-label="Ernährung schließen">×</button></div>${quantityPicker180()}${nutritionMenu67()}<p data-food67-status role="status" aria-live="polite" hidden></p><details data-food67-extra><summary>Tagesbilanz · weitere Erfassung</summary><div data-food67-extra-host></div></details><button type="button" data-action="pj92-food-insights" class="secondary-btn">Ernährungstagebuch ansehen →</button>${!state?'<small>Ohne Entsperren: Einträge bleiben bis zum nächsten Entsperren nur auf diesem Gerät gespeichert.</small>':''}</section></div>`;
 }
 function bindNutritionPanel67(root){
  const panel=root.querySelector('.pj92-food-panel');if(!panel)return;
@@ -1776,13 +1776,44 @@ function openNutrition67(){
  if(app.querySelector('.quick-panel-backdrop,.capture-modal-backdrop')||touchQuickOpen||morningPlayerOpen){render(true);return;}
  const shell=app.querySelector('.shell');if(!shell){render(true);return;}
  const template=document.createElement('template');template.innerHTML=nutritionQuickOverlay();const overlay=template.content.firstElementChild;
- shell.append(overlay);compass55BindDataActions(overlay);bindNutritionPanel67(overlay);lastEditRenderSignature=editRenderSignature();
+ shell.append(overlay);overlay.onclick=ev=>{if(ev.target===overlay)closeNutrition67();};compass55BindDataActions(overlay);bindNutritionPanel67(overlay);lastEditRenderSignature=editRenderSignature();
  performanceTrace.end('Ernährung: Menü öffnen',tab,started);
 }
 function closeNutrition67(){dismissNutritionQuick230();lastEditRenderSignature=editRenderSignature();scheduleNutritionRefresh59();if(state&&(journalSyncStatus!=='ok'||journalSyncTimer))scheduleJournalSync(0,true);}
+function openTouch68(){
+ const shell=app.querySelector('.shell');
+ if(!shell||app.querySelector('.quick-panel-backdrop,.capture-modal-backdrop')||morningPlayerOpen){render(true);return;}
+ const template=document.createElement('template');
+ template.innerHTML=touchQuickOverlay();
+ const overlay=template.content.firstElementChild;
+ shell.append(overlay);
+ compass55BindDataActions(overlay);
+ bindTouch68(overlay);
+ overlay.onclick=ev=>{if(ev.target===overlay)closeTouch68();};
+ lastEditRenderSignature=editRenderSignature();
+}
+function closeTouch68(){
+ touchQuickOpen=false;
+ app.querySelector('.t577-overlay-backdrop')?.remove();
+ lastEditRenderSignature=editRenderSignature();
+}
+function bindTouch68(root){
+ const touchCaptureForm=root.querySelector('#t577-capture-form');if(touchCaptureForm)touchCaptureForm.onsubmit=async ev=>{ev.preventDefault();
+  if(touchCaptureForm.dataset.saving)return;
+  touchCaptureForm.dataset.saving='1';
+  const submit=touchCaptureForm.querySelector('button[type=submit],button:not([type])');
+  if(submit)submit.disabled=true;
+  try{
+  const fd=new FormData(touchCaptureForm),personId=String(fd.get('personId')||''),when=new Date(String(fd.get('at')));
+  if(personId&&!state?.people?.[personId])throw Error('Person nicht gefunden.');
+  if(!Number.isFinite(when.getTime()))throw Error('Ungültiger Zeitpunkt.');
+  await mutate(s=>putTouch(s,{kinds:fd.getAll('kinds'),at:when.toISOString(),personId,person:state?.people?.[personId]?.name||'',note:String(fd.get('note')||''),experience:String(fd.get('experience')||'')}),null,true);
+  if(touchCaptureForm.isConnected)closeTouch68();touchDefaultPersonId=personId;scheduleNutritionRefresh59();uiFeedback230('Begegnung gespeichert.');
+ }catch(ex){uiFeedback230(ex.message,true);}finally{delete touchCaptureForm.dataset.saving;if(submit)submit.disabled=false;}};
+}
 function touchQuickOverlay(){
  if(!state)return '';
- return `<div class="quick-panel-backdrop t577-overlay-backdrop" data-action="t577-capture-cancel"><section class="quick-panel t577-capture-panel" role="dialog" aria-modal="true" aria-labelledby="t577-capture-title"><div class="quick-panel-head"><div><p class="capture-eyebrow">BERÜHRUNG & NÄHE</p><h2 id="t577-capture-title">Was gab es?</h2></div><button type="button" class="capture-modal-close" data-action="t577-capture-cancel" aria-label="Schließen">${ico('x',18)}</button></div>${touchQuickView(state,{personId:touchDefaultPersonId})}<button type="button" class="secondary-btn" data-action="t577-show-history">Chronik öffnen →</button></section></div>`;
+ return `<div class="quick-panel-backdrop t577-overlay-backdrop" data-action="t577-capture-cancel"><section class="quick-panel t577-capture-panel" role="dialog" aria-modal="true" aria-labelledby="t577-capture-title"><div class="quick-panel-head"><div><p class="capture-eyebrow">BERÜHRUNG & NÄHE</p><h2 id="t577-capture-title">Was gab es?</h2></div><button type="button" class="capture-modal-close quick-close68" data-action="t577-close" aria-label="Schließen">×</button></div>${touchQuickView(state,{personId:touchDefaultPersonId})}<button type="button" class="secondary-btn" data-action="t577-show-history">Chronik öffnen →</button></section></div>`;
 }
 function journalSyncPanel(){
  const readiness=privateSyncReadiness177({unlocked:!!state,online:navigator.onLine,configured:configured(),authenticated:!!authToken,hasKey:!!state?.privateDeviceMirror?.key,mode:state?.privateDeviceMirror?.mode});
@@ -2802,7 +2833,7 @@ function scheduleNutritionRefresh59(){
  nutritionRefreshDirty59=true;clearTimeout(nutritionRefreshTimer59);
  nutritionRefreshTimer59=setTimeout(()=>{
   if(!state||document.visibilityState==='hidden')return;
-  if(pendingNutrition59||pendingAgenda58||pendingClock56||nutritionQuickOpen||worktimeQuickOpen||selectedAgendaEventId||Date.now()-lastActivity<1500||editDraftGuard.shouldDefer(true)||app.querySelector('dialog[open]')){scheduleNutritionRefresh59();return;}
+  if(pendingNutrition59||pendingAgenda58||pendingClock56||nutritionQuickOpen||touchQuickOpen||worktimeQuickOpen||selectedAgendaEventId||Date.now()-lastActivity<1500||editDraftGuard.shouldDefer(true)||app.querySelector('dialog[open]')){scheduleNutritionRefresh59();return;}
   if(render()!==false)nutritionRefreshDirty59=false;
  },1800);
 }
@@ -2823,13 +2854,7 @@ async function captureNutrition59(input){
  return result;
 }
 function nutritionCaptured59(message,{close=true}={}){
- const panel=app.querySelector('.pj92-food-panel');
- if(panel&&nutritionQuickOpen){
-  nutritionQuickQuantityId180='';const picker=panel.querySelector('#pj180-qty-form');if(picker)picker.hidden=true;
-  const status=panel.querySelector('[data-food67-status]');if(status){status.hidden=false;status.textContent=message+' · lokal gespeichert';}
-  const search=panel.querySelector('#pj148-food-search');if(search&&nutritionSearchAtWrite67?.field===search&&search.value===nutritionSearchAtWrite67.value){search.value='';search.dispatchEvent(new Event('input'));}
-  const extra=panel.querySelector('[data-food67-extra]'),host=extra?.querySelector('[data-food67-extra-host]');if(host?.dataset.loaded==='1'){const meter=host.querySelector('.pj576-energy,.pj576-energy-pending');if(meter){meter.outerHTML='<p data-food67-stale>Bilanz geändert · zum Aktualisieren schließen und erneut öffnen.</p>';}const protein=host.querySelector('[data-food67-protein]');if(protein)protein.hidden=true;host.dataset.loaded='stale';}
- }else if(close)dismissNutritionQuick230();
+ if(close&&nutritionQuickOpen&&nutritionPanelAtWrite68?.isConnected){dismissNutritionQuick230();lastEditRenderSignature=editRenderSignature();}
  refreshMensaIsland59(true);uiFeedback230(message);scheduleNutritionRefresh59();
 }
 function mensaQuickStatus(){
@@ -3763,7 +3788,7 @@ function render(interactive=false){
  if(!interactive&&sameView&&inlineEditingTaskId&&app.querySelector('.v559-rename-input'))return false;
  if(!interactive&&sameView&&(pendingAgenda58||pendingNutrition59))return false;
  if(!interactive&&worktimeQuickOpen&&clockPanel56()&&(pendingClock56||sameView)){clockRefreshDirty56=true;return false;}
- if(deferUiRender230({interactive:interactive===true,sameView,unlocked:!!state,nutritionMounted:!!app.querySelector('.pj92-food-panel'),nutritionOpen:nutritionQuickOpen,editDeferred:editDraftGuard.shouldDefer(sameView),contactEditing:tab==='people'&&!contactSaving&&!!editingContact&&['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName),journalEditing:(tab==='insights'&&insightTab==='habits'&&document.activeElement?.id==='mm571-journal-text')||(morningPlayerOpen&&document.activeElement?.id==='mm570-journal')}))return false;
+ if(deferUiRender230({interactive:interactive===true,sameView,unlocked:!!state,nutritionMounted:!!app.querySelector('.pj92-food-panel,.t577-capture-panel'),nutritionOpen:nutritionQuickOpen||touchQuickOpen,editDeferred:editDraftGuard.shouldDefer(sameView),contactEditing:tab==='people'&&!contactSaving&&!!editingContact&&['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName),journalEditing:(tab==='insights'&&insightTab==='habits'&&document.activeElement?.id==='mm571-journal-text')||(morningPlayerOpen&&document.activeElement?.id==='mm570-journal')}))return false;
  workday57BindDragSources=null;
  const agendaOpen58=sameView?new Map([...app.querySelectorAll('[data-agenda58-host]')].map(host=>[host.dataset.agenda58Host,agendaDetails58(host)])):null;
  const renameDraft66=state&&inlineEditingTaskId?app.querySelector('.v559-rename-input')?.value:null;
@@ -3935,7 +3960,7 @@ function compass55BindTaskEditForm(root=app){
 function compass55BindDataActions(root){
  root.querySelectorAll('[data-action]').forEach(el=>{if(el.closest('#fw705-network-results'))return;el.onclick=ev=>{
     if(el.dataset.action==='ni154-select-category')ev.preventDefault();
-    if(['capture-close-backdrop','pj92-food-close-backdrop','worktime-quick-close-backdrop','t577-capture-cancel'].includes(el.dataset.action)&&ev.target!==el)return;
+    if(['capture-close-backdrop','pj92-food-close-backdrop','worktime-quick-close-backdrop','t577-capture-cancel'].includes(el.dataset.action)&&el.classList.contains('quick-panel-backdrop')&&ev.target!==el)return;
     if(el.dataset.action==='date-adjust'||el.dataset.action==='date-clear'){
       const field=el.closest('form')?.querySelector(`[name="${el.dataset.field}"]`);
       if(!field)return;
@@ -4566,13 +4591,7 @@ function bind() {
   }catch(ex){toast('Energieziel: '+ex.message,true);}
  };
  const touchEditForm=app.querySelector('#t577-edit-form');if(touchEditForm)touchEditForm.onsubmit=async ev=>{ev.preventDefault();try{const fd=new FormData(touchEditForm);const dateValue=new Date(String(fd.get('at')));if(!Number.isFinite(dateValue.getTime()))throw Error('Ungültiges Datum.');const personId=String(fd.get('personId')||'');if(personId&&!state?.people?.[personId])throw Error('Person nicht vorhanden.');await mutate(s=>putTouch(s,{id:String(fd.get('id')),kinds:fd.getAll('kinds'),at:dateValue.toISOString(),personId,person:state?.people?.[personId]?.name||'',note:String(fd.get('note')||''),experience:String(fd.get('experience')||'')}));touchEditingId='';toast('Nähe-Eintrag verschlüsselt gespeichert.');}catch(ex){toast(ex.message,true);}};
- const touchCaptureForm=app.querySelector('#t577-capture-form');if(touchCaptureForm)touchCaptureForm.onsubmit=async ev=>{ev.preventDefault();try{
-  const fd=new FormData(touchCaptureForm),personId=String(fd.get('personId')||''),when=new Date(String(fd.get('at')));
-  if(personId&&!state?.people?.[personId])throw Error('Person nicht gefunden.');
-  if(!Number.isFinite(when.getTime()))throw Error('Ungültiger Zeitpunkt.');
-  await mutate(s=>putTouch(s,{kinds:fd.getAll('kinds'),at:when.toISOString(),personId,person:state?.people?.[personId]?.name||'',note:String(fd.get('note')||''),experience:String(fd.get('experience')||'')}));
-  touchQuickOpen=false;touchDefaultPersonId=personId;toast('Begegnung gespeichert.');
- }catch(ex){toast(ex.message,true);}};
+ bindTouch68(app);
  bindNutritionForms67(app);
  const recPanel=app.querySelector('#rec554-panel');if(recPanel)recPanel.addEventListener('toggle',()=>{if(recPanel.isConnected)timeoffOpen=recPanel.open;});
  const plannerElement=app.querySelector('#v47-plan');if(plannerElement)plannerElement.addEventListener('toggle',()=>{plannerExpanded=plannerElement.open;});
@@ -5533,7 +5552,7 @@ async function placeInDailyPlan(taskId,start,moveId=null){
 }
 async function runAction(action,id,stepId=null,plannerDay=null) {
  const write=action==='mensa-eat-today'||action==='pj180-qty-confirm'||action==='pj92-food-delete'||action==='fc189-archive'||(action==='pj92-food-tap'&&!quantityFood180(id));
- if(write)return guardedNutritionWrite230(async()=>{const field=app.querySelector('#pj148-food-search');nutritionSearchAtWrite67=field?{field,value:field.value}:null;try{return await runActionImpl230(action,id,stepId,plannerDay);}finally{nutritionSearchAtWrite67=null;}});
+ if(write)return guardedNutritionWrite230(async()=>{nutritionPanelAtWrite68=app.querySelector('.pj92-food-panel');try{return await runActionImpl230(action,id,stepId,plannerDay);}finally{nutritionPanelAtWrite68=null;}});
  return runActionImpl230(action,id,stepId,plannerDay);
 }
 async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
@@ -5934,15 +5953,15 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
  if(action==='t577-open'||action==='t577-for-person'){
   if(!state)return toast('Bitte Tresor entsperren.',true);
   touchDefaultPersonId=action==='t577-for-person'&&state.people?.[id]?id:tab==='people'&&state.people?.[selectedPersonId]?selectedPersonId:'';
-  touchQuickOpen=true;nutritionQuickOpen=false;habitQuickOpen=false;worktimeQuickOpen=false;captureOverlayOpen=false;feelingOverlayOpen=false;render();return;
+  touchQuickOpen=true;nutritionQuickOpen=false;habitQuickOpen=false;worktimeQuickOpen=false;captureOverlayOpen=false;feelingOverlayOpen=false;openTouch68();return;
  }
  if(action==='t577-capture-cancel'){
   // A click inside the dialog should never close it via the backdrop handler.
-   touchQuickOpen=false;render();return;
+   closeTouch68();return;
  }
  if(action==='t577-show-history'){touchQuickOpen=false;tab='insights';insightTab='touch';calmNavGroup='insights';render();return;}
- if(action==='t577-close'){touchQuickOpen=false;render(true);return;}
- if(action==='t577-quick'){if(!state)return toast('Bitte Tresor entsperren.',true);if(!TOUCH_KINDS.some(k=>k.id===id))return;touchQuickOpen=true;render();return;}
+ if(action==='t577-close'){closeTouch68();return;}
+ if(action==='t577-quick'){if(!state)return toast('Bitte Tresor entsperren.',true);if(!TOUCH_KINDS.some(k=>k.id===id))return;touchQuickOpen=true;openTouch68();return;}
  if(action==='t577-period'){touchPeriod=[7,30,90].includes(Number(id))?Number(id):30;touchEditingId='';render();return;}
  if(action==='t577-edit'){touchEditingId=id;render();return;}
  if(action==='t577-cancel'){touchEditingId='';render();return;}
@@ -7850,6 +7869,7 @@ document.addEventListener('keydown',ev=>{
   }
   if(ev.key==='Tab'&&feelingOverlayOpen){const modal=app.querySelector('#fw65-dialog');const focusables=[...(modal?.querySelectorAll('button:not([disabled]),input:not([disabled]),textarea:not([disabled])')||[])];if(focusables.length){const i=focusables.indexOf(document.activeElement);if(ev.shiftKey&&(i<=0)){ev.preventDefault();focusables.at(-1).focus();}else if(!ev.shiftKey&&(i===focusables.length-1||i===-1)){ev.preventDefault();focusables[0].focus();}}return;}
   if(ev.key==='Escape'&&worktimeQuickOpen){ev.preventDefault();worktimeQuickOpen=false;clockPanel56()?.remove();lastEditRenderSignature=editRenderSignature();scheduleClockRefresh56();return;}
+  if(ev.key==='Escape'&&touchQuickOpen){ev.preventDefault();closeTouch68();return;}
   if(ev.key==='Escape'&&nutritionQuickOpen){ev.preventDefault();closeNutrition67();return;}
   if(ev.key==='Escape'&&morningPlayerOpen){ev.preventDefault();morningCloseOverlay();render();return;}
   if(ev.key==='Escape'&&feelingOverlayOpen){ev.preventDefault();feelingOverlayOpen=false;render();return;}
