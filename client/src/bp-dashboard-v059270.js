@@ -1,3 +1,4 @@
+import {view71,peers71,peerView71} from './cardio-trends-v059271.js';
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 const f=x=>Number.isFinite(x)?x.toLocaleString('de-AT',{maximumFractionDigits:1}):'–';
 const day=d=>d.split('-').reverse().join('.');
@@ -12,16 +13,24 @@ export function pair70(rows,slot){
 const meanBP=a=>[avg(a.map(r=>r.systolic)),avg(a.map(r=>r.diastolic))];
 const pair=a=>a.map(f).join(' / ');
 const metric=(label,value,unit)=>`<div><small>${label}</small><b>${value}</b><small>${unit}</small></div>`;
-function plot(rows,key,limits,color){
- const vals=rows.map(r=>r[key]),lo=Math.floor((Math.min(...vals,...limits)-4)/10)*10,hi=Math.ceil((Math.max(...vals,...limits)+4)/10)*10;
+function plot(rows,key,limits,peer){
+ const sys=key==='systolic',vals=rows.map(r=>r[key]),low=sys?90:60,[cut,high]=limits;
+ const lo=Math.min(low-14,Math.floor(Math.min(...vals)/10)*10-5),hi=Math.max(high+14,Math.ceil(Math.max(...vals)/10)*10+5);
  const start=Date.parse(rows[0].day),end=Date.parse(rows.at(-1).day);
- const x=r=>start===end?215:40+350*(Date.parse(r.day)-start)/(end-start),y=v=>110-93*(v-lo)/(hi-lo);
- const label=key==='systolic'?'Systolisch':'Diastolisch';
- return `<div><strong>${label} · mmHg</strong> <small>Zuletzt Ø ${f(vals.at(-1))}</small><svg viewBox="0 0 425 143" role="img" aria-label="${label}, Tagesmittel in mmHg nach Datum">
- ${[hi,...limits,lo].map(v=>`<path d="M37 ${y(v)}H395" stroke="currentColor" opacity=".22" stroke-dasharray="3 3"/><text x="32" y="${y(v)+4}" text-anchor="end">${v}</text>`).join('')}
- ${limits.map((v,i)=>`<path d="M37 ${y(v)}H395" stroke="${i?'#ce6552':'#c79130'}" stroke-dasharray="5 3"/>`).join('')}
- ${rows.map((r,i)=>`${i&&back(r.day,1)===rows[i-1].day?`<path d="M${x(rows[i-1])} ${y(vals[i-1])}L${x(r)} ${y(vals[i])}" stroke="${color}" stroke-width="2"/>`:''}<circle cx="${x(r)}" cy="${y(vals[i])}" r="3.6" fill="${color}"><title>${day(r.day)} · ${f(vals[i])} mmHg</title></circle>`).join('')}
- ${(start===end?[rows[0]]:[rows[0],rows.at(-1)]).map((r,i)=>`<text x="${x(r)}" y="133" text-anchor="${start===end?'middle':i?'end':'start'}">${day(r.day)}</text>`).join('')}</svg></div>`;
+ const x=r=>start===end?211:54+320*(Date.parse(r.day)-start)/(end-start);
+ const y=v=>195-176*(v-lo)/(hi-lo);
+ const label=sys?'Systolisch':'Diastolisch',ref=peer?.bp[sys?0:1];
+ const bands=[[lo,low,'#4797e1','niedrig'],[low,cut,'#20b889','unter der Erhöhungsschwelle'],[cut,high,'#e8aa26','erhöht'],[high,hi,'#ec5659','Hypertonieschwelle erreicht']];
+ const last=vals.at(-1),band=bands.find(([a,b])=>last>=a&&last<b);
+ return `<div class="bp71plot"><strong>${label} · mmHg</strong>
+ <div class="bp71last"><i style="background:${band[2]}"></i>Ø ${f(last)} · ${band[3]}</div>
+ <svg viewBox="0 0 405 230" role="img" aria-label="${label} in mmHg nach Datum. Grenzen ${low}, ${cut}, ${high}. Zuletzt ${f(last)}.">
+ ${bands.map(([a,b,c])=>`<rect x="44" y="${y(b)}" width="342" height="${y(a)-y(b)}" fill="${c}" opacity=".28"/>`).join('')}
+ ${[low,cut,high].map((v,i)=>`<path d="M44 ${y(v)}H386" stroke="${bands[[0,2,3][i]][2]}" stroke-width="1.7"/><text x="38" y="${y(v)+5}" text-anchor="end">${v}</text>`).join('')}
+ ${ref?`<path d="M44 ${y(ref)}H386" stroke="currentColor" stroke-dasharray="6 5" opacity=".8"><title>RKI Ø ${f(ref)}</title></path>`:''}
+ ${rows.map((r,i)=>`${i&&back(r.day,1)===rows[i-1].day?`<path d="M${x(rows[i-1])} ${y(vals[i-1])}L${x(r)} ${y(vals[i])}" stroke="currentColor" stroke-width="2"/>`:''}<circle cx="${x(r)}" cy="${y(vals[i])}" r="${i===rows.length-1?6:3.5}" stroke="currentColor" stroke-width="2" fill="${bands.find(([a,b])=>vals[i]>=a&&vals[i]<b)[2]}"><title>${day(r.day)} · ${f(vals[i])} mmHg</title></circle>`).join('')}
+ ${(start===end?[rows[0]]:[rows[0],rows.at(-1)]).map((r,i)=>`<text x="${x(r)}" y="218" text-anchor="${start===end?'middle':i?'end':'start'}">${day(r.day)}</text>`).join('')}</svg>
+ ${ref?`<small>┄ Gruppenmittel · ${f(ref)} mmHg · ${peer.label}</small>`:''}</div>`;
 }
 function trends(m,home){
  const bins=[[],[]];
@@ -42,11 +51,13 @@ export function dashboard70(m,b,age){
  const session=b.all.filter(r=>r.day===last.day&&(r.context||'unknown')===ctx&&(r===last||(minute(last)!==null&&minute(r)!==null&&Math.abs(minute(last)-minute(r))<=10)));
  const [s,d]=meanBP(session),pulse=avg(session.map(r=>r.pulse).filter(Number.isFinite));
  const range=k=>{const a=session.map(r=>r[k]);return Math.min(...a)+'–'+Math.max(...a);};
- const pending=b.all.filter(openOmron70);
+ const pending=b.all.filter(openOmron70),peer=peers71(m,age);
  const context={home:'Zu Hause',office:'Praxis',unknown:'Messort offen'}[ctx]||'Messort offen';
  const calendar=Array.from({length:7},(_,i)=>back(m.today,6-i)).map(date=>{
   const rows=home.filter(r=>r.day===date);
-  return `<div><strong>${day(date).slice(0,5)}</strong>${['am','pm'].map(slot=>`<span class="${pair70(rows,slot)?'done':''}">${pair70(rows,slot)?'✓':rows.some(r=>period(r)===slot)?'1+':'–'}</span>`).join('')}</div>`;
+  const rest=b.all.filter(r=>r.day===date&&!rows.includes(r));
+  const cell=(n,pair=false)=>`<span class="${pair?'done':n?'bp71has':''}">${pair?'✓ ':''}${n||'–'}</span>`;
+  return `<div><strong>${day(date).slice(0,5)}</strong>${['am','noon','pm'].map(slot=>cell(rows.filter(r=>slot==='noon'?minute(r)>=720&&minute(r)<1020:period(r)===slot).length,pair70(rows,slot))).join('')}${cell(rest.filter(r=>r.context==='unknown'||!r.context).length)}${cell(rest.filter(r=>r.context&&r.context!=='unknown').length+rows.filter(r=>minute(r)===null||minute(r)<300).length)}</div>`;
  }).join('');
  const night=['hrv','sleep','nightStress','weight'].map(id=>{
   const rows=m.metrics?.find(x=>x.id===id)?.allRows||[],v=rows.find(x=>x.day===last.day)?.value;
@@ -66,12 +77,12 @@ export function dashboard70(m,b,age){
  ${pending.length?`<aside>${pending.length} OMRON-Werte mit offenem Messort. Nur bestätigen, wenn alle zu Hause gemessen wurden. <button class="secondary-btn" data-action="bp70-home" type="button">Messort für OMRON prüfen</button></aside>`:''}
  ${['home','unknown','office'].map(k=>{
  const rows=b.groups[k].points.map(r=>({day:r.day,systolic:r.sys,diastolic:r.dia}));if(!rows.length)return '';
- return `<h4>${k==='home'?'Heimwerte':k==='office'?'Praxiswerte':'Messort offen'} · Tagesmittel nach Datum</h4><small>Gold · erhöht ab 120 / 70 &nbsp; · &nbsp; Rot · ${k==='office'?'Praxis 140 / 90':'Heimvergleich 135 / 85'} mmHg</small>
- <div class="bp70plots">${plot(rows,'systolic',[120,k==='office'?140:135],'#168caa')}${plot(rows,'diastolic',[70,k==='office'?90:85],'#9463c9')}</div>`;}).join('')}
+ return `<h4>${k==='home'?'Heimwerte':k==='office'?'Praxiswerte':'Messort offen'} · Tagesmittel nach Datum</h4><small>Blau · niedrig &nbsp; Grün · unter der Erhöhungsschwelle &nbsp; Gelb · erhöht &nbsp; Rot · ${k==='office'?'Praxis':'Heim'}-Schwelle erreicht. Beide Werte zusammen betrachten. Tagesmittel sind keine Diagnose.</small>
+ <div class="bp70plots">${plot(rows,'systolic',[120,k==='office'?140:135],peer)}${plot(rows,'diastolic',[70,k==='office'?90:85],peer)}</div>`;}).join('')}
  <h4>Heimprotokoll · letzte 7 Tage</h4>
- <div class="bp70week"><div><strong>Tag</strong><span>Morgens</span><span>Abends</span></div>${calendar}</div>
- <small>✓ Paar im Abstand von 1–2 Minuten · 1+ ohne passendes Paar · – fehlt. Compass verwendet 05–12 und 17–24 Uhr als Zeitfenster. Je zwei Messungen morgens und abends für 3 bis 7 Tage. Nachmittagswerte bleiben im Verlauf.</small>
- ${trends(m,home)}
+ <div class="bp70week"><div><strong>Tag</strong><span>Morgens</span><span>Nachmittag</span><span>Abends</span><span>Ort offen</span><span>Weitere</span></div>${calendar}</div>
+ <small>Zahl = Messungen · ✓ Paar im Abstand von 1–2 Minuten · – kein Wert. Nachmittag = 12–17 Uhr. Weitere = Praxis, ausgeschlossene Werte, Nacht oder fehlende Uhrzeit. Compass verwendet 05–12 und 17–24 Uhr als Zeitfenster. Je zwei Messungen morgens und abends für 3 bis 7 Tage. Nachmittagswerte bleiben im Verlauf.</small>
+ ${view71(m,b)}${peerView71(peer,pulse)}<details><summary>Morgen, Abend und Vorwoche</summary>${trends(m,home)}</details>
  <h4>Am selben Tag · ${day(last.day)}</h4>${night?`<div class="bp70stats">${night}</div><small>Vergleich mit den vorigen 28 Tagen ab sieben Werten pro Messgröße. Zeitliches Zusammentreffen belegt keine Ursache.</small>`:'<small>Für diesen Tag fehlen passende Schlaf-, HRV-, Stress- oder Gewichtsdaten.</small>'}
  </section>`;
 }

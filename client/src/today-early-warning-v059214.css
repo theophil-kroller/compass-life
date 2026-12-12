@@ -17,3 +17,4 @@ button.bp70today{box-sizing:border-box;display:grid;gap:4px;width:100%;margin:5p
 .bp70today[data-tone=watch]{border-left-color:#c08a33}
 .bp70today[data-tone=urgent]{border-left-color:#c04443;background:#bc40401a}
 .bp70today b{font-weight:550}
+.ew71{border-left:3px solid #42958c;background:#40978d12;border-radius:8px;padding:9px;font-size:13px;line-height:1.5;margin:8px 0}
