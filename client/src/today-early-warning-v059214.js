@@ -48,7 +48,7 @@ export function todayEarlyWarningMarkup214(result,day,{expanded=false,compact=fa
 const lastPaint=new WeakMap();
 /** Update just this non-interactive island without rerendering task forms. */
 export function refreshTodayEarlyWarning214(root,result,day,{compact=false}={}){
- const host=root?.querySelector('[data-early-warning-214]');if(!host||host.dataset.earlyWarning214!==day)return;
+ const host=root?.querySelector('[data-early-warning-214]');if(!host||host.dataset['earlyWarning-214']!==day)return;
  const details=host.querySelector('details');
  const expanded=Boolean(details?.open);
  const key=todayEarlyWarningMarkup214(result,day,{compact});
@@ -67,7 +67,7 @@ export function preserveEarlyWarning214(root,render){
  const focused=previous?.ownerDocument?.activeElement===previous?.querySelector('summary');
  render();
  const next=root.querySelector('[data-early-warning-214]');
- if(previous&&next&&previous.dataset.earlyWarning214===next.dataset.earlyWarning214){
+ if(previous&&next&&previous.dataset['earlyWarning-214']===next.dataset['earlyWarning-214']){
   next.replaceWith(previous);
   if(focused)previous.querySelector('summary')?.focus({preventScroll:true});
  }
