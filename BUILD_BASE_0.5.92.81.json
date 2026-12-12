@@ -1,0 +1,6 @@
+{
+  "version": "0.5.92.81",
+  "base": "0.5.92.80",
+  "baseSha256": "9eaf80c4886f114a43f29d2beeddff78b5af441daa795e592d4cf4ee8cba3cbe",
+  "scope": "Personal baselines, measurement-time freshness and one guarded cross-domain Today hint"
+}

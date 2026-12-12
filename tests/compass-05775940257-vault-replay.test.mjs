@@ -81,7 +81,7 @@ test('analysis scheduler metadata is independently encrypted and stays device-lo
 
 test('personal analysis cycles use their own encrypted device-local cache and stay out of backups',async()=>{
  const original=globalThis.indexedDB,fake=fakeIndexedDB();globalThis.indexedDB=fake.api;const vault=await import('../client/src/vault.js');
- try{const pass='personal-analysis-cache-password';await vault.create(pass);const value={version:'0.5.92.80',quarter:'Q4 2026',rolling:[{days:28,proteinMean:86}],privateMarker:'cycle-only'};
+ try{const pass='personal-analysis-cache-password';await vault.create(pass);const value={version:'0.5.92.81',quarter:'Q4 2026',rolling:[{days:28,proteinMean:86}],privateMarker:'cycle-only'};
   await vault.savePersonalAnalysis280(value);const record=fake.data.get('personal_analysis_cycles_v059280');assert.ok(record?.iv&&record?.data);assert.doesNotMatch(JSON.stringify(record),/cycle-only|Q4 2026/);assert.deepEqual(await vault.loadPersonalAnalysis280(),value);
   assert.doesNotMatch(JSON.stringify(await vault.exportEncrypted()),/personal_analysis_cycles_v059280|cycle-only/);vault.lock();await assert.rejects(vault.loadPersonalAnalysis280(),/gesperrt/);await vault.unlock(pass);assert.deepEqual(await vault.loadPersonalAnalysis280(),value);
  }finally{vault.lock();globalThis.indexedDB=original;}

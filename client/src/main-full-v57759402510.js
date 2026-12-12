@@ -187,7 +187,7 @@ import './healthspan-v059191.css';
 import {parseLabArchive192,importLabArchive192,deleteLabArchive192} from './healthspan-lab-archive-v059192.js';
 import {createSnapshotEngine213} from './intelligence-snapshot-v059213.js';
 import {createAnalysisScheduler278} from './analysis-scheduler-v059278.js';
-import {buildPersonalAnalysis280,personalAnalysisCard280,personalAnalysisSignature280} from './personal-analysis-v059280.js';
+import {buildPersonalAnalysis280,personalAnalysisCard280,personalAnalysisSignature280,personalAnalysisTodayHint281} from './personal-analysis-v059280.js';
 import './personal-analysis-v059280.css';
 import {researchBalance215,researchCard215,researchSummary215,setResearchGoal215,researchGoal215} from './research-balance-v059215.js';
 import './research-balance-v059215.css';
@@ -370,7 +370,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.80';
+const COMPASS_CLIENT_VERSION='0.5.92.81';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -1130,10 +1130,10 @@ const intelligence213=createSnapshotEngine213({
 function renderPersonalAnalysis280(){const host=app.querySelector('[data-personal-analysis-280]');if(host)host.innerHTML=personalAnalysisCard280(personalAnalysis280Snapshot);}
 function schedulePersonalAnalysis280(delay=0){if(!state)return false;return analysisScheduler278.schedule('personal-analysis-cycles-280',async()=>{
  const inputSignature=personalAnalysisSignature280(state,localDate());
- if(personalAnalysis280Snapshot?.inputSignature===inputSignature)return;
+ if(personalAnalysis280Snapshot?.version==='0.5.92.81'&&personalAnalysis280Snapshot?.inputSignature===inputSignature)return;
  const previous=await vault.loadPersonalAnalysis280().catch(()=>personalAnalysis280Snapshot);
  const next=buildPersonalAnalysis280(state,{today:localDate(),healthDays,activities:activeActivities(watchSessions,state),previous,computedAt:new Date().toISOString()});
- next.inputSignature=inputSignature;await vault.savePersonalAnalysis280(next);personalAnalysis280Snapshot=next;renderPersonalAnalysis280();
+ next.inputSignature=inputSignature;await vault.savePersonalAnalysis280(next);personalAnalysis280Snapshot=next;renderPersonalAnalysis280();refreshProactiveIsland216();
 },{delay,priority:0});}
 function intelligenceStatus213(r){return r.error?'Lokale Analyse konnte nicht vollständig aktualisiert werden.':r.stale?(r.snapshot?'Letzter gespeicherter Stand · Abgleich ausstehend.':'Lokale Analyse wird aktualisiert.'):`Lokal vorbereitet · ${new Date(r.snapshot.computedAt).toLocaleString('de-AT')} · ${r.snapshot.warning.status==='unknown'?'Baseline im Aufbau':'Frühwarnstatus berechnet'}`;}
 function readIntelligenceSnapshot213(){return intelligence213.read();}
@@ -1142,6 +1142,8 @@ function proactiveTodayHints216(result=readIntelligenceSnapshot213()){
  const research=researchGoal215(state)?.minutes&&![1,2,3].includes(new Date().getDay())?researchModel215():null;
  const hints=proactiveHints216(result,research,day),w=result?.snapshot?.warning;
  const compactWarning=mobileCompanion51()&&result?.snapshot?.day===day&&result.stale===false&&!result.error&&['attention','watch'].includes(w?.status)&&w?.flags?.length>0;
+ const personal=personalAnalysisTodayHint281(personalAnalysis280Snapshot,day);
+ if(personal&&!hints.length&&!compactWarning)hints.push(personal);
  return [...familyAbsence217(calendarEvents,state,day,{coverage:calendarCoverage,updatedAt:calendarUpdatedAt}),...hints.filter(h=>!compactWarning||!['attention','watch'].includes(h.kind))];
 }
 function refreshProactiveIsland216(result=readIntelligenceSnapshot213()){if(state&&tab==='today'&&selectedDay===localDateString(new Date())){refreshPreparation226(app,selectedDay,proactiveTodayHints216(result));app.querySelectorAll('[data-prep226-hints]').forEach(host=>compass55BindDataActions(host));}}

@@ -1,0 +1,10 @@
+Compass Life 0.5.92.81 – Testprotokoll
+
+- Production Build: erfolgreich; PWA Service Worker und Precache erstellt.
+- Importgraph: 413 Module, keine fehlenden relativen Imports.
+- Named-import linking: 413 JavaScript-Module erfolgreich.
+- Worker-Syntaxprüfung: erfolgreich; Worker-Quellcode unverändert.
+- Release-Suite: 395 Tests, 394 bestanden, 1 Benchmark übersprungen, 0 fehlgeschlagen.
+- Neue Prüffälle: Freshness-Grenzen anhand Messzeitpunkt, Datum ohne Uhrzeit, persönliche HRV-Baseline mit Mindestabdeckung, Today-Hinweis nur bei tagesgleichem Snapshot, Morgen-/Abend-Blutdruck getrennt.
+
+Bestehende Vite-Hinweise zu gemischten Imports und großen Chunks bleiben bestehen.
