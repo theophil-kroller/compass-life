@@ -1,3 +1,4 @@
+import {homeProtocol276,recoveryCoach276} from "./local-health-coach-v059276.js";
 /** Local, derived, disposable snapshot. No transport, polling or UI dependencies. */
 import {brief71,trends71} from './cardio-trends-v059271.js';
 import {bpModel209} from './healthspan-cardio-v059209.js';
@@ -23,7 +24,7 @@ const coverage216=v=>[finite(v?.battery?.value)?1:0,v?.hrv?.recentN||0,v?.sleepD
 export async function snapshotSignature213({state,today,healthDays=[]}){
  const h=state.healthImports||{},j=state.nutritionJournal||{},b=state.healthspan191||{};
  // Include actual values, not just lengths/last dates: imports can correct historic rows.
- const input=JSON.stringify([SNAPSHOT_VERSION,"visual274",today,h.garminNights,h.garminWellness,h.garminHrv,h.garminFitness,h.garminSessions,snapshotHealthDays216(healthDays,today),j.entries,j.customFoods,state.workTime?.days,b.measurements,b.labArchive192,b.profile?.hrvAnchor222]);
+ const input=JSON.stringify([SNAPSHOT_VERSION,"coach276",today,h.garminNights,h.garminWellness,h.garminHrv,h.garminFitness,h.garminSessions,snapshotHealthDays216(healthDays,today),j.entries,j.customFoods,state.workTime?.days,b.measurements,b.labArchive192,b.profile?.hrvAnchor222]);
  const digest=await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(input));
  return [...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,'0')).join('');
 }
@@ -35,7 +36,8 @@ export function snapshotFromModel213(m,fitness=[],computedAt=new Date().toISOStr
  const index=healthIndex196(m.metrics,m.today,'28');
  const debt=sleepDebt210(metric('sleep'),m.today,28),prev=sleepDebt210(metric('sleep'),shift(m.today,-28),28);
  const debtDelta=debt.count===28&&prev.count===28?round(debt.hours-prev.hours):null;
- return {version:SNAPSHOT_VERSION,day:m.today,computedAt,cardio71:brief71(trends71(m,bpModel209(m).all)),warning:{status:q.status,action:q.action,insight:q.insight,period:{start:q.start,end:q.end,baselineStart:q.baseStart,baselineEnd:q.baseEnd},flags:q.signals.filter(x=>x.bad===true).map(x=>x.id),evaluated:q.evaluated,signals:q.signals.filter(x=>x.bad===true).map(x=>({id:x.id,label:x.label,unit:x.unit,current:round(x.current),baseline:round(x.baseline),referenceKind:x.referenceKind||null,referenceStart:x.referenceStart||null,referenceEnd:x.referenceEnd||null}))},
+ const readings=bpModel209(m).all,cardio=trends71(m,readings);
+ return {version:SNAPSHOT_VERSION,day:m.today,computedAt,cardio71:brief71(cardio),home276:homeProtocol276(readings,m.today),coach276:recoveryCoach276(cardio),warning:{status:q.status,action:q.action,insight:q.insight,period:{start:q.start,end:q.end,baselineStart:q.baseStart,baselineEnd:q.baseEnd},flags:q.signals.filter(x=>x.bad===true).map(x=>x.id),evaluated:q.evaluated,signals:q.signals.filter(x=>x.bad===true).map(x=>({id:x.id,label:x.label,unit:x.unit,current:round(x.current),baseline:round(x.baseline),referenceKind:x.referenceKind||null,referenceStart:x.referenceStart||null,referenceEnd:x.referenceEnd||null}))},
    battery:{value:last?.value??null,day:last?.day??null,median7:round(wake.current),delta:round(wake.delta),recentN:wake.recentN,baseN:wake.baseN,points:battery},
    dailyBattery:{value:lastDaily?.value??null,day:lastDaily?.day??null,points:dailyBattery.slice(0,-1)},
    healthScore:{value:round(index.current.score),momentum:round(index.momentum),start:index.current.start,end:index.current.end,domains:index.current.parts.filter(p=>p.score!==null).length},

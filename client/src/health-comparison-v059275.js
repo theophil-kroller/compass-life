@@ -1,7 +1,7 @@
 const fmt=n=>n.toLocaleString('de-AT',{maximumFractionDigits:1});
 export function comparison75(m){
  const end=Date.parse(m.today);
- const rows=[['hrv','Nacht-HRV','ms'],['nightHR','Nachtpuls','bpm'],['sleep','Schlaf','h'],['nightStress','Nachtstress','Pkt.'],['rhr','Ruhepuls','bpm'],['weight','Gewicht','kg']].map(([id,label,unit])=>{
+ const rows=[['hrv','Nacht-HRV','ms'],['nightHR','Nachtpuls','bpm'],['sleep','Schlaf','h'],['nightStress','Nachtstress','Pkt.'],['rhr','Ruhepuls','bpm'],['weight','Gewicht','kg'],['waist','Taille','cm'],['sleepSpO2','Nacht-SpO₂','%'],['sleepResp','Atemfrequenz im Schlaf','/min']].map(([id,label,unit])=>{
   const windows=[new Map(),new Map()];
   for(const r of m.metrics?.find(x=>x.id===id)?.allRows||[]){
    const age=(end-Date.parse(r.day))/86400000;
@@ -21,5 +21,5 @@ export function comparison75(m){
  <p>Herz · OMRON zeigt den Verlauf zu Hause. SCORE2 braucht unter anderem Praxisblutdruck und Blutfette.</p>
  <p>Schlaf · STOP-Bang und NoSAS schätzen das Apnoerisiko ein. Einzelne Sauerstofftiefs belegen keine chronische Hypoxie.</p>
  <p>Niere · eGFR und Albumin/Kreatinin im Urin brauchen Laborwerte. Leber · FLI schätzt die Wahrscheinlichkeit einer Verfettung ein, FIB-4 das Fibroserisiko.</p>
- <p>Altern · PhenoAge benötigt Blutwerte. Die Trends oben zeigen Veränderungen im Alltag. <a href="https://elifesciences.org/articles/73420">DunedinPACE</a> misst Alterung über DNA-Methylierung.</p></details></details>`;
+ <p>Altern · PhenoAge benötigt Blutwerte. Die Trends oben zeigen Veränderungen im Alltag.</p></details></details>`;
 }

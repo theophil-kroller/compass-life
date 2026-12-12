@@ -367,7 +367,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.75';
+const COMPASS_CLIENT_VERSION='0.5.92.76';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -614,7 +614,7 @@ function scheduleJournalSync(delay=0,urgent=false){
  // saved, not only after >=10 idle seconds (when the PWA may already be closed).
  if(!journalWait67)journalWait67=Date.now();
  journalSyncTimer=setTimeout(()=>{journalSyncTimer=null;
-   if(nutritionQuickOpen&&!journalQuiet67()&&Date.now()-journalWait67<15000){scheduleJournalSync(350,urgent);return;}
+   if(!urgent&&!journalQuiet67()&&Date.now()-journalWait67<15000){scheduleJournalSync(350,urgent);return;}
    journalWait67=0;syncPersonalJournal().catch(ex=>{journalLastError=ex.message;console.warn('Journal-Abgleich ausstehend:',ex.message);});
  },Math.max(urgent?0:1800,delay));
 }
@@ -1115,7 +1115,7 @@ const intelligence213=createSnapshotEngine213({
  context:()=>({state,today:localDateString(new Date()),healthDays,healthDaysReady:healthDaysReady216}),
  load:()=>vault.loadIntelligenceSnapshot(),save:v=>vault.saveIntelligenceSnapshot(v),
  visible:()=>document.visibilityState!=='hidden',
- defer:fn=>setTimeout(fn,80),
+ defer:fn=>typeof requestIdleCallback==='function'?requestIdleCallback(fn,{timeout:1000}):setTimeout(fn,80),
  onChange:result=>{const el=app.querySelector('[data-intelligence-status-213]');if(el)el.textContent=intelligenceStatus213(result);refreshTodayEarlyWarning214(app,result,localDateString(new Date()),{compact:mobileCompanion51()});refreshProactiveIsland216(result);}
 });
 function intelligenceStatus213(r){return r.error?'Lokale Analyse konnte nicht vollständig aktualisiert werden.':r.stale?(r.snapshot?'Letzter gespeicherter Stand · Abgleich ausstehend.':'Lokale Analyse wird aktualisiert.'):`Lokal vorbereitet · ${new Date(r.snapshot.computedAt).toLocaleString('de-AT')} · ${r.snapshot.warning.status==='unknown'?'Baseline im Aufbau':'Frühwarnstatus berechnet'}`;}

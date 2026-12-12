@@ -1,3 +1,4 @@
+import {homeProtocol276} from "./local-health-coach-v059276.js";
 import {view71,peers71,peerView71} from './cardio-trends-v059271.js';
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 const f=x=>Number.isFinite(x)?x.toLocaleString('de-AT',{maximumFractionDigits:1}):'–';
@@ -53,6 +54,7 @@ export function dashboard70(m,b,age){
  const range=k=>{const a=session.map(r=>r[k]);return Math.min(...a)+'–'+Math.max(...a);};
  const pending=b.all.filter(openOmron70),peer=peers71(m,age);
  const context={home:'Zu Hause',office:'Praxis',unknown:'Messort offen'}[ctx]||'Messort offen';
+ const protocol=homeProtocol276(home,m.today);
  const calendar=Array.from({length:7},(_,i)=>back(m.today,6-i)).map(date=>{
   const rows=home.filter(r=>r.day===date);
   const rest=b.all.filter(r=>r.day===date&&!rows.includes(r));
@@ -78,6 +80,8 @@ export function dashboard70(m,b,age){
  const rows=b.groups[k].points.map(r=>({day:r.day,systolic:r.sys,diastolic:r.dia}));if(!rows.length)return '';
  return `<h4>${k==='home'?'Heimwerte':k==='office'?'Praxiswerte':'Messort offen'} · Tagesmittel nach Datum</h4><div class="bp70plots">${plot(rows,'systolic',[120,k==='office'?140:135],peer)}${plot(rows,'diastolic',[70,k==='office'?90:85],peer)}</div><div class="legend74">${[['#4797e1','Niedrig'],['#20b889','Grüner Bereich'],['#e8aa26','Erhöht'],['#ec5659','Hoch']].map(([color,label])=>`<span><i style="background:${color}"></i>${label}</span>`).join('')}</div>`;}).join('')}
  <h4>Heimprotokoll · letzte 7 Tage</h4>
+ <p><b>${protocol.days}/7 vollständige Messtage</b> · ${protocol.summary||'Heimmittel ab drei vollständigen Tagen'}${protocol.extras?' · '+protocol.extras+' zusätzliche Messungen':''}</p>
+ ${protocol.interpretation?`<p>${protocol.interpretation}</p>`:''}
  <div class="bp70week"><div><strong>Tag</strong><span>Morgens</span><span>Nachmittag</span><span>Abends</span><span>Ort offen</span><span>Weitere</span></div>${calendar}</div>
  <details><summary>Zeiten &amp; Symbole</summary><small>Zahl = Messungen · ✓ Paar im Abstand von 1–2 Minuten · – kein Wert. Nachmittag = 12–17 Uhr. Weitere = Praxis, ausgeschlossene Werte, Nacht oder fehlende Uhrzeit. Compass verwendet 05–12 und 17–24 Uhr als Zeitfenster. Je zwei Messungen morgens und abends für 3 bis 7 Tage. Nachmittagswerte bleiben im Verlauf.</small></details>
  ${view71(m,b)}<details><summary>Vergleichsgruppe &amp; Ruhepuls</summary>${Number.isInteger(age)?`<small>Mit ${age} Jahren · Vergleich nach Altersgruppe</small>`:''}${peerView71(peer,pulse)}</details><details><summary>Morgen, Abend und Vorwoche</summary>${trends(m,home)}</details>
