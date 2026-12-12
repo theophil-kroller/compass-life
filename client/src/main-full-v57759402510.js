@@ -365,7 +365,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.68';
+const COMPASS_CLIENT_VERSION='0.5.92.69';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -3233,7 +3233,7 @@ function privateMirrorSettings(){
  <details><summary>Datenschutz und Funktionsumfang</summary><p class="small-muted">Nur Bankdaten einschließlich Korrekturen, finanzielle Ziele und lokale Garmin/Fitdays-Importe sowie manuelle Aktivitäten. Cloudflare sieht verschlüsselten Inhalt, Zeitpunkte und die Datenpaketgröße; keine Klartexte und keine Passphrase. Der Schlüssel liegt nur im verschlüsselten lokalen Tresor. Änderungen an diesen Bereichen erfolgen am Hauptgerät; andere Geräte erhalten eine schreibgeschützte Kopie. Beim Abgleich bleibt eine lokale Offline-Kopie erhalten. Verlierst du die Sync-Passphrase auf beiden Geräten und die eingerichteten Tresore, kann niemand Cloud-Daten entschlüsseln. Kein automatisches Zusammenführen widersprüchlicher Finanzkorrekturen.</p></details></section>`;
 }
 function systemScreen(){
- return chrome(`${smartImportHubView({state,entries:smartHubEntries,history:state?.smartImportHistory||[],folderStatus:smartHubFolderStatus,notice:smartHubNotice,busy:smartHubBusy,source:smartHubScanSource,storedCoverage:healthDataCoverage(state?.healthImports||{},localDate()),healthPreview:smartHubStage?.kind==='health'?healthFilePreview:null,healthJob:healthImportJob})}<div class="system-grid"><section class="module-card module-active"><div class="module-head"><div class="module-title">${ico('cloud',22)}<h2>Cloud-Verbindung</h2></div></div><p class="module-subtitle">GitHub Pages · Cloudflare Worker · D1</p>
+ return chrome(`${smartImportHubView({state,entries:smartHubEntries,history:state?.smartImportHistory||[],folderStatus:smartHubFolderStatus,notice:smartHubNotice,busy:smartHubBusy,source:smartHubScanSource,storedCoverage:healthDataCoverage({...state?.healthImports,clinicalBP:state?.healthspan191?.measurements||[]},localDate()),healthPreview:smartHubStage?.kind==='health'?healthFilePreview:null,healthJob:healthImportJob})}<div class="system-grid"><section class="module-card module-active"><div class="module-head"><div class="module-title">${ico('cloud',22)}<h2>Cloud-Verbindung</h2></div></div><p class="module-subtitle">GitHub Pages · Cloudflare Worker · D1</p>
  <div class="connection-detail"><span class="connection-dot ${configured()?'green':'amber'}"></span><span>${configured()?'Konfiguration hinterlegt':'Google-Anmeldung noch nicht konfiguriert'}</span></div>
  <p class="small-muted">${configured()?'API: '+h(config.apiUrl):'In client/public/runtime-config.json sind noch Konfigurationswerte zu ergänzen.'}</p><p class="small-muted">Frontend: Compass ${COMPASS_VISIBLE_RELEASE} · benötigt Worker-API 11 oder neuer.</p>
  <div id="google-button" class="google-button"></div>${!authToken?'<p class="journal-diagnostics-error">Die Cloud-Sitzung fehlt oder ist abgelaufen. Deshalb kann weder das Trainingsjournal noch der Gesundheitsimport synchronisiert werden. Bitte hier zuerst die Compass-Cloud-Anmeldung wiederherstellen; dein Tresor bleibt lokal unangetastet.</p>':''}<p class="small-muted">${authToken?'Compass-Sitzung aktiv: '+h(currentUser)+' · bleibt nach erneutem Tresor-Entsperren erhalten.':'Google-Anmeldung einmalig verknüpfen; danach wird die Compass-Sitzung verschlüsselt im Tresor gespeichert.'}</p><p class="small-muted">Planung automatisch: nach Änderungen und bei geöffneter App regelmäßig. Bank- und Garmin-Importe werden erst mit aktiviertem privaten Geräteabgleich übertragen.</p>
@@ -3530,7 +3530,7 @@ function healthSummaryPanel(mode='full'){
  const storedHealth=healthImportCoverage(state?.healthImports||{}),previewHealth=healthFilePreview?healthImportCoverage(healthFilePreview):null;
  const showCoverage=r=>r.count?`${h(r.last)} · ${r.count.toLocaleString('de-AT')} Werte`:'keine gültigen Messwerte';
  return `${mode==='sources'?healthSourcesView(state?.healthImports):importedHealthDashboard(state?.healthImports,importHealthSpan,selectedGarminNight)}
- ${mode==='sources'?healthCoverageMarkup(healthDataCoverage(state?.healthImports||{},today)):''}
+ ${mode==='sources'?healthCoverageMarkup(healthDataCoverage({...state?.healthImports,clinicalBP:state?.healthspan191?.measurements||[]},today)):''}
  ${mode==='sources'&&healthImportIssues.length?`<details class="health493-issues health-import-preview"><summary>${healthImportIssues.length} Importhinweise · betroffene Archive anzeigen</summary><div>${healthImportIssues.slice(0,60).map(msg=>`<p class="muted-line">${h(msg)}</p>`).join('')}</div></details>`:''}
  ${healthImportJob?`<section class="health-import-preview health493-job" role="status"><strong>Gesundheitsimport · ${healthImportJob.done}/${healthImportJob.total}</strong><progress max="${healthImportJob.total}" value="${healthImportJob.done}"></progress><p>${h(healthImportJob.message)}</p><button type="button" class="secondary-btn" data-action="health-import-stop" ${healthImportStop?'disabled':''}>Nach diesem Stapel stoppen</button></section>`:''}
  ${healthFilePreview&&!healthImportJob?`<section class="health-import-preview"><strong>Importvorschau · noch nicht gespeichert</strong><p>${healthFilePreview.processed} Datei(en) gelesen · ${healthFilePreview.fitdays.length} Fitdays-Waagenwerte · ${(healthFilePreview.bodyTape||[]).length} Smart-Tape-Umfänge · ${healthFilePreview.garminNights.length} Garmin-Nächte · ${healthFilePreview.garminHrv.length} HRV-Tage · ${(healthFilePreview.garminWellness||[]).length} Stress-/Energie-Messpunkte · ${(healthFilePreview.garminFitness||[]).length} Garmin-Aktivitätstage · ${(healthFilePreview.garminSessions||[]).length} Trainingssessions.</p><p class="health492-coverage"><strong>Stress: ${showCoverage(previewHealth.stress)}</strong> · Body Battery: ${showCoverage(previewHealth.battery)} · Schlaf bis ${previewHealth.nights.last?h(previewHealth.nights.last):'–'}</p>${!previewHealth.stress.count?'<p class="muted-line">Achtung: Diese Vorschau enthält keine gültigen Stresswerte. Der Import ergänzt deshalb das Stressdiagramm nicht.</p>':''}${healthFilePreview.errors.length?`<details><summary>${healthFilePreview.errors.length} nicht lesbare Dateien anzeigen</summary><p class="error">${healthFilePreview.errors.slice(0,30).map(h).join('<br>')}${healthFilePreview.errors.length>30?'<br>Weitere Fehler im Stapel vorhanden.':''}</p></details>`:''}<div class="health-import-preview-actions"><button type="button" class="primary-btn" data-action="health-import-confirm">${smartHubStage?.kind==='health'?`Alle ${smartHubStage.entries.length} Archive übernehmen`:'Messwerte speichern'}</button><button type="button" class="secondary-btn" data-action="health-import-cancel">Verwerfen</button></div><small>Originaldateien werden weder gespeichert noch zur Cloud übertragen.</small></section>`:''}
@@ -6733,6 +6733,34 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
       if(smartHubBusy||!SMART_IMPORT_KINDS[id]||id==='unknown')return;
       const group=smartHubEntries.filter(e=>e.kind===id&&!e.duplicate);if(!group.length)return;
       try{
+        if(id==='omron'){
+          if(group.some(e=>e.size>2e6)||group.reduce((n,e)=>n+e.size,0)>10e6)throw Error('OMRON: maximal 2 MB je Datei und 10 MB je Gruppe.');
+          const today=localDate(),owner=state;
+          smartHubBusy=true;
+          try{
+            const texts=await Promise.all(group.map(e=>e.file.text()));
+            if(state!==owner||!state||!group.every(e=>smartHubEntries.includes(e)))return;
+            const days=texts.flatMap(text=>parseBP209(text,today,'unknown').map(r=>r.day)).sort();
+            const apply=target=>{
+              let added=0,skipped=0;
+              for(const text of texts){
+                const result=importBP209(target,text,today,'unknown');
+                added+=result.added;skipped+=result.skipped;
+              }
+              return {added,skipped};
+            };
+            const preview=apply({healthspan191:{version:1,measurements:[...(state.healthspan191?.measurements||[])]}});
+            if(!confirm('OMRON · '+days[0]+' – '+days.at(-1)+'\n'+preview.added+' neue Einzelmessungen · '+preview.skipped+' Duplikate.\nTruRead-Mittelwerte werden ausgelassen. Messort unbekannt.\nGemessene Werte übernehmen?'))return;
+            let result;
+            await mutate(st=>{
+              result=apply(st);
+              st.smartImportHistory=committedSmartImport(st.smartImportHistory,group,'omron');
+            },null,true);
+            group.forEach(e=>e.duplicate=true);
+            smartHubNotice='OMRON · '+result.added+' neu, '+result.skipped+' bereits vorhanden.';
+          }finally{smartHubBusy=false;render(true);}
+          return;
+        }
         if(id==='bank'){
           if(group.length>80)throw Error('Bankimport unterstützt höchstens 80 Dateien je Vorschau.');
           const items=[];for(const e of group){if(e.size>8_000_000)throw Error('Bankdatei über 8 MB: '+e.name);

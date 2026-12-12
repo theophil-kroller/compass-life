@@ -21,6 +21,7 @@ function getDaySpan(start,end,limit=3650){
 export function healthDataCoverage(data={},today=new Date().toISOString().slice(0,10),timezone='Europe/Vienna'){
  let formatter;try{formatter=new Intl.DateTimeFormat('en-CA',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit'});}catch{formatter=new Intl.DateTimeFormat('en-CA',{timeZone:'UTC',year:'numeric',month:'2-digit',day:'2-digit'});}
  const fields=[['sleep','Schlaf',data.garminNights||[],r=>r.day],['hrv','HRV',data.garminHrv||[],r=>r.day],['stress','Stress',data.garminWellness||[],r=>Number.isFinite(r.stress)&&r.stress>=0&&r.stress<=100?tzDay(r.at,formatter):''],['battery','Body Battery',data.garminWellness||[],r=>Number.isFinite(r.bodyBattery)&&r.bodyBattery>=0&&r.bodyBattery<=100?tzDay(r.at,formatter):''],['activity','Aktivität',data.garminFitness||[],r=>r.day],['training','Trainings',data.garminSessions||[],r=>r.day||tzDay(r.start||r.at,formatter)],['fitdays','Fitdays',data.fitdays||[],r=>r.day||tzDay(r.at,formatter)]];
+ if(Array.isArray(data.clinicalBP))fields.push(['bp','Blutdruck',data.clinicalBP,r=>r.kind==='bp'&&!r.deleted&&r.method!=='estimated'&&r.unit==='mmHg'?r.day:'']);
  const kinds={};const union=new Set();
  for(const [key,label,rows,pick] of fields){const dates=new Set();let count=0;for(const r of Array.isArray(rows)?rows:[]){const d=pick(r||{});if(validDay(d)){dates.add(d);union.add(d);count++;}}kinds[key]={label,...summarize(dates,count)};}
  const all=summarize(union,0),historicalEnd=all.last&&validDay(today)&&today<=all.last?new Date(Date.parse(today+'T12:00:00Z')-86400000).toISOString().slice(0,10):all.last;
@@ -42,7 +43,7 @@ export function importFilePeriod(entries=[]){
 export function healthCoverageMarkup(coverage,{compact=false}={}){
  const c=coverage||healthDataCoverage(),k=c.kinds;
  if(!c.all.days)return '<p class="muted-line health494-empty">Noch keine lokal gespeicherten Messdaten.</p>';
- const keys=compact?['sleep','stress','battery']:['sleep','stress','battery','hrv','activity','training','fitdays'];
+ const keys=compact?['sleep','stress','battery']:['sleep','stress','battery','hrv','activity','training','fitdays',...(k.bp?['bp']:[])];
  return `<div class="health494-coverage" aria-label="Zeitraum gespeicherter Gesundheitsdaten">
  <div class="health494-overall"><span>Im Vault · gemessener Zeitraum</span><strong>${escape(shortDay(c.all.first))} – ${escape(shortDay(c.all.last))}</strong><small>${formatNumber(c.all.days)} Tage mit mindestens einer gespeicherten Messart</small></div>
  <div class="health494-metrics">${keys.map(key=>{const x=k[key];return `<div><span>${escape(x.label)}</span><strong>${x.days?`${escape(shortDay(x.first))} – ${escape(shortDay(x.last))}`:'Keine Werte'}</strong><small>${formatNumber(x.days)} erfasste Tage${x.count!==x.days?` · ${formatNumber(x.count)} Werte`:''}</small></div>`;}).join('')}</div>

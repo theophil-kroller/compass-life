@@ -1,3 +1,4 @@
+import {isOmron69} from './omron-v059269.js';
 import {filePeriodMarkup,healthCoverageMarkup,importFilePeriod} from './health-data-coverage-v494.js';
 /** Compass 0.5.49 · Read-only, local-first import intake.
  * Classification never commits content; existing importers are the sole writers.
@@ -7,11 +8,11 @@ import {detectFinanceFormat} from './finance-account-import.js';
 import {importStatusMarkup} from './import-status-v558.js';
 
 export const SMART_IMPORT_SOURCES=Object.freeze([
- {id:'health',label:'Health Daten (Garmin / Fitdays / Smart Tape)',hint:'C:\\Users\\kroll\\Documents\\Health Daten'},
+ {id:'health',label:'Health Daten (Garmin / Fitdays / Smart Tape / OMRON)',hint:'C:\\Users\\kroll\\Documents\\Health Daten'},
  {id:'finance',label:'Konto Daten',hint:'C:\\Users\\kroll\\Documents\\Konto Daten'}
 ]);
 export const SMART_IMPORT_KINDS=Object.freeze({
- bank:'Bankbuchungen',health:'Garmin / Fitdays / Smart Tape',worktime:'Arbeitszeit-Excel',places:'Google Timeline',project:'Compass-Projektplan',kraken:'Kraken-Export',flatex:'flatex-Depotstand',unknown:'Manuell zuordnen'
+ omron:'OMRON · Blutdruck',bank:'Bankbuchungen',health:'Garmin / Fitdays / Smart Tape',worktime:'Arbeitszeit-Excel',places:'Google Timeline',project:'Compass-Projektplan',kraken:'Kraken-Export',flatex:'flatex-Depotstand',unknown:'Manuell zuordnen'
 });
 const MAX_FILE_BYTES=125*1024*1024;
 const MAX_HASH_BYTES=12*1024*1024;
@@ -37,6 +38,7 @@ export function detectSmartImport({name='',head='',bytes=null}={}){
  if(fit||ole)return {kind:'health',reason:fit?'Garmin-FIT-Kennung':'Fitdays-XLS-Dateikennung',confidence:'high'};
  if(ext==='csv'||ext==='txt'){
   const first=head.replace(/^\uFEFF/,'').trim();
+  if(isOmron69(first))return {kind:'omron',reason:'OMRON · Blutdruck, Puls und TruRead',confidence:'high'};
   if(/^stichtag;isin;bezeichnung;art;stueck;kurs_eur;marktwert_eur;einstand_eur/i.test(first))return {kind:'flatex',reason:'Compass-flatex-Depotspalten',confidence:'high'};
   if(/(?:activity type|aktivitätstyp).{0,150}(?:date|datum)/i.test(first.slice(0,400)))return {kind:'health',reason:'Garmin-Aktivitäten-Spalten',confidence:'high'};
   if(/\bdate\b.{0,150}\bweight\b/i.test(first.slice(0,400)))return {kind:'health',reason:'Fitdays-Spalten',confidence:'high'};
@@ -179,7 +181,7 @@ export function smartImportHubView({entries=[],history=[],folderStatus={},notice
  <div class="smart49-sources">${SMART_IMPORT_SOURCES.map(x=>`<div class="smart49-source"><div><strong>${x.id==='health'?'⌚':'◈'} ${esc(x.label)}</strong><small>${esc(x.hint)}</small><small>${esc(folderStatus[x.id]||'Ordner nur nach Freigabe lesbar')}</small></div><button type="button" class="secondary-btn" data-action="smart49-pick-folder" data-id="${x.id}" ${busy?'disabled':''}>Ordner ${folderStatus[x.id]?'ändern':'verbinden'}</button><button type="button" class="secondary-btn" data-action="smart49-rescan-folder" data-id="${x.id}" ${!folderStatus[x.id]||busy?'disabled':''}>Prüfen</button></div>`).join('')}</div>
  ${notice?`<p class="muted-line" role="status">${esc(notice)}</p>`:''}
  ${hasHealth?`<div class="smart494-file-period" aria-label="Zeitraum der erkannten Gesundheitsdateien">${filePeriodMarkup(healthPeriod)}<small>Aus Dateinamen abgeleitet – keine Aussage über tatsächlich gespeicherte Messwerte</small></div>`:''}
- ${storedCoverage&&(hasHealth||source==='health')?`<div class="smart494-stored">${healthCoverageMarkup(storedCoverage)}</div>`:''}
+ ${storedCoverage&&(hasHealth||source==='health'||entries.some(e=>e.kind==='omron'))?`<div class="smart494-stored">${healthCoverageMarkup(storedCoverage)}</div>`:''}
  ${healthJob?`<div id="smart49-health-review" class="health-import-preview smart494-preview" role="status"><strong>Gesundheitsimport · ${healthJob.done}/${healthJob.total}</strong><progress max="${healthJob.total}" value="${healthJob.done}"></progress><p>${esc(healthJob.message)}</p><button class="secondary-btn" type="button" data-action="health-import-stop">Nach diesem Stapel stoppen</button></div>`:''}
  ${healthPreview&&!healthJob?`<div id="smart49-health-review" class="health-import-preview smart494-preview"><strong>Gesundheitsimport prüfen</strong><p>${healthPreview.processed} Beispieldateien ausgewertet · ${healthPreview.garminNights.length} Nächte · ${(healthPreview.bodyTape||[]).length} Smart-Tape-Messstellen · ${(healthPreview.garminWellness||[]).length} Stress-/Energiepunkte. Die übrigen Archive werden nach Bestätigung automatisch verarbeitet.</p><p>Vorschaudaten noch nicht gespeichert.</p><div class="health-import-preview-actions"><button type="button" class="primary-btn" data-action="health-import-confirm">${entries.filter(e=>e.kind==='health'&&!e.duplicate).length} Gesundheitsdateien übernehmen</button><button type="button" class="secondary-btn" data-action="health-import-cancel">Abbrechen</button></div></div>`:''}
  ${entries.length?`<div class="smart49-results"><div class="smart49-overview"><strong>${entries.length} Dateien · ${groups.length} Gruppen</strong><small>${pending} zu prüfen${duplicates?` · ${duplicates} identische Datei(en) bereits erkannt`:''}</small></div>
