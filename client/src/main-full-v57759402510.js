@@ -187,7 +187,7 @@ import './healthspan-v059191.css';
 import {parseLabArchive192,importLabArchive192,deleteLabArchive192} from './healthspan-lab-archive-v059192.js';
 import {createSnapshotEngine213} from './intelligence-snapshot-v059213.js';
 import {createAnalysisScheduler278} from './analysis-scheduler-v059278.js';
-import {buildPersonalAnalysis280,personalAnalysisCard280,personalAnalysisSignature280,personalAnalysisTodayHint281} from './personal-analysis-v059280.js';
+import {buildPersonalAnalysis280,personalAnalysisCard280,personalAnalysisSignature280,personalAnalysisTodayHint281,personalLifeSnapshotCard282} from './personal-analysis-v059280.js';
 import './personal-analysis-v059280.css';
 import {researchBalance215,researchCard215,researchSummary215,setResearchGoal215,researchGoal215} from './research-balance-v059215.js';
 import './research-balance-v059215.css';
@@ -370,7 +370,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.81';
+const COMPASS_CLIENT_VERSION='0.5.92.82';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -1125,12 +1125,12 @@ const intelligence213=createSnapshotEngine213({
  load:()=>vault.loadIntelligenceSnapshot(),save:v=>vault.saveIntelligenceSnapshot(v),
  visible:()=>document.visibilityState!=='hidden',
  defer:fn=>analysisScheduler278.schedule('health-snapshot',fn,{priority:1}),
- onChange:result=>{const el=app.querySelector('[data-intelligence-status-213]');if(el)el.textContent=intelligenceStatus213(result);refreshTodayEarlyWarning214(app,result,localDateString(new Date()),{compact:mobileCompanion51()});refreshProactiveIsland216(result);}
+ onChange:result=>{const el=app.querySelector('[data-intelligence-status-213]');if(el)el.textContent=intelligenceStatus213(result);refreshTodayEarlyWarning214(app,result,localDateString(new Date()),{compact:mobileCompanion51()});refreshProactiveIsland216(result);if(state&&tab==='today'&&selectedDay===localDateString(new Date())&&!app.querySelector('[data-early-warning-214]')&&!document.activeElement?.matches?.('input,textarea,select,[contenteditable=true]')&&!app.querySelector('dialog[open]'))render();}
 });
-function renderPersonalAnalysis280(){const host=app.querySelector('[data-personal-analysis-280]');if(host)host.innerHTML=personalAnalysisCard280(personalAnalysis280Snapshot);}
+function renderPersonalAnalysis280(){const host=app.querySelector('[data-personal-analysis-280]');if(host){host.innerHTML=personalAnalysisCard280(personalAnalysis280Snapshot);const search=host.querySelector('[data-life-timeline-search]');search?.addEventListener('input',()=>{const q=search.value.trim().toLocaleLowerCase();host.querySelectorAll('[data-life-timeline-entry]').forEach(row=>{row.hidden=!!q&&!row.dataset.search?.includes(q);});});}const todayHost=app.querySelector('[data-life-snapshot-host]');if(todayHost)todayHost.innerHTML=personalLifeSnapshotCard282(personalAnalysis280Snapshot,localDate());}
 function schedulePersonalAnalysis280(delay=0){if(!state)return false;return analysisScheduler278.schedule('personal-analysis-cycles-280',async()=>{
- const inputSignature=personalAnalysisSignature280(state,localDate());
- if(personalAnalysis280Snapshot?.version==='0.5.92.81'&&personalAnalysis280Snapshot?.inputSignature===inputSignature)return;
+ const inputSignature=personalAnalysisSignature280(state,localDate(),healthDays);
+ if(personalAnalysis280Snapshot?.version==='0.5.92.82'&&personalAnalysis280Snapshot?.inputSignature===inputSignature)return;
  const previous=await vault.loadPersonalAnalysis280().catch(()=>personalAnalysis280Snapshot);
  const next=buildPersonalAnalysis280(state,{today:localDate(),healthDays,activities:activeActivities(watchSessions,state),previous,computedAt:new Date().toISOString()});
  next.inputSignature=inputSignature;await vault.savePersonalAnalysis280(next);personalAnalysis280Snapshot=next;renderPersonalAnalysis280();refreshProactiveIsland216();
@@ -2761,6 +2761,7 @@ function compass56TodayWorkspace(){
  return `<div class="today-layout compass56-today${workday37Active?' wd49-active'+(todayInspectorOpen?' wd49-inspector':''):''}">
   ${calendarRail()}
   <div class="today-center compass56-main">
+   ${actual?`<div data-life-snapshot-host>${personalLifeSnapshotCard282(personalAnalysis280Snapshot,day)}</div>`:''}
    ${workday37Active?(actual?researchCompact225(state,day,researchModel215(),{workday:true}):'')+workday37Panel():`${actual?researchCompact225(state,day,researchModel215()):''}
    ${workday37Launch()}
    <div data-agenda58-host="uko" style="display:contents">${todayUko228(day)}</div>
@@ -4728,7 +4729,7 @@ function bind() {
       try{localStorage.setItem(COMPASS55_MODE_KEY,'focus');}catch{}
       if(!captureAfterUnlock&&!bootView){tab='today';selectedDay=localDateString(new Date());calendarMonth=new Date(selectedDay+'T12:00:00');lastObservedLocalDay=selectedDay;manuallyChosenDay=false;todayInspectorOpen=false;calmNavGroup='';}
       if(captureAfterUnlock){captureOverlayOpen=true;captureAfterUnlock=false;}lastActivity=Date.now();coreIdlePolicy.noteActivity(lastActivity);
-      healthDaysReady216=false;healthRequest216++;personalAnalysis280Snapshot=await vault.loadPersonalAnalysis280().catch(()=>null);analysisScheduler278.start();intelligence213.start({eager:false});schedulePersonalAnalysis280(8000);await restoreOutlook218();
+      healthDaysReady216=false;healthRequest216++;personalAnalysis280Snapshot=await vault.loadPersonalAnalysis280().catch(()=>null);analysisScheduler278.start();intelligence213.start({eager:false});void intelligence213.refreshNow();schedulePersonalAnalysis280(8000);await restoreOutlook218();
       reportUnlockStage137('render');toast('Lokaler Tresor bereit'+recoveryMessage+'.');resumeSession().catch(()=>{});resumeCalendars218();}catch(ex){reportUnlockStage137('error');toast(ex.message,true);}finally{delete vaultForm.dataset.unlocking62;vaultForm.removeAttribute('aria-busy');if(submit){submit.disabled=false;submit.textContent='Entsperren';}performanceTrace.end('Tresor entsperren',tab,unlockMeasurement);}
   };
 

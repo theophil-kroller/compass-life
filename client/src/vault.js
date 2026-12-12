@@ -176,7 +176,7 @@ export async function loadPersonalAnalysis280(){
  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:from64(record.iv),additionalData:enc.encode(PERSONAL_ANALYSIS_RECORD280)},activeKey,from64(record.data));return key===activeKey?JSON.parse(dec.decode(plain)):null;
 }
 export function savePersonalAnalysis280(value){
- const activeKey=key;if(!activeKey)return Promise.reject(Error('Tresor gesperrt.'));const payload=JSON.stringify(value||{});if(payload.length>240000)return Promise.reject(Error('Analysezyklen sind zu groß.'));
+ const activeKey=key;if(!activeKey)return Promise.reject(Error('Tresor gesperrt.'));const payload=JSON.stringify(value||{});if(payload.length>5000000)return Promise.reject(Error('Analysezyklen sind zu groß.'));
  return serialVaultWrite(async()=>{if(key!==activeKey)throw Error('Tresor geändert.');const iv=crypto.getRandomValues(new Uint8Array(12));const data=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(PERSONAL_ANALYSIS_RECORD280)},activeKey,enc.encode(payload));if(key!==activeKey)throw Error('Tresor geändert.');await kvPut(PERSONAL_ANALYSIS_RECORD280,{iv:to64(iv),data:to64(new Uint8Array(data))});});
 }
 // Device-local Outlook credential, excluded from normal vault exports and sync.

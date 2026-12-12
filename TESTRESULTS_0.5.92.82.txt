@@ -1,0 +1,12 @@
+Compass Life 0.5.92.82 – Testprotokoll
+
+Durchgeführt:
+- npm run check:deploy: Importgraph und Named-Import-Prüfung bestanden (414 Module).
+- Worker-Syntaxprüfung bestanden; Worker-Quellcode wurde nicht geändert.
+- Release-Testlauf: 399 Tests, 398 bestanden, 0 fehlgeschlagen, 1 bestehender synthetischer Performance-Benchmark übersprungen. Ergänzender Release-Konsistenztest: 2/2 bestanden.
+- Gezielte Tests: Snapshots ohne ausreichende Daten, Wochenperioden und Datenbasis, append-only Nachträge nach Nachimport, Early-Warning-Refresh beim Entsperren, Hofer-Erbsen-Portion und Food-Katalogintegration.
+- npm run build -w client: Vite- und PWA-Build erfolgreich; 70 Dateien vorgecacht.
+
+Bekannte Build-Hinweise:
+- Vite meldet bestehende gemischte dynamische/statische Imports und große Bundles. Der Build ist trotzdem erfolgreich.
+- Die App wurde nicht manuell auf einem Handy oder Desktop durchgeklickt.

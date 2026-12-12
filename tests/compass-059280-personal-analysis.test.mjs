@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildPersonalAnalysis280,personalAnalysisCard280,personalAnalysisSignature280,personalAnalysisTodayHint281,freshness281} from '../client/src/personal-analysis-v059280.js';
+import {HOFER_FROZEN_PEAS_ID_282,HOFER_FROZEN_PEAS_PROFILE_282,hoferFrozenPeasPortion282} from '../client/src/food-hofer-frozen-peas-v059282.js';
+import {FOODS_148,PROFILES_148,foodPortion148} from '../client/src/food-additions-v059148.js';
 
 test('creates all rolling periods without treating absent entries as zero',()=>{
  const state={};const result=buildPersonalAnalysis280(state,{today:'2026-12-12',computedAt:'2026-12-12T12:00:00.000Z'});
@@ -9,6 +11,27 @@ test('creates all rolling periods without treating absent entries as zero',()=>{
  assert.equal(result.rolling[0].physiology.hrvMedian,null);
  assert.equal(result.rolling[0].domains.training,0);
  assert.equal(result.adaptiveGoalReview.status,'not-configured');
+ assert.deepEqual(result.lifeTimeline,[],'no data must not fabricate a snapshot');
+});
+
+test('stores a coverage-qualified weekly life review with period and data basis',()=>{
+ const days=Array.from({length:7},(_,i)=>new Date(Date.parse('2026-12-05T12:00:00Z')+i*86400000).toISOString().slice(0,10));
+ const state={healthImports:{garminHrv:days.map((day,i)=>({day,nightAverageMs:45+i})),garminNights:days.map(day=>({day,deepSleepSeconds:3600,lightSleepSeconds:14400,remSleepSeconds:5400}))}};
+ const result=buildPersonalAnalysis280(state,{today:'2026-12-12',healthDays:days.map(day=>({day,sleepMinutes:420})),computedAt:'2026-12-12T12:00:00Z'});
+ const review=result.lifeTimeline.find(x=>x.type==='weekly');
+ assert.ok(review);assert.deepEqual(review.period,{start:'2026-12-05',end:'2026-12-11'});
+ assert.equal(review.versions[0].kind,'original');assert.ok(review.basis.domains.hrv>0);assert.ok(review.basis.domains.sleep>0);
+ assert.match(review.analysis,/Schlaf und HRV sind gemeinsam erfasst/);
+ assert.match(personalAnalysisCard280(result),/Life Snapshots &amp; Reviews/);
+});
+
+test('later imports append a supplement and preserve the original review',()=>{
+ const old={key:'weekly:2026-12-11',type:'weekly',start:'2026-12-05',end:'2026-12-11',generatedAt:'2026-12-12T12:00:00Z',period:{start:'2026-12-05',end:'2026-12-11'},basis:{domains:{hrv:1}},basisSignature:'old-basis',analysis:'Original Einschätzung',versions:[{generatedAt:'2026-12-12T12:00:00Z',basis:{domains:{hrv:1}},basisSignature:'old-basis',analysis:'Original Einschätzung',kind:'original'}]};
+ const days=Array.from({length:7},(_,i)=>new Date(Date.parse('2026-12-05T12:00:00Z')+i*86400000).toISOString().slice(0,10));
+ const state={healthImports:{garminHrv:days.map((day,i)=>({day,nightAverageMs:45+i})),garminNights:days.map(day=>({day,deepSleepSeconds:3600,lightSleepSeconds:14400,remSleepSeconds:5400}))}};
+ const result=buildPersonalAnalysis280(state,{today:'2026-12-13',healthDays:days.map(day=>({day,sleepMinutes:420})),previous:{lifeTimeline:[old]},computedAt:'2026-12-13T12:00:00Z'});
+ const review=result.lifeTimeline.find(x=>x.key===old.key);
+ assert.equal(review.versions[0].analysis,'Original Einschätzung');assert.equal(review.versions.at(-1).kind,'supplement');assert.equal(review.versions.length,2);
 });
 
 test('preserves a completed period when later imports are analyzed',()=>{
@@ -81,4 +104,16 @@ test('morning and evening blood pressure freshness remain separate',()=>{
  assert.equal(result.freshness.bloodPressure.morning.observedAt,'2026-12-12T07:30');
  assert.equal(result.freshness.bloodPressure.evening.observedAt,'2026-12-11T20:15');
  assert.equal(result.freshness.bloodPressure.other.level,'missing');
+});
+
+test('Hofer frozen peas use a transparent 75 g handful estimate and separate label from generic micronutrients',()=>{
+ const portion=hoferFrozenPeasPortion282('eine Handvoll');
+ assert.equal(portion.grams,75);assert.equal(portion.estimatedMass,true);
+ assert.equal(HOFER_FROZEN_PEAS_PROFILE_282.nutrients.kcal,59);
+ assert.equal(HOFER_FROZEN_PEAS_PROFILE_282.nutrients.protein,5);
+ assert.ok(HOFER_FROZEN_PEAS_PROFILE_282.estimatedNutrients.includes('vitaminC'));
+ assert.match(HOFER_FROZEN_PEAS_PROFILE_282.note,/Näherung aus USDA/);
+ assert.equal(HOFER_FROZEN_PEAS_ID_282,'hofer-zurueck-zum-ursprung-bio-junge-erbsen-tk');
+ assert.ok(FOODS_148.some(x=>x.id===HOFER_FROZEN_PEAS_ID_282));assert.equal(PROFILES_148[HOFER_FROZEN_PEAS_ID_282].nutrients.kcal,59);
+ assert.equal(foodPortion148(HOFER_FROZEN_PEAS_ID_282,'75 g').grams,75);
 });

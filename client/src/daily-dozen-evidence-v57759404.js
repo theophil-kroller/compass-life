@@ -3,6 +3,7 @@ import {FROZEN_BERRY_INDEX_178,frozenBerryPortion178} from './food-frozen-berrie
 import {FOOD_INDEX_170,foodPortion170} from './food-proteins-nectar-v059170.js';
 import {roobarPortion172} from './food-roobar-v059172.js';
 import {FOOD_INDEX_169,foodPortion169} from './food-package-collection-v059169.js';
+import {HOFER_FROZEN_PEAS_ID_282,hoferFrozenPeasPortion282} from './food-hofer-frozen-peas-v059282.js';
 import {BILLA_SAHNE_PUDDING_ID_168,NOEM_PRO20_VANILLA_ID_168,RAPUNZEL_CRANBERRY_ID_168,packagedPortion168} from './food-desserts-cranberries-v059168.js';
 import {TAKEAWAY_NOODLE_BOX_ID_167,TAKEAWAY_NOODLE_BOX_ASSUMPTIONS_167,noodleBoxPortion167} from './takeaway-noodlebox-v059167.js';
 import {MILLET_BAKE_ID_166,MILLET_BAKE_PEAR_ID_166,MILLET_BAKE_ASSUMPTIONS_166,milletBakePortion166} from './millet-egg-bake-v059166.js';
@@ -115,6 +116,11 @@ export function dailyDozenIngredientEvidence404(state,day){
    const portion=frozenBerryPortion178(id,a);
    if(portion)add('berries',portion.grams/75,`${FROZEN_BERRY_INDEX_178[id].title} · ${round(portion.grams)} g (Handvoll ggf. geschätzt)`,sourceId);
    continue; // berries, not a second generic fruit portion
+  }
+  if(id===HOFER_FROZEN_PEAS_ID_282){
+   const portion=hoferFrozenPeasPortion282(a);
+   if(portion)add('vegetables',portion.grams/120,`Hofer BIO-Tiefkühlerbsen · ${round(portion.grams)} g; 120 g als Gemüse-Orientierungsportion (Handvoll ggf. geschätzt)`,sourceId);
+   continue;
   }
   if(id==='roobar-organic-raw-bar-generic-30g-20261128'){
    const portion=roobarPortion172(a);
