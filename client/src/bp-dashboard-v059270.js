@@ -4,8 +4,17 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 const f=x=>Number.isFinite(x)?x.toLocaleString('de-AT',{maximumFractionDigits:1}):'–';
 const day=d=>d.split('-').reverse().join('.');
 const back=(d,n)=>new Date(Date.parse(d)-86400000*n).toISOString().slice(0,10);
-const minute=r=>/^([01]\d|2[0-3]):[0-5]\d$/.test(r.measurementTime)?60*Number(r.measurementTime.slice(0,2))+Number(r.measurementTime.slice(3)):null;
+const minute=r=>/^([01]\d|2[0-3]):[0-5]\d$/.test(r?.measurementTime||'')?60*Number(r.measurementTime.slice(0,2))+Number(r.measurementTime.slice(3)):null;
 const period=r=>{const t=minute(r);return t===null?'':t>=300&&t<720?'am':t>=1020&&t<1440?'pm':'';};
+const slot=r=>{const t=minute(r);return t===null||t<300?'other':t<720?'am':t<1020?'day':t<1440?'pm':'other';};
+const SLOT_META={am:{label:'Morgen',color:'#178b79'},day:{label:'Nachmittag / zusätzliche Messung',color:'#7889c4'},pm:{label:'Abend',color:'#c08c24'},other:{label:'Uhrzeit nicht zugeordnet',color:'#8593a1'}};
+export function bpSessions70(rows){
+ const eligible=(rows||[]).filter(r=>r?.day&&Number.isFinite(r.systolic)&&Number.isFinite(r.diastolic)).slice().sort((a,b)=>a.day.localeCompare(b.day)||String(a.measurementTime||'').localeCompare(String(b.measurementTime||'')));
+ const buckets=new Map();for(const r of eligible){const k=r.day+'|'+slot(r);if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(r);}
+ const out=[];for(const [key,list] of buckets){const [date,periodKey]=key.split('|');let groups=[];for(const r of list){const t=minute(r),last=groups.at(-1),lastTime=last&&minute(last.at(-1));if(t!==null&&lastTime!==null&&t-lastTime<=10)last.push(r);else groups.push([r]);}
+  for(const g of groups){const [sys,dia]=meanBP(g),pulses=g.map(r=>r.pulse).filter(Number.isFinite);out.push({day:date,slot:periodKey,time:g.find(r=>minute(r)!==null)?.measurementTime||'',systolic:sys,diastolic:dia,pulse:avg(pulses),count:g.length,minSys:Math.min(...g.map(r=>r.systolic)),maxSys:Math.max(...g.map(r=>r.systolic)),minDia:Math.min(...g.map(r=>r.diastolic)),maxDia:Math.max(...g.map(r=>r.diastolic)),readings:g.map(r=>({time:r.measurementTime||'',systolic:r.systolic,diastolic:r.diastolic,pulse:Number.isFinite(r.pulse)?r.pulse:null}))});}
+ }return out.sort((a,b)=>a.day.localeCompare(b.day)||(minute(a)??1441)-(minute(b)??1441));
+}
 export const openOmron70=r=>r?.kind==='bp'&&!r.deleted&&r.context==='unknown'&&['OMRON','OMRON TruRead'].includes(r.source);
 export function pair70(rows,slot){
  const times=rows.filter(r=>period(r)===slot).map(minute);
@@ -15,24 +24,31 @@ const meanBP=a=>[avg(a.map(r=>r.systolic)),avg(a.map(r=>r.diastolic))];
 const pair=a=>a.map(f).join(' / ');
 const metric=(label,value,unit)=>`<div><small>${label}</small><b>${value}</b><small>${unit}</small></div>`;
 function plot(rows,key,limits,peer){
- const sys=key==='systolic',vals=rows.map(r=>r[key]),low=sys?90:60,[cut,high]=limits;
+ const sys=key==='systolic',vals=rows.map(r=>r[key]).filter(Number.isFinite),low=sys?90:60,[cut,high]=limits;
+ if(!vals.length)return '';
  const lo=Math.min(low-14,Math.floor(Math.min(...vals)/10)*10-5),hi=Math.max(high+14,Math.ceil(Math.max(...vals)/10)*10+5);
- const start=Date.parse(rows[0].day),end=Date.parse(rows.at(-1).day);
- const x=r=>start===end?211:54+320*(Date.parse(r.day)-start)/(end-start);
- const y=v=>195-176*(v-lo)/(hi-lo);
- const label=sys?'Systolisch':'Diastolisch',ref=peer?.bp[sys?0:1];
+ const start=Date.parse(rows[0].day),end=Date.parse(rows.at(-1).day),x=r=>(start===end?211:54+320*(Date.parse(r.day)-start)/(end-start))+({am:-5,day:0,pm:5,other:0}[r.slot]||0);
+ const y=v=>195-176*(v-lo)/(hi-lo),label=sys?'Systolisch':'Diastolisch',ref=peer?.bp[sys?0:1];
  const bands=[[lo,low,'#4797e1','niedrig'],[low,cut,'#20b889','im grünen Bereich'],[cut,high,'#e8aa26','erhöht'],[high,hi,'#ec5659','hoch']];
- const last=vals.at(-1),band=bands.find(([a,b])=>last>=a&&last<b);
+ const bandFor=v=>bands.find(([a,b])=>v>=a&&v<b)||bands.at(-1),last=rows.at(-1),lastBand=bandFor(last[key]);
+ const slotRows=keyName=>rows.filter(r=>r.slot===keyName);
+ const lines=['am','day','pm','other'].map(k=>{const a=slotRows(k);return a.slice(1).map((r,i)=>{const prev=a[i],gap=(Date.parse(r.day)-Date.parse(prev.day))/86400000;return gap>=1&&gap<=3?`<path d="M${x(prev)} ${y(prev[key])}L${x(r)} ${y(r[key])}" stroke="${SLOT_META[k].color}" stroke-width="2" opacity=".8"/>`:''}).join('');}).join('');
+ const dots=rows.map(r=>{const zone=bandFor(r[key]);return `<circle cx="${x(r)}" cy="${y(r[key])}" r="4.5" stroke="${SLOT_META[r.slot]?.color||SLOT_META.other.color}" stroke-width="2.5" fill="${zone[2]}"><title>${day(r.day)} ${r.time||''} · ${SLOT_META[r.slot]?.label||SLOT_META.other.label} · ${f(r[key])} mmHg${r.count>1?` · Mittel aus ${r.count} Messungen`:''}</title></circle>`;}).join('');
+ const ticks=[...new Set([lo,low,cut,high,hi])].filter(Number.isFinite);
+ const dates=[...new Set(rows.map(r=>r.day))],xlabels=dates.length===1?[dates[0]]:[dates[0],dates.at(-1)];
  return `<div class="bp71plot"><strong>${label} · mmHg</strong>
- <div class="bp71last"><i style="background:${band[2]}"></i>Ø ${f(last)} · ${band[3]}</div>
- <svg viewBox="0 0 405 230" role="img" aria-label="${label} in mmHg nach Datum. Grenzen ${low}, ${cut}, ${high}. Zuletzt ${f(last)}.">
- ${bands.map(([a,b,c])=>`<rect x="44" y="${y(b)}" width="342" height="${y(a)-y(b)}" fill="${c}" opacity=".28"/>`).join('')}
- ${[low,cut,high].map((v,i)=>`<path d="M44 ${y(v)}H386" stroke="${bands[[0,2,3][i]][2]}" stroke-width="1.7"/><text x="38" y="${y(v)+5}" text-anchor="end">${v}</text>`).join('')}
- ${ref?`<path d="M44 ${y(ref)}H386" stroke="currentColor" stroke-dasharray="6 5" opacity=".8"><title>RKI Ø ${f(ref)}</title></path>`:''}
- ${rows.map((r,i)=>`${i&&back(r.day,1)===rows[i-1].day?`<path d="M${x(rows[i-1])} ${y(vals[i-1])}L${x(r)} ${y(vals[i])}" stroke="currentColor" stroke-width="2"/>`:''}<circle cx="${x(r)}" cy="${y(vals[i])}" r="${i===rows.length-1?6:3.5}" stroke="currentColor" stroke-width="2" fill="${bands.find(([a,b])=>vals[i]>=a&&vals[i]<b)[2]}"><title>${day(r.day)} · ${f(vals[i])} mmHg</title></circle>`).join('')}
- ${(start===end?[rows[0]]:[rows[0],rows.at(-1)]).map((r,i)=>`<text x="${x(r)}" y="218" text-anchor="${start===end?'middle':i?'end':'start'}">${day(r.day)}</text>`).join('')}</svg>
+ <div class="bp71last"><i style="background:${lastBand[2]}"></i>Letzte Sitzung ${f(last[key])} · ${last.time||SLOT_META[last.slot]?.label||'Uhrzeit offen'}</div>
+ <svg class="bp79-slots-chart" viewBox="0 0 405 230" role="img" aria-label="${label} in mmHg nach Datum; Morgen-, Tages- und Abendmessungen getrennt. Referenzmarken ${low}, ${cut}, ${high} mmHg.">
+ ${bands.map(([a,b,c])=>`<rect x="44" y="${y(b)}" width="342" height="${Math.max(0,y(a)-y(b))}" fill="${c}" opacity=".2"/>`).join('')}
+ ${ticks.map(v=>`<path d="M44 ${y(v)}H386" stroke="${v===cut||v===high?'#6c7d8d':'currentColor'}" stroke-width="${v===cut||v===high?'1.5':'1'}" opacity=".5"/><text x="38" y="${y(v)+4}" text-anchor="end">${v}</text>`).join('')}
+ ${ref?`<path d="M44 ${y(ref)}H386" stroke="currentColor" stroke-dasharray="6 5" opacity=".8"><title>RKI Vergleichsgruppe Ø ${f(ref)}</title></path>`:''}${lines}${dots}
+ ${xlabels.map((d,i)=>`<text x="${start===end?211:i?386:44}" y="218" text-anchor="${start===end?'middle':i?'end':'start'}">${day(d)}</text>`).join('')}</svg>
  ${ref?`<small>┄ Gruppenmittel · ${f(ref)} mmHg · ${peer.label}</small>`:''}</div>`;
 }
+function slotSummary(rows,slotKey,key){const a=rows.filter(r=>r.slot===slotKey),values=a.map(r=>r[key]).filter(Number.isFinite);return {value:avg(values),n:values.length,days:new Set(a.map(r=>r.day)).size,min:values.length?Math.min(...values):null,max:values.length?Math.max(...values):null};}
+function slotStatsMarkup(rows,slotKey,label){const sys=slotSummary(rows,slotKey,'systolic'),dia=slotSummary(rows,slotKey,'diastolic'),n=Math.max(sys.n,dia.n);return `<div class="bp79-slot-stat"><div class="bp79-slot-head"><i style="background:${SLOT_META[slotKey].color}"></i><strong>${label}</strong></div><b>${n?`${f(sys.value)} / ${f(dia.value)}`:'– / –'} <small>mmHg</small></b><small>${n?`${n} Sitzungen an ${sys.days} Tagen · Ø aus den Messsitzungen`:'Keine Messung im Zeitraum'}</small>${n?`<small>SYS ${f(sys.min)}–${f(sys.max)} · DIA ${f(dia.min)}–${f(dia.max)} mmHg</small>`:''}</div>`;}
+function historyMarkup(rows,today){const days=[...new Set(rows.map(r=>r.day))].filter(d=>d>=back(today,13)).sort().reverse();if(!days.length)return '<p>Noch keine Messungen in den letzten 14 Tagen.</p>';return `<div class="bp79-history">${days.map(d=>{const entries=rows.filter(r=>r.day===d),groups=['am','day','pm','other'].map(k=>{const a=entries.filter(r=>r.slot===k);if(!a.length)return '';return `<div class="bp79-history-slot"><span><i style="background:${SLOT_META[k].color}"></i>${SLOT_META[k].label}${a[0].time?' · '+a.map(x=>x.time).join(', '):''}</span><b>${a.map(x=>`${f(x.systolic)}/${f(x.diastolic)}${x.count>1?` (Ø ${x.count})`:''}`).join(' · ')} <small>mmHg</small></b>${a.some(x=>x.count>1)?`<small class="bp79-history-raw">Einzelmessungen: ${a.filter(x=>x.count>1).flatMap(x=>x.readings).map(r=>`${r.time||'Uhrzeit offen'} ${f(r.systolic)}/${f(r.diastolic)}`).join(' · ')} mmHg</small>`:''}</div>`;}).join('');return `<article class="bp79-history-day"><strong>${day(d)}</strong>${groups}</article>`;}).join('')}</div>`;}
+
 function trends(m,home){
  const bins=[[],[]];
  for(let i=0;i<14;i++){
@@ -55,6 +71,7 @@ export function dashboard70(m,b,age){
  const pending=b.all.filter(openOmron70),peer=peers71(m,age);
  const context={home:'Zu Hause',office:'Praxis',unknown:'Messort offen'}[ctx]||'Messort offen';
  const protocol=homeProtocol276(home,m.today);
+ const sessions=bpSessions70(b.points.filter(r=>r.context==='home'&&r.movement!=='yes'&&(!r.position||['seated','unknown'].includes(r.position)))),last7=sessions.filter(r=>r.day>=back(m.today,6));
  const calendar=Array.from({length:7},(_,i)=>back(m.today,6-i)).map(date=>{
   const rows=home.filter(r=>r.day===date);
   const rest=b.all.filter(r=>r.day===date&&!rows.includes(r));
@@ -76,9 +93,7 @@ export function dashboard70(m,b,age){
  <div class="bp70stats">${metric('Messpuls',f(pulse),'Ø Schläge/min')}
  ${metric('Pulsdruck',f(s-d),'mmHg · SYS − DIA') }${metric('Mitteldruck ≈',f(d+(s-d)/3),'mmHg · geschätzt')}</div>
  ${pending.length?`<aside>${pending.length} OMRON-Werte mit offenem Messort. Nur bestätigen, wenn alle zu Hause gemessen wurden. <button class="secondary-btn" data-action="bp70-home" type="button">Messort für OMRON prüfen</button></aside>`:''}
- ${['home','unknown','office'].map(k=>{
- const rows=b.groups[k].points.map(r=>({day:r.day,systolic:r.sys,diastolic:r.dia}));if(!rows.length)return '';
- return `<h4>${k==='home'?'Heimwerte':k==='office'?'Praxiswerte':'Messort offen'} · Tagesmittel nach Datum</h4><div class="bp70plots">${plot(rows,'systolic',[120,k==='office'?140:135],peer)}${plot(rows,'diastolic',[70,k==='office'?90:85],peer)}</div><div class="legend74">${[['#4797e1','Niedrig'],['#20b889','Grüner Bereich'],['#e8aa26','Erhöht'],['#ec5659','Hoch']].map(([color,label])=>`<span><i style="background:${color}"></i>${label}</span>`).join('')}</div>`;}).join('')}
+ <h4>Heimwerte · Morgen und Abend getrennt</h4><small>Jeder Punkt ist eine Messsitzung. Sitzungen mit mehreren Messungen zeigen deren Mittelwert; zusätzliche Tagesmessungen bleiben separat.</small><div class="bp79-slot-stats">${slotStatsMarkup(last7,'am','Morgen · letzte 7 Tage')}${slotStatsMarkup(last7,'pm','Abend · letzte 7 Tage')}${slotStatsMarkup(last7,'day','Zusätzliche Tagesmessungen')}</div><div class="bp70plots">${plot(sessions,'systolic',[120,135],peer)}${plot(sessions,'diastolic',[70,85],peer)}</div><div class="legend74 bp79-legend">${[['#178b79','Morgen'],['#7889c4','Zusätzlicher Tag'],['#c08c24','Abend'],['#8593a1','Uhrzeit offen'],['#4797e1','Niedrig'],['#20b889','Im grünen Bereich'],['#e8aa26','Erhöht'],['#ec5659','Hoch']].map(([color,label])=>`<span><i style="background:${color}"></i>${label}</span>`).join('')}</div><details class="bp79-history-details"><summary>Messprotokoll · letzte 14 Tage</summary>${historyMarkup(bpSessions70(b.all.filter(r=>r.context==='home')),m.today)}</details><details class="bp79-context-details"><summary>Praxiswerte und Messort offen</summary>${['office','unknown'].map(k=>{const rows=bpSessions70(b.points.filter(r=>(r.context||'unknown')===k));return rows.length?`<h4>${k==='office'?'Praxis':'Messort offen'}</h4><div class="bp70plots">${plot(rows,'systolic',[120,k==='office'?140:135],peer)}${plot(rows,'diastolic',[70,k==='office'?90:85],peer)}</div>`:'';}).join('')||'<small>Keine entsprechenden Messungen im ausgewählten Zeitraum.</small>'}</details>
  <h4>Heimprotokoll · letzte 7 Tage</h4>
  <p><b>${protocol.days}/7 vollständige Messtage</b> · ${protocol.summary||'Heimmittel ab drei vollständigen Tagen'}${protocol.extras?' · '+protocol.extras+' zusätzliche Messungen':''}</p>
  ${protocol.interpretation?`<p>${protocol.interpretation}</p>`:''}

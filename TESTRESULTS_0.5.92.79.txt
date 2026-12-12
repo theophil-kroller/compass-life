@@ -1,0 +1,10 @@
+Compass Life 0.5.92.79 – Testprotokoll
+
+- Production build (`npm run build`): erfolgreich, Vite hat 549 Module transformiert; PWA-Precache mit 70 Einträgen erzeugt.
+- Importgraph: erfolgreich, 412 Module, keine fehlenden relativen Imports.
+- Named-import linking: erfolgreich, 412 JS-Module.
+- Release suite (`npm run test:release`): 385 Tests, 384 bestanden, 0 fehlgeschlagen, 1 übersprungen (synthetischer 8-MiB-Benchmark).
+- Blutdrucktests: getrennte Morgen-/Nachmittag-/Abendsitzungen, Sitzungsschnittmittel, Erhalt der Einzelwerte, historische Kompatibilität, bestehende Protokoll- und Mobilansicht.
+- Vite hat bestehende Hinweise für gemischt statische/dynamische Modulimporte und große Chunks gemeldet. Der Build ist dennoch erfolgreich.
+
+Die aktualisierte Blutdruckdarstellung wurde auf Modell-/Markup-Ebene geprüft, nicht durch einen visuellen Gerätetest mit echten Nutzerdaten. Vorhandene Grenzwerte und Kategorielogik wurden nicht geändert.

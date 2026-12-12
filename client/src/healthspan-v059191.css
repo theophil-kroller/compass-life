@@ -124,3 +124,11 @@
 .legend74{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 15px;font-size:12px}
 .legend74 span{display:inline-flex;align-items:center;gap:5px}
 .legend74 i{width:11px;height:11px;border-radius:3px}
+
+/* 0.5.92.79 · morning/evening BP readings remain separate throughout the chart. */
+.bp79-slot-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:10px 0}
+.bp79-slot-stat{min-width:0;padding:12px;border:1px solid rgba(112,142,157,.3);border-radius:14px;background:linear-gradient(145deg,rgba(78,154,144,.12),rgba(78,154,144,.035))}
+.bp79-slot-head{display:flex;align-items:center;gap:7px;margin-bottom:8px}.bp79-slot-head i,.bp79-history-slot i{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+.bp79-slot-head strong{font-size:.9rem}.bp79-slot-stat>b{display:block;font-size:1.28rem;line-height:1.25}.bp79-slot-stat>b small{font-size:.72rem;font-weight:500}.bp79-slot-stat>small{display:block;margin-top:4px;line-height:1.35}
+.bp79-legend{margin-top:8px}.bp79-legend span{font-size:.77rem}.bp79-history-details,.bp79-context-details{margin-top:10px}.bp79-history{display:grid;gap:8px;margin-top:10px}.bp79-history-day{padding:10px 12px;border:1px solid rgba(112,142,157,.25);border-radius:12px;background:rgba(78,154,144,.045)}.bp79-history-day>strong{display:block;margin-bottom:5px}.bp79-history-slot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;border-top:1px solid rgba(112,142,157,.16)}.bp79-history-slot>span{display:flex;align-items:center;gap:6px;min-width:0}.bp79-history-slot>b{text-align:right;font-size:.9rem}.bp79-history-slot>b small{font-weight:400}.bp79-history-raw{display:block;text-align:right;font-size:.78rem;color:var(--muted,#aab7bf)}.bp79-slots-chart text{font:12px system-ui}.bp79-slots-chart text:first-of-type{font-size:11px}
+@media(max-width:600px){.bp79-slot-stats{grid-template-columns:1fr}.bp79-slot-stat{padding:10px}.bp79-history-slot{align-items:flex-start;flex-direction:column;gap:3px}.bp79-history-slot>b{text-align:left}.bp79-history-raw{text-align:left}.bp79-slots-chart{min-width:460px!important}.bp70plots:has(.bp79-slots-chart){overflow-x:auto;grid-template-columns:1fr}}
