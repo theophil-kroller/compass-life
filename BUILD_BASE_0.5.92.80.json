@@ -1,0 +1,6 @@
+{
+  "version": "0.5.92.80",
+  "base": "0.5.92.79",
+  "baseSha256": "38de1bd766d42167690a15d36882b05e3554b039141937d97ecdf566e6d0f0af",
+  "scope": "Cross-domain local analysis cycles and adaptive goal review"
+}
