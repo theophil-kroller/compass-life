@@ -186,6 +186,7 @@ import {planHealthQueue,healthBatchResult} from './health-import-queue-v493.js';
 import './healthspan-v059191.css';
 import {parseLabArchive192,importLabArchive192,deleteLabArchive192} from './healthspan-lab-archive-v059192.js';
 import {createSnapshotEngine213} from './intelligence-snapshot-v059213.js';
+import {createAnalysisScheduler278} from './analysis-scheduler-v059278.js';
 import {researchBalance215,researchCard215,researchSummary215,setResearchGoal215,researchGoal215} from './research-balance-v059215.js';
 import './research-balance-v059215.css';
 import {dissertationModel42,dissertationProgress42,saveConfig42,saveOutcome42} from './dissertation-first-v059242.js';
@@ -367,7 +368,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.77';
+const COMPASS_CLIENT_VERSION='0.5.92.78';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -1110,12 +1111,17 @@ function watchOverview(){
 
 
 let weather={status:'idle',city:'Graz',temperature:null,label:''};
-// Derived cache is device-local and not part of journal or recovery uploads.
+// Derived caches and scheduler metadata are encrypted locally, excluded from sync.
+const analysisScheduler278=createAnalysisScheduler278({
+ load:()=>vault.loadAnalysisSchedulerState278(),save:v=>vault.saveAnalysisSchedulerState278(v),
+ visible:()=>document.visibilityState==='visible',interacting:()=>Boolean(document.activeElement?.matches?.('input,textarea,select,[contenteditable=true]')),
+ cloudBusy:()=>busy||recoveryBackupActive,onStatus:()=>{}
+});
 const intelligence213=createSnapshotEngine213({
  context:()=>({state,today:localDateString(new Date()),healthDays,healthDaysReady:healthDaysReady216}),
  load:()=>vault.loadIntelligenceSnapshot(),save:v=>vault.saveIntelligenceSnapshot(v),
  visible:()=>document.visibilityState!=='hidden',
- defer:fn=>typeof requestIdleCallback==='function'?requestIdleCallback(fn,{timeout:1000}):setTimeout(fn,80),
+ defer:fn=>analysisScheduler278.schedule('health-snapshot',fn,{priority:1}),
  onChange:result=>{const el=app.querySelector('[data-intelligence-status-213]');if(el)el.textContent=intelligenceStatus213(result);refreshTodayEarlyWarning214(app,result,localDateString(new Date()),{compact:mobileCompanion51()});refreshProactiveIsland216(result);}
 });
 function intelligenceStatus213(r){return r.error?'Lokale Analyse konnte nicht vollständig aktualisiert werden.':r.stale?(r.snapshot?'Letzter gespeicherter Stand · Abgleich ausstehend.':'Lokale Analyse wird aktualisiert.'):`Lokal vorbereitet · ${new Date(r.snapshot.computedAt).toLocaleString('de-AT')} · ${r.snapshot.warning.status==='unknown'?'Baseline im Aufbau':'Frühwarnstatus berechnet'}`;}
@@ -1137,7 +1143,7 @@ function todayResearchHost215(){return selectedDay===localDateString(new Date())
 function refreshResearch215(){if(!state)return;const lifeHost=app.querySelector('[data-lb48-body]');if(lifeHost&&workday48Balance){const html=lifeBalanceBody48(workday48Model(tab==='review'?(lifeBalance49Day||localDate()):selectedDay));if(lifeHost.innerHTML!==html)lifeHost.innerHTML=html;}const balance=researchModel215(),day=localDate(),df=dissertationModel42(state,day,balance,researchCockpitModel221(state,day).ids);for(const host of app.querySelectorAll('[data-df42-progress]')){const html=dissertationProgress42(df,{compact:host.dataset.df42Progress==='compact'});if(host.innerHTML!==html)host.innerHTML=html;}const cockpit=app.querySelector('[data-research221-hours]');if(cockpit)cockpit.textContent=(balance.actual/60).toLocaleString('de-AT',{maximumFractionDigits:1})+' h';const host=app.querySelector('[data-research215-summary]');if(!host)return;const expanded=host.querySelector('details')?.open;const focused=host.ownerDocument?.activeElement===host.querySelector('summary');const html=researchSummary215(balance);if(host.innerHTML===html)return;host.innerHTML=html;const detail=host.querySelector('details');if(detail)detail.open=Boolean(expanded);if(focused)detail?.querySelector('summary')?.focus({preventScroll:true});}
 function bindResearch215(root){root.querySelectorAll('[data-research215-goal]').forEach(form=>{form.onsubmit=async ev=>{ev.preventDefault();if(!state)return;const raw=new FormData(form).get('hours');try{await mutate(s=>setResearchGoal215(s,raw));toast('Forschungswochenziel gespeichert.');}catch(ex){toast(ex.message,true);}};});}
 function refreshEarlyWarningIsland214(){if(state&&tab==='today'){refreshTodayEarlyWarning214(app,readIntelligenceSnapshot213(),localDateString(new Date()),{compact:mobileCompanion51()});refreshProactiveIsland216();}}
-function resumeIntelligence213(){if(state&&document.visibilityState!=='hidden'){intelligence213.resume();refreshEarlyWarningIsland214();}}
+function resumeIntelligence213(){if(state&&document.visibilityState!=='hidden'){analysisScheduler278.resume();intelligence213.resume();refreshEarlyWarningIsland214();}}
 window.addEventListener('focus',resumeIntelligence213,{passive:true});
 document.addEventListener('visibilitychange',resumeIntelligence213);
 function persist() {
@@ -4709,7 +4715,7 @@ function bind() {
       try{localStorage.setItem(COMPASS55_MODE_KEY,'focus');}catch{}
       if(!captureAfterUnlock&&!bootView){tab='today';selectedDay=localDateString(new Date());calendarMonth=new Date(selectedDay+'T12:00:00');lastObservedLocalDay=selectedDay;manuallyChosenDay=false;todayInspectorOpen=false;calmNavGroup='';}
       if(captureAfterUnlock){captureOverlayOpen=true;captureAfterUnlock=false;}lastActivity=Date.now();coreIdlePolicy.noteActivity(lastActivity);
-      healthDaysReady216=false;healthRequest216++;intelligence213.start({eager:false});await restoreOutlook218();
+      healthDaysReady216=false;healthRequest216++;analysisScheduler278.start();intelligence213.start({eager:false});await restoreOutlook218();
       reportUnlockStage137('render');toast('Lokaler Tresor bereit'+recoveryMessage+'.');resumeSession().catch(()=>{});resumeCalendars218();}catch(ex){reportUnlockStage137('error');toast(ex.message,true);}finally{delete vaultForm.dataset.unlocking62;vaultForm.removeAttribute('aria-busy');if(submit){submit.disabled=false;submit.textContent='Entsperren';}performanceTrace.end('Tresor entsperren',tab,unlockMeasurement);}
   };
 
@@ -7579,7 +7585,7 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
       if(!confirm('Alle lokal importierten Garmin- und Fitdays-Messungen auf diesem Gerät löschen? Health-Connect-Daten in der Cloud bleiben unverändert.'))return;
       await mutate(s=>{delete s.healthImports;});selectedGarminNight='';healthFilePreview=null;toast('Lokale Garmin- und Fitdays-Daten gelöscht.');return;
     }
-    if(action==='lock'){if(pendingClock56)await pendingClock56.catch(()=>{});if(pendingNutrition59)await pendingNutrition59.catch(()=>{});if(pendingAgenda58)await pendingAgenda58.catch(()=>{});await morningBeforeLock();feelingOverlayOpen=false;feelingDraft=newFeelingDraft();captureOverlayOpen=false;captureSkipNextSnapshot=true;captureDraft={title:'',note:'',noteOpen:false};dashboardCaptureDraft='';smartHubEntries=[];smartHubStage=null;healthFilePreview=null;smartHubFolders.health=null;smartHubFolders.finance=null;delete smartHubFolderStatus.health;delete smartHubFolderStatus.finance;healthFilePreview=null;selectedGarminNight='';clearTimeout(syncTimer);calendarToken='';calendarEvents=[];calendarExpires=0;healthDays=[];healthDevices=[];healthPairCode='';healthError='';widgetPairCode='';widgetDevices=[];await editDraftGuard.flush().catch(()=>{});await vault.flushCoreWrites().catch(()=>{});editDraftGuard.reset();forgetCloudRecovery();researchWatchToken215='';healthDaysReady216=false;healthRequest216++;resetCalendars218();intelligence213.stop();vault.lock();state=null;outlook724Token='';outlook724Connected=false;outlook61Connected=false;outlook724Preview=[];authToken='';currentUser='';notice='';error='';render(true);return;}
+    if(action==='lock'){if(pendingClock56)await pendingClock56.catch(()=>{});if(pendingNutrition59)await pendingNutrition59.catch(()=>{});if(pendingAgenda58)await pendingAgenda58.catch(()=>{});await morningBeforeLock();feelingOverlayOpen=false;feelingDraft=newFeelingDraft();captureOverlayOpen=false;captureSkipNextSnapshot=true;captureDraft={title:'',note:'',noteOpen:false};dashboardCaptureDraft='';smartHubEntries=[];smartHubStage=null;healthFilePreview=null;smartHubFolders.health=null;smartHubFolders.finance=null;delete smartHubFolderStatus.health;delete smartHubFolderStatus.finance;healthFilePreview=null;selectedGarminNight='';clearTimeout(syncTimer);calendarToken='';calendarEvents=[];calendarExpires=0;healthDays=[];healthDevices=[];healthPairCode='';healthError='';widgetPairCode='';widgetDevices=[];await editDraftGuard.flush().catch(()=>{});await vault.flushCoreWrites().catch(()=>{});editDraftGuard.reset();forgetCloudRecovery();researchWatchToken215='';healthDaysReady216=false;healthRequest216++;resetCalendars218();intelligence213.stop();analysisScheduler278.stop();vault.lock();state=null;outlook724Token='';outlook724Connected=false;outlook61Connected=false;outlook724Preview=[];authToken='';currentUser='';notice='';error='';render(true);return;}
     if(action==='widget-pair'){if(!authToken)return;try{const out=await request(config.apiUrl,authToken,'/api/widget/pair/start',{method:'POST'});widgetPairCode=out.code;widgetConnectError='';render();}catch(ex){widgetConnectError=ex.message;render();}return;}
     if(action==='widget-revoke'){if(!authToken||!confirm('Widget-Gerät wirklich trennen? Der Widget-Zugang wird sofort ungültig.'))return;try{await request(config.apiUrl,authToken,'/api/widget/device/revoke',{method:'POST',body:JSON.stringify({deviceHash:id})});await reloadWidgetDevices();}catch(ex){widgetConnectError=ex.message;render();}return;}
     if(action==='health-pair'){
@@ -7978,9 +7984,9 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
     if(typeof requestAnimationFrame==='function')requestAnimationFrame(core259FamilyAfterPaint);else setTimeout(core259FamilyAfterPaint,0);
   }});
 window.addEventListener('offline',render);
-for(const e of ['pointerdown','keydown','touchstart','wheel','touchmove','input'])document.addEventListener(e,()=>{lastActivity=Date.now();coreIdlePolicy.noteActivity(lastActivity);},{passive:true});
+for(const e of ['pointerdown','keydown','touchstart','wheel','touchmove','input'])document.addEventListener(e,()=>{lastActivity=Date.now();coreIdlePolicy.noteActivity(lastActivity);analysisScheduler278.noteActivity(lastActivity);},{passive:true});
 let idleLockInProgress210=false;
-setInterval(async()=>{if(state&&!idleLockInProgress210&&vaultIdleElapsed163({now:Date.now(),lastActivity,minutes:vaultIdleMinutes163,activeRoutine:document.documentElement.dataset.compassRoutineActive==='yes',graceUntil:Number(document.documentElement.dataset.compassRoutineGraceUntil||0)})){idleLockInProgress210=true;try{if(pendingNutrition59)await pendingNutrition59.catch(()=>{});if(pendingAgenda58)await pendingAgenda58.catch(()=>{});if(pendingClock56)await pendingClock56.catch(()=>{});await morningBeforeLock();feelingOverlayOpen=false;feelingDraft=newFeelingDraft();captureOverlayOpen=false;captureDraft={title:'',note:'',noteOpen:false};dashboardCaptureDraft='';captureSkipNextSnapshot=true;smartHubEntries=[];smartHubStage=null;healthFilePreview=null;smartHubFolders.health=null;smartHubFolders.finance=null;delete smartHubFolderStatus.health;delete smartHubFolderStatus.finance;clearTimeout(syncTimer);await editDraftGuard.flush().catch(()=>{});await vault.flushCoreWrites().catch(()=>{});editDraftGuard.reset();forgetCloudRecovery();researchWatchToken215='';healthDaysReady216=false;healthRequest216++;resetCalendars218();intelligence213.stop();vault.lock();state=null;healthDays=[];healthDevices=[];authToken='';currentUser='';calendarToken='';calendarEvents=[];calendarExpires=0;notice='Wegen Inaktivität automatisch gesperrt.';render();}finally{idleLockInProgress210=false;}}},60000);
+setInterval(async()=>{if(state&&!idleLockInProgress210&&vaultIdleElapsed163({now:Date.now(),lastActivity,minutes:vaultIdleMinutes163,activeRoutine:document.documentElement.dataset.compassRoutineActive==='yes',graceUntil:Number(document.documentElement.dataset.compassRoutineGraceUntil||0)})){idleLockInProgress210=true;try{if(pendingNutrition59)await pendingNutrition59.catch(()=>{});if(pendingAgenda58)await pendingAgenda58.catch(()=>{});if(pendingClock56)await pendingClock56.catch(()=>{});await morningBeforeLock();feelingOverlayOpen=false;feelingDraft=newFeelingDraft();captureOverlayOpen=false;captureDraft={title:'',note:'',noteOpen:false};dashboardCaptureDraft='';captureSkipNextSnapshot=true;smartHubEntries=[];smartHubStage=null;healthFilePreview=null;smartHubFolders.health=null;smartHubFolders.finance=null;delete smartHubFolderStatus.health;delete smartHubFolderStatus.finance;clearTimeout(syncTimer);await editDraftGuard.flush().catch(()=>{});await vault.flushCoreWrites().catch(()=>{});editDraftGuard.reset();forgetCloudRecovery();researchWatchToken215='';healthDaysReady216=false;healthRequest216++;resetCalendars218();intelligence213.stop();analysisScheduler278.stop();vault.lock();state=null;healthDays=[];healthDevices=[];authToken='';currentUser='';calendarToken='';calendarEvents=[];calendarExpires=0;notice='Wegen Inaktivität automatisch gesperrt.';render();}finally{idleLockInProgress210=false;}}},60000);
 (async()=>{
   try{config=await fetch(`${import.meta.env.BASE_URL}runtime-config.json`,{cache:'no-store'}).then(r=>r.json());}
   catch{config={};}

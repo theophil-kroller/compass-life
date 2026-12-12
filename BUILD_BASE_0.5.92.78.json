@@ -1,0 +1,6 @@
+{
+  "version": "0.5.92.78",
+  "base": "0.5.92.77",
+  "baseSha256": "7d36121fd2c3e5477b4a99733ebfd7715a2f88eb1b411248778f165415e6e61a",
+  "scope": "Architecture audit, local analysis scheduler, encrypted device-local scheduler metadata"
+}

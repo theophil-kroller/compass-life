@@ -71,6 +71,14 @@ test('intelligence snapshot is independently encrypted, survives unlock and neve
  }finally{vault.lock();globalThis.indexedDB=original;}
 });
 
+test('analysis scheduler metadata is independently encrypted and stays device-local',async()=>{
+ const original=globalThis.indexedDB,fake=fakeIndexedDB();globalThis.indexedDB=fake.api;const vault=await import('../client/src/vault.js');
+ try{const pass='analysis-scheduler-cache-password';await vault.create(pass);const status={version:1,savedAt:'2026-12-12T10:00:00.000Z',completed:{'health-snapshot':'2026-12-12T09:00:00.000Z'}};
+  await vault.saveAnalysisSchedulerState278(status);const record=fake.data.get('analysis_scheduler_v059278');assert.ok(record?.iv&&record?.data);assert.doesNotMatch(JSON.stringify(record),/health-snapshot|2026-12-12/);assert.deepEqual(await vault.loadAnalysisSchedulerState278(),status);
+  assert.doesNotMatch(JSON.stringify(await vault.exportEncrypted()),/analysis_scheduler_v059278|health-snapshot/);vault.lock();await assert.rejects(vault.loadAnalysisSchedulerState278(),/gesperrt/);await vault.unlock(pass);assert.deepEqual(await vault.loadAnalysisSchedulerState278(),status);
+ }finally{vault.lock();globalThis.indexedDB=original;}
+});
+
 test('eager unlock restores the actual persisted health calculation and minimal encrypted inputs before rendering offline',async()=>{
  const original=globalThis.indexedDB,fake=fakeIndexedDB();globalThis.indexedDB=fake.api;
  const vault=await import('../client/src/vault.js');

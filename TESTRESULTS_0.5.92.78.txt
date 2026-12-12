@@ -1,0 +1,10 @@
+Compass Life 0.5.92.78 – Testprotokoll
+
+- Production build (`npm run build`): erfolgreich, Vite hat 549 Module transformiert; PWA-Precache mit 70 Einträgen erzeugt.
+- Importgraph: erfolgreich, 412 Module, keine fehlenden relativen Imports.
+- Named-import linking: erfolgreich, 412 JS-Module.
+- Release suite (`npm run test:release`): 370 Tests, 369 bestanden, 0 fehlgeschlagen, 1 übersprungen (synthetischer 8-MiB-Benchmark).
+- Betroffene Cache-/Snapshot-/Scheduler-Tests: 25 Tests, 24 bestanden, 0 fehlgeschlagen, 1 übersprungen (derselbe Benchmark).
+- Vite hat bestehende Hinweise für gemischt statische/dynamische Modulimporte und große Chunks gemeldet. Der Build ist dennoch erfolgreich.
+
+Abdeckung: Job-Deduplizierung, Pause bei Nutzeraktivität/unsichtbarer Oberfläche/Cloud-Arbeit, Fortsetzung, Wiederherstellung der Scheduler-Metadaten sowie AES-GCM-Speicherung getrennt vom Export. Keine Browser-Messung einer geschlossenen PWA; dafür wird keine dauerhafte Hintergrundausführung vorausgesetzt.

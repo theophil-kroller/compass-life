@@ -157,6 +157,17 @@ export function saveIntelligenceSnapshot(snapshot){
 }
 /** Explicit source deletion: remove the encrypted derived record in the same write queue. */
 export function clearIntelligenceSnapshot(){const activeKey=key;if(!activeKey)return Promise.reject(Error('Tresor gesperrt.'));return serialVaultWrite(async()=>{if(key!==activeKey)throw Error('Tresor geändert.');await kvDelete(INTELLIGENCE_SNAPSHOT_RECORD);});}
+// Device-local coordination metadata, encrypted and excluded from sync/backups.
+const ANALYSIS_SCHEDULER_RECORD='analysis_scheduler_v059278';
+export async function loadAnalysisSchedulerState278(){
+ const activeKey=key;if(!activeKey)throw Error('Tresor gesperrt.');const record=await kvGet(ANALYSIS_SCHEDULER_RECORD);if(!record||key!==activeKey)return null;
+ const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:from64(record.iv),additionalData:enc.encode(ANALYSIS_SCHEDULER_RECORD)},activeKey,from64(record.data));
+ return key===activeKey?JSON.parse(dec.decode(plain)):null;
+}
+export function saveAnalysisSchedulerState278(value){
+ const activeKey=key;if(!activeKey)return Promise.reject(Error('Tresor gesperrt.'));const payload=JSON.stringify(value||{});if(payload.length>24000)return Promise.reject(Error('Scheduler-Status zu groß.'));
+ return serialVaultWrite(async()=>{if(key!==activeKey)throw Error('Tresor geändert.');const iv=crypto.getRandomValues(new Uint8Array(12));const data=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(ANALYSIS_SCHEDULER_RECORD)},activeKey,enc.encode(payload));if(key!==activeKey)throw Error('Tresor geändert.');await kvPut(ANALYSIS_SCHEDULER_RECORD,{iv:to64(iv),data:to64(new Uint8Array(data))});});
+}
 // Device-local Outlook credential, excluded from normal vault exports and sync.
 const OUTLOOK_BRIDGE_RECORD218='outlook_bridge_device_v1';
 export async function loadOutlookBridge218(){
