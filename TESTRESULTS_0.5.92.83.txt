@@ -1,0 +1,12 @@
+Compass Life 0.5.92.83
+
+Automated tests:
+  node --test tests/compass-059251-context-companion.test.mjs tests/compass-059194-health-intelligence.test.mjs tests/gtd-05691-release-consistency.test.mjs
+  Result: 22 passed, 0 failed.
+
+Production build:
+  npm run build
+  Result: passed; Vite generated the production client and PWA service worker.
+  Existing Vite notices remain about shared static/dynamic imports and the large main chunk.
+
+No Worker build or deployment was run; this release does not change the Worker.
