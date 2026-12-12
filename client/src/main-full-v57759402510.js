@@ -367,7 +367,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.76';
+const COMPASS_CLIENT_VERSION='0.5.92.77';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -6329,7 +6329,8 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
  const guide=await import('./strength-guided-v5775920.js');
  const {resumableGuidedSession,guidedPlanFromSession}=await import('./strength-workout-resume-v57759405.js');
  const unfinished=resumableGuidedSession(state);
- const plan=unfinished?guidedPlanFromSession(unfinished):coach.planNextWorkout(state,{...coach.readStrengthCoachPreferences(),today:localDate()});
+ const plan=unfinished?guidedPlanFromSession(unfinished):coach.planNextWorkout(state,{...coach.readStrengthCoachPreferences(),today:localDate(),healthSnapshot:readIntelligenceSnapshot213()});
+ if(!unfinished&&plan.hypertrophy277?.mode==='Recovery')return toast(plan.hypertrophy277.reasons.join(' '),true);
  guide.openGuidedWorkout({plan,resumeSession:unfinished,onSession:storeStrengthGuidedSession});return;
  }
  if(action==='str620-prefill'){
@@ -6357,7 +6358,7 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
  if(action==='strength-coach-open'){
    if(!state)return toast('Für persönliche Trainingsvorschläge bitte Tresor entsperren.',true);
    const mod=await import('./strength-coach-v5775910.js');
-   mod.openStrengthCoach({state,today:localDate(),onSession:storeStrengthGuidedSession,onCycle:async data=>{await mutate(st=>{applyCycleAction35(st,data);},null,true);},onSettings:async cfg=>{await mutate(st=>{if('pain' in cfg){st.strengthJournal??={annotations:[]};st.strengthJournal.safety88={day:cfg.day,pain:cfg.pain,updatedAt:stamp()};}else saveStrongliftsSettings88(st,cfg);});},onExperiment:async data=>{
+   mod.openStrengthCoach({state,today:localDate(),readHealthSnapshot:readIntelligenceSnapshot213,onSession:storeStrengthGuidedSession,onCycle:async data=>{await mutate(st=>{applyCycleAction35(st,data);},null,true);},onSettings:async cfg=>{await mutate(st=>{if('pain' in cfg){st.strengthJournal??={annotations:[]};st.strengthJournal.safety88={day:cfg.day,pain:cfg.pain,updatedAt:stamp()};}else if('hypertrophyFreshness' in cfg){st.strengthJournal??={annotations:[]};st.strengthJournal.hypertrophyFreshness=cfg.hypertrophyFreshness;}else saveStrongliftsSettings88(st,cfg);});},onExperiment:async data=>{
     if(data.kind==='start'){await mutate(s=>coachTrialStart48(s,{exerciseId:data.id,exerciseTitle:data.exerciseTitle,strategy:data.strategy,primary:data.primary,today:data.today}));return;}
     if(data.kind==='finish'){await mutate(s=>coachTrialFinish48(s,data.id,data.today));return;}
    }});return;

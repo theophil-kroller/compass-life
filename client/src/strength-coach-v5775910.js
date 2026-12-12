@@ -1,3 +1,6 @@
+import {adaptivePlan277,coachHint277,volume277,volumeChart277} from './strength-hypertrophy-v059277.js';
+import {nutritionDay} from './nutrition-intelligence-v57712.js';
+import './strength-hypertrophy-v059277.css';
 /** Opt-in local training assistant. Imported ONLY after clicking "Trainingscoach".
  * No API calls, no external model, and no changes to private strength data.
  * Heuristics are training-planning aids rather than EMG or injury assessment.
@@ -276,7 +279,7 @@ function nextStrongLiftsVariant(history){
 /** Proposed plan: deterministic, equipment-filtered, with honest uncertainty.
  * It never prescribes load increases or treats missing data as a zero load.
  */
-export function planNextWorkout(state,{goal='vtaper',equipment='home',minutes=45,today,mode='smart',optionalExercise='',optionalAppend=false,techniqueApproved=false}={}){
+export function planNextWorkout(state,{goal='vtaper',equipment='home',minutes=45,today,mode='smart',optionalExercise='',optionalAppend=false,techniqueApproved=false,healthSnapshot=null}={}){
  const todayValue=/^\d{4}-\d{2}-\d{2}$/.test(String(today||''))?today:new Date().toISOString().slice(0,10);
  const selectedGoal=GOALS[goal]?goal:'vtaper';
  const location=equipment==='gym'?'gym':'home';
@@ -388,6 +391,11 @@ export function planNextWorkout(state,{goal='vtaper',equipment='home',minutes=45
   recoveryNote:suggestRecovery?'Rücken/Schultern oder andere geplante Muskeln wurden erst kürzlich mehrfach beansprucht. Heute ggf. Pause, Mobilität oder andere Muskelgruppen wählen; keine exakt berechnete biologische Regeneration.':cautious?'Letztes bestätigtes Coach- oder zugeordnetes Garmin-Training heute/gestern. Diesen Vorschlag erst am nächsten geeigneten Trainingstag umsetzen; vorher Erholung und Leistungsfähigkeit prüfen.':
    evidence==='none'?'Keine zugeordneten Übungssätze vorhanden: Es gibt keine belastbare Aussage zur Regeneration.':
    evidence==='limited'?'Für die Erholungsbeurteilung liegen noch zu wenige zugeordnete Trainingstage vor.':'Übungsauswahl basiert auf dokumentierter Belastung, nicht auf gemessener Muskelregeneration.'};
+ if(selectedGoal==='vtaper'){
+  const food=nutritionDay(state,todayValue);
+  const nutrition=food.entries.length?{day:todayValue,kcal:food.totals.kcal??null,protein:food.totals.protein??null}:null;
+  return adaptivePlan277(state,planned,{today:todayValue,snapshot:healthSnapshot,nutrition,pain});
+ }
  return strongLifts&&typeof strengthenStrongliftsPlan88==='function'?strengthenStrongliftsPlan88(state,planned,{healthAttention:health.attention===true,pain}):planned;
 }
 function coachPrefs(){
@@ -402,7 +410,7 @@ function coachCopyText(plan){
 }
 
 export function readStrengthCoachPreferences(){return coachPrefs();}
-export function openStrengthCoach({state,today,onSession=async()=>{},onSettings=async()=>{},onCycle=async()=>{}}){
+export function openStrengthCoach({state,today,onSession=async()=>{},onSettings=async()=>{},onCycle=async()=>{},readHealthSnapshot=()=>null}){
  let prefs=coachPrefs();
  const skipKey='compass:coach:optional-skip-v590';
  const skippedKey=()=>[today,prefs.goal,prefs.equipment,prefs.minutes,prefs.mode].join('|');
@@ -411,7 +419,7 @@ export function openStrengthCoach({state,today,onSession=async()=>{},onSettings=
  const host=document.createElement('div');host.className='str610-backdrop';
  host.innerHTML='<section class="str610-dialog str619-dialog" role="dialog" aria-modal="true" aria-label="Compass Coach"></section>';
  document.body.append(host);
- const dialog=host.firstElementChild;const before=document.activeElement;let closed=false;let cycleInitializing=false;
+ const dialog=host.firstElementChild;const before=document.activeElement;let closed=false,cycleInitializing=false;
  const close=()=>{if(closed)return;closed=true;host.remove();document.removeEventListener('keydown',onKey);before?.focus?.({preventScroll:true});};
  const onKey=e=>{if(e.key==='Escape')close();};document.addEventListener('keydown',onKey);
  host.addEventListener('click',e=>{if(e.target===host)close();});
@@ -420,17 +428,15 @@ export function openStrengthCoach({state,today,onSession=async()=>{},onSettings=
   const settingsOpen=dialog.querySelector('.str52-settings')?.open||false;
   const developmentOpen=dialog.querySelector('.str52-development')?.open||false;
   const unfinished=resumableGuidedSession(state);
-  const plan=planNextWorkout(state,{...prefs,today});
+  const plan=planNextWorkout(state,{...prefs,today,healthSnapshot:readHealthSnapshot()});
   const rhythm52=strengthRhythm58(state,{today,health:plan.health});
   if(plan.cycle?.pendingStorage&&!cycleInitializing){
    cycleInitializing=true;
-   // A real confirmed/imported activity is required; opening an empty coach
-   // never starts a block. Sync through the existing encrypted journal.
    void onCycle({action:'init',today,legacy:readCycle35()}).then(()=>{if(!closed)draw();}).catch(error=>{console.warn('Zyklus noch nicht gesichert',error);}).finally(()=>{cycleInitializing=false;});
   }
   dialog.innerHTML=`<div class="str610-title"><div><small>COMPASS · DEIN PERSÖNLICHER COACH</small><h2>Dein nächstes Training</h2></div><button class="str610-close" aria-label="Schließen" type="button">×</button></div>
   ${unfinished?`<section class="str405-resume" aria-label="Unvollständiges Workout"><div><strong>↩ Training fortsetzen</strong><small>${safe(unfinished.planTitle||'Gespeichertes Workout')} · ${unfinished.exercises.reduce((n,e)=>n+(e.confirmedSets||[]).filter(x=>x.confirmed).length,0)} Sätze bestätigt · Übung ${(unfinished.currentExerciseIndex??0)+1}/${unfinished.exercises.length}</small></div><button type="button" class="str405-resume-now">▶ Fortsetzen</button></section>`:''}
-  <section class="str619-plan-head" aria-label="Vorgeschlagener Trainingsplan"><div><small>${plan.cautious?'FÜR DEN NÄCHSTEN TRAININGSTAG':'DEIN VORSCHLAG'}</small><h3>${safe(plan.title)}</h3><p>${plan.exercises.length} Übungen · ${plan.equipment==='home'?'Zuhause':'Gym'} · ca. ${safe(plan.estimatedMinutes)} min</p></div><div class="str620-cta-stack"><button type="button" class="str620-launch" aria-label="Geführtes Workout starten">▶ Workout starten</button><button type="button" class="str131-library-launch" aria-label="Übungsbibliothek öffnen und spontan eine Einzelübung starten">＋ Einzelübung</button><button type="button" class="str619-copy">Plan kopieren</button></div></section>
+  <section class="str619-plan-head" aria-label="Vorgeschlagener Trainingsplan"><div><small>${plan.cautious?'FÜR DEN NÄCHSTEN TRAININGSTAG':'DEIN VORSCHLAG'}</small><h3>${safe(plan.title)}</h3><p>${plan.exercises.length} Übungen · ${plan.equipment==='home'?'Zuhause':'Gym'} · ca. ${safe(plan.estimatedMinutes)} min</p></div><div class="str620-cta-stack"><button type="button" class="str620-launch" ${plan.hypertrophy277?.mode==='Recovery'?'disabled':''} aria-label="Geführtes Workout starten">▶ Workout starten</button><button type="button" class="str131-library-launch" aria-label="Übungsbibliothek öffnen und spontan eine Einzelübung starten">＋ Einzelübung</button><button type="button" class="str619-copy">Plan kopieren</button></div></section>
   <label class="sl88-safety"><input type="checkbox" id="sl88-pain" ${(state?.strengthJournal?.safety88?.day===today&&state?.strengthJournal?.safety88?.pain)?'checked':''}> Rücken-/HWS-Schmerzen oder andere Trainingsbeschwerden heute · Steigerungen aussetzen</label>
   ${plan.health.attention||plan.health.status==='notice'?`<p class="str619-alert str52-warning" role="note">${safe(plan.health.guidance)}</p>`:''}
   ${!plan.health.attention&&!plan.suggestRecovery&&rhythm52.restSuggested?`<p class="str619-alert str52-warning" role="note">${safe(rhythm52.notice)}</p>`:''}
@@ -438,6 +444,7 @@ export function openStrengthCoach({state,today,onSession=async()=>{},onSettings=
   ${plan.cycle?.dueReview&&!plan.cycle.deloadActive&&['B','C'].includes(plan.cycle.recommendation?.code)?`<p class="str619-alert str52-warning" role="note">${safe(plan.cycle.recommendation.label)}. <button type="button" class="str52-review-link">Details</button></p>`:''}
   ${plan.suggestRecovery?`<aside class="str625-rest-advice" style="background:#f0f4ed;border-left:3px solid #688b76;padding:9px 12px;border-radius:9px;margin:9px 0;font-size:12px">Heute eher Erholung oder andere Muskelgruppen einplanen. <details><summary>Begründung</summary><p>${safe(plan.recoveryNote)}</p></details></aside>`:``}
   ${plan.timeFit==='longer'?`<p class="str619-alert">Dieser Plan benötigt voraussichtlich mehr als die gewählten ${plan.budget} Minuten. Die Sätze werden nicht künstlich verkürzt.</p>`:''}
+  ${coachHint277(plan.hypertrophy277)}
   <div class="str619-workout" role="list">${plan.exercises.map(x=>`<article class="str619-exercise" role="listitem"><div class="str619-number">${x.order}</div><div class="str619-description"><h4>${safe(x.title)}</h4><div class="str619-prescription"><strong>${x.sets} × ${safe(x.reps)}</strong>${Number.isFinite(x.suggestedKg)?`<strong class="str52-load">${safe(x.suggestedKg)} kg <small>Vorschlag</small></strong>`:x.lastKg!==null?`<span>zuletzt ${safe(x.lastKg)} kg</span>`:''}<span>${x.restSeconds} s Satzpause</span></div>${x.challenge42&&x.challenge42.kind!=='recovery'?`<p class="str52-challenge">${safe(x.challenge42.title)}${x.challenge42.kind==='load-trial'?' · nur erster Arbeitssatz, bei schlechterer Technik oder RIR zurück zur bisherigen Last.':''}</p>`:''}${x.lastKg!==null&&!x.challenge42?`<p class="str625-lastload" style="font-size:12px;color:#517866;margin:5px 0 0">${safe(x.progressionHint)}</p>`:``}<details><summary>Übungsdetails</summary>${x.challenge42?challengeBadge42(x.challenge42):''}${x.challenge42&&x.progressionHint!==x.challenge42.detail?`<p>${safe(x.progressionHint)}</p>`:''}${x.targetReps?.length?`<small class="str46-rep-target">RIR-Ziele: ${safe(x.targetReps.join(' / '))}</small>`:''}${x.equipmentDecision?equipmentMarkup115(x.equipmentDecision,{compact:true}):''}<p>${safe(x.reason)}</p>${x.warmupSets?.length?`<p>Aufwärmen: ${x.warmupSets.map(w=>`${w.kg} kg × ${w.reps}`).join(" · ")}</p>`:""}${x.plates?.possible?`<p>Scheiben je Seite: ${x.plates.perSide.map(p=>`${p.count} × ${p.kg} kg`).join(" · ")||"Nur Stange"}</p>`:""}</details></div></article>`).join('')}</div>
   <p class="str52-rhythm">Trainingsrhythmus · ${rhythm52.count} von 7 Tagen</p>
   <details class="str52-disclosure str52-settings" ${settingsOpen?'open':''}><summary>Training anpassen</summary>
@@ -460,6 +467,7 @@ export function openStrengthCoach({state,today,onSession=async()=>{},onSettings=
   ${strengthRhythmView58(state,{today,health:plan.health})}
   ${plan.goal==='vtaper'&&plan.shoulderBalance?`<details class="str135-shoulder-balance"><summary><strong>Schulterbalance · direkt + indirekt / 7 Tage</strong></summary><div class="str135-heads">${[['lateral','Seitliche Schulter'],['posterior','Hintere Schulter'],['anterior','Vordere Schulter']].map(([key,label])=>`<div><strong>${label}</strong><span>${plan.shoulderBalance.counts[key].toLocaleString('de-AT',{maximumFractionDigits:1})} effektive Satzbeteiligungen · direkt ${plan.shoulderBalance.direct[key]} / indirekt ${plan.shoulderBalance.indirect[key].toLocaleString('de-AT',{maximumFractionDigits:1})}</span></div>`).join('')}</div><small>${safe(plan.shoulderBalance.method)} · Keine zusätzlichen Front Raises bei ausreichendem Druckvolumen. Fehlende Trainingseinheiten bleiben unbekannt.</small></details>`:''}
   ${plan.goal==='vtaper'&&plan.cycle?`<section class="str35-cycle" aria-label="V-Taper Trainingszyklus"><div class="str35-title"><strong>${plan.cycle.block?'V-Taper · Trainingsblock '+plan.cycle.blockNumber:'V-Taper · Noch keine bestätigte Einheit'}</strong>${plan.cycle.week?`<span>Woche ${plan.cycle.displayWeek} von 6${plan.cycle.dueReview?' · Review':''}</span>`:''}</div><p>${safe(plan.cycle.reason)}</p>${plan.cycle.block?`<small>${plan.cycle.trainingDays} Trainingstag(e) · ${plan.cycle.activeSets??'Sätze unbekannt'} dokumentierte Sätze${plan.cycle.evaluation?.unknownSets?' · weitere Satzdetails unbekannt':''}${plan.cycle.proposal?.reason?' · Beginn: '+safe(plan.cycle.startDay):''}${!plan.cycle.dueReview?' · nächster Review in '+plan.cycle.daysUntilReview+' Tagen':''}</small>${plan.cycle.dueReview?`<p><strong>Blockauswertung:</strong> ${plan.cycle.evaluation.trainingDays} Trainingstage · ${plan.cycle.evaluation.confirmedSets??'Sätze unbekannt'} erfasste Sätze · ${plan.cycle.evaluation.repetitions??'Wdh. unbekannt'} Wdh. · ${plan.cycle.evaluation.volumeKg??'Volumen unbekannt'} kg Satzvolumen · ${plan.cycle.evaluation.recordedRir} RIR-Werte${plan.cycle.evaluation.plateaus?.length?' · '+plan.cycle.evaluation.plateaus.length+' mögliches Plateau':''}</p><p><strong>Vorschlag ${safe(plan.cycle.recommendation.code)}:</strong> ${safe(plan.cycle.recommendation.label)} · ${safe(plan.cycle.recommendation.reason)}</p>`:''}<details class="str35-more"><summary>Blockdetails & Entscheidungen</summary><p>${safe(plan.cycle.proposal?.reason||'Startdatum auf Basis der gespeicherten Historie.')}</p><div class="str35-region"><span>Seitliche Schulter: ${plan.cycle.shoulder.counts.lateral} bekannte Sätze / 7 Tage</span><span>Hintere Schulter: ${plan.cycle.shoulder.counts.posterior} bekannte Sätze / 7 Tage</span></div><label>Startdatum <input class="str35-start" type="date" value="${safe(plan.cycle.startDay)}" max="${safe(today)}"></label><div class="str35-actions"><button class="secondary-btn" type="button" data-cycle35="set-start">Datum speichern</button><button class="secondary-btn" type="button" data-cycle35="${plan.cycle.phase==='paused'?'resume':'pause'}">${plan.cycle.phase==='paused'?'Block fortsetzen':'Block pausieren'}</button><button class="secondary-btn" type="button" data-cycle35="${plan.cycle.deloadActive?'deload-end':'deload'}">${plan.cycle.deloadActive?'Entlastung beenden':'Entlastungswoche wählen'}</button><button class="secondary-btn" type="button" data-cycle35="extend">Block verlängern</button><button class="secondary-btn" type="button" data-cycle35="new">Neuen Block beginnen</button></div><details><summary>Muskelgruppen, Progression & Regeneration</summary><p>${Object.entries(plan.cycle.evaluation.muscleSets).map(([group,count])=>`${safe(({back:'Rücken/Lat',shoulders:'Schultern',core:'Rumpf',chest:'Brust',quads:'Beine',posterior:'Beinrückseite'})[group]||group)}: ${count} dokumentierte Sätze`).join(' · ')||'Noch keine eindeutig zugeordneten Muskelgruppen.'}</p><p>Steigerungen: ${plan.cycle.evaluation.progression.length?plan.cycle.evaluation.progression.map(safe).join(', '):'keine ausreichend vergleichbaren Messpunkte'}. RIR-Mittel ${plan.cycle.evaluation.meanRir??'unbekannt'} · ${plan.cycle.evaluation.recoveryAttention?'Schlaf/HRV-Vergleich beachten':'kein kombinierter Regenerationsalarm'}. ${plan.cycle.evaluation.bodyComposition?.latest?'Fitdays: '+safe(plan.cycle.evaluation.bodyComposition.latest.weightKg??'Gewicht unbekannt')+' kg (BIA-Schätzung; kein Muskelnachweis).':'Fitdays-Körpertrend nicht ausreichend dokumentiert.'}</p></details><details><summary>Blockhistorie (${plan.cycle.historyBlocks.length})</summary>${plan.cycle.historyBlocks.map(b=>`<p>Block ${b.number} · ${safe(b.startDay)} · ${b.status==='finished'?'abgeschlossen':b.status==='paused'?'pausiert':'läuft'}</p>`).join('')}</details><small>Neue Trainingsdaten werden nicht verändert. StrongLifts und V-Taper nutzen dieselbe bestätigte Historie; keine automatische Last- oder Deload-Änderung.</small></details>`:''}</section>`:''}
+  ${plan.goal==='vtaper'?`<details class="str277-volume"><summary>Hypertrophy Volume Chart · sechs Wochen</summary><div data-volume277></div></details>`:''}
   ${plan.goal==='vtaper'?`<details class="str34-volume"><summary><strong>Wochenvolumen & RIR · adaptiver Coach</strong></summary>${plan.adaptive.weekly.map(x=>`<div class="str34-volume-row"><span>${safe(({back:'Rücken',shoulders:'Schultern',chest:'Brust',quads:'Beine',posterior:'Beinrückseite',core:'Rumpf'})[x.group])}</span><span>${x.observed===null?'Noch keine verlässlichen Daten':safe(x.observed)+' / '+x.minimum+'–'+x.maximum+' Satzbeteiligungen'}</span></div>`).join('')}<p>${safe(plan.adaptive.recordedRir)} RIR-Angaben dokumentiert · ${safe(plan.adaptive.caveat)}</p></details>`:''}
   <details class="str623-more"><summary>Trainingsdaten & Regeneration</summary><p class="str619-recovery">${safe(plan.recoveryNote)}</p>
   <div class="str619-coverage"><span>Coach: ${plan.sourceStats.coach} eigene Sätze · Garmin: ${plan.sourceStats.garmin} · ${plan.sourceStats.deduplicated} Überschneidungen berücksichtigt</span><span>${plan.missing} Garmin-Sätze noch nicht zugeordnet</span><span>${plan.evidence==='none'?'Noch keine Muskelhistorie':plan.evidence==='limited'?'Nur eingeschränkte Historie':plan.evidence==='partial'?'Viele Trainingsdetails fehlen':'Dokumentierte Muskelhistorie'}</span></div>
@@ -488,6 +496,19 @@ export function openStrengthCoach({state,today,onSession=async()=>{},onSettings=
    if(action==='new'&&!window.confirm('Neuen Trainingsblock beginnen? Der bisherige Block und alle Trainingsdaten bleiben erhalten.'))return;
    try{await onCycle({action,today,startDay:dialog.querySelector('.str35-start')?.value||null});draw();}
    catch(error){window.alert(error.message||'Zyklus konnte nicht gesichert werden.');}
+  });
+  const volume=dialog.querySelector('.str277-volume');
+  dialog.querySelector('[data-freshness277]')?.addEventListener('submit',event=>{
+   event.preventDefault();
+   const form=new FormData(event.currentTarget);
+   const currentHours=Number(form.get('currentHours')),limitedDays=Number(form.get('limitedDays')),contextDays=Number(form.get('contextDays'));
+   if(!Number.isFinite(currentHours)||currentHours<12||currentHours>36||!Number.isFinite(limitedDays)||limitedDays<2||limitedDays>5||!Number.isFinite(contextDays)||contextDays<4||contextDays>10||contextDays<=limitedDays)return;
+   void onSettings({hypertrophyFreshness:{currentHours,limitedDays,contextDays}}).then(()=>draw());
+  });
+  volume?.addEventListener('toggle',()=>{
+   if(!volume.open||volume.dataset.loaded) return;
+   volumeChart277(volume277(strengthPeriod(state,{range:'42',today}),today),state,volume.querySelector('[data-volume277]'));
+   volume.dataset.loaded='1';
   });
   dialog.querySelector('.str610-goal').onchange=e=>update('goal',e.target.value);
   dialog.querySelector('[data-save-attachments]')?.addEventListener('click',()=>{
@@ -525,6 +546,7 @@ export function openStrengthCoach({state,today,onSession=async()=>{},onSettings=
     close();library.openExerciseLibrary131({state,onSession});
   });
   dialog.querySelector('.str620-launch').onclick=async()=>{
+   if(plan.hypertrophy277?.mode==='Recovery')return;
    if(unfinished&&!window.confirm('Es gibt ein offenes Workout. Wirklich ein zusätzliches neues Training starten? Das vorherige bleibt zum Fortsetzen gespeichert.'))return;
    const guide=await import('./strength-guided-v5775920.js');
    close();guide.openGuidedWorkout({plan,onSession});
