@@ -20,6 +20,7 @@ import {startExperiment207,checkExperiment207,stopExperiment207} from './healths
 import {saveCoach206,saveScreen206} from './healthspan-coach-v059206.js';
 import {FOOD_CATALOG_FIELDS_189,FOOD_CATALOG_PROMPT_189,parseFoodCatalogJson189,saveFoodCatalog189,archiveFoodCatalog189,foodFormInput189,customFoodCatalogView189} from './food-user-catalog-v059189.js';
 import './food-user-catalog-v059189.css';
+import {planningPayload67,applyPlanning67,setPlanning67} from './planning-sync-v059267.js';
 import {wireFoodMenu148} from './food-menu-v059148.js';
 import {proteinBudgetAlert180} from './protein-budget-alert-v059180.js';
 import {quantityFood180,quantityAmount180,quantityPicker180} from './nutrition-quantity-picker-v059180.js';
@@ -342,6 +343,7 @@ import './calm-workspace-v059249.css';
 import './mobile-first-v059250.css';
 import './context-companion-v059251.css';
 import './priority-control-v059262.css';
+import './interaction-v059267.css';
 import {annualDocument,annualSetupView} from './life-annual-v577594019.js';
 import {annualCoverage86} from './annual-coverage-v059186.js';
 import {reviewImportHub} from './review-import-hub.js';
@@ -363,7 +365,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.66';
+const COMPASS_CLIENT_VERSION='0.5.92.67';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -597,16 +599,21 @@ if(typeof window!=='undefined'){
 if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){automaticJournalResume743();if(nutritionRefreshDirty59)scheduleNutritionRefresh59();}});
 // Poll only during lunch on a visible Today screen, not during active interaction.
 setInterval(()=>{if(state&&tab==='today'&&document.visibilityState==='visible'&&mensaTodayTimeOpen41()&&selectedDay===mensaLocalDay()&&mensaOffer(state,mensaLocalDay())&&(journalSyncStatus!=='ok'||!mensaConsumed(state,mensaLocalDay()))&&Date.now()-lastActivity>=2000&&!nutritionQuickOpen&&!selectedAgendaEventId&&!pendingNutrition59)automaticJournalResume743();},20000);
+setInterval(()=>{if(state?.privateDeviceMirror?.key&&tab==='today'&&document.visibilityState==='visible'&&!nutritionQuickOpen&&!worktimeQuickOpen&&!selectedAgendaEventId&&Date.now()-lastActivity>=5000)automaticJournalResume743();},45000);
 let weeklyOffset746=0;
-let journalSyncTimer=null,journalSyncInFlight=null,journalRevision=0,journalLastConfirmedAt=0;
-function journalFingerprint(s){return JSON.stringify([s?.nextPriority62||null,s?.quickWorktime||null,s?.timeJournal||null,s?.nutritionJournal||null,s?.touchJournal||null,s?.giftPlanner58||null,s?.strengthJournal||null,s?.dreamJournal||null,s?.receiptJournal||null,s?.mensaCatalog||null,s?.miracleMorning||null,s?.feelingCheckins||null,s?.habitsQuick||null,s?.calendarArchive?.updatedAt||null,s?.outlookCalendar61?.updatedAt||null,s?.familyRadar||null,s?.teachingRadar||null,s?.taskInspiration||null,s?.habitTimeSessions||null,s?.makkoHoSessions||null,s?.strengthGuidedSessions||null,s?.strengthCycle||null,s?.financeMobileDecisions||null,s?.lifeWeekEvents||null,s?.healthspan191||null,s?.peopleSyncEnabled?{people:s.people||{},deleted:s.peopleDeleted||{}}:null]);}
+let journalSyncTimer=null,journalSyncInFlight=null,journalRevision=0,journalLastConfirmedAt=0,journalWait67=0;
+function journalQuiet67(){return !pendingNutrition59&&!nutritionWriteGate230.busy&&Date.now()-lastActivity>=2500;}
+async function waitJournalQuiet67(){const until=Date.now()+15000;while(state&&nutritionQuickOpen&&!journalQuiet67()&&Date.now()<until)await new Promise(r=>setTimeout(r,350));}
+function journalFingerprint(s){return JSON.stringify([planningPayload67(s),s?.nextPriority62||null,s?.quickWorktime||null,s?.timeJournal||null,s?.nutritionJournal||null,s?.touchJournal||null,s?.giftPlanner58||null,s?.strengthJournal||null,s?.dreamJournal||null,s?.receiptJournal||null,s?.mensaCatalog||null,s?.miracleMorning||null,s?.feelingCheckins||null,s?.habitsQuick||null,s?.calendarArchive?.updatedAt||null,s?.outlookCalendar61?.updatedAt||null,s?.familyRadar||null,s?.teachingRadar||null,s?.taskInspiration||null,s?.habitTimeSessions||null,s?.makkoHoSessions||null,s?.strengthGuidedSessions||null,s?.strengthCycle||null,s?.financeMobileDecisions||null,s?.lifeWeekEvents||null,s?.healthspan191||null,s?.peopleSyncEnabled?{people:s.people||{},deleted:s.peopleDeleted||{}}:null]);}
 function scheduleJournalSync(delay=0,urgent=false){
  clearTimeout(journalSyncTimer);journalSyncTimer=null;
  if(!state||!authToken||!state.privateDeviceMirror?.key||!navigator.onLine)return;
  // On a phone a confirmed set must reach the E2EE cloud shortly after it was
  // saved, not only after >=10 idle seconds (when the PWA may already be closed).
+ if(!journalWait67)journalWait67=Date.now();
  journalSyncTimer=setTimeout(()=>{journalSyncTimer=null;
-   syncPersonalJournal().catch(ex=>{journalLastError=ex.message;console.warn('Journal-Abgleich ausstehend:',ex.message);});
+   if(nutritionQuickOpen&&!journalQuiet67()&&Date.now()-journalWait67<15000){scheduleJournalSync(350,urgent);return;}
+   journalWait67=0;syncPersonalJournal().catch(ex=>{journalLastError=ex.message;console.warn('Journal-Abgleich ausstehend:',ex.message);});
  },Math.max(urgent?0:1800,delay));
 }
 
@@ -1226,6 +1233,7 @@ async function mutate(fn,committedEditForm=null,skipFinalRender=false,options=nu
   try {
     workday57Snapshot=null;priorityRadar63=null;
     fn(state);
+    if(!fastPlanning)nutritionMenuCache67=null;
     if(!fastPlanning&&(previous?.healthspan191||state.healthspan191))state.healthspan191=stampHealthspanChanges212(previous.healthspan191,state.healthspan191);
     invalidateDerivedInsights();
     if(!fastPlanning)coreTodayDataRevision++;
@@ -1258,7 +1266,7 @@ async function mutate(fn,committedEditForm=null,skipFinalRender=false,options=nu
     }else await persist();
     if(!fastPlanning)syncQuickPublicFromState();
     if(trackJournal){
-      if(journalFingerprint(state)!==journalBefore){journalRevision++;journalSyncStatus='lokal';if(state.privateDeviceMirror?.key&&authToken&&navigator.onLine){const isBodyOrWorkout=JSON.stringify(previous?.nutritionJournal?.bodyMeasures88||[])!==JSON.stringify(state?.nutritionJournal?.bodyMeasures88||[])||JSON.stringify(previous?.strengthGuidedSessions||[])!==JSON.stringify(state?.strengthGuidedSessions||[]);scheduleJournalSync(isBodyOrWorkout||JSON.stringify(previous?.healthspan191)!==JSON.stringify(state.healthspan191)?0:12000);}}
+      if(journalFingerprint(state)!==journalBefore){journalRevision++;journalSyncStatus='lokal';if(state.privateDeviceMirror?.key&&authToken&&navigator.onLine){const isBodyOrWorkout=JSON.stringify(previous?.nutritionJournal?.bodyMeasures88||[])!==JSON.stringify(state?.nutritionJournal?.bodyMeasures88||[])||JSON.stringify(previous?.strengthGuidedSessions||[])!==JSON.stringify(state?.strengthGuidedSessions||[]);scheduleJournalSync(isBodyOrWorkout||JSON.stringify(previous?.healthspan191)!==JSON.stringify(state.healthspan191)||JSON.stringify(planningPayload67(previous))!==JSON.stringify(planningPayload67(state))?0:12000);}}
     }
   }catch(ex){
       // A failed earlier save must not discard a later in-flight +1 or move.
@@ -1738,9 +1746,40 @@ function habitQuickOverlay(){
  const items=habitItems(state);const doneSet=new Set(todayHabitIds(state));
  return `<div class="quick-panel-backdrop" data-action="habit-quick-close-backdrop"><section class="quick-panel" role="dialog" aria-modal="true" aria-labelledby="habit-quick-title"><div class="quick-panel-head"><div><p class="capture-eyebrow">HABITS · HEUTE ERLEDIGT</p><h2 id="habit-quick-title">Gewohnheiten abhaken</h2></div><button type="button" class="capture-modal-close" data-action="habit-quick-close" aria-label="Habits schließen">${ico('x',18)}</button></div><div class="habit569-summary"><strong>${doneSet.size}/${items.length}</strong><span>heute erledigt</span></div><div class="habit569-list">${items.map(item=>{const done=doneSet.has(item.id);const lockedDone=!state&&done;return item.id==='wim-hof'?'<button type="button" class="habit569-item wh621-trigger '+(done?'is-done':'')+'" data-action="wim-hof-start" aria-label="Wim-Hof-Player öffnen"><span><strong>▶ Wim-Hof · Atemroutine</strong><small>Morgen oder Abend · Audio-Player</small></span><span class="habit569-check">'+(done?'✓':'▶')+'</span></button>':item.id==='hakka-5'?'<button type="button" class="habit569-item makko610-trigger '+(done?'is-done':'')+'" data-action="makko-guide-start" aria-label="Makko-Ho Übungsfolge starten"><span><strong>▶ Makko-Ho · Meridian-Stretches</strong><small>6 geführte Übungen mit Timer</small></span><span class="habit569-check">'+(done?'✓':'▶')+'</span></button>':'<button type="button" class="habit569-item '+(done?'is-done':'')+'" data-action="habit-toggle" data-id="'+h(item.id)+'" '+(lockedDone?'disabled':'')+'><span><strong>'+h(item.title)+'</strong>'+(item.slot?'<small>'+h(item.slot)+'</small>':'')+'</span><span class="habit569-check">'+(done?'✓':'')+'</span></button>';}).join('')}</div><div class="quick-panel-row" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px"><button type="button" class="primary-btn" data-action="mm570-open" style="min-width:0">🌅 Miracle Morning</button><button type="button" class="primary-btn" data-action="strength-coach-open" style="min-width:0">💪 Coach</button></div><div class="quick-panel-row"><button type="button" class="secondary-btn" data-action="str131-library-open">＋ Einzelübung · Übungsbibliothek</button></div><div class="quick-panel-row"><button type="button" class="secondary-btn" data-action="habit-open-insights">Insights öffnen</button></div>${state?'':'<p class="quick-panel-hint">Verschlüsselt vorgemerkt</p>'}</section></div>`;
 }
-function nutritionQuickOverlay(){
- return `<div class="quick-panel-backdrop" data-action="pj92-food-close-backdrop"><section class="quick-panel pj92-food-panel" role="dialog" aria-modal="true" aria-labelledby="pj92-food-title"><div class="quick-panel-head"><div><p class="capture-eyebrow">ERNÄHRUNG · EIN TIPP GENÜGT</p><h2 id="pj92-food-title">Was gab es gerade?</h2></div><button type="button" class="capture-modal-close" data-action="pj92-food-close" aria-label="Ernährung schließen">${ico('x',18)}</button></div>${quantityPicker180()}${nutritionQuickView(state)}${quickEnergyMeter(state)}${state?mealComposerMarkup(mealComposeText,mealComposeModel):''}${state?openFoodView88():''}${state?customFoodCatalogView189(state):''}${state?proteinBudgetAlert180(state,{showSolutions:proteinSolutionsOpen180}):''}<button type="button" data-action="pj92-food-insights" class="secondary-btn">Ernährungstagebuch ansehen →</button>${!state?'<small>Ohne Entsperren: Einträge bleiben bis zum nächsten Entsperren nur auf diesem Gerät gespeichert.</small>':''}</section></div>`;
+let nutritionMenuCache67=null,nutritionWarmTimer67=null,nutritionSearchAtWrite67=null;
+function nutritionMenu67(){
+ const journal=state?.nutritionJournal,rev=journalRevision,bucket=Math.floor(Date.now()/300000);
+ if(nutritionMenuCache67?.owner===state&&nutritionMenuCache67.journal===journal&&nutritionMenuCache67.rev===rev&&nutritionMenuCache67.bucket===bucket)return nutritionMenuCache67.html;
+ const html=nutritionQuickView(state);nutritionMenuCache67={owner:state,journal,rev,bucket,html};return html;
 }
+function warmNutrition67(){
+ if(!state){nutritionMenuCache67=null;clearTimeout(nutritionWarmTimer67);return;}
+ clearTimeout(nutritionWarmTimer67);nutritionWarmTimer67=setTimeout(()=>{if(state&&!nutritionQuickOpen&&document.visibilityState==='visible'&&Date.now()-lastActivity>=2500&&!journalSyncBusy)nutritionMenu67();},3000);
+}
+function nutritionQuickOverlay(){
+ return `<div class="quick-panel-backdrop" data-action="pj92-food-close-backdrop"><section class="quick-panel pj92-food-panel" role="dialog" aria-modal="true" aria-labelledby="pj92-food-title"><div class="quick-panel-head"><div><p class="capture-eyebrow">ERNÄHRUNG · EIN TIPP GENÜGT</p><h2 id="pj92-food-title">Was gab es gerade?</h2></div><button type="button" class="capture-modal-close" data-action="pj92-food-close" aria-label="Ernährung schließen">${ico('x',18)}</button></div>${quantityPicker180()}${nutritionMenu67()}<p data-food67-status role="status" aria-live="polite" hidden></p><details data-food67-extra><summary>Tagesbilanz · weitere Erfassung</summary><div data-food67-extra-host></div></details><button type="button" data-action="pj92-food-insights" class="secondary-btn">Ernährungstagebuch ansehen →</button>${!state?'<small>Ohne Entsperren: Einträge bleiben bis zum nächsten Entsperren nur auf diesem Gerät gespeichert.</small>':''}</section></div>`;
+}
+function bindNutritionPanel67(root){
+ const panel=root.querySelector('.pj92-food-panel');if(!panel)return;
+ wireFoodMenu148(panel);
+ const qty=panel.querySelector('#pj180-qty-form');if(qty)qty.onsubmit=ev=>{ev.preventDefault();runAction('pj180-qty-confirm');};
+ const extra=panel.querySelector('[data-food67-extra]');if(!extra)return;
+ extra.ontoggle=()=>{if(!extra.open)return;const host=extra.querySelector('[data-food67-extra-host]');if(host.dataset.loaded==='1')return;if(host.dataset.loaded==='stale'){const stale=host.querySelector('[data-food67-stale]');if(stale)stale.outerHTML=quickEnergyMeter(state);const protein=host.querySelector('[data-food67-protein]');if(protein){protein.hidden=false;refreshProtein67();}host.dataset.loaded='1';return;}
+  host.innerHTML=quickEnergyMeter(state)+(state?mealComposerMarkup(mealComposeText,mealComposeModel)+openFoodView88()+customFoodCatalogView189(state)+'<div data-food67-protein>'+proteinBudgetAlert180(state,{showSolutions:proteinSolutionsOpen180})+'</div>':'');
+  host.dataset.loaded='1';compass55BindDataActions(host);bindNutritionForms67(host);
+ };
+}
+function refreshProtein67(){const host=app.querySelector('[data-food67-protein]');if(!host||!state)return false;host.innerHTML=proteinBudgetAlert180(state,{showSolutions:proteinSolutionsOpen180});compass55BindDataActions(host);return true;}
+function openNutrition67(){
+ const started=performanceTrace.start();
+ if(app.querySelector('.pj92-food-panel'))return;
+ if(app.querySelector('.quick-panel-backdrop,.capture-modal-backdrop')||touchQuickOpen||morningPlayerOpen){render(true);return;}
+ const shell=app.querySelector('.shell');if(!shell){render(true);return;}
+ const template=document.createElement('template');template.innerHTML=nutritionQuickOverlay();const overlay=template.content.firstElementChild;
+ shell.append(overlay);compass55BindDataActions(overlay);bindNutritionPanel67(overlay);lastEditRenderSignature=editRenderSignature();
+ performanceTrace.end('Ernährung: Menü öffnen',tab,started);
+}
+function closeNutrition67(){dismissNutritionQuick230();lastEditRenderSignature=editRenderSignature();scheduleNutritionRefresh59();if(state&&(journalSyncStatus!=='ok'||journalSyncTimer))scheduleJournalSync(0,true);}
 function touchQuickOverlay(){
  if(!state)return '';
  return `<div class="quick-panel-backdrop t577-overlay-backdrop" data-action="t577-capture-cancel"><section class="quick-panel t577-capture-panel" role="dialog" aria-modal="true" aria-labelledby="t577-capture-title"><div class="quick-panel-head"><div><p class="capture-eyebrow">BERÜHRUNG & NÄHE</p><h2 id="t577-capture-title">Was gab es?</h2></div><button type="button" class="capture-modal-close" data-action="t577-capture-cancel" aria-label="Schließen">${ico('x',18)}</button></div>${touchQuickView(state,{personId:touchDefaultPersonId})}<button type="button" class="secondary-btn" data-action="t577-show-history">Chronik öffnen →</button></section></div>`;
@@ -2605,7 +2644,7 @@ async function workday37Place(taskId,start,moveId=null,targetDay=null){
  // Validate before asking about theme exceptions, then validate again at commit.
  placeDayBlock(state,forecast,{taskId,day,start,minutes,moveId},{idFactory:()=> 'preview-60'});
  if(!confirmTheme44(taskId,day,start,minutes))return;
- await workday60Commit(st=>{const entries=placeDayBlock(st,workday38Context(day).forecast,{taskId,day,start,minutes,moveId},{idFactory:()=>crypto.randomUUID()});st.uiPreferences??={};st.uiPreferences.dailyPlanBlocks=entries;},'Arbeitsblock gespeichert · Kalender unverändert.');
+ await workday60Commit(st=>{const entries=placeDayBlock(st,workday38Context(day).forecast,{taskId,day,start,minutes,moveId},{idFactory:()=>crypto.randomUUID()});st.uiPreferences??={};setPlanning67(st,entries);},'Arbeitsblock gespeichert · Kalender unverändert.');
 }
 async function workday60Resize(id,minutes,original,start){
  const b=dayPlanBlocks(state).find(x=>x.id===id);if(!b||b.minutes!==original||b.start!==start)throw Error('Arbeitsblock wurde inzwischen geändert.');
@@ -2613,7 +2652,7 @@ async function workday60Resize(id,minutes,original,start){
  const proposal=resizePlan60(state,forecast,id,minutes,{now});
  if(proposal.requiresEstimate&&!confirm('Geschätzten Aufgabenaufwand auf '+proposal.estimateMinutes+' Minuten erhöhen?'))return;
  if(minutes>b.minutes&&!confirmTheme44(b.taskId,b.day,b.start,minutes))return;
- await workday60Commit(st=>{const current=dayPlanBlocks(st).find(x=>x.id===id);if(!current||current.minutes!==original||current.start!==start)throw Error('Arbeitsblock wurde inzwischen geändert.');const n=new Date(),fresh=resizePlan60(st,workday38Context(b.day,new Date(Math.min(+n,b.start))).forecast,id,minutes,{now:n,allowEstimate:proposal.requiresEstimate});if(fresh.requiresEstimate||fresh.estimateMinutes!==proposal.estimateMinutes)throw Error('Aufgabenaufwand wurde inzwischen geändert.');if(fresh.estimateMinutes!==null){st.tasks[fresh.taskId]={...st.tasks[fresh.taskId],estimateMinutes:fresh.estimateMinutes,updatedAt:stamp()};st.taskPending??={};st.taskPending[fresh.taskId]=true;}st.uiPreferences??={};st.uiPreferences.dailyPlanBlocks=fresh.entries;},'Blockdauer gespeichert · '+minutes+' min.');
+ await workday60Commit(st=>{const current=dayPlanBlocks(st).find(x=>x.id===id);if(!current||current.minutes!==original||current.start!==start)throw Error('Arbeitsblock wurde inzwischen geändert.');const n=new Date(),fresh=resizePlan60(st,workday38Context(b.day,new Date(Math.min(+n,b.start))).forecast,id,minutes,{now:n,allowEstimate:proposal.requiresEstimate});if(fresh.requiresEstimate||fresh.estimateMinutes!==proposal.estimateMinutes)throw Error('Aufgabenaufwand wurde inzwischen geändert.');if(fresh.estimateMinutes!==null){st.tasks[fresh.taskId]={...st.tasks[fresh.taskId],estimateMinutes:fresh.estimateMinutes,updatedAt:stamp()};st.taskPending??={};st.taskPending[fresh.taskId]=true;}st.uiPreferences??={};setPlanning67(st,fresh.entries);},'Blockdauer gespeichert · '+minutes+' min.');
 }
 function compass56RecommendationButton(){
  return '<section class="compass56-inspector-peek"><button type="button" class="compass56-smart-button" data-action="compass56-recommend" title="Empfehlungen jetzt berechnen">'+ico('spark',17)+' Empfehlungen berechnen</button>'+(state?proteinTodayMarkup88(state,selectedDay,{compact:true})+(selectedDay===localDate()?proteinBudgetAlert180(state,{showSolutions:proteinSolutionsOpen180,compact:true}):''):'')+'</section>'; 
@@ -2784,7 +2823,13 @@ async function captureNutrition59(input){
  return result;
 }
 function nutritionCaptured59(message,{close=true}={}){
- if(close)dismissNutritionQuick230();
+ const panel=app.querySelector('.pj92-food-panel');
+ if(panel&&nutritionQuickOpen){
+  nutritionQuickQuantityId180='';const picker=panel.querySelector('#pj180-qty-form');if(picker)picker.hidden=true;
+  const status=panel.querySelector('[data-food67-status]');if(status){status.hidden=false;status.textContent=message+' · lokal gespeichert';}
+  const search=panel.querySelector('#pj148-food-search');if(search&&nutritionSearchAtWrite67?.field===search&&search.value===nutritionSearchAtWrite67.value){search.value='';search.dispatchEvent(new Event('input'));}
+  const extra=panel.querySelector('[data-food67-extra]'),host=extra?.querySelector('[data-food67-extra-host]');if(host?.dataset.loaded==='1'){const meter=host.querySelector('.pj576-energy,.pj576-energy-pending');if(meter){meter.outerHTML='<p data-food67-stale>Bilanz geändert · zum Aktualisieren schließen und erneut öffnen.</p>';}const protein=host.querySelector('[data-food67-protein]');if(protein)protein.hidden=true;host.dataset.loaded='stale';}
+ }else if(close)dismissNutritionQuick230();
  refreshMensaIsland59(true);uiFeedback230(message);scheduleNutritionRefresh59();
 }
 function mensaQuickStatus(){
@@ -2934,8 +2979,8 @@ function reviewScreen(){
 }
 // Opt-in E2EE device mirror. The Worker cannot read the records or derive this device's key.
 // Source device is authoritative. Receiver is an offline-capable read-only mirror.
-function journalSyncPayload(st){const copy=ensureJournal(st);return {...(st.nextPriority62?{nextPriority62:st.nextPriority62}:{}),...(st.healthspan191?{healthspan191:st.healthspan191}:{}),quickWorktime:copy.quickWorktime||{},timeJournal:copy.timeJournal,nutritionJournal:copy.nutritionJournal,touchJournal:copy.touchJournal||{entries:[]},giftPlanner58:st.giftPlanner58||{entries:[]},outlookCalendar61:st.outlookCalendar61||null,strengthJournal:st.strengthJournal||{annotations:[]},dreamJournal:st.dreamJournal||{entries:[]},receiptJournal:st.receiptJournal||{entries:[]},mensaCatalog:st.mensaCatalog||{schemaVersion:1,entries:[]},miracleMorning:ensureMorning(st),feelingCheckins:Array.isArray(st?.feelingCheckins)?st.feelingCheckins:[],habitsQuick:ensureHabitState(st),calendarArchive:st.calendarArchive||null,taskInspiration:st.taskInspiration||[],habitTimeSessions:st.habitTimeSessions||[],makkoHoSessions:st.makkoHoSessions||[],strengthGuidedSessions:st.strengthGuidedSessions||[],...(st.strengthCycle?{strengthCycle:st.strengthCycle}:{}),financeMobileDecisions:st.financeMobileDecisions||[],lifeWeekEvents:st.lifeWeekEvents||[],...(st.familyRadar?{familyRadar:st.familyRadar}:{}),...(st.teachingRadar?{teachingRadar:st.teachingRadar}:{}),...(st.peopleSyncEnabled===true?{people:st.people||{},peopleDeleted:st.peopleDeleted||{}}:{})};}
-function applyJournalPayload(st,payload){priorityRadar63=null;const m=mergeJournalData(journalSyncPayload(st),payload);if(m.nextPriority62)st.nextPriority62=m.nextPriority62;if(m.healthspan191)st.healthspan191=m.healthspan191;invalidateDerivedInsights();st.quickWorktime=m.quickWorktime;st.timeJournal=m.timeJournal;st.nutritionJournal=m.nutritionJournal;st.touchJournal=m.touchJournal;st.giftPlanner58=m.giftPlanner58||{entries:[]};if(m.outlookCalendar61){st.outlookCalendar61=m.outlookCalendar61;restoreCalendarFromVault(st);}st.strengthJournal=m.strengthJournal;st.dreamJournal=m.dreamJournal;st.receiptJournal=m.receiptJournal;st.mensaCatalog=m.mensaCatalog;st.feelingCheckins=m.feelingCheckins;st.taskInspiration=m.taskInspiration||[];st.habitTimeSessions=m.habitTimeSessions||[];st.makkoHoSessions=m.makkoHoSessions||[];st.strengthGuidedSessions=m.strengthGuidedSessions||[];if(m.strengthCycle)st.strengthCycle=m.strengthCycle;st.financeMobileDecisions=m.financeMobileDecisions||[];st.lifeWeekEvents=m.lifeWeekEvents||[];if(st.peopleSyncEnabled===true&&m.people){st.people=m.people;st.peopleDeleted=m.peopleDeleted||{};}if(m.habitsQuick)st.habitsQuick=m.habitsQuick;if(m.calendarArchive){st.calendarArchive=m.calendarArchive;restoreCalendarFromVault(st);}if(m.familyRadar)st.familyRadar=m.familyRadar;if(m.teachingRadar)st.teachingRadar=m.teachingRadar;if(m.miracleMorning){st.miracleMorning=m.miracleMorning;for(const session of m.miracleMorning.sessions||[]){if(!session.finishedAt||!session.steps?.some(x=>!x.skipped))continue;const habits=ensureHabitState(st);if(!habits.items.some(h=>h.id==='miracle-morning'))habits.items.push({id:'miracle-morning',title:'Miracle Morning',slot:'Morgen',active:true});const day=session.day||session.finishedAt.slice(0,10);if(!habits.completions.some(c=>c.habitId==='miracle-morning'&&c.day===day))setHabitDoneState(st,'miracle-morning',day,true,session.finishedAt);}}}
+function journalSyncPayload(st){const copy=ensureJournal(st);const planning67=planningPayload67(st);return {...(planning67.length?{planning67}:{}),...(st.nextPriority62?{nextPriority62:st.nextPriority62}:{}),...(st.healthspan191?{healthspan191:st.healthspan191}:{}),quickWorktime:copy.quickWorktime||{},timeJournal:copy.timeJournal,nutritionJournal:copy.nutritionJournal,touchJournal:copy.touchJournal||{entries:[]},giftPlanner58:st.giftPlanner58||{entries:[]},outlookCalendar61:st.outlookCalendar61||null,strengthJournal:st.strengthJournal||{annotations:[]},dreamJournal:st.dreamJournal||{entries:[]},receiptJournal:st.receiptJournal||{entries:[]},mensaCatalog:st.mensaCatalog||{schemaVersion:1,entries:[]},miracleMorning:ensureMorning(st),feelingCheckins:Array.isArray(st?.feelingCheckins)?st.feelingCheckins:[],habitsQuick:ensureHabitState(st),calendarArchive:st.calendarArchive||null,taskInspiration:st.taskInspiration||[],habitTimeSessions:st.habitTimeSessions||[],makkoHoSessions:st.makkoHoSessions||[],strengthGuidedSessions:st.strengthGuidedSessions||[],...(st.strengthCycle?{strengthCycle:st.strengthCycle}:{}),financeMobileDecisions:st.financeMobileDecisions||[],lifeWeekEvents:st.lifeWeekEvents||[],...(st.familyRadar?{familyRadar:st.familyRadar}:{}),...(st.teachingRadar?{teachingRadar:st.teachingRadar}:{}),...(st.peopleSyncEnabled===true?{people:st.people||{},peopleDeleted:st.peopleDeleted||{}}:{})};}
+function applyJournalPayload(st,m){priorityRadar63=null;if(m.planning67)applyPlanning67(st,m.planning67);if(m.nextPriority62)st.nextPriority62=m.nextPriority62;if(m.healthspan191)st.healthspan191=m.healthspan191;invalidateDerivedInsights();st.quickWorktime=m.quickWorktime;st.timeJournal=m.timeJournal;st.nutritionJournal=m.nutritionJournal;st.touchJournal=m.touchJournal;st.giftPlanner58=m.giftPlanner58||{entries:[]};if(m.outlookCalendar61){st.outlookCalendar61=m.outlookCalendar61;restoreCalendarFromVault(st);}st.strengthJournal=m.strengthJournal;st.dreamJournal=m.dreamJournal;st.receiptJournal=m.receiptJournal;st.mensaCatalog=m.mensaCatalog;st.feelingCheckins=m.feelingCheckins;st.taskInspiration=m.taskInspiration||[];st.habitTimeSessions=m.habitTimeSessions||[];st.makkoHoSessions=m.makkoHoSessions||[];st.strengthGuidedSessions=m.strengthGuidedSessions||[];if(m.strengthCycle)st.strengthCycle=m.strengthCycle;st.financeMobileDecisions=m.financeMobileDecisions||[];st.lifeWeekEvents=m.lifeWeekEvents||[];if(st.peopleSyncEnabled===true&&m.people){st.people=m.people;st.peopleDeleted=m.peopleDeleted||{};}if(m.habitsQuick)st.habitsQuick=m.habitsQuick;if(m.calendarArchive){st.calendarArchive=m.calendarArchive;restoreCalendarFromVault(st);}if(m.familyRadar)st.familyRadar=m.familyRadar;if(m.teachingRadar)st.teachingRadar=m.teachingRadar;if(m.miracleMorning){st.miracleMorning=m.miracleMorning;for(const session of m.miracleMorning.sessions||[]){if(!session.finishedAt||!session.steps?.some(x=>!x.skipped))continue;const habits=ensureHabitState(st);if(!habits.items.some(h=>h.id==='miracle-morning'))habits.items.push({id:'miracle-morning',title:'Miracle Morning',slot:'Morgen',active:true});const day=session.day||session.finishedAt.slice(0,10);if(!habits.completions.some(c=>c.habitId==='miracle-morning'&&c.day===day))setHabitDoneState(st,'miracle-morning',day,true,session.finishedAt);}}}
 // A single explicit user action checks both independent E2EE transports. Never
 // report success for the health mirror merely because the journal was uploaded.
 // If one path fails, still attempt the other, without replacing local vault data.
@@ -2975,7 +3020,7 @@ async function syncPersonalJournal(){
  if(!state||!authToken||!state.privateDeviceMirror?.key||!navigator.onLine){journalSyncStatus='lokal';return false;}
  const startRevision=journalRevision, journalMeasurement=performanceTrace.start();
  journalSyncInFlight=(async()=>{
-  journalSyncBusy=true;journalSyncStatus='abgleich';if(tab!=='today')render();
+  journalSyncBusy=true;journalSyncStatus='abgleich';if(tab!=='today'&&!nutritionQuickOpen)render();
   const cfg=state.privateDeviceMirror;
   const syncKey=cfg.key,syncSalt=cfg.salt,syncAuth=authToken;
   const assertSession=()=>{if(!state||state.privateDeviceMirror!==cfg||cfg.key!==syncKey||cfg.salt!==syncSalt||authToken!==syncAuth)throw Error('Tresor oder Synchronisierung geändert – Abgleich abgebrochen.');};
@@ -2983,14 +3028,15 @@ async function syncPersonalJournal(){
    for(let attempt=0;attempt<4;attempt++){
     const remote=await mirrorGet('journal');
     if(remote&&remote.salt!==cfg.salt)throw Error('Anderer Synchronisierungsschlüssel – Journal nicht verändert.');
+    await waitJournalQuiet67();assertSession();
     const remoteData=remote?await decryptSection(cfg.key,'journal',remote):{};
     if(pendingClock56)await pendingClock56.catch(()=>{});
     if(pendingAgenda58)await pendingAgenda58.catch(()=>{});
     if(pendingNutrition59)await pendingNutrition59.catch(()=>{});
     assertSession();
     journalLastReadAt=Date.now();journalRemoteActiveStart=remoteData.quickWorktime?.activeStart||'';journalRemoteVersion=Number(remote?.version||0);journalLastError='';
-    let merged=mergeJournalData(journalSyncPayload(state),remoteData);
-    if(JSON.stringify(merged)!==JSON.stringify(journalSyncPayload(state))){
+    const localPayload=journalSyncPayload(state);let merged=mergeJournalData(localPayload,remoteData);
+    if(JSON.stringify(merged)!==JSON.stringify(localPayload)){
      applyJournalPayload(state,merged);refreshMensaIsland59();await persist();syncQuickPublicFromState();if(worktimeQuickOpen&&clockPanel56()&&!clockPanel56().querySelector('.work117-backfill[open]')){clockRefreshDirty56=true;refreshClockButton56();paintClock56();}else if(tab==='today')scheduleNutritionRefresh59();else render();
     }
     // Receiver decisions are immutable encrypted journal commands, not finance-mirror writes.
@@ -3708,7 +3754,7 @@ function render(interactive=false){
  if(tab!=='shopping')compass57ShoppingTab='list';
  if(state&&compass55Mode==='focus'&&((tab==='insights'&&insightTab!=='dreamworld')||['finance','activity','recovery','progress'].includes(tab))){tab='today';todayInspectorOpen=false;calmNavGroup='';}
  if(state&&tab==='today'&&!mobileTodayInitialized51)resetMobileToday51();
- if(tab!=='today') {mobileTodayInitialized51=false;deadline51Snapshot=null;}
+ if(tab!=='today') {deadline51Snapshot=null;}
  // Only background updates on the same unlocked screen may defer a paint.
  // A close/open, a changed inspector, navigation or the lock transition always wins.
  const renderMeasurement=performanceTrace.start();
@@ -3758,7 +3804,7 @@ function render(interactive=false){
    requestAnimationFrame(()=>refreshPublicKrakenPrices(false));
  }
  if(tab==='system'&&configured()&&!authToken)renderGoogleButton();
- performanceTrace.end('Bildschirm rendern',tab,renderMeasurement);
+ performanceTrace.end('Bildschirm rendern',tab,renderMeasurement);warmNutrition67();
  if(tab==='today'&&core259FamilyKey&&core259FamilyCache.peek(core259FamilyKey)===null){
    const run=()=>setTimeout(core259FamilyAfterPaint,0);
    if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>requestAnimationFrame(run));else run();
@@ -4006,7 +4052,7 @@ function compass55FastTaskPaint(id){
 }
 
 function bindTabNavigation53(root){
-  root.querySelectorAll('[data-tab]').forEach(el=>el.onclick=ev=>{ev?.preventDefault?.();const target=el.dataset.tab;if(!target)return;cm930MobileMenuOpen=false;if(target==='today'){resetMobileToday51();todayInspectorOpen=false;selectedDay=localDateString(new Date());calendarMonth=new Date(selectedDay+'T12:00:00');manuallyChosenDay=false;}if(target==='people'){familyRadarJumpPersonId401=null;peopleScope=state&&typeof effectiveContext39==='function'&&effectiveContext39(state).kind==='work'?'work':'all';peopleTab='list';peopleShowAll=false;selectedPersonId=null;}if(target==='forecast')forecastInspectorOpen401=false;if(target==='recovery'){compass55Mode='extended';try{localStorage.setItem(COMPASS55_MODE_KEY,'extended');}catch{}}tab=target;calmNavGroup=['overview','projects','templates','shopping','next','forecast','radar','flagged','hold','someday','recovery'].includes(tab)?'plan':['insights','activity','progress'].includes(tab)?'insights':'';if(tab==='finance')calmNavGroup='finance';if(tab==='health'){tab='insights';insightTab='sources';}if(tab==='places'){tab='insights';insightTab='places';insightPeriod='all';}notice='';error='';render();
+  root.querySelectorAll('[data-tab]').forEach(el=>el.onclick=ev=>{ev?.preventDefault?.();const target=el.dataset.tab;if(!target)return;cm930MobileMenuOpen=false;if(target==='today'){if(!mobileTodayInitialized51&&mobileCompanion51())resetMobileToday51();todayInspectorOpen=false;if(!workday37Active){selectedDay=localDateString(new Date());calendarMonth=new Date(selectedDay+'T12:00:00');manuallyChosenDay=false;}}if(target==='people'){familyRadarJumpPersonId401=null;peopleScope=state&&typeof effectiveContext39==='function'&&effectiveContext39(state).kind==='work'?'work':'all';peopleTab='list';peopleShowAll=false;selectedPersonId=null;}if(target==='forecast')forecastInspectorOpen401=false;if(target==='recovery'){compass55Mode='extended';try{localStorage.setItem(COMPASS55_MODE_KEY,'extended');}catch{}}tab=target;calmNavGroup=['overview','projects','templates','shopping','next','forecast','radar','flagged','hold','someday','recovery'].includes(tab)?'plan':['insights','activity','progress'].includes(tab)?'insights':'';if(tab==='finance')calmNavGroup='finance';if(tab==='health'){tab='insights';insightTab='sources';}if(tab==='places'){tab='insights';insightTab='places';insightPeriod='all';}notice='';error='';render();
   // Explicit navigation is allowed to refresh already-opted-in contacts, but
   // never turns on sharing or makes Today wait for an extra network request.
   if(tab==='people'&&state?.peopleSyncEnabled===true&&state?.privateDeviceMirror?.key&&authToken&&navigator.onLine&&Object.keys(state.people||{}).length===0&&journalSyncStatus!=='ok'){
@@ -4312,6 +4358,68 @@ function refreshProjectOutline65(){
 }
 function renderGtd61(){if(tab==='next'&&refreshNext61())return true;if(tab==='projects'&&refreshProject61())return true;return render();}
 
+function bindNutritionForms67(root){
+ const mealCompose=root.querySelector('#meal723-compose-form');
+ if(mealCompose){
+   const field=mealCompose.querySelector('textarea[name="description"]');
+   let mealInputSample=0;
+   field?.addEventListener('input',()=>{
+     mealComposeText=field.value.slice(0,1200);
+     // Opt-in, sampled and text-free: measure two-frame visual response.
+     if(performanceTrace.enabled&&++mealInputSample%8===0){
+       const started=performanceTrace.start();
+       if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>requestAnimationFrame(()=>performanceTrace.end('Ernährung: Tippen bis Paint',tab,started)));
+     }
+   });
+   mealCompose.addEventListener('input',ev=>{
+     const input=ev.target;if(!mealComposeModel||!input?.name?.startsWith('meal723-grams-'))return;
+     const id=input.name.slice('meal723-grams-'.length),grams=Number(String(input.value).replace(',','.'));
+     if(!Number.isFinite(grams)||grams<=0||grams>2000)return;
+     const row=mealComposeModel.ingredients.find(x=>x.id===id);if(!row)return;
+     row.grams=grams;row.assumed=false;
+     const stats=mealCompose.querySelector('.meal723-macros');if(stats)stats.innerHTML=mealMacroMarkup(mealComposeModel.ingredients);
+   });
+
+   mealCompose.onsubmit=async ev=>{ev.preventDefault();if(!state)return;
+     const op=ev.submitter?.dataset?.mealSave==='1'?'save':'analyze';
+     mealComposeText=String(new FormData(mealCompose).get('description')||'').trim().slice(0,1200);
+     if(op==='analyze'){
+       const start=performanceTrace.start();mealComposeModel=recognizeMeal(mealComposeText);performanceTrace.end('Ernährung: Zutaten erkennen',tab,start);
+       const host=mealCompose.querySelector('#meal723-preview');if(host)host.innerHTML=mealPreviewMarkup(mealComposeModel);
+       return;
+     }
+     if(!mealComposeModel?.ingredients?.length)return toast('Zuerst Zutaten erkennen oder GPT-Vorschlag übernehmen.',true);
+     const fd=new FormData(mealCompose);
+     const rows=mealComposeModel.ingredients.map(row=>({...row,grams:String(fd.get('meal723-grams-'+row.id)||'')}));
+     try{const start=performanceTrace.start();const send=ev.submitter;if(send)send.disabled=true;journalSyncStatus='lokal';await mutate(st=>saveMeal(st,{description:mealComposeText,title:mealComposeText.slice(0,80),ingredients:rows,unknown:mealComposeModel.unknown}),mealCompose,true);
+       performanceTrace.end('Ernährung: Mahlzeit speichern',tab,start);mealComposeText='';mealComposeModel=null;nutritionSaved230('🍽️ Mahlzeit verschlüsselt erfasst und als Kachel gemerkt.');
+     }catch(ex){const button=mealCompose.querySelector('[data-meal-save]');if(button)button.disabled=false;toast('Mahlzeit nicht gespeichert: '+ex.message,true);}
+   };
+ }
+ const mealJson=root.querySelector('#meal723-json-form');
+ if(mealJson)mealJson.onsubmit=ev=>{ev.preventDefault();try{
+   const parsed=importMealJSON(new FormData(mealJson).get('json'));
+   mealComposeModel={description:mealComposeText,ingredients:parsed.ingredients,unknown:parsed.unknown,warnings:[parsed.notes||'GPT-Mengen sind Schätzungen. Bitte prüfen.']};
+   const host=root.querySelector('#meal723-preview');if(host)host.innerHTML=mealPreviewMarkup(mealComposeModel);
+   toast('GPT-Vorschlag übernommen. Bitte Mengen prüfen.');
+  }catch(ex){toast(ex.message,true);}};
+ const macroForm=root.querySelector('#meal723-macro-form');
+ if(macroForm)macroForm.onsubmit=async ev=>{ev.preventDefault();if(!state)return;const fd=new FormData(macroForm);try{await mutate(st=>{ensureJournal(st).nutritionJournal.macroPrefs=normalizedMacroPreferences({mode:fd.get('mode'),enabled:fd.get('enabled')==='on',updatedAt:stamp()});});toast('Makroorientierung gespeichert.');}catch(ex){toast(ex.message,true);}};
+ const foodDetail=root.querySelector('#pj92-food-detail-form');if(foodDetail)foodDetail.onsubmit=async ev=>{ev.preventDefault();try{const fd=new FormData(foodDetail);journalSyncStatus='lokal';await mutate(s=>{ensureJournal(s);const item=s.nutritionJournal.entries.find(e=>e.id===fd.get('id'));if(!item)throw Error('Eintrag fehlt.');item.at=new Date(String(fd.get('at'))).toISOString();item.amount=String(fd.get('amount')||'').slice(0,60);item.note=String(fd.get('note')||'').slice(0,500);if(item.foodSnapshot?.nutrientBasis==='perPortion'||s.nutritionJournal.customFoods?.some(f=>f.id===item.foodId&&f.nutrientBasis==='perPortion')){const f=item.foodSnapshot||s.nutritionJournal.customFoods.find(f=>f.id===item.foodId),nutrients={...f.nutrients};for(const k of ['protein','kcal','carbs','fat']){const raw=fd.get('ci88-'+k);if(raw===null)continue;if(String(raw).trim()===''){delete nutrients[k];continue;}const n=Number(raw);if(!Number.isFinite(n)||n<0||n>10000)throw Error('Ungültiger Makrowert '+k);nutrients[k]=n;}f.nutrients=nutrients;f.updatedAt=stamp();}if(item.foodId==='smoothie-personal')item.recipe=readSmoothieForm(fd);if(PERSONAL_RECIPE_IDS.includes(item.foodId))item.recipe=readPersonalRecipe(item.foodId,fd);item.updatedAt=stamp();},null,true);nutritionInspectorSaved230('Ernährungseintrag gespeichert.');}catch(ex){toast(ex.message,true);}};
+ const ciProtein=root.querySelector('#ci88-protein-settings');if(ciProtein)ciProtein.onsubmit=async ev=>{ev.preventDefault();try{const fd=new FormData(ciProtein);await mutate(s=>saveProteinSettings88(s,Object.fromEntries(fd)));render();toast('Proteinziel und Körpermaße gespeichert.');}catch(e){toast(e.message,true);}};
+ const ciFood=root.querySelectorAll('#ci88-open-food-form');ciFood.forEach(form=>form.onsubmit=async ev=>{ev.preventDefault();try{const fd=new FormData(form),nutrients={};for(const key of ['kcal','protein','carbs','fat'])if(String(fd.get(key)||'').trim())nutrients[key]=Number(fd.get(key));const at=fd.get('at')?new Date(String(fd.get('at'))).toISOString():undefined;await mutate(s=>addOpenFood88(s,{title:fd.get('title'),amount:fd.get('amount'),at,nutrients,assumptions:fd.get('assumptions'),source:fd.get('assumptions')?'Manuelle Angabe · Quelle siehe Annahmen':'Noch keine verifizierte Quelle',estimated:true,saveAsFood:fd.get('saveAsFood')==='on'}),null,true);nutritionSaved230('Mahlzeit erfasst · fehlende Werte bleiben unbekannt.');}catch(e){toast(e.message,true);}});
+ root.querySelectorAll('#ci88-food-json-form').forEach(form=>form.onsubmit=async ev=>{ev.preventDefault();try{const fd=new FormData(form),entry=parseOpenFoodEstimate88(fd.get('json'));if(!confirm('GPT-Schätzwerte prüfen und als Nahrungseintrag übernehmen? Keine verifizierte Nährwertmessung.'))return;await mutate(s=>addOpenFood88(s,{...entry,saveAsFood:fd.get('saveAsFood')==='on'}),null,true);nutritionSaved230('GPT-Nährwertschätzung gespeichert.');}catch(e){toast(e.message,true);}});
+ const catalog189=root.querySelector('#fc189-manual-form');if(catalog189)catalog189.onsubmit=async ev=>{ev.preventDefault();try{const input=foodFormInput189(new FormData(catalog189));let saved;journalSyncStatus='lokal';await mutate(s=>{ensureJournal(s);saved=saveFoodCatalog189(s,input,nutritionFoods(s));},null,true);scheduleJournalSync(0);nutritionSaved230('✅ '+saved.title+' ist im normalen Menü verfügbar · Cloud-Abgleich ausstehend.');}catch(ex){toast(ex.message,true);}};
+ const catalogJson189=root.querySelector('#fc189-json-form');if(catalogJson189)catalogJson189.onsubmit=async ev=>{ev.preventDefault();try{const input=parseFoodCatalogJson189(new FormData(catalogJson189).get('json'));const pairs=Object.entries(input.nutrients).map(([k,v])=>k+': '+v).join(' · ');if(!confirm('Produkt prüfen und in die persönliche Datenbank übernehmen?\n'+input.title+' · '+input.defaultAmount+'\nPro 100 '+input.unit+': '+pairs+'\nQuelle: '+input.source+'\nSchätzwerte: '+(input.estimated?'ja':'nein')+'\nNoch KEIN Tagebucheintrag.'))return;let saved;journalSyncStatus='lokal';await mutate(s=>{ensureJournal(s);saved=saveFoodCatalog189(s,input,nutritionFoods(s));},null,true);scheduleJournalSync(0);nutritionSaved230('✅ '+saved.title+' im Menü gespeichert · Cloud-Abgleich ausstehend.');}catch(ex){toast(ex.message,true);}};
+ const foodCustom=root.querySelector('#pj92-add-food-form');if(foodCustom)foodCustom.onsubmit=async ev=>{ev.preventDefault();try{const fd=new FormData(foodCustom);journalSyncStatus='lokal';await mutate(s=>addCustomFood(s,fd.get('title'),'🍴',{defaultAmount:fd.get('defaultAmount'),kcalLow:fd.get('kcalLow'),kcalHigh:fd.get('kcalHigh')}));toast('Lebensmittel hinzugefügt.');}catch(ex){toast(ex.message,true);}};
+
+ // All nutrition form writes share the same gate as the food tiles. An analysis-only
+ // composer submit is not a write. Keep form controls enabled for FormData.
+ for(const form of root.querySelectorAll('#meal723-compose-form,#pj92-food-detail-form,#ci88-open-food-form,#ci88-food-json-form,#fc189-manual-form,#fc189-json-form,#pj92-add-food-form')){
+  const submit=form.onsubmit;if(!submit)continue;
+  form.onsubmit=ev=>{ev.preventDefault();if(form.id==='meal723-compose-form'&&ev.submitter?.dataset?.mealSave!=='1')return submit(ev);return guardedNutritionWrite230(()=>submit(ev));};
+ }
+}
 function bind() {
  bindChecklist228(app);
  bindAgenda58(app);
@@ -4359,7 +4467,7 @@ function bind() {
  const giftForm58=app.querySelector('#gift58-form');if(giftForm58)giftForm58.onsubmit=async ev=>{ev.preventDefault();if(!state)return;const fd=new FormData(giftForm58),personId=String(fd.get('personId')||'');try{await mutate(st=>{const original=giftEntries(st).find(x=>x.id===String(fd.get('id')||''));upsertGift(st,{...Object.fromEntries(fd),year:original?.year??giftYear58,occasion:original?.occasion??giftOccasion58,person:personId?(st.people?.[personId]?.name||original?.person||''):fd.get('person')});});giftEditing58='';toast('Geschenk im verschlüsselten Planer gespeichert.');}catch(ex){toast(ex.message,true);}};
  app.querySelectorAll('[data-gift58-filter]').forEach(select=>select.onchange=()=>{if(select.dataset.gift58Filter==='year')giftYear58=Number(select.value);else giftOccasion58=select.value in GIFT_OCCASIONS?select.value:'christmas';giftEditing58='';render();});
  app.querySelectorAll('[data-touch58]').forEach(select=>select.onchange=()=>{if(select.dataset.touch58==='unit')touchUnit58=select.value==='week'?'week':'month';else touchPerson58=select.value;render();});
- if (typeof wireFoodMenu148==='function') wireFoodMenu148(app);
+ if (typeof wireFoodMenu148==='function') wireFoodMenu148(app);bindNutritionPanel67(app);
  if(tab==='insights'&&insightTab==='lifeweeks')bindLifeWeeks82();
  const packetsForm748=app.querySelector('#cap748-packets-form');
  if(packetsForm748)packetsForm748.onsubmit=async event=>{
@@ -4457,53 +4565,6 @@ function bind() {
    journalSyncStatus='lokal';await mutate(s=>{ensureJournal(s).nutritionJournal.energyGoal=settings;});toast('Energieziel lokal verschlüsselt gespeichert.');
   }catch(ex){toast('Energieziel: '+ex.message,true);}
  };
- const mealCompose=app.querySelector('#meal723-compose-form');
- if(mealCompose){
-   const field=mealCompose.querySelector('textarea[name="description"]');
-   let mealInputSample=0;
-   field?.addEventListener('input',()=>{
-     mealComposeText=field.value.slice(0,1200);
-     // Opt-in, sampled and text-free: measure two-frame visual response.
-     if(performanceTrace.enabled&&++mealInputSample%8===0){
-       const started=performanceTrace.start();
-       if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>requestAnimationFrame(()=>performanceTrace.end('Ernährung: Tippen bis Paint',tab,started)));
-     }
-   });
-   mealCompose.addEventListener('input',ev=>{
-     const input=ev.target;if(!mealComposeModel||!input?.name?.startsWith('meal723-grams-'))return;
-     const id=input.name.slice('meal723-grams-'.length),grams=Number(String(input.value).replace(',','.'));
-     if(!Number.isFinite(grams)||grams<=0||grams>2000)return;
-     const row=mealComposeModel.ingredients.find(x=>x.id===id);if(!row)return;
-     row.grams=grams;row.assumed=false;
-     const stats=mealCompose.querySelector('.meal723-macros');if(stats)stats.innerHTML=mealMacroMarkup(mealComposeModel.ingredients);
-   });
-
-   mealCompose.onsubmit=async ev=>{ev.preventDefault();if(!state)return;
-     const op=ev.submitter?.dataset?.mealSave==='1'?'save':'analyze';
-     mealComposeText=String(new FormData(mealCompose).get('description')||'').trim().slice(0,1200);
-     if(op==='analyze'){
-       const start=performanceTrace.start();mealComposeModel=recognizeMeal(mealComposeText);performanceTrace.end('Ernährung: Zutaten erkennen',tab,start);
-       const host=mealCompose.querySelector('#meal723-preview');if(host)host.innerHTML=mealPreviewMarkup(mealComposeModel);
-       return;
-     }
-     if(!mealComposeModel?.ingredients?.length)return toast('Zuerst Zutaten erkennen oder GPT-Vorschlag übernehmen.',true);
-     const fd=new FormData(mealCompose);
-     const rows=mealComposeModel.ingredients.map(row=>({...row,grams:String(fd.get('meal723-grams-'+row.id)||'')}));
-     try{const start=performanceTrace.start();const send=ev.submitter;if(send)send.disabled=true;journalSyncStatus='lokal';await mutate(st=>saveMeal(st,{description:mealComposeText,title:mealComposeText.slice(0,80),ingredients:rows,unknown:mealComposeModel.unknown}),mealCompose,true);
-       performanceTrace.end('Ernährung: Mahlzeit speichern',tab,start);mealComposeText='';mealComposeModel=null;nutritionSaved230('🍽️ Mahlzeit verschlüsselt erfasst und als Kachel gemerkt.');
-     }catch(ex){const button=mealCompose.querySelector('[data-meal-save]');if(button)button.disabled=false;toast('Mahlzeit nicht gespeichert: '+ex.message,true);}
-   };
- }
- const mealJson=app.querySelector('#meal723-json-form');
- if(mealJson)mealJson.onsubmit=ev=>{ev.preventDefault();try{
-   const parsed=importMealJSON(new FormData(mealJson).get('json'));
-   mealComposeModel={description:mealComposeText,ingredients:parsed.ingredients,unknown:parsed.unknown,warnings:[parsed.notes||'GPT-Mengen sind Schätzungen. Bitte prüfen.']};
-   const host=app.querySelector('#meal723-preview');if(host)host.innerHTML=mealPreviewMarkup(mealComposeModel);
-   toast('GPT-Vorschlag übernommen. Bitte Mengen prüfen.');
-  }catch(ex){toast(ex.message,true);}};
- const macroForm=app.querySelector('#meal723-macro-form');
- if(macroForm)macroForm.onsubmit=async ev=>{ev.preventDefault();if(!state)return;const fd=new FormData(macroForm);try{await mutate(st=>{ensureJournal(st).nutritionJournal.macroPrefs=normalizedMacroPreferences({mode:fd.get('mode'),enabled:fd.get('enabled')==='on',updatedAt:stamp()});});toast('Makroorientierung gespeichert.');}catch(ex){toast(ex.message,true);}};
- const foodDetail=app.querySelector('#pj92-food-detail-form');if(foodDetail)foodDetail.onsubmit=async ev=>{ev.preventDefault();try{const fd=new FormData(foodDetail);journalSyncStatus='lokal';await mutate(s=>{ensureJournal(s);const item=s.nutritionJournal.entries.find(e=>e.id===fd.get('id'));if(!item)throw Error('Eintrag fehlt.');item.at=new Date(String(fd.get('at'))).toISOString();item.amount=String(fd.get('amount')||'').slice(0,60);item.note=String(fd.get('note')||'').slice(0,500);if(item.foodSnapshot?.nutrientBasis==='perPortion'||s.nutritionJournal.customFoods?.some(f=>f.id===item.foodId&&f.nutrientBasis==='perPortion')){const f=item.foodSnapshot||s.nutritionJournal.customFoods.find(f=>f.id===item.foodId),nutrients={...f.nutrients};for(const k of ['protein','kcal','carbs','fat']){const raw=fd.get('ci88-'+k);if(raw===null)continue;if(String(raw).trim()===''){delete nutrients[k];continue;}const n=Number(raw);if(!Number.isFinite(n)||n<0||n>10000)throw Error('Ungültiger Makrowert '+k);nutrients[k]=n;}f.nutrients=nutrients;f.updatedAt=stamp();}if(item.foodId==='smoothie-personal')item.recipe=readSmoothieForm(fd);if(PERSONAL_RECIPE_IDS.includes(item.foodId))item.recipe=readPersonalRecipe(item.foodId,fd);item.updatedAt=stamp();},null,true);nutritionInspectorSaved230('Ernährungseintrag gespeichert.');}catch(ex){toast(ex.message,true);}};
  const touchEditForm=app.querySelector('#t577-edit-form');if(touchEditForm)touchEditForm.onsubmit=async ev=>{ev.preventDefault();try{const fd=new FormData(touchEditForm);const dateValue=new Date(String(fd.get('at')));if(!Number.isFinite(dateValue.getTime()))throw Error('Ungültiges Datum.');const personId=String(fd.get('personId')||'');if(personId&&!state?.people?.[personId])throw Error('Person nicht vorhanden.');await mutate(s=>putTouch(s,{id:String(fd.get('id')),kinds:fd.getAll('kinds'),at:dateValue.toISOString(),personId,person:state?.people?.[personId]?.name||'',note:String(fd.get('note')||''),experience:String(fd.get('experience')||'')}));touchEditingId='';toast('Nähe-Eintrag verschlüsselt gespeichert.');}catch(ex){toast(ex.message,true);}};
  const touchCaptureForm=app.querySelector('#t577-capture-form');if(touchCaptureForm)touchCaptureForm.onsubmit=async ev=>{ev.preventDefault();try{
   const fd=new FormData(touchCaptureForm),personId=String(fd.get('personId')||''),when=new Date(String(fd.get('at')));
@@ -4512,19 +4573,7 @@ function bind() {
   await mutate(s=>putTouch(s,{kinds:fd.getAll('kinds'),at:when.toISOString(),personId,person:state?.people?.[personId]?.name||'',note:String(fd.get('note')||''),experience:String(fd.get('experience')||'')}));
   touchQuickOpen=false;touchDefaultPersonId=personId;toast('Begegnung gespeichert.');
  }catch(ex){toast(ex.message,true);}};
- const ciProtein=app.querySelector('#ci88-protein-settings');if(ciProtein)ciProtein.onsubmit=async ev=>{ev.preventDefault();try{const fd=new FormData(ciProtein);await mutate(s=>saveProteinSettings88(s,Object.fromEntries(fd)));render();toast('Proteinziel und Körpermaße gespeichert.');}catch(e){toast(e.message,true);}};
- const ciFood=app.querySelectorAll('#ci88-open-food-form');ciFood.forEach(form=>form.onsubmit=async ev=>{ev.preventDefault();try{const fd=new FormData(form),nutrients={};for(const key of ['kcal','protein','carbs','fat'])if(String(fd.get(key)||'').trim())nutrients[key]=Number(fd.get(key));const at=fd.get('at')?new Date(String(fd.get('at'))).toISOString():undefined;await mutate(s=>addOpenFood88(s,{title:fd.get('title'),amount:fd.get('amount'),at,nutrients,assumptions:fd.get('assumptions'),source:fd.get('assumptions')?'Manuelle Angabe · Quelle siehe Annahmen':'Noch keine verifizierte Quelle',estimated:true,saveAsFood:fd.get('saveAsFood')==='on'}),null,true);nutritionSaved230('Mahlzeit erfasst · fehlende Werte bleiben unbekannt.');}catch(e){toast(e.message,true);}});
- app.querySelectorAll('#ci88-food-json-form').forEach(form=>form.onsubmit=async ev=>{ev.preventDefault();try{const fd=new FormData(form),entry=parseOpenFoodEstimate88(fd.get('json'));if(!confirm('GPT-Schätzwerte prüfen und als Nahrungseintrag übernehmen? Keine verifizierte Nährwertmessung.'))return;await mutate(s=>addOpenFood88(s,{...entry,saveAsFood:fd.get('saveAsFood')==='on'}),null,true);nutritionSaved230('GPT-Nährwertschätzung gespeichert.');}catch(e){toast(e.message,true);}});
- const catalog189=app.querySelector('#fc189-manual-form');if(catalog189)catalog189.onsubmit=async ev=>{ev.preventDefault();try{const input=foodFormInput189(new FormData(catalog189));let saved;journalSyncStatus='lokal';await mutate(s=>{ensureJournal(s);saved=saveFoodCatalog189(s,input,nutritionFoods(s));},null,true);scheduleJournalSync(0);nutritionSaved230('✅ '+saved.title+' ist im normalen Menü verfügbar · Cloud-Abgleich ausstehend.');}catch(ex){toast(ex.message,true);}};
- const catalogJson189=app.querySelector('#fc189-json-form');if(catalogJson189)catalogJson189.onsubmit=async ev=>{ev.preventDefault();try{const input=parseFoodCatalogJson189(new FormData(catalogJson189).get('json'));const pairs=Object.entries(input.nutrients).map(([k,v])=>k+': '+v).join(' · ');if(!confirm('Produkt prüfen und in die persönliche Datenbank übernehmen?\n'+input.title+' · '+input.defaultAmount+'\nPro 100 '+input.unit+': '+pairs+'\nQuelle: '+input.source+'\nSchätzwerte: '+(input.estimated?'ja':'nein')+'\nNoch KEIN Tagebucheintrag.'))return;let saved;journalSyncStatus='lokal';await mutate(s=>{ensureJournal(s);saved=saveFoodCatalog189(s,input,nutritionFoods(s));},null,true);scheduleJournalSync(0);nutritionSaved230('✅ '+saved.title+' im Menü gespeichert · Cloud-Abgleich ausstehend.');}catch(ex){toast(ex.message,true);}};
- const foodCustom=app.querySelector('#pj92-add-food-form');if(foodCustom)foodCustom.onsubmit=async ev=>{ev.preventDefault();try{const fd=new FormData(foodCustom);journalSyncStatus='lokal';await mutate(s=>addCustomFood(s,fd.get('title'),'🍴',{defaultAmount:fd.get('defaultAmount'),kcalLow:fd.get('kcalLow'),kcalHigh:fd.get('kcalHigh')}));toast('Lebensmittel hinzugefügt.');}catch(ex){toast(ex.message,true);}};
-
- // All nutrition form writes share the same gate as the food tiles. An analysis-only
- // composer submit is not a write. Keep form controls enabled for FormData.
- for(const form of app.querySelectorAll('#meal723-compose-form,#pj92-food-detail-form,#ci88-open-food-form,#ci88-food-json-form,#fc189-manual-form,#fc189-json-form,#pj92-add-food-form')){
-  const submit=form.onsubmit;if(!submit)continue;
-  form.onsubmit=ev=>{ev.preventDefault();if(form.id==='meal723-compose-form'&&ev.submitter?.dataset?.mealSave!=='1')return submit(ev);return guardedNutritionWrite230(()=>submit(ev));};
- }
+ bindNutritionForms67(app);
  const recPanel=app.querySelector('#rec554-panel');if(recPanel)recPanel.addEventListener('toggle',()=>{if(recPanel.isConnected)timeoffOpen=recPanel.open;});
  const plannerElement=app.querySelector('#v47-plan');if(plannerElement)plannerElement.addEventListener('toggle',()=>{plannerExpanded=plannerElement.open;});
  if(state)wireSmartTags(app,()=>state);
@@ -5479,12 +5528,12 @@ async function placeInDailyPlan(taskId,start,moveId=null){
  if(!confirmTheme44(taskId,day,start,minutes))return;
  const entries=placeDayBlock(state,forecast,{taskId,day,start,minutes,moveId},{idFactory:()=>crypto.randomUUID()});
  dailyPlanPicked='';dailyPlanExpanded=true;
- await mutate(s=>{s.uiPreferences??={};s.uiPreferences.dailyPlanBlocks=entries;});
+ await mutate(s=>{s.uiPreferences??={};setPlanning67(s,entries);});
  toast('Arbeitsblock im lokalen Tagesplan gespeichert – kein Google-Termin erstellt.');
 }
 async function runAction(action,id,stepId=null,plannerDay=null) {
  const write=action==='mensa-eat-today'||action==='pj180-qty-confirm'||action==='pj92-food-delete'||action==='fc189-archive'||(action==='pj92-food-tap'&&!quantityFood180(id));
- if(write)return guardedNutritionWrite230(()=>runActionImpl230(action,id,stepId,plannerDay));
+ if(write)return guardedNutritionWrite230(async()=>{const field=app.querySelector('#pj148-food-search');nutritionSearchAtWrite67=field?{field,value:field.value}:null;try{return await runActionImpl230(action,id,stepId,plannerDay);}finally{nutritionSearchAtWrite67=null;}});
  return runActionImpl230(action,id,stepId,plannerDay);
 }
 async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
@@ -5519,7 +5568,7 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
    if(action==='workday37-pool49'){workday49MobileTasks=!workday49MobileTasks;if(!workday57TogglePool())render(true);return;}
    if(action==='workday37-teaching47'){workday47Teaching=!workday47Teaching;render(true);return;}
    if(action==='workday37-review'){workday45Review=!workday45Review;render(true);return;}
-   if(action==='workday37-roll45'){if(!workday45Review)return;const start=Number(stepId),current=workday45Model(),p=current.proposals.find(x=>x.key===id&&x.start===start);if(!p)throw Error('Vorschlag nicht mehr aktuell. Planung erneut prüfen.');if(p.provisional&&!confirm('Kalenderstand vorläufig. Diesen Arbeitsblock trotzdem lokal einplanen?'))return;await mutate(st=>{const fresh=workday45Model();const proposal=fresh.proposals.find(x=>x.key===id&&x.start===start);if(!proposal||proposal.minutes!==p.minutes||proposal.taskId!==p.taskId||proposal.provisional!==p.provisional)throw Error('Planung geändert. Bitte erneut prüfen.');st.uiPreferences??={};st.uiPreferences.dailyPlanBlocks=acceptRolling45(st,fresh,id,start,{now:new Date(),dissertationIds:researchCockpitModel221(st,localDate()).ids,idFactory:()=>crypto.randomUUID()});});workday37Selection=null;render(true);toast('Arbeitsblock neu eingeplant · Deadline und Kalender unverändert.');return;}
+   if(action==='workday37-roll45'){if(!workday45Review)return;const start=Number(stepId),current=workday45Model(),p=current.proposals.find(x=>x.key===id&&x.start===start);if(!p)throw Error('Vorschlag nicht mehr aktuell. Planung erneut prüfen.');if(p.provisional&&!confirm('Kalenderstand vorläufig. Diesen Arbeitsblock trotzdem lokal einplanen?'))return;await mutate(st=>{const fresh=workday45Model();const proposal=fresh.proposals.find(x=>x.key===id&&x.start===start);if(!proposal||proposal.minutes!==p.minutes||proposal.taskId!==p.taskId||proposal.provisional!==p.provisional)throw Error('Planung geändert. Bitte erneut prüfen.');st.uiPreferences??={};setPlanning67(st,acceptRolling45(st,fresh,id,start,{now:new Date(),dissertationIds:researchCockpitModel221(st,localDate()).ids,idFactory:()=>crypto.randomUUID()}));});workday37Selection=null;render(true);toast('Arbeitsblock neu eingeplant · Deadline und Kalender unverändert.');return;}
    if(action==='workday37-view'){setWorkday43View(id);workday60Paint();return;}
    if(action==='workday37-open-day'){if(!weekDays43(selectedDay).includes(id))throw Error('Tag nicht in dieser Woche.');selectedDay=id;manuallyChosenDay=selectedDay!==localDate();const d=new Date(id+'T12:00:00');calendarMonth=new Date(d.getFullYear(),d.getMonth(),1);setWorkday43View('day');render(true);return;}
    if(action==='workday37-day'){workday44Editor=null;selectedDay=shiftWeekDay43(selectedDay,(id==='-1'?-1:1)*(workday43View==='week'?7:1));const d=new Date(selectedDay+'T12:00:00');manuallyChosenDay=selectedDay!==localDate();calendarMonth=new Date(d.getFullYear(),d.getMonth(),1);if(workday43View==='week')workday37Selection=null;render(true);return;}
@@ -5910,14 +5959,14 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
   }return;
  }
  if(action==='ci88-horizon'){if([3,6,12,24].includes(Number(id))){coachHorizon88=Number(id);render();}return;}
- if(action==='pj180-protein-solutions'){proteinSolutionsOpen180=!proteinSolutionsOpen180;render(true);return;}
- if(action==='pj180-protein-close'){proteinSolutionsOpen180=false;render(true);return;}
+ if(action==='pj180-protein-solutions'){proteinSolutionsOpen180=!proteinSolutionsOpen180;if(!refreshProtein67())render(true);return;}
+ if(action==='pj180-protein-close'){proteinSolutionsOpen180=false;if(!refreshProtein67())render(true);return;}
  if(action==='fc189-prompt-copy'){const title=app.querySelector('#fc189-manual-form [name=title]')?.value||'';try{await navigator.clipboard.writeText(FOOD_CATALOG_PROMPT_189+(title||'[Lebensmittel und Marke nennen]'));toast('GPT-Etikettprompt kopiert. Du kannst Fotos in ChatGPT anhängen.');}catch(ex){toast('Bitte Zwischenablage-Zugriff erlauben.',true);}return;}
  if(action==='fc189-edit'){const f=state?.nutritionJournal?.customFoods?.find(x=>x.id===id&&!x.deleted&&x.nutrientBasis==='per100');const form=app.querySelector('#fc189-manual-form');if(!f||!form)return;for(const key of ['id','title','group','unit','defaultAmount','source']){const el=form.elements.namedItem(key);if(el)el.value=f[key]??'';}for(const key of FOOD_CATALOG_FIELDS_189){const el=form.elements.namedItem(key);if(el)el.value=Number.isFinite(f.nutrients?.[key])?String(f.nutrients[key]):'';}form.elements.namedItem('estimated').checked=!!f.estimated;const btn=form.querySelector('[data-action=fc189-archive]');if(btn)btn.hidden=false;app.querySelector('#fc189-panel').open=true;form.scrollIntoView?.({block:'start'});form.elements.namedItem('title').focus?.();toast('Eigenes Produkt bearbeiten · mit Speichern übernehmen.');return;}
  if(action==='fc189-archive'){const id=app.querySelector('#fc189-manual-form [name=id]')?.value;if(!id)return toast('Zuerst ein eigenes Lebensmittel zum Bearbeiten auswählen.',true);const food=state?.nutritionJournal?.customFoods?.find(x=>x.id===id);if(!confirm('Produkt '+(food?.title||'')+' aus dem Menü ausblenden? Bereits erfasste Mahlzeiten bleiben erhalten.'))return;try{journalSyncStatus='lokal';await mutate(s=>archiveFoodCatalog189(s,id),null,true);scheduleJournalSync(0);nutritionSaved230('Produkt aus dem Menü ausgeblendet. Alte Einträge bleiben erhalten.');}catch(ex){toast(ex.message,true);}return;}
  if(action==='fc189-form-reset'){const form=app.querySelector('#fc189-manual-form');if(form){form.reset();form.elements.namedItem('id').value='';const btn=form.querySelector('[data-action=fc189-archive]');if(btn)btn.hidden=true;}return;}
- if(action==='pj92-food-open'){nutritionQuickQuantityId180='';if(!state&&!sealedCaptureAvailable)return toast('Bitte zuerst einmal den Tresor entsperren.',true);nutritionQuickOpen=true;habitQuickOpen=false;worktimeQuickOpen=false;feelingOverlayOpen=false;captureOverlayOpen=false;render(true);return;}
- if(action==='pj92-food-close'||action==='pj92-food-close-backdrop'){dismissNutritionQuick230();render(true);return;}
+ if(action==='pj92-food-open'){nutritionQuickQuantityId180='';if(!state&&!sealedCaptureAvailable)return toast('Bitte zuerst einmal den Tresor entsperren.',true);nutritionQuickOpen=true;habitQuickOpen=false;worktimeQuickOpen=false;feelingOverlayOpen=false;captureOverlayOpen=false;openNutrition67();return;}
+ if(action==='pj92-food-close'||action==='pj92-food-close-backdrop'){closeNutrition67();return;}
  if(action==='pj92-food-insights'){nutritionView712='journal';dismissNutritionQuick230();if(!state)return toast('Zum Ansehen der Ernährungshistorie bitte Tresor entsperren.',true);compass55Mode='extended';try{localStorage.setItem(COMPASS55_MODE_KEY,'extended');}catch{}tab='insights';insightTab='nutrition';calmNavGroup='insights';render(true);return;}
  if(action==='meal723-add-ingredient'){
   if(!mealComposeModel||!['oil','dressing'].includes(id)||mealComposeModel.ingredients.some(x=>x.id===id))return;
@@ -5949,6 +5998,7 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
   }catch(ex){uiFeedback230(ex.message,true);}return;
  }
  if(action==='pj92-food-tap'&&quantityFood180(id)){
+  if(nutritionWriteGate230.busy)return uiFeedback230('Speichern läuft bereits …');
   const food=quantityFood180(id),picker=app.querySelector('#pj180-qty-form'),input=app.querySelector('#pj180-qty-count');
   nutritionQuickQuantityId180=id;
   if(picker&&input){picker.hidden=false;input.max=String(food.max);input.value='1';app.querySelector('#pj180-qty-title').textContent=food.title;
@@ -6112,7 +6162,7 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
  if(action==='pj92-time-edit'){timeJournalEditId=id;timeJournalShowForm=true;render(true);return;}
  if(action==='pj92-time-cancel'){timeJournalEditId='';timeJournalShowForm=false;render(true);return;}
  if(action==='pj92-time-delete'){if(!state||!confirm('Dieses Zeitintervall wirklich entfernen?'))return;try{journalSyncStatus='lokal';await mutate(s=>deleteTimeEntry(s,id),null,true);timeJournalEditId='';timeJournalShowForm=false;toast('Eintrag entfernt.',false,true);}catch(ex){toast(ex.message,true);}return;}
- if(action==='pj92-nutrition-add'){nutritionQuickOpen=true;render(true);return;}
+ if(action==='pj92-nutrition-add'){nutritionQuickOpen=true;openNutrition67();return;}
  if(action==='pj92-food-edit'){nutritionEditId=id;nutritionView712='journal';render(true);return;}
  if(action==='pj92-food-edit-cancel'){dismissNutritionInspector230();render(true);return;}
  if(action==='pj92-food-delete'){if(!state||!confirm('Ernährungseintrag entfernen?'))return;try{journalSyncStatus='lokal';await mutate(s=>{ensureJournal(s);const item=s.nutritionJournal.entries.find(e=>e.id===id);if(!item||item.deleted)throw Error('Eintrag nicht mehr verfügbar.');item.deleted=true;item.updatedAt=stamp();},null,true);nutritionInspectorSaved230('Eintrag entfernt.');}catch(ex){toast(ex.message,true);}return;}
@@ -6425,7 +6475,7 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
       if(!existing)return toast('Arbeitsblock nicht mehr vorhanden.',true);
       const entries=updateDayBlock(state,id,action==='daily-plan-done'?'toggleDone':'remove');
       dailyPlanExpanded=true;
-      await mutate(s=>{s.uiPreferences??={};s.uiPreferences.dailyPlanBlocks=entries;});
+      await mutate(s=>{s.uiPreferences??={};setPlanning67(s,entries);});
       toast(action==='daily-plan-done'?'Arbeitsblock-Status aktualisiert; Aufgabe bleibt unverändert.':'Arbeitsblock entfernt; Aufgabe bleibt bestehen.');return;
     }
     if(action==='next-move-up'||action==='next-move-down'){
@@ -7717,6 +7767,7 @@ async function syncReview(){
 }
 async function syncNow({silent=false}={}) {
   if(!state||!authToken||busy||!navigator.onLine)return;
+  if(silent&&nutritionQuickOpen&&!journalQuiet67()){scheduleSync(3000);return;}
   // An automatic sync must never compete with typing a project/template item.
   // Explicit Sync clicks focus their own button and proceed normally.
   const activeEditor=document.activeElement?.closest?.('form');
@@ -7799,7 +7850,7 @@ document.addEventListener('keydown',ev=>{
   }
   if(ev.key==='Tab'&&feelingOverlayOpen){const modal=app.querySelector('#fw65-dialog');const focusables=[...(modal?.querySelectorAll('button:not([disabled]),input:not([disabled]),textarea:not([disabled])')||[])];if(focusables.length){const i=focusables.indexOf(document.activeElement);if(ev.shiftKey&&(i<=0)){ev.preventDefault();focusables.at(-1).focus();}else if(!ev.shiftKey&&(i===focusables.length-1||i===-1)){ev.preventDefault();focusables[0].focus();}}return;}
   if(ev.key==='Escape'&&worktimeQuickOpen){ev.preventDefault();worktimeQuickOpen=false;clockPanel56()?.remove();lastEditRenderSignature=editRenderSignature();scheduleClockRefresh56();return;}
-  if(ev.key==='Escape'&&nutritionQuickOpen){ev.preventDefault();dismissNutritionQuick230();render(true);return;}
+  if(ev.key==='Escape'&&nutritionQuickOpen){ev.preventDefault();closeNutrition67();return;}
   if(ev.key==='Escape'&&morningPlayerOpen){ev.preventDefault();morningCloseOverlay();render();return;}
   if(ev.key==='Escape'&&feelingOverlayOpen){ev.preventDefault();feelingOverlayOpen=false;render();return;}
   if(ev.key==='Escape'&&captureOverlayOpen){ev.preventDefault();captureOverlayOpen=false;render();return;}

@@ -1,0 +1,11 @@
+/* Mobile navigation stays in document flow above the workday, not behind its calendar. */
+@media(max-width:760px){
+ .shell .sidebar[data-cm930-menu-open=true]{z-index:40;overflow:visible!important}
+ .shell .sidebar[data-cm930-menu-open=true] .calm-side-nav>.calm-nav-group:has(>.calm-group-toggle.is-open){display:block!important;flex:1 0 100%;width:100%;max-width:100%;min-width:0}
+ .shell .sidebar[data-cm930-menu-open=true] .calm-side-nav>.calm-nav-group:has(>.calm-group-toggle.is-open)>.calm-subitems{position:static!important;display:flex!important;flex-wrap:wrap;gap:4px;width:100%!important;min-width:0!important;max-width:100%!important;max-height:none!important;overflow:visible!important;box-sizing:border-box;margin:0!important;padding:4px!important;box-shadow:none!important;background:transparent!important}
+ .shell .sidebar[data-cm930-menu-open=true] .calm-subitems .nav-item{min-width:0!important;max-width:100%;white-space:normal!important}
+ .shell .sidebar[data-cm930-menu-open=true] .calm-subitems .nav-item span{white-space:normal!important;overflow-wrap:anywhere}
+ .shell .sidebar[data-cm930-menu-open=true] .calm-subitems .ins750-side-item{min-width:0;max-width:100%;white-space:normal}
+}
+.pj92-food-panel [data-food67-status]{font-size:13px;color:inherit;margin:4px 0;padding:7px;border-radius:6px;background:#e5f1e8}
+.pj92-food-panel [data-food67-extra]{margin-top:8px}.pj92-food-panel [data-food67-extra]>summary{cursor:pointer;padding:9px 0;font-weight:600}

@@ -118,18 +118,18 @@ export function wireFoodMenu148(app){
  menu.dataset.pj148Ready='1';
  const search=menu.querySelector('[data-pj148-search]');
  const chips=[...menu.querySelectorAll('[data-pj148-filter]')];
- const sections=[...menu.querySelectorAll('[data-pj148-group]')];
+ const sections=[...menu.querySelectorAll('[data-pj148-group]')].map(section=>({section,tiles:[...section.querySelectorAll('[data-pj148-tags]')].map(tile=>({tile,text:norm(tile.dataset.pj148Search||''),tags:new Set(String(tile.dataset.pj148Tags||'').split(' '))}))}));
  const recommendations=menu.querySelector('[data-pj148-recommended]');
  const summary=menu.querySelector('[data-pj148-count]');
  let selected=menu.dataset.pj148Initial||'all';
  const apply=()=>{
   const query=norm(search?.value||'').trim();let visible=0;
-  for(const section of sections){
-   const tiles=[...section.querySelectorAll('[data-pj148-tags]')];let sectionCount=0;
-   for(const tile of tiles){
-    const matches=(!query||norm(tile.dataset.pj148Search||'').includes(query))&&
-      (query||selected==='all'||(selected!=='quick'&&String(tile.dataset.pj148Tags||'').split(' ').includes(selected)));
-    tile.hidden=!matches;
+  for(const {section,tiles} of sections){
+   let sectionCount=0;
+   for(const {tile,text,tags} of tiles){
+    const matches=(!query||text.includes(query))&&
+      (query||selected==='all'||(selected!=='quick'&&tags.has(selected)));
+    if(tile.hidden===Boolean(matches))tile.hidden=!matches;
     if(matches)sectionCount++;
    }
    section.hidden=sectionCount===0;visible+=sectionCount;

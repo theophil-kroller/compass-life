@@ -1,0 +1,14 @@
+# Compass Life 0.5.92.67 – Local-first interaction & planning sync
+
+Base: 0.5.92.66. No worker deployment or database migration.
+
+- Mobile Extended navigation submenus are in document flow above the workday; returning to Today preserves the selected day and day/week mode after initial mobile initialization.
+- Nutrition quick capture mounts/unmounts its own panel, without rebuilding the workspace. Menu markup is cached in memory and warmed during idle; the search index is built once per mounted menu. The existing food IDs, categories, portions and prediction algorithm are unchanged. Standard/quantity/Mensa capture in the unlocked vault keeps the panel open after a durable encrypted local write; search clears only if the user has not already typed a different query. Repeated taps during a write remain guarded. Advanced food forms, energy/protein details are available on demand. Locked/sealed capture and advanced food forms retain their prior workflow.
+- Automatic journal sync prefers 2.5 seconds of quiet during nutrition capture, with a bounded 15-second wait before proceeding; in-flight journal download also waits before decrypt/merge. Cloud sync still uses the main thread for parts of serialization/merge; this is not a full worker offload. Local confirmation does not wait for network. No new plaintext persistence.
+- Daily plan blocks and deletion markers are included in the existing E2EE journal (requires configured journal mirror and authentication on both devices). Per-ID merge preserves independent changes and uses version timestamps, deletion wins ties. All place/move/resize/complete/remove routes stamp changes. Legacy local blocks still present are eligible for transfer. Existing move history is preserved, not converted to actual time. Actual task-level time tracking, historical analytics, and Omron import are not included. No external calendar writes.
+
+## Upgrade
+Update both devices to .67 before making planning edits, because earlier clients do not understand the new journal field. Keep the desktop's existing vault, do not reset or restore it. Unlock, sync on desktop, then unlock/sync on smartphone. Test a past day and a new block. Deleted blocks from before this release cannot be reconstructed if absent everywhere. Concurrent edits to the same block resolve by timestamp; independently placed overlapping blocks may need manual review.
+
+## Verification
+`npm run check:deploy`: 344 passed, 1 skipped, 0 failed. Same release tests with Europe/Vienna. Import graph and named imports: 403 modules. Chromium component tests at 320, 390, 600, 1024, 1440 px: navigation in Focus/Extended, quick nutrition search, continuous logging, delayed/failing fake storage, repeated tap guard, lazy details, zero workspace renders. These are synthetic component tests, not live device/cloud latency measurements. Vite build unavailable locally (vite not installed); GitHub Actions must compile before publishing.

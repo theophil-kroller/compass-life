@@ -1,0 +1,40 @@
+Compass 0.5.92.67 verification
+Import graph OK: 403 modules; no missing relative imports.
+Named import linking OK: 403 JS modules; CSS and virtual PWA stubbed, no evaluation.
+# tests 345
+# pass 344
+# fail 0
+# skipped 1
+Europe/Vienna:
+# tests 345
+# pass 344
+# fail 0
+# skipped 1
+Navigation browser:
+320px focus: menu and groups zero full renders; draft, disclosure, count and route OK
+320px extended: menu and groups zero full renders; draft, disclosure, count and route OK
+390px focus: menu and groups zero full renders; draft, disclosure, count and route OK
+390px extended: menu and groups zero full renders; draft, disclosure, count and route OK
+600px focus: menu and groups zero full renders; draft, disclosure, count and route OK
+600px extended: menu and groups zero full renders; draft, disclosure, count and route OK
+1024px focus: menu and groups zero full renders; draft, disclosure, count and route OK
+1024px extended: menu and groups zero full renders; draft, disclosure, count and route OK
+1440px focus: menu and groups zero full renders; draft, disclosure, count and route OK
+1440px extended: menu and groups zero full renders; draft, disclosure, count and route OK
+Nutrition browser:
+320px: search, continuous logging, delayed/failing store, 10-tap guard, lazy details, zero workspace renders
+390px: search, continuous logging, delayed/failing store, 10-tap guard, lazy details, zero workspace renders
+600px: search, continuous logging, delayed/failing store, 10-tap guard, lazy details, zero workspace renders
+1024px: search, continuous logging, delayed/failing store, 10-tap guard, lazy details, zero workspace renders
+1440px: search, continuous logging, delayed/failing store, 10-tap guard, lazy details, zero workspace renders
+Production build:
+> vite build --config vite.fullsource.config.js
+
+sh: 1: vite: not found
+npm error Lifecycle script `build` failed with error:
+npm error code 127
+npm error path /tmp/c67/client
+npm error workspace @compass/client@0.5.92.67
+npm error location /tmp/c67/client
+npm error command failed
+npm error command sh -c vite build --config vite.fullsource.config.js

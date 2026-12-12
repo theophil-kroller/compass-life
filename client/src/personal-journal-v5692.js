@@ -1,3 +1,4 @@
+import {mergePlanning67} from './planning-sync-v059267.js';
 import {mergePriority62} from './priority-control-v059262.js';
 import {mergeTeaching47} from './teaching-intelligence-v059247.js';
 import {mergeMeetings46} from './meeting-intelligence-v059246.js';
@@ -502,6 +503,7 @@ export function mergeJournalData(local,remote){
  const unionObject=(a,b)=>{const out={...(a||{})};for(const [key,val] of Object.entries(b||{}))if(!out[key]||String(out[key].updatedAt||'')<String(val?.updatedAt||''))out[key]=val;return out;};
  const localWork=lc.quickWorktime||{},remoteWork=rc.quickWorktime||{};
  return {
+  ...(lc.planning67||rc.planning67?{planning67:mergePlanning67(lc.planning67,rc.planning67)}:{}),
   ...(lc.nextPriority62||rc.nextPriority62?{nextPriority62:mergePriority62(lc.nextPriority62,rc.nextPriority62)}:{}),
   ...(lc.healthspan191||rc.healthspan191?{healthspan191:mergeHealthspan212(lc.healthspan191,rc.healthspan191)}:{}),
   timeJournal:{...(lc.timeJournal?.teaching47||rc.timeJournal?.teaching47?{teaching47:mergeTeaching47(lc.timeJournal?.teaching47,rc.timeJournal?.teaching47)}:{}),...(lc.timeJournal?.meetings46||rc.timeJournal?.meetings46?{meetings46:mergeMeetings46(lc.timeJournal?.meetings46,rc.timeJournal?.meetings46)}:{}),...(lc.timeJournal?.themes44||rc.timeJournal?.themes44?{themes44:mergeThemes44(lc.timeJournal?.themes44,rc.timeJournal?.themes44)}:{}),...(lc.timeJournal?.dissertation42||rc.timeJournal?.dissertation42?{dissertation42:mergeDissertation42(lc.timeJournal?.dissertation42,rc.timeJournal?.dissertation42)}:{}),entries:byId(lc.timeJournal?.entries,rc.timeJournal?.entries),overrides:unionObject(lc.timeJournal?.overrides,rc.timeJournal?.overrides),...(mergeResearchGoal215(lc.timeJournal?.researchGoal215,rc.timeJournal?.researchGoal215)?{researchGoal215:mergeResearchGoal215(lc.timeJournal?.researchGoal215,rc.timeJournal?.researchGoal215)}:{})},
