@@ -4,11 +4,12 @@ import {bpModel209,bloodPressureView209} from '../client/src/healthspan-cardio-v
 import {smartImportHubView} from '../client/src/smart-import-hub-v49.js';
 const today='2026-01-03';
 const row=(day,measurementTime,context='home')=>({kind:'bp',unit:'mmHg',day,measurementTime,context,systolic:125,diastolic:74,pulse:65,source:'OMRON'});
-test('afternoon readings are not an evening protocol, context remains explicit',()=>{
+test('afternoon readings are not an evening protocol; OMRON defaults to home context',()=>{
  const clinical=[row(today,'15:01','unknown'),row(today,'15:02','unknown')];
  const m={today,clinical,profile:{birthDate:'1982-01-12'},metrics:[{id:'hrv',allRows:[{day:today,value:48}]}]};
  const html=bloodPressureView209(m);
- for(const label of ['bp70-home','Mit 43 Jahren','48 ms','Systolisch · mmHg','Diastolisch · mmHg','2 Messungen'])assert.ok(html.includes(label),label);
+ for(const label of ['Zu Hause','Mit 43 Jahren','48 ms','Systolisch · mmHg','Diastolisch · mmHg','2 Messungen'])assert.ok(html.includes(label),label);
+ assert.doesNotMatch(html,/bp70-home|Messort für OMRON prüfen/);
  assert.equal(bpModel209(m).category,null);
 });
 test('category only with morning and evening pairs',()=>{
@@ -28,7 +29,8 @@ test('mixed import has a single health review and confirm action',()=>{
 import {todayBP70} from '../client/src/bp-today-v059270.js';
 test('Today card distinguishes single readings, confirmed series, explicit device indicators and stale records',()=>{
  const r=row(today,'15:03','unknown'),s={healthspan191:{measurements:[r]}};
- assert.match(todayBP70(s,today),/Messort/);
+ assert.match(todayBP70(s,today),/Noch keine vollständige Heimserie/);
+ assert.doesNotMatch(todayBP70(s,today),/Messort/);
  assert.doesNotMatch(todayBP70(s,today),/AFib/);
  r.diastolic=55;
  assert.match(todayBP70(s,today),/Niedriger Einzelwert/);

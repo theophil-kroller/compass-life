@@ -1,0 +1,8 @@
+{
+  "version": "0.5.92.84",
+  "base": "0.5.92.83",
+  "baseArchive": "Compass_Life_0.5.92.83_FULL_SOURCE.zip",
+  "scope": "OMRON home context defaults, useful-only daily life snapshot, smaints mushroom latte nutrition and Daily Dozen integration",
+  "cloudflareWorkerChanged": false,
+  "baseSha256": "f6b780e5213fd555274d56d416e97335740a417fcbd7a9ffcc619bcbce51d6fb"
+}

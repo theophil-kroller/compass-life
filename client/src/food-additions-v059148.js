@@ -5,6 +5,7 @@ import {MUCKI_ID_184,MUCKI_FOOD_184,MUCKI_PROFILE_184,muckiPortion184} from './f
 import {CHRISTMAS_MENU_FOODS_182,CHRISTMAS_MENU_PROFILES_182,CHRISTMAS_MENU_BY_ID_182,christmasMenuPortion182} from './food-pizzaiolo-christmas-v059182.js';
 import {RAPUNZEL_DRIED_MANGO_ID_179,RAPUNZEL_DRIED_MANGO_FOOD_179,RAPUNZEL_DRIED_MANGO_PROFILE_179,rapunzelDriedMangoPortion179} from './food-rapunzel-dried-mango-v059179.js';
 import {HOFER_FROZEN_PEAS_ID_282,HOFER_FROZEN_PEAS_FOOD_282,HOFER_FROZEN_PEAS_PROFILE_282,hoferFrozenPeasPortion282} from './food-hofer-frozen-peas-v059282.js';
+import {MUSHROOM_LATTE_ID_284,MUSHROOM_LATTE_FOOD_284,MUSHROOM_LATTE_PROFILE_284,mushroomLattePortion284} from './food-mushroom-latte-v059284.js';
 import {FROZEN_BERRIES_178,FROZEN_BERRY_PROFILES_178,FROZEN_BERRY_INDEX_178,frozenBerryPortion178} from './food-frozen-berries-v059178.js';
 import {ROOBAR_ID_172,ROOBAR_FOOD_172,ROOBAR_PROFILE_172,roobarPortion172} from './food-roobar-v059172.js';
 import {FOODS_170,PROFILES_170,FOOD_GRAMS_170,foodPortion170} from './food-proteins-nectar-v059170.js';
@@ -33,6 +34,7 @@ export const FOODS_148=Object.freeze([
   ...FROZEN_BERRIES_178,
   RAPUNZEL_DRIED_MANGO_FOOD_179,
   HOFER_FROZEN_PEAS_FOOD_282,
+  MUSHROOM_LATTE_FOOD_284,
   BEET_SALAD_FOOD_164,
   ...ROESTI_COCOA_FOODS_165,
   ...MILLET_BAKE_FOODS_166,
@@ -110,6 +112,7 @@ export const PROFILES_148=Object.freeze({
   ...FROZEN_BERRY_PROFILES_178,
   [RAPUNZEL_DRIED_MANGO_ID_179]:RAPUNZEL_DRIED_MANGO_PROFILE_179,
   [HOFER_FROZEN_PEAS_ID_282]:HOFER_FROZEN_PEAS_PROFILE_282,
+  [MUSHROOM_LATTE_ID_284]:MUSHROOM_LATTE_PROFILE_284,
   [BEET_SALAD_ID_164]:BEET_SALAD_PROFILE_164,
   ...ROESTI_COCOA_PROFILES_165,
   ...MILLET_BAKE_PROFILES_166,
@@ -610,6 +613,7 @@ export function foodPortion148(id,amount='',defaultAmount=''){
  if(Object.hasOwn(CHRISTMAS_MENU_BY_ID_182,id)||id==='aperol-spritz')return christmasMenuPortion182(id,amount,defaultAmount);
  if(id===RAPUNZEL_DRIED_MANGO_ID_179)return rapunzelDriedMangoPortion179(amount,defaultAmount);
  if(id===HOFER_FROZEN_PEAS_ID_282)return hoferFrozenPeasPortion282(amount,defaultAmount);
+ if(id===MUSHROOM_LATTE_ID_284)return mushroomLattePortion284(amount,defaultAmount);
  if(Object.hasOwn(FROZEN_BERRY_INDEX_178,id))return frozenBerryPortion178(id,amount,defaultAmount);
  if(id===magnum72.id)return portion72(amount);
  if(id===ROOBAR_ID_172)return roobarPortion172(amount,defaultAmount);

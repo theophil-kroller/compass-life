@@ -1,5 +1,6 @@
 import {foodQuantity189} from './food-user-catalog-v059189.js';
 import {PROFILES_148,HOMEMADE_148,foodPortion148} from './food-additions-v059148.js';
+import {MUSHROOM_LATTE_ID_284,mushroomLattePortion284} from './food-mushroom-latte-v059284.js';
 import {ALPRO_PUDDING_PACKAGES,parseAlproPuddingPortion} from './alpro-pudding-serving-v059138.js';
 import {HOFER_PRETZEL_BUTTER_ID,parseHoferPretzelButterPortion} from './hofer-pretzel-butter-serving-v059139.js';
 /** Compass 0.5.77.12 — source-aware nutrition estimates. All sources are either
@@ -160,6 +161,9 @@ LABELLED.apple=profile('Apfel mit Schale · Referenzportion 100 g',100,'g',APPLE
 LABELLED.apple.estimatedNutrients=Object.keys(APPLE_GENERIC_100G);
 LABELLED['apple-shortcrust-cake'].estimatedNutrients=['kcal','protein','carbs','sugar','fat','fiber'];
 LABELLED['matcha-powder'].estimatedNutrients=['kcal'];
+LABELLED['smaints-golden-mushroom-latte-powder']=profile('smaints Golden Mushroom Milk · Pulver',5,'g',{kcal:19,protein:.2,carbs:3,sugar:.1,fat:.7,saturated:.7,fiber:.6,vitaminC:50},'smaints-Fotoetikett (Vitamin C und Extraktangaben: 2 Messlöffel) + Händlerangabe (Makros je Messlöffel)',{
+ chaga:{label:'Chaga-Extrakt',value:125,unit:'mg'},shiitake:{label:'Shiitake-Extrakt',value:125,unit:'mg'},curcumin:{label:'Curcumin',value:237.5,unit:'mg'},piperine:{label:'Piperin',value:4.75,unit:'mg'},ginger:{label:'Ingwerpulver',value:287.5,unit:'mg'},mct:{label:'MCT-Pulver',value:267.5,unit:'mg'}
+},'Portion = 1 Messlöffel (5 g). Vitamin C 50 mg sowie Chaga, Shiitake, Curcumin, Piperin, Ingwer und MCT sind aus der fotografierten Tagesdosis mit 2 Messlöffeln auf eine Portion halbiert. Makros: Händlerangabe je Messlöffel. Andere Pulver-Mikronährstoffe sind nicht deklariert und bleiben unbekannt.');
 LABELLED.espresso.estimatedNutrients=['kcal'];
 LABELLED.coffee.estimatedNutrients=['kcal'];
 LABELLED['green-tea-chinese'].estimatedNutrients=['kcal','potassium','magnesium','manganese','vitaminB2'];
@@ -252,6 +256,11 @@ export function nutritionParts(foodId,amount='',food=null,recipe=null){
  const fake={foodId,amount};
  const value=quantityFor(fake,source);
  const piece=(id,qty,unit,part)=>rescale(LABELLED[id],qty,unit,part);
+ if(foodId===MUSHROOM_LATTE_ID_284){
+  const portion=mushroomLattePortion284(amount,source.defaultAmount);if(!portion)return [];
+  const scoops=portion.scoops;
+  return [piece('smaints-golden-mushroom-latte-powder',scoops*5,'g','smaints-Pulver'),piece('milk-my-vay',portion.oatMilkMl,'ml','Haferdrink')].filter(Boolean);
+ }
  if(foodId==='lyttos-pistachio-breakfast'||foodId==='lyttos-tahini-breakfast'){
   const a=String(amount||source.defaultAmount||'');
   const mass=(name,fallback)=>{const m=a.match(new RegExp('([0-9]+(?:[.,][0-9]+)?)\\s*g\\s*'+name+'\\b','i'));return m?amountNumber(m[1]):fallback;};

@@ -7,6 +7,7 @@ function average(rows, key) {
 export function homeProtocol276(rows, today) {
  const days = new Map();
  const end = Date.parse(today);
+ let measurements = 0;
  for (const row of rows) {
   const age = (end - Date.parse(row.day)) / 86400000;
   if (!Number.isInteger(age) || age < 0 || age > 6 || row.deleted ||
@@ -18,9 +19,11 @@ export function homeProtocol276(rows, today) {
   const slot = hours >= 5 && hours < 12 ? 'morning' : hours >= 17 ? 'evening' : 'extra';
   if (!days.has(row.day)) days.set(row.day, {morning: [], evening: [], extra: []});
   days.get(row.day)[slot].push({...row, minute: hours * 60 + minutes});
+  measurements++;
  }
  const completed = [];
  let extras = 0;
+ let observedDays = 0;
  const todaySlots = days.get(today);
  const complete = readings => {
   const minutes = new Set(readings.map(row => row.minute));
@@ -28,6 +31,7 @@ export function homeProtocol276(rows, today) {
  };
  for (const slots of days.values()) {
   extras += slots.extra.length;
+  if (slots.morning.length || slots.evening.length) observedDays++;
   if (!complete(slots.morning) || !complete(slots.evening)) continue;
   completed.push({
    sys: (average(slots.morning, 'systolic') + average(slots.evening, 'systolic')) / 2,
@@ -36,12 +40,18 @@ export function homeProtocol276(rows, today) {
  }
  const mean = completed.length >= 3 ? [average(completed, 'sys'), average(completed, 'dia')] : null;
  const above = Boolean(mean && (mean[0] >= 135 || mean[1] >= 85));
+ const category = mean ? mean[0] >= 135 || mean[1] >= 85 ? 'hypertension' : mean[0] >= 120 || mean[1] >= 70 ? 'elevated' : 'nonElevated' : null;
+ const categoryLabel = category === 'hypertension' ? 'Heim-Mittel an/über der Hypertonie-Schwelle' : category === 'elevated' ? 'Erhöhter Heimblutdruckbereich' : category === 'nonElevated' ? 'Nicht erhöhter Heimblutdruckbereich' : '';
  return {
   days: completed.length,
+  observedDays,
+  measurements,
   extras,
   morning: complete(todaySlots?.morning || []),
   evening: complete(todaySlots?.evening || []),
   mean,
+  category,
+  categoryLabel,
   above,
   summary: mean ? format(mean[0]) + ' / ' + format(mean[1]) + ' mmHg im Heimprotokoll' : '',
   interpretation: above ? 'Heimmittel an oder über der Schwelle von 135 systolisch oder 85 diastolisch. Verlauf und Messbedingungen ärztlich besprechen.' : ''

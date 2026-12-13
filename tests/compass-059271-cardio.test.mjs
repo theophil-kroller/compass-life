@@ -15,7 +15,8 @@ test('day one, chart limits and afternoon cell including open context',()=>{
  assert.equal(bpModel209({...m,clinical}).category,null);
  clinical[0].context='unknown';
  html=bloodPressureView209({...m,clinical});
- assert.ok(html.includes('Ort offen')&&html.includes('bp70-home'));
+ assert.ok(html.includes('Zu Hause'));
+ assert.doesNotMatch(html,/bp70-home|Messort für OMRON prüfen/);
  assert.equal(trends71(m,clinical).byId.sys.count,0);
 });
 test('age and sex boundaries, no invented profile',()=>{

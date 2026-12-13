@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildPersonalAnalysis280,personalAnalysisCard280,personalAnalysisSignature280,personalAnalysisTodayHint281,freshness281} from '../client/src/personal-analysis-v059280.js';
+import {buildPersonalAnalysis280,personalAnalysisCard280,personalAnalysisSignature280,personalAnalysisTodayHint281,freshness281,dailySnapshotText282,personalLifeSnapshotCard282} from '../client/src/personal-analysis-v059280.js';
 import {HOFER_FROZEN_PEAS_ID_282,HOFER_FROZEN_PEAS_PROFILE_282,hoferFrozenPeasPortion282} from '../client/src/food-hofer-frozen-peas-v059282.js';
 import {FOODS_148,PROFILES_148,foodPortion148} from '../client/src/food-additions-v059148.js';
 
@@ -93,6 +93,15 @@ test('personal trend Today hint requires same-day snapshot and states its limits
  const snapshot={today:'2026-12-12',personalInsight:{id:'trend',metric:'hrv',label:'HRV',text:'HRV changed.',action:'Check how you feel.'},freshness:{garmin:{metrics:{hrv:{level:'date-only',observedAt:'2026-12-12'}}}}};
  const hint=personalAnalysisTodayHint281(snapshot,'2026-12-12');assert.match(hint.detail,/kein Score, keine Diagnose/i);
  assert.equal(personalAnalysisTodayHint281(snapshot,'2026-12-13'),null);
+});
+test('daily snapshot skips generic activity summaries and shows only a specific personal observation',()=>{
+ assert.equal(dailySnapshotText282(null),null);
+ const insight={text:'Deine HRV liegt mit 42 ms unter deiner persönlichen Referenz von 50 ms.',action:'Heute keine Progression erzwingen, falls du dich erschöpft fühlst.'};
+ assert.match(dailySnapshotText282(insight),/42 ms unter deiner persönlichen Referenz/);
+ const day='2026-12-12',generic={today:day,lifeTimeline:[{key:'daily:'+day,latest:{analysis:'Mehrere Lebensbereiche sind im selben Zeitraum dokumentiert.',basis:{}}}]};
+ assert.equal(personalLifeSnapshotCard282(generic,day),'');
+ const useful={today:day,lifeTimeline:[{key:'daily:'+day,latest:{analysis:dailySnapshotText282(insight),basis:{personalInsight:{metric:'hrv'}}}}]};
+ assert.match(personalLifeSnapshotCard282(useful,day),/Deine HRV liegt/);
 });
 
 test('morning and evening blood pressure freshness remain separate',()=>{

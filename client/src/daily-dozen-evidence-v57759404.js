@@ -4,6 +4,7 @@ import {FOOD_INDEX_170,foodPortion170} from './food-proteins-nectar-v059170.js';
 import {roobarPortion172} from './food-roobar-v059172.js';
 import {FOOD_INDEX_169,foodPortion169} from './food-package-collection-v059169.js';
 import {HOFER_FROZEN_PEAS_ID_282,hoferFrozenPeasPortion282} from './food-hofer-frozen-peas-v059282.js';
+import {MUSHROOM_LATTE_ID_284,mushroomLattePortion284} from './food-mushroom-latte-v059284.js';
 import {BILLA_SAHNE_PUDDING_ID_168,NOEM_PRO20_VANILLA_ID_168,RAPUNZEL_CRANBERRY_ID_168,packagedPortion168} from './food-desserts-cranberries-v059168.js';
 import {TAKEAWAY_NOODLE_BOX_ID_167,TAKEAWAY_NOODLE_BOX_ASSUMPTIONS_167,noodleBoxPortion167} from './takeaway-noodlebox-v059167.js';
 import {MILLET_BAKE_ID_166,MILLET_BAKE_PEAR_ID_166,MILLET_BAKE_ASSUMPTIONS_166,milletBakePortion166} from './millet-egg-bake-v059166.js';
@@ -41,6 +42,15 @@ export function dailyDozenIngredientEvidence404(state,day){
  };
  for(const e of entries){
   const id=String(e.foodId||''),a=String(e.amount||''),g=grams(a),factor=scale(e),sourceId=String(e.id||id);
+  if(id===MUSHROOM_LATTE_ID_284){
+   const portion=mushroomLattePortion284(a);
+   if(portion){
+    add('beverages',portion.waterMl/350,`Mushroom Latte · ${round(portion.waterMl)} ml Wasser als ungesüßtes Getränk (350 ml je Orientierungsportion)`,sourceId);
+    const gingerGrams=portion.scoops*.2875;
+    if(gingerGrams>0){spiceGrams+=gingerGrams;notes.spices.push(`Mushroom Latte · etikettiertes Ingwerpulver: ${round(gingerGrams)} g, anteilige Gewürzmenge`);sources.push({id:sourceId,category:'spices',grams:round(gingerGrams),source:'smaints-Fotoetikett · 575 mg Ingwer je 2 Messlöffel'});}
+   }
+   continue;
+  }
   if(id.startsWith('mensa-menu-')&&e.menuSnapshot){
    // Mensa dishes only count when actually eaten. Prefer per-day saved snapshots,
    // but recover ingredient assumptions from the catalog for older journal entries.

@@ -127,6 +127,10 @@ function lifeEvidenceText282(w,{daily=false}={}){
  const caveat=present.length<4?' Die Einordnung ist entsprechend schmal; nicht protokollierte Bereiche bleiben offen.':'';
  return daily?`${interpretation} Heute: ${observed}.${caveat}`:`${interpretation} Erfasst: ${observed}.${caveat}`;
 }
+export function dailySnapshotText282(personalInsight){
+ if(!personalInsight?.text||!personalInsight?.action)return null;
+ return `${personalInsight.text} ${personalInsight.action}`;
+}
 function lifeBasis282(w,start,end){return {period:{start,end},domains:{...(w?.domains||{})},training:w?.training||{},nutrition:{loggedDays:w?.nutrition?.loggedDays||0,proteinDays:w?.nutrition?.proteinDays||0},physiology:{sleepDays:w?.physiology?.sleepDays||0,hrvDays:w?.physiology?.hrvDays||0,bpSessions:w?.physiology?.bpSessions||0,weightDays:w?.physiology?.weightDays||0},work:w?.work||{},research:{loggedIntervals:w?.research?.loggedIntervals||0,minutes:Math.round(w?.research?.minutes||0)},subjective:w?.subjective||{},taskSnapshot:w?.taskSnapshot||null,sourceMeasurementDays:w?.sourceFreshness||{}};}
 function augmentLifeWindow282(state,w,today){
  const byId=new Map(),rows=[...(state?.quickWorktime?.sessions||[]),...(state?.timeJournal?.entries||[])];
@@ -147,8 +151,9 @@ function appendTimeline282(timeline,item){
 }
 function lifeTimeline282(previous,daily,weekly,history,computedAt,today,personalInsight){
  const timeline=Array.isArray(previous?.lifeTimeline)?structuredClone(previous.lifeTimeline):[];
- const add=(key,type,w,analysis,start,end)=>{if(!analysis)return;const basis=lifeBasis282(w,start,end),basisSignature=JSON.stringify(basis);appendTimeline282(timeline,{key,type,start,end,generatedAt:computedAt,period:{start,end},basis,basisSignature,analysis});};
- add(`daily:${today}`,'daily',daily,lifeEvidenceText282(daily,{daily:true}),today,today);
+ const add=(key,type,w,analysis,start,end,basisExtra=null)=>{if(!analysis)return;const basis={...lifeBasis282(w,start,end),...(basisExtra||{})},basisSignature=JSON.stringify(basis);appendTimeline282(timeline,{key,type,start,end,generatedAt:computedAt,period:{start,end},basis,basisSignature,analysis});};
+ const dailyAnalysis=dailySnapshotText282(personalInsight);
+ add(`daily:${today}`,'daily',daily,dailyAnalysis,today,today,personalInsight?{insightPeriod:{start:shift(today,-6),end:today},personalInsight:{metric:personalInsight.metric,observedAt:personalInsight.observedAt,recentDays:personalInsight.recentDays,baselineDays:personalInsight.baselineDays,recentMedian:personalInsight.recentMedian,baselineMedian:personalInsight.baselineMedian}}:null);
  if(weekly)add(`weekly:${weekly.end}`,'weekly',weekly,lifeEvidenceText282(weekly),weekly.start,weekly.end);
  for(const cycle of history.filter(x=>x.type==='six-week'||x.type==='quarter')){
   const analysis=cycle.type==='six-week'?lifeEvidenceText282(cycle):lifeEvidenceText282(cycle);
@@ -160,7 +165,8 @@ function lifeTimeline282(previous,daily,weekly,history,computedAt,today,personal
 export function personalLifeSnapshotCard282(snapshot,day){
  if(!snapshot||snapshot.today!==day)return '';
  const item=(snapshot.lifeTimeline||[]).find(x=>x.key===`daily:${day}`),version=item?.latest||item?.versions?.at(-1);
- return `<section class="life282-snapshot" aria-label="Life Snapshot"><div><span>DEIN TAG · LIFE SNAPSHOT</span><small>${version?`Stand ${new Date(version.generatedAt).toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'})}`:'Noch keine ausreichende Datenbasis'}</small></div><p>${escapeHTML(version?.analysis||'Für eine kurze Einordnung sind heute noch zu wenige Lebensbereiche dokumentiert. Fehlende Einträge werden nicht als schlechte oder gute Entwicklung gedeutet.')}</p><button class="text-link" type="button" data-tab="insights">Life Reviews ansehen →</button></section>`;
+ if(!version?.analysis||!version?.basis?.personalInsight)return '';
+ return `<section class="life282-snapshot" aria-label="Life Snapshot"><div><span>DEIN TAG · LIFE SNAPSHOT</span><small>Stand ${new Date(version.generatedAt).toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'})}</small></div><p>${escapeHTML(version.analysis)}</p><button class="text-link" type="button" data-tab="insights">Life Reviews ansehen →</button></section>`;
 }
 function lifeTimelineMarkup282(snapshot){
  const rows=snapshot?.lifeTimeline||[];

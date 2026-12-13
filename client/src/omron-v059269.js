@@ -4,6 +4,11 @@ export function isOmron69(text){
  const cols=text.trimStart().split(/\r?\n/,1)[0].toLowerCase().split(/[,;]/).map(v=>v.replaceAll('"','').trim());
  return ['date','time','systolic (mmhg)','diastolic (mmhg)','truread','device'].every(k=>cols.includes(k));
 }
+// Compass convention: OMRON home-device readings are presumed to be taken at
+// home unless the user explicitly selected another context.
+export function bloodPressureContext69(row){
+ return row?.context==='unknown'&&['OMRON','OMRON TruRead'].includes(row.source)?'home':row?.context||'unknown';
+}
 function flag(value){
  const v=value.toLowerCase();
  if(['yes','true','1','detected'].includes(v))return 'yes';

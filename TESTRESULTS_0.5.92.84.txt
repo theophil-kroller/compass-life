@@ -1,0 +1,12 @@
+Compass Life 0.5.92.84 – tatsächlich ausgeführte Prüfungen
+
+Erfolgreich:
+- `npm run build` (Client/Vite/PWA): Build erfolgreich. Vite meldet bestehende gemischte statische/dynamische Imports und einen großen Hauptchunk (>500 kB).
+- Fokussierte Node-Tests: 30/30 erfolgreich: `compass-059284-mushroom-latte`, `compass-059280-personal-analysis`, `compass-059209-cardio-bp`.
+- Mushroom-Latte-Prüfungen: Menüeintrag und variable Rezeptmengen; getrennte Makro-/Mikronährstoffteile; Daily Dozen bucht Wasser und etikettierte Ingwermenge anteilig, keine unbelegten Nahrungsgruppen.
+- Blutdruck / Snapshot: OMRON-Standardmessort, Trends sowie nützlicher-only Life Snapshot geprüft.
+
+Vollständige Alttestsuite `npm test`:
+- 3.218 einzelne Tests mit ✔ und 193 mit ✖ im Node-Testreport; ein zusätzlicher Testdatei-Fehler bei `compass-059220-calendar-fold.test.mjs` verhindert eine normale Gesamtsummen-Abschlusszeile.
+- Beispiele der Fehler: veraltete exakte Versions-/Markup-Erwartung im alten `gtd-058-unified-insights-finance.test.mjs`; temporäre Test-Fixture von `gtd-057734-longevity-tea-mobile.test.mjs` kopiert `food-plants-v059149.js` nicht mit. Diese Fehler wurden nicht als behoben ausgegeben.
+- Rohprotokoll: `TESTRESULTS_0.5.92.84_FULL.log` neben dem Build-Bericht.
