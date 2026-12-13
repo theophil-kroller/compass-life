@@ -15,7 +15,7 @@ export const INSIGHTS750_GROUPS=Object.freeze([
 ]);
 // Preserve the existing external-route API for old integrations. Recovery no longer
 // remains available through the life area; historic links resolve via legacy routes.
-export const INSIGHTS750_EXTERNAL=new Set(['activity','progress']);
+export const INSIGHTS750_EXTERNAL=new Set(['activity','progress','body','strength','nutrition']);
 export const INSIGHTS750_TABS=new Set([...INSIGHTS750_GROUPS.flatMap(g=>g.tabs.map(([id])=>id)),...INSIGHTS750_EXTERNAL,'recovery','sleep','energy','stress']);
 const HEALTH_PANEL_BY_TAB=Object.freeze({healthspan:'health',heart:'chronic','health-recovery':'recovery',body:'body',strength:'training',nutrition:'nutrition','health-clinical':'labs','health-experiments':'experiments',sleep:'recovery',energy:'recovery',stress:'recovery',activity:'training'});
 export const healthPanel750=id=>HEALTH_PANEL_BY_TAB[id]||null;

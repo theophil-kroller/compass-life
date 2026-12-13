@@ -21,7 +21,7 @@ test('Five discoverable groups with unique, complete routes; previous insights p
  assert.equal(insights750GroupFor('activity','sleep').id,'health');
  assert.equal(insights750GroupFor('recovery','weekly').id,'life');
  assert.equal(insights750GroupFor('progress','body').id,'time');
- assert.deepEqual([...INSIGHTS750_EXTERNAL].sort(),['activity','progress']);
+ assert.deepEqual([...INSIGHTS750_EXTERNAL].sort(),['activity','body','nutrition','progress','strength']);
 });
 test('Sidebar is five items, active route gets focus, sub-navigation includes both work views',()=>{
  const html=insights750Sidebar('insights','weekly',ico);

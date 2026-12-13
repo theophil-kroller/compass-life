@@ -1,0 +1,8 @@
+{
+  "version": "0.5.92.91",
+  "base": "0.5.92.90",
+  "baseArchive": "Compass_Life_0.5.92.90_FULL_SOURCE.zip",
+  "scope": "Regression repair: restore established health/body/strength dashboards, defer inactive health charts, omit empty measurement panels",
+  "cloudflareWorkerChanged": false,
+  "baseSha256": "c77fff4877c5235b75dab3468af5cc19bef9ab3fc460e1bcdf1e991e756212e6"
+}

@@ -1,0 +1,10 @@
+Compass Life 0.5.92.91
+Base: Compass Life 0.5.92.90
+
+Verification performed:
+- npm run check:deploy — exit 0; import graph and named imports passed; Worker syntax check passed; 460 tests, 459 passed, 1 skipped, 0 failed.
+- npm run build — exit 0; Vite production PWA generated with 70 precache entries.
+- Targeted Health Intelligence, cardiovascular, recovery, navigation, report and coach tests passed.
+- No live mobile-browser run was available in this environment.
+- Vite still reports the existing large main JavaScript chunk and mixed dynamic/static imports; the build completes successfully.
+- Cloudflare Worker unchanged.
