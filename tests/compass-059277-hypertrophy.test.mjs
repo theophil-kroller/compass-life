@@ -126,6 +126,11 @@ test('Training & Performance shows one six-week direct-set chart per directly tr
 test('encoded muscle labels decode repeated URL-encoding layers',()=>{
  assert.equal(decodeMuscleLabel277('Seitliche%2520Schulter'),'Seitliche Schulter');
  assert.equal(decodeMuscleLabel277('Gerade%252520Bauchmuskeln'),'Gerade Bauchmuskeln');
+ assert.equal(decodeMuscleLabel277('Gro%DFer%20Ges%E4%DFmuskel'),'Großer Gesäßmuskel');
+ assert.equal(decodeMuscleLabel277('Wadenmuskel%20%28Gastrocnemius%29'),'Wadenmuskel (Gastrocnemius)');
+ const labels=muscleVolumeCharts277([{start:'2026-12-07',muscles:{glute_max:{direct:2}}}],{});
+ assert.match(labels,/Großer Gesäßmuskel/);
+ assert.doesNotMatch(labels,/%(?:20|DF|E4)/i);
 });
 
 test('mobile muscle charts decode legacy encoded labels and keep axis labels readable',()=>{
@@ -177,7 +182,7 @@ test('Smart Import Hub refresh aggregate stores actual inputs, muscle weeks and 
   {day:'2026-12-01',weightKg:84,bodyFatPct:22,muscleKg:61}
  ]},strengthGuidedSessions:[{completed:true,source:'compass-guided-v5920',startedAt:'2026-12-10T10:00:00Z',exercises:[{exerciseId:'dumbbell-row',confirmedSets:[{confirmed:true,setNumber:1,reps:10,rir:2,weightKg:12,completedDay:'2026-12-10'}]}]}]};
  const result=await buildTrainingProgressSnapshot292(state,{today:'2026-12-13',computedAt:'2026-12-13T10:00:00Z'});
- assert.equal(result.version,'0.5.92.96');
+ assert.equal(result.version,'0.5.92.97');
  assert.equal(result.today,'2026-12-13');
  assert.match(result.signature,/^[a-f0-9]{64}$/);
  assert.equal(result.vtaper.length,2);

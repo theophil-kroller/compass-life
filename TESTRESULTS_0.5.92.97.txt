@@ -1,0 +1,11 @@
+Compass Life 0.5.92.97 Testprotokoll
+
+- `node --check client/src/strength-premium-v57738.js`: PASS.
+- Gezielte Insights-, Hypertrophy- und Label-Regressionen: 26 Tests bestanden, 0 fehlgeschlagen.
+- Sonderfälle `%DF`, `%E4`, `%20` und `%28` prüfen sichtbare deutsche Muskelbezeichnungen; Trainingskarten dürfen diese Escape-Sequenzen nicht ausgeben.
+- Zeitraumleisten-Regression prüft feste Grid-Zeilenfolge: Zeitraum oben, Abschnittsüberschrift darunter.
+- `npm run build`: PASS; Produktionsbundle und PWA-Precache erzeugt.
+- `npm run check:deploy`: PASS; Importgraph, Named Imports, Worker-Syntax und Release-Testset.
+- Release-Testset: 467 Tests; 466 bestanden, 0 fehlgeschlagen, 1 übersprungen.
+- Manueller Desktop-/Smartphone-Browsercheck wurde in dieser Laufumgebung nicht durchgeführt.
+- Bestehende Vite-Hinweise zu gemischt statisch/dynamischen Imports und großen Bundle-Chunks; der Build ist erfolgreich.

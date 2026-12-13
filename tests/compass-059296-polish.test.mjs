@@ -25,8 +25,9 @@ test('Health group opens Training & Performance and marks its selected subtab',(
 
 test('period controls stay at the same leading edge and muscle chart headings can wrap',()=>{
  const css=source('client/src/project-workspace-v57758.css');
- assert.match(css,/\.premium751 \.insight-workspace>\.insight-view-header\{justify-content:flex-start\}/);
- assert.match(css,/\.premium751 \.insight-workspace>\.insight-view-header \.insight-periods\{margin-left:0/);
+ assert.match(css,/\.premium751 \.insight-workspace>\.insight-view-header\{display:grid;grid-template-columns:minmax\(0,1fr\)/);
+ assert.match(css,/\.premium751 \.insight-workspace>\.insight-view-header \.insight-periods\{grid-row:1/);
+ assert.match(css,/\.premium751 \.insight-workspace>\.insight-view-header \.insight-heading-main\{grid-row:2/);
  const chart=source('client/src/strength-hypertrophy-v059277.css');
  assert.match(chart,/\.str277-insight-title\{display:flex;flex-wrap:wrap/);
  assert.match(chart,/\.str277-legend span\{display:inline-flex/);

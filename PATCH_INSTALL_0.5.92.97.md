@@ -1,0 +1,12 @@
+# Patch-Installation 0.5.92.97
+
+Voraussetzung ist Compass Life **0.5.92.96**.
+
+1. Repository und lokalen Datentresor sichern.
+2. ZIP im Repository-Root entpacken und relative Pfade beibehalten.
+3. Änderungen ins Repository übernehmen.
+4. Für einen lokalen Produktionsbuild: `npm ci` und danach `npm run build`.
+
+Das Full-Source-ZIP enthält den vollständigen Quellstand. Patch und Full Source nicht gemeinsam einspielen.
+
+Der Cloudflare Worker wurde nicht geändert. Bestehende Daten bleiben unverändert.

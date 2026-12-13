@@ -317,5 +317,6 @@
 }
 
 /* Keep the period selector at the same leading edge on every Insights view. */
-.premium751 .insight-workspace>.insight-view-header{justify-content:flex-start}
-.premium751 .insight-workspace>.insight-view-header .insight-periods{margin-left:0;flex:0 1 auto}
+.premium751 .insight-workspace>.insight-view-header{display:grid;grid-template-columns:minmax(0,1fr);justify-content:start;justify-items:start;gap:8px}
+.premium751 .insight-workspace>.insight-view-header .insight-periods{grid-row:1;margin:0;flex:0 1 auto;width:max-content;max-width:100%;justify-content:flex-start}
+.premium751 .insight-workspace>.insight-view-header .insight-heading-main{grid-row:2;grid-column:1;min-width:0}

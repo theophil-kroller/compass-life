@@ -1,0 +1,8 @@
+{
+  "version": "0.5.92.97",
+  "base": "0.5.92.96",
+  "baseArchive": "Compass_Life_0.5.92.96_FULL_SOURCE.zip",
+  "scope": "Correct URI-escaped legacy muscle labels and place period controls on a consistent dedicated Insights row",
+  "cloudflareWorkerChanged": false,
+  "baseSha256": "025b1f5bca6f10ffd7a43ebcbf8c19c7c19cb862e76491520cb406df61014644"
+}
