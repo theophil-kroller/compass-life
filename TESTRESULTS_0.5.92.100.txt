@@ -1,0 +1,10 @@
+Compass Life 0.5.92.100 validation
+
+- Production build: PASS (Vite production build generated PWA assets).
+- Import graph: PASS (417 modules; no missing relative imports).
+- Named-import linking: PASS (417 JavaScript modules).
+- Worker syntax checks: PASS.
+- Release suite: PASS (467 passed, 1 skipped, 0 failed).
+- Recovery-specific test: PASS (1 passed, 0 failed).
+- Browser smoke test against deployed GitHub Pages: NOT RUN for this recovery artifact. The live .99 page was observed blank previously; this patch restores .98 Insights rendering code and uses fresh .100 asset identifiers, but deployment must be verified after the user's push.
+- Existing bundler warnings remain: mixed static/dynamic imports and large main chunk.

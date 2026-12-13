@@ -1,0 +1,8 @@
+{
+  "release": "0.5.92.100",
+  "base_release": "0.5.92.99",
+  "base_archive": "Compass_Life_0.5.92.99_FULL_SOURCE.zip",
+  "patch_type": "incremental recovery patch",
+  "worker_changed": false,
+  "data_migration": false
+}
