@@ -394,9 +394,9 @@ export function dailyDozenIngredientEvidence404(state,day){
   else if(id==='dried-mango')add('fruit',(g??40)/40,'Getrocknete Mango',sourceId);
   else if(id==='krautsalat')add('cruciferous',(g??150)/150,'Krautsalat',sourceId);
   else if(id==='stangenbohnensalat')add('vegetables',(g??150)/150,'Stangenbohnensalat · grüne Bohnen',sourceId);
-  else if(['peanuts','mixed-nuts','koro-pistachio-puree','koro-black-tahini','lyttos-pistachio-breakfast','lyttos-tahini-breakfast'].includes(id)){
+  else if(['peanuts','golden-turtle-peanuts-raw-with-skin-500g','mixed-nuts','koro-pistachio-puree','koro-black-tahini','lyttos-pistachio-breakfast','lyttos-tahini-breakfast'].includes(id)){
     const specific=id.includes('lyttos')?Number(a.match(/(\d+(?:[.,]\d+)?)\s*g\s*(?:pistazienmus|tahini)/i)?.[1]?.replace(',','.')||15):null;
-    const nut=specific??g??(id==='peanuts'?20:id==='mixed-nuts'?30:15);
+    const nut=specific??g??(id==='peanuts'?20:['mixed-nuts','golden-turtle-peanuts-raw-with-skin-500g'].includes(id)?30:15);
     if(nut>0&&nut<=300){nutGrams+=nut;notes.nuts.push(`${custom.get(id)?.title||id}: ~${round(nut)} g`);sources.push({id:sourceId,category:'nuts',grams:round(nut),source:id});}
   } else if(wholegrainBreadEvidence(id,a,custom.get(id))){
     const serving=wholegrainBreadEvidence(id,a,custom.get(id));
@@ -404,10 +404,22 @@ export function dailyDozenIngredientEvidence404(state,day){
   } else if(['water-glass','green-tea-chinese','tea-unsweetened','coffee','matcha','matcha-oat-plain','oat-latte'].includes(id)){
     // Matches the old 0.5.77.59.30 volume-based progression, but no implicit smoothies.
     add('beverages',(ml(a)??(id.startsWith('matcha')?500:id==='coffee'?200:250))/350,'Dokumentiertes Getränk',sourceId);
+  } else if(id==='turmeric'){
+    // Legacy nutrition-menu item: its name explicitly identifies a turmeric latte.
+    // One named cup is a drink; turmeric is a serving-level estimate because the
+    // old entry stores no separate spice mass.
+    add('beverages',(ml(a)??250)/350,'Kurkuma-Latte · dokumentiertes Getränk (Bechergröße ggf. geschätzt)',sourceId);
+    spiceGrams+=1;
+    notes.spices.push('Kurkuma-Latte · eine Gewürzportion aus dem ausdrücklich benannten Kurkuma geschätzt; Menge nicht separat erfasst');
+    sources.push({id:sourceId,category:'spices',grams:1,source:'Kurkuma-Latte · serving-level estimate'});
   } else {
    // Only explicitly named custom ingredient can be inferred; generic "Smoothie"
    // and arbitrary notes never award an undocumented portion.
    const f=custom.get(id),title=String(f?.title||'').toLocaleLowerCase('de');
+   if(/matcha|kurkuma|turmeric/.test(title)&&/latte|matcha|kurkuma|turmeric/.test(title)){
+    add('beverages',(ml(a)??(/matcha/.test(title)?500:250))/350,`${f.title} · dokumentiertes Getränk (Menge ggf. geschätzt)`,sourceId);
+    if(/kurkuma|turmeric/.test(title)){spiceGrams+=1;notes.spices.push(`${f.title} · eine Gewürzportion aus dem ausdrücklich benannten Kurkuma geschätzt; Menge nicht separat erfasst`);sources.push({id:sourceId,category:'spices',grams:1,source:'Kurkuma-Latte · serving-level estimate'});}
+   }
    if(g!==null&&g>0){
     if(/^(?:blaubeer|heidelbeer)/.test(title))add('berries',g/75,'Eigene Blaubeeren',sourceId);
     else if(/^banane/.test(title))add('fruit',g/120,'Eigene Banane',sourceId);
@@ -418,6 +430,9 @@ export function dailyDozenIngredientEvidence404(state,day){
  }
  totals.nuts=nutGrams/30;totals.spices=Math.min(1,spiceGrams/1);
  // annotate grams separately: nut portions and anti-aging threshold intentionally differ
- return {totals,notes,nutGrams:round(nutGrams),spiceGrams:round(spiceGrams),sources,
+ const atById=new Map(entries.map(e=>[String(e.id||e.foodId||''),String(e.at||'')]));
+ const latestAt=Object.fromEntries(Object.keys(NAMES).map(category=>[category,null]));
+ const sourced=sources.map(item=>{const at=atById.get(String(item.id||''))||null;if(item.category&&at&&(!latestAt[item.category]||at>latestAt[item.category]))latestAt[item.category]=at;return {...item,at};});
+ return {totals,notes,nutGrams:round(nutGrams),spiceGrams:round(spiceGrams),sources:sourced,latestAt,
   entries:entries.length,coverage:'Aus vorhandenen Tagebucheinträgen/Zutatenmengen; Rezept-Standardgewichte ggf. geschätzt; keine erfundenen Mahlzeiten.'};
 }

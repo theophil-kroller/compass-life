@@ -8,3 +8,16 @@
 .str277-legend span:nth-child(2){border-bottom:3px solid #d5ab36}
 .str277-legend span:nth-child(3){border-bottom:3px solid #5ac18e}
 .str277-legend span:nth-child(4){border-bottom:3px solid #e17878}
+
+.str277-volume{overflow:hidden;background:linear-gradient(145deg,#fffdf7,#f8fbf8);border-color:#d6c58e!important;box-shadow:0 6px 20px #33483d0d}
+.str277-volume>summary{display:flex;align-items:center;gap:.8rem;min-height:60px;cursor:pointer;list-style:none;color:#405b4b}
+.str277-volume>summary::-webkit-details-marker{display:none}
+.str277-volume>summary>span:nth-child(2){display:grid;gap:3px;flex:1}
+.str277-volume>summary strong{font-size:.94rem}
+.str277-volume>summary small{font-size:.78rem;color:#718579}
+.str277-volume-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#f5e8bd,#fff8e6);color:#a67f22;box-shadow:inset 0 1px #fff,0 4px 12px #9f81201a}
+.str277-volume-icon svg{width:24px;height:24px}
+.str277-volume-chevron{font-size:1.3rem;color:#977a32;transition:transform .18s ease}
+.str277-volume[open] .str277-volume-chevron{transform:rotate(180deg)}
+.str277-volume[open]>summary{border-bottom:1px solid #e8e4d6;margin-bottom:.75rem}
+@media(max-width:520px){.str277-volume{padding:.65rem .75rem}.str277-volume>summary{min-height:54px}.str277-volume-icon{width:38px;height:38px}}

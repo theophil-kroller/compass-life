@@ -2,6 +2,8 @@ import {RAPUNZEL_DRIED_MANGO_ID_179} from './food-rapunzel-dried-mango-v059179.j
 import {FROZEN_BERRY_INDEX_178} from './food-frozen-berries-v059178.js';
 import {wholegrainBreadEvidence} from './wholegrain-serving-v059138.js';
 import {PLANT_DD_149} from './food-plants-v059149.js';
+import {HOFER_FROZEN_PEAS_ID_282} from './food-hofer-frozen-peas-v059282.js';
+import {MUSHROOM_LATTE_ID_284} from './food-mushroom-latte-v059284.js';
 import {dailyDozenIngredientEvidence404} from './daily-dozen-evidence-v57759404.js';
 import {dailyDozenEvidence} from './daily-dozen-auto-v57734.js';
 export {dailyDozenEvidence} from './daily-dozen-auto-v57734.js';
@@ -39,11 +41,13 @@ export function dailyDozenSummary(state,day){
  const evidence=dailyDozenEvidence(state,day);
  // The legacy tracker omits a few documented ingredient-based recipes. Use their ingredient
  // evidence here without touching the existing other-food credit rules.
- const recipeEntries=(state?.nutritionJournal?.entries||[]).filter(e=>['basmati-lentil-dal-broccoli-personal','ironmaxx-vegan-protein-shake-mixed-berries','korean-spicy-tofu-vegetable-strudel','steamed-potatoes-sichuan-veg-personal','black-rice-cooked-personal','homemade-beet-potato-sheep-cheese-salad-20261121','rapunzel-cranberries-apple-concentrate-100g-20261125'].includes(e?.foodId)||String(e?.foodId||'').startsWith('mensa-menu-')||Object.hasOwn(PLANT_DD_149,e?.foodId)||Object.hasOwn(FROZEN_BERRY_INDEX_178,e?.foodId)||e?.foodId===RAPUNZEL_DRIED_MANGO_ID_179);
- const recipeEvidence=dailyDozenIngredientEvidence404({nutritionJournal:{entries:recipeEntries},mensaCatalog:state?.mensaCatalog},day);
+ const customDailyIds=new Set((state?.nutritionJournal?.customFoods||[]).filter(f=>/matcha|kurkuma|turmeric/i.test(String(f.title||''))).map(f=>f.id));
+ const recipeEntries=(state?.nutritionJournal?.entries||[]).filter(e=>['basmati-lentil-dal-broccoli-personal','ironmaxx-vegan-protein-shake-mixed-berries','korean-spicy-tofu-vegetable-strudel','steamed-potatoes-sichuan-veg-personal','black-rice-cooked-personal','homemade-beet-potato-sheep-cheese-salad-20261121','rapunzel-cranberries-apple-concentrate-100g-20261125','turmeric',HOFER_FROZEN_PEAS_ID_282,MUSHROOM_LATTE_ID_284,'golden-turtle-peanuts-raw-with-skin-500g'].includes(e?.foodId)||customDailyIds.has(e?.foodId)||String(e?.foodId||'').startsWith('mensa-menu-')||Object.hasOwn(PLANT_DD_149,e?.foodId)||Object.hasOwn(FROZEN_BERRY_INDEX_178,e?.foodId)||e?.foodId===RAPUNZEL_DRIED_MANGO_ID_179);
+ const recipeEvidence=dailyDozenIngredientEvidence404({nutritionJournal:{entries:recipeEntries,customFoods:state?.nutritionJournal?.customFoods||[]},mensaCatalog:state?.mensaCatalog},day);
  const breadEvidence=breadEvidenceForDay(state,day);
  const rows=DAILY_DOZEN.map(c=>{const partial=Math.max(0,(Number(evidence.totals[c.id])||0)+(Number(recipeEvidence.totals[c.id])||0)+(c.id==='wholegrains'?(Number(breadEvidence.totals.wholegrains)||0):0)),auto=clamp(partial,c.target),manual=record[c.id];
-  const explicit=manual!==undefined;return {...c,count:explicit?clamp(manual?.count??manual,c.target):auto,source:explicit?'manual':partial>0?'auto':'unknown',auto,partial,provenance:[...(evidence.notes[c.id]||[]),...(recipeEvidence.notes?.[c.id]||[])],updatedAt:manual?.updatedAt||''};});
+  const observedAt=[evidence.latestAt?.[c.id],recipeEvidence.latestAt?.[c.id],breadEvidence.latestAt?.[c.id]].filter(Boolean).sort().at(-1)||null,manualAt=Date.parse(manual?.updatedAt||''),evidenceTime=Date.parse(observedAt||''),hasFreshManual=manual!==undefined&&(!Number.isFinite(evidenceTime)||!Number.isFinite(manualAt)||manualAt>=evidenceTime);
+  const explicit=hasFreshManual;return {...c,count:explicit?clamp(manual?.count??manual,c.target):auto,source:explicit?'manual':partial>0?'auto':'unknown',auto,partial,provenance:[...(evidence.notes[c.id]||[]),...(recipeEvidence.notes?.[c.id]||[])],updatedAt:manual?.updatedAt||''};});
  const completed=rows.reduce((n,x)=>n+x.count,0),total=rows.reduce((n,x)=>n+x.target,0);
  return {day,rows,completed,total,percentage:Math.round(completed/total*100),completedGroups:rows.filter(x=>x.count===x.target).length,groups:rows.length,evidence};
 }

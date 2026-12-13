@@ -23,10 +23,11 @@ export const VERIFIED_DAILY_FOODS=Object.freeze({
  */
 export function dailyDozenEvidence(state,day){
  const records=state?.nutritionJournal?.entries||[], totals={fruit:0,nuts:0,beverages:0};
- const sources={fruit:[],nuts:[],beverages:[]};let nutGrams=0;
+ const sources={fruit:[],nuts:[],beverages:[]},latestAt={fruit:null,nuts:null,beverages:null};let nutGrams=0;
  for(const entry of records){
   if(!entry||entry.deleted||localDay(entry.at)!==day)continue;
   const foodId=String(entry.foodId||''),type=VERIFIED_DAILY_FOODS[foodId];if(!type)continue;
+  if(!latestAt[type]||String(entry.at)>latestAt[type])latestAt[type]=String(entry.at||'');
   const amount=String(entry.amount||'');
   if(type==='nuts'){
    const grams=amountOf(amount)??(foodId==='peanuts'?20:30);
@@ -43,5 +44,5 @@ export function dailyDozenEvidence(state,day){
  }
  // Greger Daily Dozen's nut serving is roughly a quarter cup, not just a 20g Anti-Aging-Eight palmful.
  totals.nuts=Math.floor(nutGrams/30);
- return {totals,notes:sources,nutGrams,coverage:'Nur eindeutig erkannte Tagebucheinträge; gemischte Gerichte unbekannt'};
+ return {totals,notes:sources,nutGrams,latestAt,coverage:'Nur eindeutig erkannte Tagebucheinträge; gemischte Gerichte unbekannt'};
 }

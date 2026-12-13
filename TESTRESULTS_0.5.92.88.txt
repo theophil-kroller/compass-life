@@ -1,0 +1,7 @@
+Compass Life 0.5.92.88
+Base: Compass Life 0.5.92.87
+
+Verification performed:
+- `npm run build` — production client bundle generated successfully.
+
+Unit tests and browser tests were not run for this build.
