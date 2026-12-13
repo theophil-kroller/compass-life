@@ -1,0 +1,7 @@
+Compass Life 0.5.92.89
+Base: Compass Life 0.5.92.88
+
+Verification performed:
+- npm run check:deploy — exit 0; import graph and named import checks passed; Worker checks passed; 399 tests passed, 1 skipped, 0 failed.
+- npm run build — exit 0; production PWA bundle generated.
+- Existing Vite chunking warnings remain; no build error.

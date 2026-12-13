@@ -1,0 +1,8 @@
+{
+  "version": "0.5.92.89",
+  "base": "0.5.92.88",
+  "baseArchive": "Compass_Life_0.5.92.88_FULL_SOURCE.zip",
+  "baseSha256": "65356b89cc6bd17ecb7b30b655cd6bdbacae0f46250def5847c1c4173c2fa6f5",
+  "scope": "GitHub Pages validation repair: frozen source version synchronized; chart warm-up clarification restored",
+  "cloudflareWorkerChanged": false
+}
