@@ -9,12 +9,13 @@ import {
  INSIGHTS750_GROUPS, INSIGHTS750_EXTERNAL, insights750Allowed, insights750GroupFor,
  insights750Sidebar,insights750PrimaryTabs,insights750Subtabs,insights750Cockpit
 } from '../client/src/insights-navigation-v57750.js';
+import {insightsStatus292} from '../client/src/insights-status-v059292.js';
 
 const ico=(name)=>`<svg>${name}</svg>`;
 test('Five discoverable groups with unique, complete routes; previous insights preserved',()=>{
  assert.equal(INSIGHTS750_GROUPS.length,5);
  const ids=INSIGHTS750_GROUPS.flatMap(g=>g.tabs.map(([id])=>id));
- const health=INSIGHTS750_GROUPS.find(g=>g.id==='health');assert.deepEqual(health.tabs.map(([id])=>id),['healthspan','heart','health-recovery','body','strength','nutrition','health-clinical','health-experiments']);
+ const health=INSIGHTS750_GROUPS.find(g=>g.id==='health');assert.equal(health.default,'strength');assert.deepEqual(health.tabs.map(([id])=>id),['healthspan','heart','health-recovery','body','strength','nutrition','health-clinical','health-experiments']);
  assert.equal(ids.length,new Set(ids).size);
  for(const required of ['weekly','capacity','balance','connections','explore','sleep','energy','stress','body','strength','nutrition','activity','feelings','touch','dreamworld','places','recovery','worktime','timejournal','focus','habits','progress','sources'])assert.ok(insights750Allowed(required),required);
  assert.ok(!insights750Allowed('<svg>'));assert.equal(insights750GroupFor('insights','capacity').id,'intelligence');
@@ -37,6 +38,15 @@ test('Sidebar is five items, active route gets focus, sub-navigation includes bo
  assert.equal(insights750Subtabs('insights','sources'),'');
  const mobile=insights750PrimaryTabs('insights','nutrition',ico);
  assert.equal((mobile.match(/ins750-primary/g)||[]).length,5);
+});
+test('Health tabs receive conservative traffic-light color from the fresh persisted warning; stale is neutral',()=>{
+ const statuses=insightsStatus292({}, {stale:false,error:false,snapshot:{day:'2026-12-13',computedAt:'2026-12-13T10:00:00Z',warning:{status:'watch'}}},'2026-12-13');
+ assert.equal(statuses.heart.tone,'watch');assert.equal(statuses['health-recovery'].tone,'watch');assert.equal(statuses.strength.tone,'watch');
+ const stale=insightsStatus292({}, {stale:true,snapshot:{day:'2026-12-12',warning:{status:'stable'}}},'2026-12-13');
+ assert.equal(stale.heart.tone,'unknown');
+ const html=insights750Subtabs('insights','strength',null,statuses);
+ assert.match(html,/data-id="strength" data-status="watch"/);
+ assert.match(html,/Erholung im Blick behalten/);
 });
 test('Cockpit is read-only, escapes user data and distinguishes observed from missing values',()=>{
  const state={healthImports:{garminNights:[{day:'2026-10-23',totals:{deep:50}}],fitdays:[{day:'2026-10-23',at:'2026-10-23T08:00:00Z',weightKg:82.4}]},tasks:{a:{id:'a',title:'<img src=x onerror=alert(1)>',dueDate:'2026-10-25'}}};

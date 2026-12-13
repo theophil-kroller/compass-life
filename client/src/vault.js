@@ -179,6 +179,17 @@ export function savePersonalAnalysis280(value){
  const activeKey=key;if(!activeKey)return Promise.reject(Error('Tresor gesperrt.'));const payload=JSON.stringify(value||{});if(payload.length>5000000)return Promise.reject(Error('Analysezyklen sind zu groß.'));
  return serialVaultWrite(async()=>{if(key!==activeKey)throw Error('Tresor geändert.');const iv=crypto.getRandomValues(new Uint8Array(12));const data=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(PERSONAL_ANALYSIS_RECORD280)},activeKey,enc.encode(payload));if(key!==activeKey)throw Error('Tresor geändert.');await kvPut(PERSONAL_ANALYSIS_RECORD280,{iv:to64(iv),data:to64(new Uint8Array(data))});});
 }
+// Device-local derived training/body aggregates, encrypted and excluded from
+// ordinary sync/backups. Raw imported measurements remain the source of truth.
+const TRAINING_PROGRESS_RECORD292='training_progress_snapshot_v059292';
+export async function loadTrainingProgress292(){
+ const activeKey=key;if(!activeKey)throw Error('Tresor gesperrt.');const record=await kvGet(TRAINING_PROGRESS_RECORD292);if(!record||key!==activeKey)return null;
+ const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:from64(record.iv),additionalData:enc.encode(TRAINING_PROGRESS_RECORD292)},activeKey,from64(record.data));return key===activeKey?JSON.parse(dec.decode(plain)):null;
+}
+export function saveTrainingProgress292(value){
+ const activeKey=key;if(!activeKey)return Promise.reject(Error('Tresor gesperrt.'));const payload=JSON.stringify(value||{});if(payload.length>5000000)return Promise.reject(Error('Trainingsaggregate sind zu groß.'));
+ return serialVaultWrite(async()=>{if(key!==activeKey)throw Error('Tresor geändert.');const iv=crypto.getRandomValues(new Uint8Array(12));const data=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(TRAINING_PROGRESS_RECORD292)},activeKey,enc.encode(payload));if(key!==activeKey)throw Error('Tresor geändert.');await kvPut(TRAINING_PROGRESS_RECORD292,{iv:to64(iv),data:to64(new Uint8Array(data))});});
+}
 // Device-local Outlook credential, excluded from normal vault exports and sync.
 const OUTLOOK_BRIDGE_RECORD218='outlook_bridge_device_v1';
 export async function loadOutlookBridge218(){

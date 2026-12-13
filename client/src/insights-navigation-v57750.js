@@ -5,7 +5,7 @@
 export const INSIGHTS750_GROUPS=Object.freeze([
  {id:'intelligence',title:'Übersicht & Intelligence',icon:'layers',default:'balance',tabs:[
   ['balance','Life Balance'],['weekly','Wochenkompass'],['capacity','Fristen & Kapazität'],['connections','Zusammenhänge'],['explore','Explore'],['report','Life Report']]},
- {id:'health',title:'Gesundheit & Körper',icon:'heart',default:'healthspan',tabs:[
+ {id:'health',title:'Gesundheit & Körper',icon:'heart',default:'strength',tabs:[
   ['healthspan','Überblick'],['heart','Herz & Kreislauf'],['health-recovery','Erholung & Belastung'],['body','Körper & Stoffwechsel'],['strength','Training & Performance'],['nutrition','Ernährung & Longevity'],['health-clinical','Klinische Historie'],['health-experiments','Experiments']]},
  {id:'life',title:'Leben & Orte',icon:'compass',default:'feelings',tabs:[
   ['feelings','Gefühlswelt'],['touch','Berührung & Nähe'],['dreamworld','Traumwelt'],['lifeweeks','My Life in Weeks'],['places','Orte & Weltkarte']]},
@@ -38,11 +38,11 @@ export function insights750PrimaryTabs(tab,insightTab,ico){
  const active=insights750GroupFor(tab,insightTab);
  return INSIGHTS750_GROUPS.map(g=>button('ins750-group',g.id,g.title,g.icon,g.id===active.id,ico,'calm-insight-tab ins750-primary')).join('');
 }
-export function insights750Subtabs(tab,insightTab,selectedOverride=null){
+export function insights750Subtabs(tab,insightTab,selectedOverride=null,statuses={}){
  const group=insights750GroupFor(tab,insightTab);
  if(group.tabs.length<=1)return '';
  const selected=selectedOverride||(INSIGHTS750_EXTERNAL.has(tab)?tab:insightTab);
- return `<nav class="ins750-subtabs" role="navigation" aria-label="${esc(group.title)} – Unterbereiche">${group.tabs.map(([id,label])=>`<button type="button" data-action="ins750-open" data-id="${esc(id)}" class="ins750-subtab${id===selected?' is-active':''}" aria-current="${id===selected?'page':'false'}" aria-pressed="${id===selected}">${esc(label)}</button>`).join('')}</nav>`;
+ return `<nav class="ins750-subtabs" role="navigation" aria-label="${esc(group.title)} – Unterbereiche">${group.tabs.map(([id,label])=>{const status=statuses?.[id];return `<button type="button" data-action="ins750-open" data-id="${esc(id)}" data-status="${esc(status?.tone||'unknown')}" title="${esc(status?.title||'Noch keine Bereichsampel verfügbar')}" class="ins750-subtab${id===selected?' is-active':''}" aria-current="${id===selected?'page':'false'}" aria-pressed="${id===selected}">${esc(label)}</button>`;}).join('')}</nav>`;
 }
 /** Legacy read-only Cockpit renderer retained for preexisting test/route compatibility.
  * The redesigned .59.8 UI never links to it: Life Balance is the first overview. */

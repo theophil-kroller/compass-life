@@ -5,6 +5,7 @@
  */
 import {strengthInsightsView as strengthLegacyView,strengthPeriod} from './strength-insights-v57728.js';
 import {strengthPremiumMap} from './strength-premium-v57738.js';
+import './strength-hypertrophy-v059277.css';
 import {exerciseProgressionView141} from './strength-exercise-progression-v059141.js';
 import {strengthEditorView} from './strength-editor-v57732.js';
 import {guidedWeightCorrectionView122} from './strength-set-corrections-v059122.js';
@@ -20,7 +21,7 @@ export function strengthInsightsView(state,opts={}){
  // Reuse the anatomical atlas already shipped for Compass; the atlas itself
  // renders both sides and offers individual muscle details on hover/focus.
  const loadPeriod=strengthPeriod(state,{range:'all',today});
- const atlas=strengthPremiumMap(period,null,'strength',side,loadPeriod);
+ const atlas=strengthPremiumMap(period,null,'strength',side,loadPeriod,state);
  const withoutSilhouette=html.slice(0,from)+atlas+'\n '+html.slice(to);
  // Historic CSV, Garmin/FIT and coach sessions use the SAME saved session ID.
  // A pencil is attached to every rendered row, not only the newest CSV import.

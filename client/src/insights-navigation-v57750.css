@@ -12,3 +12,7 @@
 @media(max-width:680px){.ins750-hub-grid{grid-template-columns:1fr}.ins750-subtab{font-size:.77rem;padding:7px 10px}.ins750-hub-card{padding:12px}.ins750-hub-card strong{font-size:1rem}}
 .calm-insights-nav .ins750-primary.is-active{background:#e5f1ea;border-color:#98bda8;color:#245d47;font-weight:750}
 .ins750-subtab:focus-visible,.ins750-primary:focus-visible,.ins750-side-item:focus-visible{outline:2px solid #358a70;outline-offset:2px}
+.ins750-subtab[data-status="good"]{background:#e5f2e8;border-color:#c8dfcc;color:#315d3d}
+.ins750-subtab[data-status="watch"]{background:#fff4d8;border-color:#ecd899;color:#785b14}
+.ins750-subtab[data-status="alert"]{background:#fbe7e5;border-color:#edc2bd;color:#8a3934}
+.ins750-subtab[data-status="unknown"]{background:transparent}

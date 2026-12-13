@@ -1,0 +1,21 @@
+Compass Life 0.5.92.92 test record
+
+Run date: 2026-12-13 (Europe/Berlin)
+
+1. Targeted tests:
+   node --test tests/compass-059277-hypertrophy.test.mjs tests/compass-057750-insights-nav.test.mjs
+   Result: 19 passed, 0 failed.
+   Includes import-refresh aggregate signature and data-change checks.
+
+2. Deployment checks:
+   npm run check:deploy
+   Result: success.
+   Import graph: 417 modules; named-import linking: 417 JS modules.
+   Worker syntax checks passed. Release tests: 464 total, 463 passed, 0 failed, 1 skipped.
+
+3. Production build:
+   npm run build
+   Result: success; Vite and PWA service worker generated.
+   Existing warnings: npm reports unknown `http-proxy` config; Vite notes a large main chunk and an already statically/dynamically imported finance module. These did not fail the build.
+
+Not performed: interactive live-browser/mobile-device test or deployment.

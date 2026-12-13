@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {volume277,volumeChart277,healthInputs277,freshness277,adaptivePlan277,afterFirst277} from '../client/src/strength-hypertrophy-v059277.js';
+import {muscleVolumeCharts277} from '../client/src/strength-premium-v57738.js';
+import {trainingLifeSnapshot292,buildTrainingProgressSnapshot292} from '../client/src/training-life-snapshot-v059292.js';
 
 const today='2026-12-12';
 const now=Date.parse('2026-12-12T12:00:00Z');
@@ -104,4 +106,55 @@ test('first work set performance can remove one remaining set without lowering l
  assert.equal(result.below,true);
  assert.equal(result.remaining,1);
  assert.equal(result.rir,3);
+});
+
+test('Training & Performance shows one six-week direct-set chart per directly trained muscle only',()=>{
+ const weeks=volume277({sessions:[{day:'2026-12-08',sets:[
+  ...Array.from({length:2},(_,i)=>set('dumbbell-row',{setNumber:i+1})),
+  ...Array.from({length:3},(_,i)=>set('pushup',{setNumber:i+1}))
+ ]}]},today);
+ const html=muscleVolumeCharts277(weeks,{});
+ assert.match(html,/Latissimus/);
+ assert.match(html,/Brust/i);
+ assert.equal((html.match(/aria-label="[^\"]+: direkte Arbeitssätze je Woche"/g)||[]).length,3);
+ assert.match(html,/MV, MEV, MRV\) sind vorläufige/);
+ assert.match(html,/ausschließlich dokumentierte direkte Arbeitssätze/);
+});
+
+test('Today snapshot reuses paired tape and Fitdays records and hides unavailable visuals',()=>{
+ const state={nutritionJournal:{bodyMeasures88:[
+  {id:'a',day:'2026-10-01',at:'2026-10-01T07:00:00Z',shoulderCm:110,waistCm:90},
+  {id:'b',day:'2026-12-01',at:'2026-12-01T07:00:00Z',shoulderCm:112,waistCm:88}
+ ]},healthImports:{fitdays:[
+  {day:'2026-10-01',weightKg:86,bodyFatPct:24,muscleKg:60},
+  {day:'2026-12-01',weightKg:84,bodyFatPct:22,muscleKg:61}
+ ]}};
+ const html=trainingLifeSnapshot292(state,{today:'2026-12-13'});
+ assert.match(html,/Dein V-Taper-Verlauf/);
+ assert.match(html,/Dein aktueller Körpertrend/);
+ assert.match(html,/Schulter-Taille-Verhältnis/);
+ assert.match(html,/Muskelmasse/);
+ assert.equal((html.match(/<article class="tss292-card/g)||[]).length,2);
+ assert.equal(trainingLifeSnapshot292({}, {today:'2026-12-13'}),'');
+});
+
+test('Smart Import Hub refresh aggregate stores actual inputs, muscle weeks and body trends',async()=>{
+ const state={nutritionJournal:{bodyMeasures88:[
+  {id:'a',day:'2026-10-01',at:'2026-10-01T07:00:00Z',shoulderCm:110,waistCm:90},
+  {id:'b',day:'2026-12-01',at:'2026-12-01T07:00:00Z',shoulderCm:112,waistCm:88}
+ ]},healthImports:{fitdays:[
+  {day:'2026-10-01',weightKg:86,bodyFatPct:24,muscleKg:60},
+  {day:'2026-12-01',weightKg:84,bodyFatPct:22,muscleKg:61}
+ ]},strengthGuidedSessions:[{completed:true,source:'compass-guided-v5920',startedAt:'2026-12-10T10:00:00Z',exercises:[{exerciseId:'dumbbell-row',confirmedSets:[{confirmed:true,setNumber:1,reps:10,rir:2,weightKg:12,completedDay:'2026-12-10'}]}]}]};
+ const result=await buildTrainingProgressSnapshot292(state,{today:'2026-12-13',computedAt:'2026-12-13T10:00:00Z'});
+ assert.equal(result.version,'0.5.92.92');
+ assert.equal(result.today,'2026-12-13');
+ assert.match(result.signature,/^[a-f0-9]{64}$/);
+ assert.equal(result.vtaper.length,2);
+ assert.ok(result.weeks.at(-1).muscles.latissimus.direct>0);
+ assert.equal(result.composition.count,2);
+ const corrected={...state,healthImports:{...state.healthImports,fitdays:[...state.healthImports.fitdays,{day:'2026-12-12',weightKg:83,bodyFatPct:21,muscleKg:61.5}]}};
+ const updated=await buildTrainingProgressSnapshot292(corrected,{today:'2026-12-13',computedAt:'2026-12-13T11:00:00Z'});
+ assert.notEqual(updated.signature,result.signature);
+ assert.equal(updated.composition.count,3);
 });

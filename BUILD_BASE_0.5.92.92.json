@@ -1,0 +1,8 @@
+{
+  "version": "0.5.92.92",
+  "base": "0.5.92.91",
+  "baseArchive": "Compass_Life_0.5.92.91_FULL_SOURCE.zip",
+  "scope": "Training/body progress dashboard, local scheduled refresh after Smart Import Hub writes, and health overview status cues",
+  "cloudflareWorkerChanged": false,
+  "baseSha256": "b2920c953fc0f106a3027ba4165e4651ce6e5635091616c1d146a7930d03ee0b"
+}
