@@ -1,0 +1,10 @@
+Compass Life 0.5.92.90
+Base: Compass Life 0.5.92.89
+
+Verification performed:
+- npm run check:deploy — exit 0; import graph and named imports passed; Worker syntax checks passed; 459 tests passed, 1 skipped, 0 failed.
+- Health/navigation regression suite — 60 tests passed, 0 failed.
+- npm run build — exit 0; production PWA generated (70 precache entries).
+- Browser-driven visual test — not completed; Chromium wrapper exists but its referenced browser binary is missing in this execution environment.
+- Existing Vite large-main-chunk warning remains; it is non-fatal.
+- Cloudflare Worker unchanged.

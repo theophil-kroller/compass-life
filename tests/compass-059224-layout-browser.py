@@ -12,8 +12,11 @@ with sync_playwright() as p:
   page=b.new_page(viewport={'width':w,'height':h})
   page.set_content('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>*{box-sizing:border-box}body{margin:12px;background:#101d30;color:white;font:14px sans-serif}'+css+'</style>'+html)
   assert page.locator('.hs205-health-panel').is_visible();assert not page.locator('.hs224-longitudinal-panel').is_visible()
-  page.locator('label[for=hs224-recovery]').click();assert page.locator('.hs224-recovery-panel').is_visible();assert not page.locator('.hs205-health-panel').is_visible()
-  page.locator('label[for=hs224-longitudinal]').click();assert page.locator('.hs224-longitudinal-panel').is_visible();assert not page.locator('.hs224-recovery-panel').is_visible()
+  assert page.locator('.hs205-tabs-proxy>input').count()==8
+  assert page.locator('.hs205-tabs-proxy>label').count()==0
+  page.locator('#hs224-recovery').check(force=True);assert page.locator('.hs224-recovery-panel').is_visible();assert page.locator('.hs224-longitudinal-panel').is_visible();assert not page.locator('.hs205-health-panel').is_visible()
+  page.locator('#hs224-body').check(force=True);assert page.locator('.hs224-body-panel').is_visible();assert not page.locator('.hs224-recovery-panel').is_visible()
+  page.locator('#hs224-recovery').check(force=True)
   chart=page.locator('.hs223-hrv-chart').bounding_box();assert chart['height']>=170,(w,chart)
   assert page.locator('.hs224-legend').first.is_visible();assert page.locator('.hs223-timeline').is_visible();assert page.locator('.hs224-series').first.is_visible()
   if w==1600: assert 300<=chart['height']<=381,(w,chart)
@@ -21,6 +24,6 @@ with sync_playwright() as p:
   ep=page.locator('.hs224-episode').first;ep.locator('summary').click();assert ep.locator('.hs224-series').first.is_visible();assert ep.locator('.hs224-series').first.bounding_box()['height']>=150
   assert page.locator('[data-rd223-copy]').is_visible();assert not page.locator('textarea[name=json]').is_visible();page.get_by_text('3 · Aufgaben übernehmen',exact=True).click();assert page.locator('textarea[name=json]').is_visible();assert not page.locator('[data-rd223-preview]').is_visible()
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),(w,page.evaluate('document.documentElement.scrollWidth'))
-  print(f'{w}x{h}: HRV {chart["width"]:.0f}x{chart["height"]:.0f}px; tab switch, direct cards, episode graphs, research disclosure and local scrolling OK')
+  print(f'{w}x{h}: HRV {chart["width"]:.0f}x{chart["height"]:.0f}px; unified panel switching, direct cards, episode graphs, research disclosure and local scrolling OK')
   page.close()
  b.close()

@@ -152,3 +152,15 @@
 .hs204-section .hs191-card .hs191-kicker:has(.hs204-organ-title){margin-bottom:2px}
 .hs204-section .hs191-card .hs204-organ-title svg path{vector-effect:non-scaling-stroke}
 @media(max-width:520px){.hs204-section .hs191-card .hs204-organ-title{font-size:.78rem;gap:9px}.hs204-section .hs191-card .hs204-organ-title svg.hs211-icon{width:36px!important;height:36px!important;min-width:36px;max-width:36px!important;max-height:36px!important;padding:7px}}
+
+/* .90 Unified Health: one functional navigation, legacy details remain reachable. */
+.hs205-tabs-proxy{grid-template-columns:minmax(0,1fr)}
+.hs205-tabs-proxy>input{display:none}
+.hs205-tabs-proxy>.hs205-health-panel,.hs205-tabs-proxy>.hs205-chronic-panel,.hs205-tabs-proxy>.hs224-recovery-panel,.hs205-tabs-proxy>.hs224-longitudinal-panel,.hs205-tabs-proxy>.hs224-body-panel,.hs205-tabs-proxy>.hs224-training-panel,.hs205-tabs-proxy>.hs224-nutrition-panel,.hs205-tabs-proxy>.hs206-labs-panel,.hs205-tabs-proxy>.hs210-experiments-panel{display:none}
+.hs205-tabs-proxy>#hs205-health:checked~.hs205-health-panel,.hs205-tabs-proxy>#hs205-chronic:checked~.hs205-chronic-panel,.hs205-tabs-proxy>#hs224-recovery:checked~.hs224-recovery-panel,.hs205-tabs-proxy>#hs224-recovery:checked~.hs224-longitudinal-panel,.hs205-tabs-proxy>#hs224-body:checked~.hs224-body-panel,.hs205-tabs-proxy>#hs224-training:checked~.hs224-training-panel,.hs205-tabs-proxy>#hs224-nutrition:checked~.hs224-nutrition-panel,.hs205-tabs-proxy>#hs206-labs:checked~.hs206-labs-panel,.hs205-tabs-proxy>#hs210-experiments:checked~.hs210-experiments-panel{display:grid}
+.hs224-training-panel,.hs224-nutrition-panel{grid-column:1/-1;min-width:0;gap:14px}
+.hs191-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.hs191-actions .secondary-btn{white-space:normal}
+.hs191 .hs191-actions .hs211-icon{width:1em;height:1em}
+
+.hs191-shared-insight{display:grid;gap:7px;padding:13px 15px;border:1px solid #d5b66b75;border-left:4px solid #e5c27d;border-radius:12px;background:linear-gradient(110deg,#e5c27d14,#13253a)}.hs191-shared-insight>span{font-size:.72rem;letter-spacing:.08em;color:#e5c27d;font-weight:700}.hs191-shared-insight strong{font-size:.96rem;line-height:1.45;color:#edf2f8}.hs191-shared-insight small{color:#b7c8db;line-height:1.45}

@@ -6,7 +6,7 @@ export const INSIGHTS750_GROUPS=Object.freeze([
  {id:'intelligence',title:'Übersicht & Intelligence',icon:'layers',default:'balance',tabs:[
   ['balance','Life Balance'],['weekly','Wochenkompass'],['capacity','Fristen & Kapazität'],['connections','Zusammenhänge'],['explore','Explore'],['report','Life Report']]},
  {id:'health',title:'Gesundheit & Körper',icon:'heart',default:'healthspan',tabs:[
-  ['healthspan','Healthspan'],['sleep','Schlaf'],['energy','Body Battery'],['stress','Stress'],['body','Körperanalyse'],['strength','Krafttraining'],['nutrition','Ernährung'],['activity','Aktivitäten']]},
+  ['healthspan','Überblick'],['heart','Herz & Kreislauf'],['health-recovery','Erholung & Belastung'],['body','Körper & Stoffwechsel'],['strength','Training & Performance'],['nutrition','Ernährung & Longevity'],['health-clinical','Klinische Historie'],['health-experiments','Experiments']]},
  {id:'life',title:'Leben & Orte',icon:'compass',default:'feelings',tabs:[
   ['feelings','Gefühlswelt'],['touch','Berührung & Nähe'],['dreamworld','Traumwelt'],['lifeweeks','My Life in Weeks'],['places','Orte & Weltkarte']]},
  {id:'time',title:'Zeit & Produktivität',icon:'clock',default:'worktime',tabs:[
@@ -14,13 +14,17 @@ export const INSIGHTS750_GROUPS=Object.freeze([
  {id:'sources',title:'Datenquellen',icon:'settings',default:'sources',tabs:[['sources','Datenquellen']]}
 ]);
 // Preserve the existing external-route API for old integrations. Recovery no longer
-// appears as an Insights tab, but historic links still resolve to the same route.
-export const INSIGHTS750_EXTERNAL=new Set(['activity','recovery','progress']);
-export const INSIGHTS750_TABS=new Set([...INSIGHTS750_GROUPS.flatMap(g=>g.tabs.map(([id])=>id)),'recovery']);
+// remains available through the life area; historic links resolve via legacy routes.
+export const INSIGHTS750_EXTERNAL=new Set(['activity','progress']);
+export const INSIGHTS750_TABS=new Set([...INSIGHTS750_GROUPS.flatMap(g=>g.tabs.map(([id])=>id)),...INSIGHTS750_EXTERNAL,'recovery','sleep','energy','stress']);
+const HEALTH_PANEL_BY_TAB=Object.freeze({healthspan:'health',heart:'chronic','health-recovery':'recovery',body:'body',strength:'training',nutrition:'nutrition','health-clinical':'labs','health-experiments':'experiments',sleep:'recovery',energy:'recovery',stress:'recovery',activity:'training'});
+export const healthPanel750=id=>HEALTH_PANEL_BY_TAB[id]||null;
+export const healthTab750=panel=>Object.entries(HEALTH_PANEL_BY_TAB).find(([,value])=>value===panel)?.[0]||'healthspan';
 export const insights750Group=id=>INSIGHTS750_GROUPS.find(g=>g.id===id)||null;
 export const insights750GroupFor=(activeTab,insightTab)=>
  activeTab==='recovery'?insights750Group('life'):
- INSIGHTS750_GROUPS.find(g=>g.tabs.some(([id])=>id===(INSIGHTS750_EXTERNAL.has(activeTab)?activeTab:insightTab)))||INSIGHTS750_GROUPS[0];
+ (healthPanel750(INSIGHTS750_EXTERNAL.has(activeTab)?activeTab:insightTab)?insights750Group('health'):
+ INSIGHTS750_GROUPS.find(g=>g.tabs.some(([id])=>id===(INSIGHTS750_EXTERNAL.has(activeTab)?activeTab:insightTab)))||INSIGHTS750_GROUPS[0]);
 export const insights750Allowed=id=>INSIGHTS750_TABS.has(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function button(action,id,label,icon,active,ico,classname){
@@ -34,10 +38,10 @@ export function insights750PrimaryTabs(tab,insightTab,ico){
  const active=insights750GroupFor(tab,insightTab);
  return INSIGHTS750_GROUPS.map(g=>button('ins750-group',g.id,g.title,g.icon,g.id===active.id,ico,'calm-insight-tab ins750-primary')).join('');
 }
-export function insights750Subtabs(tab,insightTab){
+export function insights750Subtabs(tab,insightTab,selectedOverride=null){
  const group=insights750GroupFor(tab,insightTab);
  if(group.tabs.length<=1)return '';
- const selected=INSIGHTS750_EXTERNAL.has(tab)?tab:insightTab;
+ const selected=selectedOverride||(INSIGHTS750_EXTERNAL.has(tab)?tab:insightTab);
  return `<nav class="ins750-subtabs" role="navigation" aria-label="${esc(group.title)} – Unterbereiche">${group.tabs.map(([id,label])=>`<button type="button" data-action="ins750-open" data-id="${esc(id)}" class="ins750-subtab${id===selected?' is-active':''}" aria-current="${id===selected?'page':'false'}" aria-pressed="${id===selected}">${esc(label)}</button>`).join('')}</nav>`;
 }
 /** Legacy read-only Cockpit renderer retained for preexisting test/route compatibility.

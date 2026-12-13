@@ -1,0 +1,8 @@
+{
+  "version": "0.5.92.90",
+  "base": "0.5.92.89",
+  "baseArchive": "Compass_Life_0.5.92.89_FULL_SOURCE.zip",
+  "scope": "Unified Health Intelligence navigation and existing shared Personal Intelligence integration",
+  "cloudflareWorkerChanged": false,
+  "baseSha256": "ba912c249a3ab75c41b81684b4647132196630ec9cacef90e64ff37f70873cff"
+}

@@ -14,13 +14,14 @@ const ico=(name)=>`<svg>${name}</svg>`;
 test('Five discoverable groups with unique, complete routes; previous insights preserved',()=>{
  assert.equal(INSIGHTS750_GROUPS.length,5);
  const ids=INSIGHTS750_GROUPS.flatMap(g=>g.tabs.map(([id])=>id));
+ const health=INSIGHTS750_GROUPS.find(g=>g.id==='health');assert.deepEqual(health.tabs.map(([id])=>id),['healthspan','heart','health-recovery','body','strength','nutrition','health-clinical','health-experiments']);
  assert.equal(ids.length,new Set(ids).size);
  for(const required of ['weekly','capacity','balance','connections','explore','sleep','energy','stress','body','strength','nutrition','activity','feelings','touch','dreamworld','places','recovery','worktime','timejournal','focus','habits','progress','sources'])assert.ok(insights750Allowed(required),required);
  assert.ok(!insights750Allowed('<svg>'));assert.equal(insights750GroupFor('insights','capacity').id,'intelligence');
  assert.equal(insights750GroupFor('activity','sleep').id,'health');
  assert.equal(insights750GroupFor('recovery','weekly').id,'life');
  assert.equal(insights750GroupFor('progress','body').id,'time');
- assert.deepEqual([...INSIGHTS750_EXTERNAL].sort(),['activity','progress','recovery']);
+ assert.deepEqual([...INSIGHTS750_EXTERNAL].sort(),['activity','progress']);
 });
 test('Sidebar is five items, active route gets focus, sub-navigation includes both work views',()=>{
  const html=insights750Sidebar('insights','weekly',ico);
