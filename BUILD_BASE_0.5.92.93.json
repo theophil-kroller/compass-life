@@ -1,0 +1,8 @@
+{
+  "version": "0.5.92.93",
+  "base": "0.5.92.92",
+  "baseArchive": "Compass_Life_0.5.92.92_FULL_SOURCE.zip",
+  "scope": "Mobile Extended navigation to Planen/Next Actions, compact health overview hierarchy, mobile chart legibility and concise user-facing labels",
+  "cloudflareWorkerChanged": false,
+  "baseSha256": "9e08cca344d66bfe091f5844ccea00e2faa9c14db91d47e0f77268d9ff087182"
+}

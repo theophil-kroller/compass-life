@@ -28,9 +28,11 @@ function compositionCard292(state,today){
  const model=bodySnapshot195(state?.healthImports?.fitdays||[],today,'90');
  const changes=model.changes.filter(x=>finite(x.delta));
  if(!changes.length||!model.first||!model.last)return '';
- const colors={weight:'#688bb1',muscle:'#52a889',fatMass:'#d28c65'},scale=Math.max(.1,...changes.map(x=>Math.abs(x.delta)));
- const bars=changes.map((c,i)=>{const x=43+i*73,height=Math.max(2,Math.abs(c.delta)/scale*43);return `<rect x="${x}" y="${c.delta>=0?57-height:57}" width="34" height="${height}" rx="5" fill="${colors[c.key]}"><title>${esc(c.label)}: ${signed(c.delta)} kg</title></rect><text x="${x+17}" y="${c.delta>=0?Math.max(10,51-height):73}" text-anchor="middle">${signed(c.delta)}</text><text x="${x+17}" y="100" text-anchor="middle">${esc(c.key==='fatMass'?'Fett':c.key==='muscle'?'Muskel':'Gewicht')}</text>`;}).join('');
- return `<article class="tss292-card tss292-body"><header><span><small>FITDAYS · KÖRPERZUSAMMENSETZUNG</small><strong>Dein aktueller Körpertrend</strong></span><span>${model.count} Messungen</span></header><svg viewBox="0 0 270 112" role="img" aria-label="Änderung von Gewicht, Muskelmasse und Fettmasse seit ${model.first.day} in Kilogramm"><line x1="20" x2="250" y1="57" y2="57" stroke="#8c9a90" stroke-dasharray="3 4"/>${bars}</svg><p><span>${esc(model.first.day)} – ${esc(model.last.day)} ·</span><span>BIA-Schätzungen, keine direkte Gewebemessung</span></p></article>`;
+ const colors={weight:'#446d95',muscle:'#287b5b',fatMass:'#a9562a'},scale=Math.max(.1,...changes.map(x=>Math.abs(x.delta)));
+ const shortLabel=c=>c.key==='fatMass'?'Fett':c.key==='muscle'?'Muskel':'Gewicht';
+ const bars=changes.map((c,i)=>{const x=43+i*73,height=Math.max(2,Math.abs(c.delta)/scale*43);return `<rect x="${x}" y="${c.delta>=0?57-height:57}" width="34" height="${height}" rx="5" fill="${colors[c.key]}"><title>${esc(c.label)}: ${signed(c.delta)} kg</title></rect><text x="${x+17}" y="${c.delta>=0?Math.max(10,51-height):73}" text-anchor="middle" fill="#34463b">${signed(c.delta)}</text><text x="${x+17}" y="100" text-anchor="middle" fill="#34463b">${shortLabel(c)}</text>`;}).join('');
+ const legend=changes.map(c=>`<div><i style="background:${colors[c.key]}"></i><span>${esc(shortLabel(c))}</span><strong>${signed(c.delta)} kg</strong></div>`).join('');
+ return `<article class="tss292-card tss292-body"><header><span><small>KÖRPERZUSAMMENSETZUNG · FITDAYS</small><strong>Körpertrend</strong></span><span>${model.count} Messtage</span></header><svg viewBox="0 0 270 112" role="img" aria-label="Änderung von Gewicht, Muskelmasse und Fettmasse seit ${esc(model.first.day)} in Kilogramm"><line x1="20" x2="250" y1="57" y2="57" stroke="#8c9a90" stroke-dasharray="3 4"/>${bars}</svg><div class="tss292-legend">${legend}</div><p><span>${esc(model.first.day)} – ${esc(model.last.day)}</span></p></article>`;
 }
 
 export function trainingLifeSnapshot292(state,{today=new Date().toLocaleDateString('sv-SE')}={}){
@@ -54,5 +56,5 @@ export async function buildTrainingProgressSnapshot292(state,{today=new Date().t
  const source={today,bodyMeasurements:state.nutritionJournal?.bodyMeasures88||[],fitdays:state.healthImports?.fitdays||[],strength:training.sessions||[]};
  const digest=await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(source)));
  const signature=[...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,'0')).join('');
- return {version:'0.5.92.92',today,computedAt,signature,vtaper:paired,composition:{count:body.count,first:body.first||null,last:body.last||null,changes:(body.changes||[]).filter(x=>finite(x.delta)).map(({key,label,delta})=>({key,label,delta}))},weeks};
+ return {version:'0.5.92.93',today,computedAt,signature,vtaper:paired,composition:{count:body.count,first:body.first||null,last:body.last||null,changes:(body.changes||[]).filter(x=>finite(x.delta)).map(({key,label,delta})=>({key,label,delta}))},weeks};
 }

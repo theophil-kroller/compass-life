@@ -371,7 +371,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.92';
+const COMPASS_CLIENT_VERSION='0.5.92.93';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -1567,6 +1567,7 @@ function chrome(content,{todayMensaMarkup=''}={}){
  ${compass55Mode==='extended'?`<nav class="cm930-direct" aria-label="Schnellnavigation">
   <button type="button" data-tab="today" aria-label="Heute" class="${tab==='today'?'active':''}">${ico('sun',18)}<span>Heute</span></button>
   <button type="button" data-tab="inbox" aria-label="Inbox" class="${tab==='inbox'?'active':''}">${ico('inbox',18)}<span>Inbox</span></button>
+  <button type="button" data-action="extended73-group" data-id="plan" aria-expanded="${cm930MobileMenuOpen&&calmNavGroup==='plan'}" aria-label="Planen" class="${['next','projects','forecast','recovery','shopping','radar','flagged','hold','someday','templates','overview'].includes(tab)?'active':''}">${ico('folder',18)}<span>Planen</span></button>
   <button type="button" data-tab="people" aria-label="Menschen" class="${tab==='people'?'active':''}">${ico('people',18)}<span>Menschen</span></button>
   <button type="button" data-action="extended73-group" data-id="finance" aria-expanded="${cm930MobileMenuOpen&&calmNavGroup==='finance'}" aria-label="Finanzen" class="${tab==='finance'?'active':''}">${ico('folder',18)}<span>Finanzen</span></button>
   <button type="button" data-action="extended73-group" data-id="insights" aria-expanded="${cm930MobileMenuOpen&&calmNavGroup==='insights'}" aria-label="Insights" class="${tab==='insights'?'active':''}">${ico('layers',18)}<span>Insights</span></button>
@@ -3512,7 +3513,7 @@ function cachedSleepInsights(data,today,period){
 function invalidateDerivedInsights(){sleepMemo.data=null;sleepMemo.value=null;}
 function insightsScreen(){if(insightTab==='body'||insightTab==='strength')queueMicrotask(automaticJournalResume743);if(insightTab==='nutrition')queueMicrotask(ensureMensaForNutrition);
  if(insightTab==='nutrition')queueMicrotask(ensureNutritionCoach52);if(insightTab!=='dreamworld'&&!compass54Ready('insights'))return compass54LoadingScreen('insights');
- const tabDef=insightTab==='healthspan'?{label:'Gesundheit & Körper',subtitle:'Ein gemeinsames System · persönliche Perspektiven'}:insightTab==='lifeweeks'?{label:'My Life in Weeks',subtitle:'Ars Vivendi · Lebenschronik'}:insightTab==='report'?{label:'Ars Vivendi',subtitle:'Compass Life Report'}:insightTab==='intelligence'?{label:'Intelligence-Cockpit',subtitle:'Übersichten, Muster und nächste Schritte'}:insightTab==='capacity'?{label:'Fristen & Kapazität',subtitle:'Aktueller GTD-Stand · bewusst geschätzte Arbeitskapazität'}:insightTab==='weekly'?{label:'Wochenkompass',subtitle:'Letzte vollständig vergangene Tage · Datenstand je Quelle'}:insightTab==='dreamworld'?{label:'Traumwelt',subtitle:'Nachtträume, Tagträume und Fantasien'}:insightTab==='touch'?{label:'Berührung & Nähe',subtitle:'Freiwillig dokumentierte körperliche Nähe'}:(INSIGHT_TABS.find(t=>t.id===insightTab)||INSIGHT_TABS[0]);
+ const tabDef=insightTab==='healthspan'?{label:'',subtitle:''}:insightTab==='lifeweeks'?{label:'My Life in Weeks',subtitle:'Ars Vivendi · Lebenschronik'}:insightTab==='report'?{label:'Ars Vivendi',subtitle:'Compass Life Report'}:insightTab==='intelligence'?{label:'Intelligence-Cockpit',subtitle:'Übersichten, Muster und nächste Schritte'}:insightTab==='capacity'?{label:'Fristen & Kapazität',subtitle:'Aktueller GTD-Stand · bewusst geschätzte Arbeitskapazität'}:insightTab==='weekly'?{label:'Wochenkompass',subtitle:'Letzte vollständig vergangene Tage · Datenstand je Quelle'}:insightTab==='dreamworld'?{label:'Traumwelt',subtitle:'Nachtträume, Tagträume und Fantasien'}:insightTab==='touch'?{label:'Berührung & Nähe',subtitle:'Freiwillig dokumentierte körperliche Nähe'}:(INSIGHT_TABS.find(t=>t.id===insightTab)||INSIGHT_TABS[0]);
  const today=localDate();
  const model=(insightTab==='sleep'||insightTab==='places')?cachedSleepInsights(state?.healthImports||{},today,insightPeriod):null;
  const bodyTapeModel=insightTab==='body'?bodyMeasurementDashboardModel(state,{today,range:insightPeriod}):null;
@@ -3556,7 +3557,7 @@ function insightsScreen(){if(insightTab==='body'||insightTab==='strength')queueM
  return chrome(`<div class="insight-workspace cf52-insight cf52-${insightTab}" aria-label="Compass Insights · Personal Analytics">
  <div class="calm-insight-toolbar" aria-label="Mobile Insights-Navigation"><nav class="calm-insights-nav" aria-label="Insights-Kategorien">${tabs}</nav><button type="button" class="calm-source-action" data-action="insights-tab" data-id="sources" title="Garmin und Fitdays importieren">${ico('settings',16)}<span>Datenquellen</span></button></div>
  ${insights750Subtabs(tab,insightTab,healthPanel750(insightTab)?(insightTab==='healthspan'?healthTab750(healthspanTab205):healthTab750(insightTab)):null,statusMap)}
- <div class="insight-view-header ${insightTab==='sources'?'insight-source-heading':''} ${insightTab==='nutrition'?'nf4017-hide-heading':''}"><div class="insight-heading-main"><div><div class="insight-kicker">${h(tabDef.label.toUpperCase())} / ${insightTab==='sources'?'VERWALTUNG':'ANALYSE'}</div><h2>${h(tabDef.subtitle)}</h2></div>${healthChoices}</div>${(isHealthView||['sleep','body','stress','energy'].includes(insightTab))?`<div class="insight-periods" aria-label="Zeitraum auswählen">${periods}</div>`:''}</div>
+ <div class="insight-view-header ${insightTab==='healthspan'?'healthspan-focus-header':''} ${insightTab==='sources'?'insight-source-heading':''} ${insightTab==='nutrition'?'nf4017-hide-heading':''}">${insightTab==='healthspan'?'':`<div class="insight-heading-main"><div><div class="insight-kicker">${h(tabDef.label.toUpperCase())} / ${insightTab==='sources'?'VERWALTUNG':'ANALYSE'}</div><h2>${h(tabDef.subtitle)}</h2></div>${healthChoices}</div>`}${(isHealthView||['sleep','body','stress','energy'].includes(insightTab))?`<div class="insight-periods" aria-label="Zeitraum auswählen">${periods}</div>`:''}</div>
  ${insightTab==='feelings'?`<div class="fw65-periods" role="group" aria-label="Gefühlsverlauf Zeitraum"><button data-action="feeling-period" data-id="7" class="${feelingDays===7?'selected':''}">7 Tage</button><button data-action="feeling-period" data-id="30" class="${feelingDays===30?'selected':''}">30 Tage</button><button data-action="feeling-period" data-id="90" class="${feelingDays===90?'selected':''}">90 Tage</button></div>`:''}${content}
 
 

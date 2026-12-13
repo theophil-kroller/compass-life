@@ -1,0 +1,17 @@
+Compass Life 0.5.92.93 test record
+
+Production build:
+- npm run build: PASS (Vite production build, PWA precache generated).
+- Existing Vite chunking warnings remain; build completed successfully.
+
+Release checks:
+- npm run check:deploy: PASS.
+- Import graph: 417 JS modules, no missing relative imports.
+- Named-import linking: PASS.
+- Worker syntax check: PASS; Worker source unchanged.
+- Release tests: 466 total, 465 passed, 0 failed, 1 skipped.
+- Targeted healthspan and hypertrophy tests: 26 passed, 0 failed.
+
+Browser/device:
+- tests/compass-059273-extended-browser.py could not launch: environment's /usr/bin/chromium wrapper points to missing /usr/lib/chromium/chromium. This is recorded as not run, not as a passing browser test.
+- No real-device visual test performed.

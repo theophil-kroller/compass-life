@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {volume277,volumeChart277,healthInputs277,freshness277,adaptivePlan277,afterFirst277} from '../client/src/strength-hypertrophy-v059277.js';
 import {muscleVolumeCharts277} from '../client/src/strength-premium-v57738.js';
 import {trainingLifeSnapshot292,buildTrainingProgressSnapshot292} from '../client/src/training-life-snapshot-v059292.js';
+import {earlyWarningSummary211} from '../client/src/healthspan-early-warning-v059211.js';
 
 const today='2026-12-12';
 const now=Date.parse('2026-12-12T12:00:00Z');
@@ -117,8 +118,25 @@ test('Training & Performance shows one six-week direct-set chart per directly tr
  assert.match(html,/Latissimus/);
  assert.match(html,/Brust/i);
  assert.equal((html.match(/aria-label="[^\"]+: direkte Arbeitssätze je Woche"/g)||[]).length,3);
- assert.match(html,/MV, MEV, MRV\) sind vorläufige/);
- assert.match(html,/ausschließlich dokumentierte direkte Arbeitssätze/);
+ assert.match(html,/MV = Mindestvolumen · MEV = geschätzter Einstieg ins Wachstumsvolumen/);
+ assert.match(html,/Gezeigt werden direkte Arbeitssätze/);
+});
+
+test('mobile muscle charts decode legacy encoded labels and keep axis labels readable',()=>{
+ const weeks=[{start:'2026-12-07',muscles:{latissimus:{direct:2},'side-core':{direct:1}}}];
+ const html=muscleVolumeCharts277(weeks,{});
+ assert.match(html,/Latissimus/);
+ assert.match(html,/str277-axis/);
+ assert.match(html,/MV = Mindestvolumen · MEV = geschätzter Einstieg ins Wachstumsvolumen/);
+ assert.doesNotMatch(html,/MV 4 · MEV 8 · MRV 16[\s\S]*MV 4 · MEV 8 · MRV 16/);
+});
+
+test('health overview warning is concise, includes the last sleep and avoids repeated Body Battery',()=>{
+ const html=earlyWarningSummary211({today,metrics:[],profile:{},latestGarminNight:{day:today,sleepDurationMinutes:570,sleepScore:88}});
+ assert.match(html,/Personal Early Warning/);
+ assert.match(html,/Letzte erfasste Nacht \(2026-12-12\): 9 h 30 min/);
+ assert.doesNotMatch(html,/Body Battery/);
+ assert.doesNotMatch(html,/unbekannt ist keine Entwarnung/);
 });
 
 test('Today snapshot reuses paired tape and Fitdays records and hides unavailable visuals',()=>{
@@ -131,7 +149,7 @@ test('Today snapshot reuses paired tape and Fitdays records and hides unavailabl
  ]}};
  const html=trainingLifeSnapshot292(state,{today:'2026-12-13'});
  assert.match(html,/Dein V-Taper-Verlauf/);
- assert.match(html,/Dein aktueller Körpertrend/);
+ assert.match(html,/Körpertrend/);
  assert.match(html,/Schulter-Taille-Verhältnis/);
  assert.match(html,/Muskelmasse/);
  assert.equal((html.match(/<article class="tss292-card/g)||[]).length,2);
@@ -147,7 +165,7 @@ test('Smart Import Hub refresh aggregate stores actual inputs, muscle weeks and 
   {day:'2026-12-01',weightKg:84,bodyFatPct:22,muscleKg:61}
  ]},strengthGuidedSessions:[{completed:true,source:'compass-guided-v5920',startedAt:'2026-12-10T10:00:00Z',exercises:[{exerciseId:'dumbbell-row',confirmedSets:[{confirmed:true,setNumber:1,reps:10,rir:2,weightKg:12,completedDay:'2026-12-10'}]}]}]};
  const result=await buildTrainingProgressSnapshot292(state,{today:'2026-12-13',computedAt:'2026-12-13T10:00:00Z'});
- assert.equal(result.version,'0.5.92.92');
+ assert.equal(result.version,'0.5.92.93');
  assert.equal(result.today,'2026-12-13');
  assert.match(result.signature,/^[a-f0-9]{64}$/);
  assert.equal(result.vtaper.length,2);

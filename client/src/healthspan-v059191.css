@@ -165,3 +165,16 @@
 .hs191 .hs191-actions .hs211-icon{width:1em;height:1em}
 
 .hs191-shared-insight{display:grid;gap:7px;padding:13px 15px;border:1px solid #d5b66b75;border-left:4px solid #e5c27d;border-radius:12px;background:linear-gradient(110deg,#e5c27d14,#13253a)}.hs191-shared-insight>span{font-size:.72rem;letter-spacing:.08em;color:#e5c27d;font-weight:700}.hs191-shared-insight strong{font-size:.96rem;line-height:1.45;color:#edf2f8}.hs191-shared-insight small{color:#b7c8db;line-height:1.45}
+
+/* .93 compact, scannable overview state */
+.hs191-health-freshness:empty{display:none}
+.hs191-health-freshness .hs191-freshness{margin:0}
+.hs211-summary-card{gap:7px;border-color:color-mix(in srgb,var(--hs211-tone) 55%,#34465d);}
+.hs211-summary-title{display:flex;align-items:center;gap:8px;font-size:1.04rem;color:var(--hs211-tone)}
+.hs211-summary-title>span{width:10px;height:10px;border-radius:50%;background:var(--hs211-tone);flex:none}
+.hs211-summary-card>p{margin:0}
+.hs211-summary-flags{display:flex;flex-wrap:wrap;gap:6px}
+.hs211-summary-flags span{border-radius:999px;background:#243b52;color:#f5f4ed;padding:4px 8px;font-size:.78rem}
+.hs211-summary-night{font-weight:600;color:#f5f4ed!important}
+.healthspan-focus-header{margin:0 0 10px!important;align-items:flex-start!important}
+.healthspan-focus-header .insight-periods{margin:0;justify-content:flex-start}

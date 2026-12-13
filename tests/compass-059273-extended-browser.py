@@ -48,6 +48,13 @@ render();window.original=document.querySelector('.workspace');window.originalNav
      rail.evaluate('el=>el.scrollLeft=0')
     assert page.locator('#calm-nav-insights .ins750-side-item').first.is_visible(),w
     assert direct.evaluate('el=>el.clientWidth<=innerWidth')
+    assert page.locator('.cm930-direct [data-id=plan]').is_visible(),w
+    assert page.locator('.cm930-direct [data-id=plan]').inner_text().strip()=='Planen',w
+    page.locator('.cm930-direct [data-id=plan]').click()
+    assert page.locator('#calm-nav-plan').is_visible(),w
+    assert page.locator('#calm-nav-plan [data-tab=next]').is_visible(),w
+    page.locator('#calm-nav-plan [data-tab=next]').click()
+    assert page.evaluate('tab')=='next',w
     page.locator('.cm930-direct [data-id=finance]').click()
     assert page.locator('#calm-nav-finance .fin43-side-item').first.is_visible()
     page.locator('.cm930-direct [data-id=insights]').click()
