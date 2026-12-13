@@ -38,6 +38,7 @@ export function detectSmartImport({name='',head='',bytes=null}={}){
  if(fit||ole)return {kind:'health',reason:fit?'Garmin-FIT-Kennung':'Fitdays-XLS-Dateikennung',confidence:'high'};
  if(ext==='csv'||ext==='txt'){
   const first=head.replace(/^\uFEFF/,'').trim();
+  if(/^sleep score(?:\s+\d+\s+(?:day|days|week|weeks|month|months))?\s*[,;]/i.test(first)||/^date\s*[,;]\s*avg score\s*[,;].*avg duration/i.test(first))return {kind:'health',reason:'Garmin Sleep Score CSV',confidence:'high'};
   if(isOmron69(first))return {kind:'omron',reason:'OMRON · Blutdruck, Puls und TruRead',confidence:'high'};
   if(/^stichtag;isin;bezeichnung;art;stueck;kurs_eur;marktwert_eur;einstand_eur/i.test(first))return {kind:'flatex',reason:'Compass-flatex-Depotspalten',confidence:'high'};
   if(/(?:activity type|aktivitätstyp).{0,150}(?:date|datum)/i.test(first.slice(0,400)))return {kind:'health',reason:'Garmin-Aktivitäten-Spalten',confidence:'high'};

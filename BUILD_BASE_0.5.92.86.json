@@ -1,0 +1,7 @@
+{
+  "version": "0.5.92.86",
+  "base": "0.5.92.85",
+  "baseArchive": "Compass_Life_0.5.92.85_FULL_SOURCE.zip",
+  "scope": "Automatic routing of Garmin Connect Sleep Score CSV exports to the existing health importer",
+  "cloudflareWorkerChanged": false
+}

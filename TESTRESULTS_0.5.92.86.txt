@@ -1,0 +1,10 @@
+Compass Life 0.5.92.86 – Prüfungen
+
+Erfolgreich:
+- node --test tests/gtd-0549-smart-import.test.mjs tests/compass-059285-garmin-sleep-csv.test.mjs: 15/15 Tests bestanden.
+- npm run build: Vite Produktionsbuild und PWA precache erfolgreich.
+- Abdeckung der Garmin Sleep Score CSV-Varianten: 4-Wochen-/7-Tage-Tabelle, Tagesbericht und Wochenaggregate.
+
+Bekannte Build-Hinweise:
+- Vite meldet bestehende gemischte statische/dynamische Imports.
+- Das Haupt-JavaScript-Bundle liegt über der 500-kB-Warnschwelle.

@@ -10,6 +10,11 @@ test('financial formats detected by actual contents rather than name',()=>{
  assert.equal(detectSmartImport({name:'bank.csv',head:'Note,Date,Value\n'}).kind,'unknown');
  assert.equal(detectSmartImport({name:'positions.csv',head:'stichtag;isin;bezeichnung;art;stueck;kurs_eur;marktwert_eur;einstand_eur\n'}).kind,'flatex');
 });
+test('Garmin Sleep Score CSV reports are routed to the health importer',()=>{
+ assert.equal(detectSmartImport({name:'Sleep (11).csv',head:'\uFEFFSleep Score 4 Weeks,Score,Resting Heart Rate,Body Battery,Pulse Ox,Respiration\n'}).kind,'health');
+ assert.equal(detectSmartImport({name:'Sleep.csv',head:'\uFEFFSleep Score 1 Day,\nDate,2026-12-13\nAvg SpO₂,96%'}).kind,'health');
+ assert.equal(detectSmartImport({name:'Sleep.csv',head:'\uFEFFDate,Avg Score,Avg Quality,Avg Duration,Avg Sleep Need\n'}).kind,'health');
+});
 test('Timeline and project JSON identified independently of filename',()=>{
  assert.equal(detectSmartImport({name:'data.json',head:'{"semanticSegments":[]}'}).kind,'places');
  assert.equal(detectSmartImport({name:'data.json',head:'{"format":"compass-project-exchange","version":1}'}).kind,'project');
