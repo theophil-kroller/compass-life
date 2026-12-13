@@ -1,0 +1,13 @@
+Compass Life 0.5.92.87 – Prüfergebnis
+
+Erfolgreich:
+- `npm run build`: Vite-Produktionsbuild und PWA-Precache erfolgreich.
+- `npm run check:deploy`: Importgraph und benannte Imports gültig; Worker-Syntaxcheck erfolgreich; 399 Release-Tests bestanden, 1 übersprungen, 0 fehlgeschlagen.
+- 58 gezielte Garmin-/Healthspan-/Importtests bestanden, 0 fehlgeschlagen.
+- Die vier bereitgestellten Sleep-CSV-Dateien wurden mit dem produktiven lokalen Importer geprüft: 28 unterschiedliche Nächte, 0 Datei-Fehler. Die Wochenübersicht wurde als nicht fehlerhafter Hinweis behandelt. Die letzte Nacht wurde mit 571 Minuten Schlaf, Sleep Score 84 und 95,5 % SpO₂-Mittel sowie 92 % Minimum zusammengeführt.
+- Kein Cloudflare-Worker geändert.
+
+Bestehende Hinweise:
+- Vite meldet bestehende gemischte dynamische/statische Imports und ein großes Hauptbundle über 500 kB.
+- Sleep-Score-Wochenmittel enthalten keine täglichen Messungen und werden daher nicht als einzelne Nächte importiert.
+- Der inkrementelle Patch wurde zusätzlich auf eine frisch aus Build 0.5.92.86 entpackte Quellbasis angewendet: `npm run check:deploy` (399 bestanden, 1 übersprungen) und `npm run build` erfolgreich.

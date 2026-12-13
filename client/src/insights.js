@@ -42,6 +42,7 @@ export function insightsRange(today,period){
 }
 const inRange=(day,range)=>/^\d{4}-\d\d-\d\d$/.test(day||'')&&(!range.start||day>=range.start)&&day<=range.end;
 export function sleepMinutes(night){
+ if(Number.isFinite(night?.sleepDurationMinutes)&&night.sleepDurationMinutes>0&&night.sleepDurationMinutes<=1440)return Math.round(night.sleepDurationMinutes);
  const totals=night?.totals||{};
  const values=[totals.deep,totals.light,totals.rem];
  if(!values.some(Number.isFinite))return null;

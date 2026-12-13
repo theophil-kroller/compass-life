@@ -26,5 +26,6 @@ export function healthImportCoverage(data={},timezone=Intl.DateTimeFormat().reso
  const stress=ranged(points.filter(x=>Number.isFinite(x.stress)&&x.stress>=0&&x.stress<=100).map(x=>localDay(x.at,formatter)));
  const battery=ranged(points.filter(x=>Number.isFinite(x.bodyBattery)&&x.bodyBattery>=0&&x.bodyBattery<=100).map(x=>localDay(x.at,formatter)));
  const nights=ranged((data.garminNights||[]).map(x=>x.day));
- return {stress,battery,nights};
+ const oxygen=ranged((data.garminNights||[]).filter(x=>Number.isFinite(x.sleepSpO2Mean)||Number.isFinite(x.sleepSpO2Min)).map(x=>x.day));
+ return {stress,battery,nights,oxygen};
 }

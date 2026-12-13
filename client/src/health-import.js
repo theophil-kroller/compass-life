@@ -85,6 +85,7 @@ export async function parseHealthTableFile(bytes){
 }
 const sleepCsvText=x=>String(x??'').trim().toLowerCase().replace(/₂/g,'2').replace(/²/g,'2').replace(/ö/g,'o').replace(/ä/g,'a').replace(/ü/g,'u');
 const sleepCsvNumber=x=>{const m=String(x??'').trim().replace(',','.').match(/-?\d+(?:\.\d+)?/);return m?Number(m[0]):null;};
+const sleepCsvMinutes=x=>{const s=String(x??'').trim().toLowerCase();if(!s||s==='--')return null;const h=s.match(/(\d+(?:[.,]\d+)?)\s*h/),m=s.match(/(\d+(?:[.,]\d+)?)\s*m/);if(!h&&!m)return null;const total=(h?Number(h[1].replace(',','.'))*60:0)+(m?Number(m[1].replace(',','.')):0);return Number.isFinite(total)&&total>0&&total<=1440?Math.round(total):null;};
 const sleepCsvDay=x=>{const s=String(x??'').trim();if(/^\d{4}-\d\d-\d\d$/.test(s))return s;const m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/);if(!m)return '';const year=m[3].length===2?`20${m[3]}`:m[3],month=m[1].padStart(2,'0'),day=m[2].padStart(2,'0'),iso=`${year}-${month}-${day}`;return Number.isFinite(Date.parse(iso+'T12:00:00Z'))?iso:'';};
 /** Garmin Connect Sleep Score CSV reports: import only explicitly dated nightly metrics.
  * Weekly rollups are recognized but not expanded into fictitious daily measurements. */
@@ -101,11 +102,18 @@ export function parseGarminSleepScoreRows(rows){
   const index=Object.fromEntries(first.map((x,i)=>[x,i]));
   for(const row of rows.slice(1)){
    const day=sleepCsvDay(row?.[0]);if(!day||!Number.isFinite(Date.parse(day+'T12:00:00Z')))continue;
-   const rawMean=String(row[index['pulse ox']]??'').trim(),mean=validSpO2(sleepCsvNumber(rawMean));if(mean===null)continue;
+   const rawMean=String(row[index['pulse ox']]??'').trim(),mean=validSpO2(sleepCsvNumber(rawMean));
    const decimalDigits=(rawMean.replace(',','.').split('.')[1]||'').replace(/\D/g,'').length;
-   const night={day,source:'garmin-sleep-score-csv',sourceLabel:'Garmin Connect · Sleep Score CSV',sleepSpO2Mean:mean,sleepSpO2MeanPrecision:Math.min(3,decimalDigits)};
-   const resp=sleepCsvNumber(row[index['respiration']]);if(Number.isFinite(resp)&&resp>=2&&resp<=80)night.sleepRespirationMean=Math.round(resp*100)/100;
-   output.push(night);
+   const night={day,source:'garmin-sleep-score-csv',sourceLabel:'Garmin Connect · Sleep Score CSV'};
+   if(mean!==null){night.sleepSpO2Mean=mean;night.sleepSpO2MeanPrecision=Math.min(3,decimalDigits);}
+   const setNum=(key,value,min,max,precision=2)=>{const n=sleepCsvNumber(value);if(Number.isFinite(n)&&n>=min&&n<=max)night[key]=Math.round(n*10**precision)/10**precision;};
+   setNum('sleepScore',row[index.score],0,100,0);setNum('sleepRestingHeartRate',row[index['resting heart rate']],15,250,0);setNum('sleepBodyBatteryChange',row[index['body battery']],-100,100,0);setNum('sleepRespirationMean',row[index.respiration],2,80);
+   const duration=sleepCsvMinutes(row[index.duration]);if(duration!==null)night.sleepDurationMinutes=duration;
+   const need=sleepCsvMinutes(row[index['sleep need']]);if(need!==null)night.sleepNeedMinutes=need;
+   const quality=String(row[index.quality]??'').trim();if(quality&&quality!=='--')night.sleepQuality=quality.slice(0,40);
+   const hrvStatus=String(row[index['hrv status']]??'').trim();if(hrvStatus&&hrvStatus!=='--')night.sleepHrvStatus=hrvStatus.slice(0,40);
+   const bedtime=String(row[index.bedtime]??'').trim(),wake=String(row[index['wake time']]??'').trim();if(bedtime&&bedtime!=='--')night.sleepBedtimeLocal=bedtime.slice(0,24);if(wake&&wake!=='--')night.sleepWakeTimeLocal=wake.slice(0,24);
+   if(Object.keys(night).some(k=>!['day','source','sourceLabel'].includes(k)))output.push(night);
   }
  }else if(detail){
   const pairs=new Map();for(const row of rows.slice(1))if(row?.length>=2)pairs.set(sleepCsvText(row[0]),row[1]);
@@ -116,14 +124,19 @@ export function parseGarminSleepScoreRows(rows){
    if(mean!==null){night.sleepSpO2Mean=mean;night.sleepSpO2MeanPrecision=Math.min(3,(rawMean.replace(',','.').split('.')[1]||'').replace(/\D/g,'').length);}if(min!==null)night.sleepSpO2Min=min;
    const resp=sleepCsvNumber(pairs.get('avg respiration'));if(Number.isFinite(resp)&&resp>=2&&resp<=80)night.sleepRespirationMean=Math.round(resp*100)/100;
    const heart=sleepCsvNumber(pairs.get('avg overnight heart rate'));if(Number.isFinite(heart)&&heart>=15&&heart<=250)night.sleepHeartRateMean=Math.round(heart);
-   if(Number.isFinite(night.sleepSpO2Mean)||Number.isFinite(night.sleepSpO2Min))output.push(night);
+   const setNum=(key,label,min,max,precision=2)=>{const n=sleepCsvNumber(pairs.get(label));if(Number.isFinite(n)&&n>=min&&n<=max)night[key]=Math.round(n*10**precision)/10**precision;};
+   setNum('sleepScore','sleep score',0,100,0);setNum('sleepRestingHeartRate','resting heart rate',15,250,0);setNum('sleepStressAverage','stress avg',0,100);setNum('sleepHrvAverageMs','avg overnight hrv',1,500);setNum('sleepRestlessMoments','restless moments',0,10000,0);setNum('sleepRespirationMin','lowest respiration',2,80);
+   setNum('sleepBodyBatteryChange','body battery change',-100,100,0);
+   for(const [key,label] of [['sleepDurationMinutes','sleep duration'],['sleepNeedMinutes','sleep need'],['sleepDeepMinutes','deep sleep duration'],['sleepLightMinutes','light sleep duration'],['sleepRemMinutes','rem duration'],['sleepAwakeMinutes','awake time']]){const n=sleepCsvMinutes(pairs.get(label));if(n!==null)night[key]=n;}
+   for(const [key,label] of [['sleepQuality','quality'],['sleepHrvStatus','7d avg hrv'],['sleepBreathingVariations','breathing variations']]){const v=String(pairs.get(label)??'').trim();if(v&&v!=='--')night[key]=v.slice(0,60);}
+   if(mean!==null||min!==null||Number.isFinite(night.sleepDurationMinutes)||Number.isFinite(night.sleepScore))output.push(night);
   }
  }
  const warning=weeklyAggregate&&!dailyTable&&!detail?'Wochenübersicht enthält keine tagesgenauen SpO₂-Werte; aggregierte Schlafwochen wurden nicht als Nächte importiert.':!output.length?'Keine gültigen, datierten SpO₂-Werte in diesem Sleep-Export gefunden.':'';
- return {recognized:true,nights:output,warning};
+ return {recognized:true,nights:output,warning,aggregateOnly:weeklyAggregate&&!dailyTable&&!detail};
 }
 // Preserve explicitly imported nocturnal oxygen/respiration summaries even if FIT supplies more phase samples.
-export function mergeNight204(a,b){if(!a)return {...b};const preferred=(b.stages?.length||0)>=(a.stages?.length||0)?b:a;const out={...preferred};for(const k of ['sleepSpO2Mean','sleepSpO2Min','sleepRespirationMean','sleepHeartRateMean']){let useB=Number.isFinite(b[k]);if(k==='sleepSpO2Mean'&&Number.isFinite(a[k])&&Number.isFinite(b[k])&&Number.isFinite(a.sleepSpO2MeanPrecision)&&Number.isFinite(b.sleepSpO2MeanPrecision)&&a.sleepSpO2MeanPrecision>b.sleepSpO2MeanPrecision)useB=false;const v=useB?b[k]:a[k];if(Number.isFinite(v))out[k]=v;}if(Number.isFinite(a.sleepSpO2MeanPrecision)||Number.isFinite(b.sleepSpO2MeanPrecision))out.sleepSpO2MeanPrecision=Math.max(a.sleepSpO2MeanPrecision||0,b.sleepSpO2MeanPrecision||0);return out;}
+export function mergeNight204(a,b){if(!a)return {...b};const preferred=(b.stages?.length||0)>=(a.stages?.length||0)?b:a;const out={...preferred};for(const k of ['sleepSpO2Mean','sleepSpO2Min','sleepRespirationMean','sleepRespirationMin','sleepHeartRateMean','sleepScore','sleepRestingHeartRate','sleepBodyBatteryChange','sleepStressAverage','sleepHrvAverageMs','sleepRestlessMoments','sleepDurationMinutes','sleepNeedMinutes','sleepDeepMinutes','sleepLightMinutes','sleepRemMinutes','sleepAwakeMinutes']){let useB=Number.isFinite(b[k]);if(k==='sleepSpO2Mean'&&Number.isFinite(a[k])&&Number.isFinite(b[k])&&Number.isFinite(a.sleepSpO2MeanPrecision)&&Number.isFinite(b.sleepSpO2MeanPrecision)&&a.sleepSpO2MeanPrecision>b.sleepSpO2MeanPrecision)useB=false;const v=useB?b[k]:a[k];if(Number.isFinite(v))out[k]=v;}if(Number.isFinite(a.sleepSpO2MeanPrecision)||Number.isFinite(b.sleepSpO2MeanPrecision))out.sleepSpO2MeanPrecision=Math.max(a.sleepSpO2MeanPrecision||0,b.sleepSpO2MeanPrecision||0);for(const k of ['sleepQuality','sleepHrvStatus','sleepBreathingVariations','sleepBedtimeLocal','sleepWakeTimeLocal','source','sourceLabel'])if(b[k]!==undefined&&b[k]!==null&&b[k]!=='')out[k]=b[k];return out;}
 function mergeGarmin(records){
  const nights=new Map(),hrvs=new Map(),wellness=new Map(),fitness=new Map(),sessions=new Map();
  for(const rows of records){const r=garminWellnessFromRecords(rows);
@@ -159,7 +172,7 @@ export async function parseGarminFile(bytes,name=''){
 }
 export async function inspectHealthFiles(files){
  if(!files?.length)throw Error('Bitte Dateien auswählen');
- const result={fitdays:[],bodyTape:[],garminNights:[],garminHrv:[],garminWellness:[],garminFitness:[],garminSessions:[],errors:[],processed:0,fileResults:[]};
+ const result={fitdays:[],bodyTape:[],garminNights:[],garminHrv:[],garminWellness:[],garminFitness:[],garminSessions:[],errors:[],notices:[],processed:0,fileResults:[]};
  if(files.length>75)throw Error('Bitte maximal 75 Dateien gleichzeitig wählen');
  for(const file of files){
   let partial=false;
@@ -170,7 +183,7 @@ export async function inspectHealthFiles(files){
     result.garminSessions.push(...parseGarminActivitiesCsv(new TextDecoder('utf-8').decode(bytes)));
    }else if(/\.(csv|xls|xlsx)$/i.test(file.name)){
     const rows=await readFitdaysRows(bytes),sleepCsv=/\.csv$/i.test(file.name)?parseGarminSleepScoreRows(rows):null;
-    if(sleepCsv){result.garminNights.push(...sleepCsv.nights);if(sleepCsv.warning){partial=true;result.errors.push(`${file.name}: ${sleepCsv.warning}`);}}
+    if(sleepCsv){result.garminNights.push(...sleepCsv.nights);if(sleepCsv.warning){if(sleepCsv.aggregateOnly)result.notices.push(`${file.name}: ${sleepCsv.warning}`);else{partial=true;result.errors.push(`${file.name}: ${sleepCsv.warning}`);}}}
     else {const tabular=parseFitdaysSmartTapeRows(rows);if(tabular)result.bodyTape.push(...tabular);else result.fitdays.push(...parseFitdaysRows(rows));}
    }else if(isXls(bytes)||/fitdays/i.test(file.name)){
     const tabular=await parseHealthTableFile(bytes);result.fitdays.push(...tabular.fitdays);result.bodyTape.push(...tabular.bodyTape);
@@ -219,7 +232,20 @@ export function commitHealthImport(s,preview){
  target.garminFitness=[...dayMap.values()].sort((a,b)=>a.day.localeCompare(b.day));
  const sessionMap=new Map((target.garminSessions||[]).map(x=>[x.id,x]));for(const row of preview.garminSessions||[])sessionMap.set(row.id,row);
  target.garminSessions=[...sessionMap.values()].sort((a,b)=>a.start.localeCompare(b.start));
- target.lastImportAt=new Date().toISOString();
+ const importedAt=new Date().toISOString();target.lastImportAt=importedAt;target.lastImportedBySource??={};
+ const stampSource=(key,rows,dayOf,extras={})=>{if(!rows?.length)return;const days=rows.map(dayOf).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d||'')).sort();target.lastImportedBySource[key]={importedAt,firstMeasurementDay:days[0]||null,lastMeasurementDay:days.at(-1)||null,records:rows.length,...extras};};
+ stampSource('sleep',target.garminNights||[],r=>r.day,{spo2Nights:(target.garminNights||[]).filter(r=>Number.isFinite(r.sleepSpO2Mean)||Number.isFinite(r.sleepSpO2Min)).length,lastImportedRecords:(preview.garminNights||[]).length});
+ // A recognized weekly Sleep report is still a successful source import even
+ // though its averages must not become fabricated nightly observations.
+ if(!(preview.garminNights||[]).length&&(preview.notices||[]).some(x=>/wochenübersicht|sleep/i.test(String(x)))){
+  const prior=target.lastImportedBySource.sleep||{},days=(target.garminNights||[]).map(r=>r.day).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d||'')).sort();
+  target.lastImportedBySource.sleep={...prior,importedAt,firstMeasurementDay:days[0]||prior.firstMeasurementDay||null,lastMeasurementDay:days.at(-1)||prior.lastMeasurementDay||null,lastImportedRecords:0,aggregateOnly:true};
+ }
+ stampSource('hrv',target.garminHrv||[],r=>r.day,{lastImportedRecords:(preview.garminHrv||[]).length});
+ stampSource('wellness',target.garminWellness||[],r=>/^\d{4}-\d\d-\d\d$/.test(r.at||'')?r.at.slice(0,10):'',{lastImportedRecords:(preview.garminWellness||[]).length});
+ stampSource('activity',target.garminFitness||[],r=>r.day,{lastImportedRecords:(preview.garminFitness||[]).length});
+ stampSource('training',target.garminSessions||[],r=>r.day||String(r.start||'').slice(0,10),{lastImportedRecords:(preview.garminSessions||[]).length});
+ stampSource('fitdays',target.fitdays||[],r=>r.day||String(r.at||'').slice(0,10),{lastImportedRecords:(preview.fitdays||[]).length});
  const legacyCounts=[target.fitdays.length-before[0],target.garminNights.length-before[1],target.garminHrv.length-before[2]];
  // Preserve the 3-element legacy return contract for all existing Health integrations.
  Object.defineProperty(legacyCounts,'bodyTapeAdded',{value:bodyTapeNew,enumerable:false});
@@ -231,4 +257,12 @@ export function missingGarminDays(nights,today,cap=21){
  const first=nights.map(x=>x.day).sort().at(-1),start=new Date(first+'T12:00:00Z'),end=new Date(today+'T12:00:00Z');
  for(let d=new Date(start);d<=end&&dates.length<cap;d.setUTCDate(d.getUTCDate()+1))if(!have.has(d.toISOString().slice(0,10)))dates.push(d.toISOString().slice(0,10));
  return dates;
+}
+/** Recent candidate dates for one-day Garmin Wellness exports; today is still in progress. */
+export function recentGarminMissingDays(rows,today,windowDays=14,cap=14){
+ if(!/^\d{4}-\d\d-\d\d$/.test(today)||!Array.isArray(rows)||!rows.length)return [];
+ const first=rows.map(x=>x?.day).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d||'')&&d<=today).sort()[0];if(!first)return [];
+ const from=new Date(Date.parse(today+'T12:00:00Z')-windowDays*86400000),to=new Date(Date.parse(today+'T12:00:00Z')-86400000),have=new Set(rows.map(x=>x?.day)),out=[];
+ for(let d=from;d<=to&&out.length<cap;d.setUTCDate(d.getUTCDate()+1)){const day=d.toISOString().slice(0,10);if(day>=first&&!have.has(day))out.push(day);}
+ return out;
 }

@@ -138,3 +138,10 @@
 .hs191 .hs209-range-legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin:7px 0}
 .hs191 .hs209-range-legend span{display:inline-flex;align-items:center;gap:5px;font-size:.76rem;line-height:1.4}
 .hs191 .hs209-range-legend i{width:9px;height:9px;border-radius:50%;flex:none}
+
+/* 0.5.92.87 · personal sleep context and subtle organ markers. */
+.hs211-last-night,.hs211-oxygen{display:grid;gap:4px;padding:10px 12px;border:1px solid #53677e;border-radius:12px;background:#ffffff08}
+.hs211-last-night strong,.hs211-oxygen strong{font-size:.84rem;color:#e5c27d}
+.hs211-last-night span,.hs211-last-night small,.hs211-oxygen small{font-size:.8rem;color:#d4deeb;line-height:1.45}
+.hs204-organ-title{display:inline-flex;align-items:center;gap:7px}
+.hs204-organ-title .hs211-icon{width:20px;height:20px;max-width:20px;max-height:20px;vertical-align:middle;color:#e0c589}

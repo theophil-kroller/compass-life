@@ -1,0 +1,8 @@
+{
+  "version": "0.5.92.87",
+  "base": "0.5.92.86",
+  "baseArchive": "Compass_Life_0.5.92.86_FULL_SOURCE.zip",
+  "baseSha256": "97a2dabb0d5e9c54b2b0601e60cd003cddc9da38cc0bfb95c5dbb057b6cfdd87",
+  "scope": "Garmin Sleep CSV data-quality and freshness repair; visible export guidance; exact night sleep and SpO2 reflection",
+  "cloudflareWorkerChanged": false
+}
