@@ -1,0 +1,6 @@
+Compass Life 0.5.92.94 test record
+
+- `npm run build`: production build and PWA generation PASS.
+- `npm run check:deploy`: PASS; import graph and named imports pass; worker syntax passes; 466 tests, 465 passed, 0 failed, 1 skipped.
+- Targeted body snapshot and healthspan tests PASS.
+- Real smartphone visual test not performed in this execution environment.

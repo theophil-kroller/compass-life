@@ -139,7 +139,7 @@ test('health overview warning is concise, includes the last sleep and avoids rep
  assert.doesNotMatch(html,/unbekannt ist keine Entwarnung/);
 });
 
-test('Today snapshot reuses paired tape and Fitdays records and hides unavailable visuals',()=>{
+test('Today snapshot uses labeled horizontal kg deltas for Fitdays changes and hides unavailable visuals',()=>{
  const state={nutritionJournal:{bodyMeasures88:[
   {id:'a',day:'2026-10-01',at:'2026-10-01T07:00:00Z',shoulderCm:110,waistCm:90},
   {id:'b',day:'2026-12-01',at:'2026-12-01T07:00:00Z',shoulderCm:112,waistCm:88}
@@ -150,8 +150,12 @@ test('Today snapshot reuses paired tape and Fitdays records and hides unavailabl
  const html=trainingLifeSnapshot292(state,{today:'2026-12-13'});
  assert.match(html,/Dein V-Taper-Verlauf/);
  assert.match(html,/Körpertrend/);
+ assert.match(html,/Veränderung \(kg\)/);
+ assert.match(html,/−2,0 kg/);
+ assert.match(html,/aria-label="Muskel: plus 1,0 Kilogramm"/);
+ assert.equal((html.match(/class="tss292-delta-row"/g)||[]).length,3);
  assert.match(html,/Schulter-Taille-Verhältnis/);
- assert.match(html,/Muskelmasse/);
+ assert.match(html,/Muskel/);
  assert.equal((html.match(/<article class="tss292-card/g)||[]).length,2);
  assert.equal(trainingLifeSnapshot292({}, {today:'2026-12-13'}),'');
 });
@@ -165,7 +169,7 @@ test('Smart Import Hub refresh aggregate stores actual inputs, muscle weeks and 
   {day:'2026-12-01',weightKg:84,bodyFatPct:22,muscleKg:61}
  ]},strengthGuidedSessions:[{completed:true,source:'compass-guided-v5920',startedAt:'2026-12-10T10:00:00Z',exercises:[{exerciseId:'dumbbell-row',confirmedSets:[{confirmed:true,setNumber:1,reps:10,rir:2,weightKg:12,completedDay:'2026-12-10'}]}]}]};
  const result=await buildTrainingProgressSnapshot292(state,{today:'2026-12-13',computedAt:'2026-12-13T10:00:00Z'});
- assert.equal(result.version,'0.5.92.93');
+ assert.equal(result.version,'0.5.92.94');
  assert.equal(result.today,'2026-12-13');
  assert.match(result.signature,/^[a-f0-9]{64}$/);
  assert.equal(result.vtaper.length,2);

@@ -1,0 +1,8 @@
+{
+  "version": "0.5.92.94",
+  "base": "0.5.92.93",
+  "baseArchive": "Compass_Life_0.5.92.93_FULL_SOURCE.zip",
+  "scope": "Improve mobile Today body composition chart with legible horizontal diverging kg changes and visible zero baseline",
+  "cloudflareWorkerChanged": false,
+  "baseSha256": "9296445fc88ee2a391c1bfad060591d7ae99bb653d8551308fbc6278d9e72b33"
+}
