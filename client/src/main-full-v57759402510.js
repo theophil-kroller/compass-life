@@ -276,7 +276,7 @@ import './body-transformation-v57749.css';
 import {lifeWeeksView,lifeYearRange,lifeWeekCells,lifeAgeAt,calendarLifeCandidates,putLifeEvent,deleteLifeEvent,LIFE_EVENT_CATEGORIES,parseLifeEventsImport,applyLifeEventsImport} from './life-weeks-v0582.js';
 import {buildLifeWeeksPdf} from './life-weeks-pdf-v0583.js';
 import './life-weeks-v0582.css';
-import {INSIGHTS750_EXTERNAL,insights750Allowed,insights750Group,insights750Sidebar,insights750PrimaryTabs,insights750Subtabs,insights750Cockpit,healthPanel750,healthTab750} from './insights-navigation-v57750.js';
+import {INSIGHTS750_EXTERNAL,insights750Allowed,insights750Group,insights750Sidebar,insights750PrimaryTabs,insights750Subtabs,insights750Cockpit,healthPanel750,healthTab750,insights750TargetForGroup} from './insights-navigation-v57750.js';
 import './insights-navigation-v57750.css';
 import {insightsStatus292} from './insights-status-v059292.js';
 import './premium-ui-v57751.css';
@@ -371,8 +371,11 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.95';
+const COMPASS_CLIENT_VERSION='0.5.92.96';
 const app=document.getElementById('app');
+let todayTrainingSnapshotOpen292=true;
+globalThis.__compassTodayTrainingSnapshotOpen292=true;
+app.addEventListener('toggle',event=>{if(event.target?.matches?.('[data-training-snapshot-disclosure]')){todayTrainingSnapshotOpen292=event.target.open;globalThis.__compassTodayTrainingSnapshotOpen292=event.target.open;}},true);
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
 
@@ -398,23 +401,23 @@ function compass54Load(kind){
    ({buildProductivityInsights,productivityInsightsView}=modules.productivity);
    ({exploreDays,exploreView}=modules.explore);
   }
-  if(state&&tab===kind)render();
+  if(tab===kind)render();
  }).catch(err=>{
   console.error('Compass Modul konnte nicht vorbereitet werden',kind,err);
-  if(state&&tab===kind)render();
+  if(tab===kind)render();
  });
 }
 function compass54LoadingScreen(kind){
  const info=compass54Loader.get(kind),title=kind==='finance'?'Finanzen':'Insights';
  if(info.status==='idle'){
-  const start=()=>{if(state&&tab===kind)compass54Load(kind);};
+  const start=()=>{if(tab===kind)compass54Load(kind);};
   if(typeof requestAnimationFrame==='function')requestAnimationFrame(start);else queueMicrotask(start);
  }
  const progress=info.total?Math.round(info.completed/info.total*100):0;
  const failed=info.status==='failed';
  return chrome(`<section class="compass54-load" aria-label="${title} werden vorbereitet" aria-live="polite">
   <h2>${failed?title+' konnte nicht geöffnet werden':'Compass bereitet '+title+' vor'}</h2>
-  <p>${failed?'Die Module konnten nicht geladen werden. Prüfe die Verbindung und versuche es erneut.':'Compass is preparing your data for a fast experience. Das GTD-Arbeitssystem bleibt davon unabhängig.'}</p>
+  <p>${failed?'Die Module konnten nicht geladen werden. Prüfe die Verbindung und versuche es erneut.':'Compass is preparing your data for a fast experience.'}</p>
   ${failed?'':`<div class="compass54-load-track" role="progressbar" aria-label="Modul-Fortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><span class="compass54-load-fill" data-compass54-track="${kind}" style="width:${progress}%"></span></div><div class="compass54-load-status" data-compass54-progress="${kind}">${info.completed} / ${info.total} Module geladen</div>`}
   ${failed?'<button type="button" class="secondary-btn" data-action="compass54-retry">Erneut versuchen</button>':''}
  </section>`);
@@ -2101,7 +2104,7 @@ function yesterday710Panel(day){
 let todayTrainingVolumeQueued227=false;
 function queueTodayTrainingVolume227(day,sourceState){
  if(todayTrainingVolumeQueued227)return;todayTrainingVolumeQueued227=true;
- const paint=async()=>{const host=app.querySelector(`[data-training-volume-today="${day}"]`);if(!host||state!==sourceState||tab!=='today'||selectedDay!==day){todayTrainingVolumeQueued227=false;return;}try{const {trainingLifeSnapshot292}=await import('./training-life-snapshot-v059292.js');const html=trainingLifeSnapshot292(sourceState,{today:day});if(host.isConnected&&state===sourceState&&tab==='today'&&selectedDay===day){host.innerHTML=html;if(html)compass55BindDataActions(host);else host.remove();}}catch(ex){console.warn('Compass: Körperentwicklung konnte nicht kompakt geladen werden',ex);host.remove();}finally{todayTrainingVolumeQueued227=false;}};
+ const paint=async()=>{const host=app.querySelector(`[data-training-volume-today="${day}"]`);if(!host||state!==sourceState||tab!=='today'||selectedDay!==day){todayTrainingVolumeQueued227=false;return;}try{const {trainingLifeSnapshot292}=await import('./training-life-snapshot-v059292.js');const html=trainingLifeSnapshot292(sourceState,{today:day});if(host.isConnected&&state===sourceState&&tab==='today'&&selectedDay===day){host.innerHTML=html;if(html){const disclosure=host.querySelector('[data-training-snapshot-disclosure]');if(disclosure)disclosure.open=todayTrainingSnapshotOpen292;compass55BindDataActions(host);}else host.remove();}}catch(ex){console.warn('Compass: Körperentwicklung konnte nicht kompakt geladen werden',ex);host.remove();}finally{todayTrainingVolumeQueued227=false;}};
  if(typeof requestIdleCallback==='function')requestIdleCallback(paint,{timeout:1600});else setTimeout(paint,250);
 }
 function todayHealth227(){const day=localDate();if(selectedDay!==day)return '';const hints=preparationHints226(proactiveTodayHints216()).health;const html=preparationGroup226('health','Gesundheit & Regeneration',todayBP70(state,day)+preparationHost226('health',day,hints)+todayEarlyWarningHost214(),{open:prep226Open.has('health'),summary:preparationCount226(hints)});queueMicrotask(()=>queueTodayTrainingVolume227(day,state));return html+`<div data-training-volume-today="${day}"></div>`;}
@@ -6896,11 +6899,11 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
     if(action==='calm-finance-view'){if(FINANCE_TABS.some(p=>p.title===id)){tab='finance';calmNavGroup='finance';financePane=id;financeReviewPage=0;financeLedgerPage=0;render();}return;}
     if(action==='ins750-group'||action==='ins750-open'){
   const group=action==='ins750-group'?insights750Group(id):null;
-  const target=group?(insights750Last[id]&&group.tabs.some(([key])=>key===insights750Last[id])?insights750Last[id]:group.default):id;
+  const target=group?insights750TargetForGroup(id,insights750Last[id]):id;
   if(!insights750Allowed(target))return;
   cm930MobileMenuOpen=false;
   const owner=insights750GroupFor750(target);
-  if(owner&&!INSIGHTS750_EXTERNAL.has(target))insights750Last[owner]=target;
+  if(owner)insights750Last[owner]=target;
   if(['body','strength','nutrition'].includes(target)){
     tab='insights';insightTab=target;if(target==='nutrition'){nutritionView712='overview';dailyDozenDay733=localDate();}
   }else if(healthPanel750(target)){

@@ -44,7 +44,7 @@ export function trainingLifeSnapshot292(state,{today=new Date().toLocaleDateStri
  if(!state)return '';
  const cards=[vtaperCard292(state,today),compositionCard292(state,today)].filter(Boolean);
  if(!cards.length)return '';
- return `<section class="tss292-shell" aria-label="Körperentwicklung: motivierende Verlaufsdiagramme"><div class="tss292-heading"><span><strong>Körperentwicklung</strong><small>Deine Messreihen im Verlauf</small></span><button type="button" data-action="ins750-open" data-id="body">Körperanalyse öffnen →</button></div><div class="tss292-grid">${cards.join('')}</div></section>`;
+ return `<details class="tss292-shell" data-training-snapshot-disclosure ${globalThis.__compassTodayTrainingSnapshotOpen292!==false?'open':''} aria-label="Körperentwicklung: motivierende Verlaufsdiagramme"><summary class="tss292-heading"><span><strong>Körperentwicklung</strong><small>Deine Messreihen im Verlauf</small></span><span class="tss292-toggle" aria-hidden="true">⌄</span></summary><div class="tss292-actions"><button type="button" data-action="ins750-open" data-id="body">Körperanalyse öffnen →</button></div><div class="tss292-grid">${cards.join('')}</div></details>`;
 }
 
 /** Local, reproducible derived record for the dashboards. It is refreshed by
@@ -61,5 +61,5 @@ export async function buildTrainingProgressSnapshot292(state,{today=new Date().t
  const source={today,bodyMeasurements:state.nutritionJournal?.bodyMeasures88||[],fitdays:state.healthImports?.fitdays||[],strength:training.sessions||[]};
  const digest=await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(source)));
  const signature=[...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,'0')).join('');
- return {version:'0.5.92.95',today,computedAt,signature,vtaper:paired,composition:{count:body.count,first:body.first||null,last:body.last||null,changes:(body.changes||[]).filter(x=>finite(x.delta)).map(({key,label,delta})=>({key,label,delta}))},weeks};
+ return {version:'0.5.92.96',today,computedAt,signature,vtaper:paired,composition:{count:body.count,first:body.first||null,last:body.last||null,changes:(body.changes||[]).filter(x=>finite(x.delta)).map(({key,label,delta})=>({key,label,delta}))},weeks};
 }

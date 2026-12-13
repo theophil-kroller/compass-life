@@ -10,6 +10,7 @@ import {volume277} from './strength-hypertrophy-v059277.js';
 
 const e=x=>String(x??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const fmt=(v,d=0)=>Number.isFinite(v)?v.toLocaleString('de-AT',{maximumFractionDigits:d}):'–';
+export function decodeMuscleLabel277(value){let label=String(value??'');for(let pass=0;pass<4&&/%[0-9a-f]{2}/i.test(label);pass++){const prior=label;try{label=decodeURIComponent(label);}catch{label=label.replace(/%([0-9a-f]{2})/gi,(_m,hex)=>String.fromCharCode(parseInt(hex,16)));}if(label===prior)break;}return label.replace(/\s+/g,' ').trim();}
 const isDay=x=>/^\d{4}-\d{2}-\d{2}$/.test(x||'');
 const shift=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10);};
 const dayShort=d=>`${d.slice(8)}.${d.slice(5,7)}.`;
@@ -210,9 +211,8 @@ export function muscleVolumeCharts277(weeks,state={}){
  const groups=ANATOMY_REGIONS.filter(region=>weeks.some(week=>(week.muscles[region.id]?.direct||0)>0));
  if(!groups.length)return '';
  const starter=[4,8,16];
- const muscleLabel=value=>{let label=String(value??'');if(/%[0-9a-f]{2}/i.test(label)){try{label=decodeURIComponent(label);}catch{label=label.replace(/%([0-9a-f]{2})/gi,(_m,hex)=>String.fromCharCode(parseInt(hex,16)));}}return label;};
  return `<section class="str277-insight-volume" aria-label="Direkte Wochenarbeitssätze pro trainierter Muskelgruppe"><header><div><span class="str738-eyebrow">TRAININGSUMFANG · LETZTE 6 KALENDERWOCHEN</span><h3>Direkte Arbeitssätze je Muskelgruppe</h3></div><small>${groups.length} trainierte Muskelgruppen</small></header><div class="str277-insight-grid">${groups.map(region=>{
-  const label=muscleLabel(region.label);
+  const label=decodeMuscleLabel277(region.label);
   const personal=state.strengthJournal?.hypertrophyBands?.[region.id];
   const calibrated=Array.isArray(personal)&&personal.length===3&&personal.every((v,i)=>Number.isInteger(v)&&v>0&&v<=100&&(i===0||v>personal[i-1]));
   const [mv,mev,mrv]=calibrated?personal:starter;
@@ -222,7 +222,7 @@ export function muscleVolumeCharts277(weeks,state={}){
   const stripes=[[0,mv,'#697079'],[mv,mev,'#e1bd54'],[mev,mrv,'#5ac18e'],[mrv,peak,'#e17878']];
   const bars=rows.map((row,index)=>{const x=48+index*54;return `<rect x="${x-11}" y="${y(row.direct)}" width="22" height="${126-y(row.direct)}" rx="4" fill="#d5a936"><title>${row.direct} direkte Arbeitssätze</title></rect><text x="${x}" y="${y(row.direct)-4}" text-anchor="middle">${row.direct||'–'}</text><text x="${x}" y="146" text-anchor="middle">${escape(weeks[index].start.slice(5))}</text>`;}).join('');
   return `<article class="str277-insight-card"><div class="str277-insight-title"><strong>${escape(label)}</strong><span>MV ${mv} · MEV ${mev} · MRV ${mrv}</span></div><svg viewBox="0 0 380 160" role="img" aria-label="${escape(label)}: direkte Arbeitssätze je Woche">${stripes.map(([low,high,color])=>`<rect x="27" y="${y(high)}" width="345" height="${y(low)-y(high)}" fill="${color}" opacity=".18"/>`).join('')}${[0,mv,mev,mrv].map(v=>`<path d="M27 ${y(v)}H372" stroke="#718078" stroke-width="1" opacity=".35"/>`).join('')}<text class="str277-axis" x="23" y="${y(mv)-3}" text-anchor="end">MV</text><text class="str277-axis" x="23" y="${y(mev)-3}" text-anchor="end">MEV</text><text class="str277-axis" x="23" y="${y(mrv)-3}" text-anchor="end">MRV</text>${bars}</svg><small>${rows.at(-1).direct} direkte Sätze diese Woche</small></article>`;
- }).join('')}</div><p class="str277-volume-definitions">MV = Mindestvolumen · MEV = geschätzter Einstieg ins Wachstumsvolumen · MRV = geschätzte Obergrenze. Alle Werte sind vorläufige, individuell zu kalibrierende Schätzungen; ein Überschreiten beweist keine Überlastung.</p><div class="str277-legend"><span>Grau · unter MV</span><span>Gelb · Erhaltung</span><span>Grün · Wachstum</span><span>Rot · mögliche Überlastung</span></div><small class="str277-volume-scope">Gezeigt werden direkte Arbeitssätze; indirekte Belastungen und Aufwärmsätze bleiben in der Coach-Analyse getrennt.</small></section>`;
+ }).join('')}</div><p class="str277-volume-definitions">MV = Mindestvolumen · MEV = geschätzter Einstieg ins Wachstumsvolumen · MRV = geschätzte Obergrenze. Alle Werte sind vorläufige, individuell zu kalibrierende Schätzungen; ein Überschreiten beweist keine Überlastung.</p><div class="str277-legend" aria-label="Volumenbereiche"><span><i style="--str277-zone:#697079"></i>Unter MV</span><span><i style="--str277-zone:#d5ab36"></i>Erhaltung</span><span><i style="--str277-zone:#3d9b69"></i>Wachstum</span><span><i style="--str277-zone:#d56666"></i>Mögliche Überlastung</span></div><small class="str277-volume-scope">Gezeigt werden direkte Arbeitssätze; indirekte Belastungen und Aufwärmsätze bleiben in der Coach-Analyse getrennt.</small></section>`;
 }
 export function strengthPremiumRanking(model,cycling,activity='combined',loadModel=model,state={}){
  const data=detailedMuscleData(model),showStrength=activity!=='cycling',showCycling=activity!=='strength'&&(cycling?.rides||0)>0;

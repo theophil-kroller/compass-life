@@ -7,7 +7,7 @@ import {execFileSync} from 'node:child_process';
 import {compass750Bridge} from '../client/compass750-bridge.js';
 import {
  INSIGHTS750_GROUPS, INSIGHTS750_EXTERNAL, insights750Allowed, insights750GroupFor,
- insights750Sidebar,insights750PrimaryTabs,insights750Subtabs,insights750Cockpit
+ insights750Sidebar,insights750PrimaryTabs,insights750Subtabs,insights750Cockpit,insights750TargetForGroup
 } from '../client/src/insights-navigation-v57750.js';
 import {insightsStatus292} from '../client/src/insights-status-v059292.js';
 
@@ -44,6 +44,8 @@ test('Health tabs receive conservative traffic-light color from the fresh persis
  assert.equal(statuses.heart.tone,'watch');assert.equal(statuses['health-recovery'].tone,'watch');assert.equal(statuses.strength.tone,'watch');
  const stale=insightsStatus292({}, {stale:true,snapshot:{day:'2026-12-12',warning:{status:'stable'}}},'2026-12-13');
  assert.equal(stale.heart.tone,'unknown');
+ assert.doesNotThrow(()=>insightsStatus292({strengthJournal:{}},null,'2026-12-13'));
+ assert.doesNotThrow(()=>insightsStatus292({strengthJournal:{annotations:[]}}, {snapshot:{},stale:true},'2026-12-13'));
  const html=insights750Subtabs('insights','strength',null,statuses);
  assert.match(html,/data-id="strength" data-status="watch"/);
  assert.match(html,/Erholung im Blick behalten/);

@@ -1,0 +1,9 @@
+Compass Life 0.5.92.96 Testprotokoll
+
+- `node --check client/src/main-full-v57759402510.js`: PASS.
+- Gezielte Insights-, Hypertrophy- und .96-Regressionen: 26 Tests bestanden, 0 fehlgeschlagen.
+- `npm run build`: PASS; Produktionsbundle und PWA-Precache erzeugt.
+- `npm run check:deploy`: PASS; Importgraph, Named Imports, Worker-Syntax und Release-Testset.
+- Release-Testset: 467 Tests; 466 bestanden, 0 fehlgeschlagen, 1 übersprungen.
+- Manueller Desktop-/Smartphone-Browsercheck wurde in dieser Laufumgebung nicht durchgeführt.
+- Buildwarnungen: bestehende Vite-Hinweise zu gemischt statisch/dynamischen Imports und großen Bundle-Chunks; der Build ist erfolgreich.

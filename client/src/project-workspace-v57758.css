@@ -315,3 +315,7 @@
 @media(prefers-reduced-motion:reduce){
   .premium751 .insight-workspace .calm-insight-tab.ins750-primary{transition:none}
 }
+
+/* Keep the period selector at the same leading edge on every Insights view. */
+.premium751 .insight-workspace>.insight-view-header{justify-content:flex-start}
+.premium751 .insight-workspace>.insight-view-header .insight-periods{margin-left:0;flex:0 1 auto}

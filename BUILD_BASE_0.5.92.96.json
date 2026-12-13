@@ -1,0 +1,8 @@
+{
+  "version": "0.5.92.96",
+  "base": "0.5.92.95",
+  "baseArchive": "Compass_Life_0.5.92.95_FULL_SOURCE.zip",
+  "scope": "Insights first-load/navigation alignment, responsive training volume charts, foldable Today body snapshot, optional safety-status null guard",
+  "cloudflareWorkerChanged": false,
+  "baseSha256": "f61cca1bf1b060bd009aca16ef12bb16a9693b97b8f66e18254f8426f0b300f7"
+}

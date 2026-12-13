@@ -21,6 +21,7 @@ const HEALTH_PANEL_BY_TAB=Object.freeze({healthspan:'health',heart:'chronic','he
 export const healthPanel750=id=>HEALTH_PANEL_BY_TAB[id]||null;
 export const healthTab750=panel=>Object.entries(HEALTH_PANEL_BY_TAB).find(([,value])=>value===panel)?.[0]||'healthspan';
 export const insights750Group=id=>INSIGHTS750_GROUPS.find(g=>g.id===id)||null;
+export const insights750TargetForGroup=(id,lastTarget=null)=>{const group=insights750Group(id);if(!group)return null;if(id==='health')return 'strength';return lastTarget&&group.tabs.some(([key])=>key===lastTarget)?lastTarget:group.default;};
 export const insights750GroupFor=(activeTab,insightTab)=>
  activeTab==='recovery'?insights750Group('life'):
  (healthPanel750(INSIGHTS750_EXTERNAL.has(activeTab)?activeTab:insightTab)?insights750Group('health'):

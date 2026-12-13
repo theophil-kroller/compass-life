@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {volume277,volumeChart277,healthInputs277,freshness277,adaptivePlan277,afterFirst277} from '../client/src/strength-hypertrophy-v059277.js';
 import {muscleVolumeCharts277} from '../client/src/strength-premium-v57738.js';
 import {trainingLifeSnapshot292,buildTrainingProgressSnapshot292} from '../client/src/training-life-snapshot-v059292.js';
+import {decodeMuscleLabel277} from '../client/src/strength-premium-v57738.js';
 import {earlyWarningSummary211} from '../client/src/healthspan-early-warning-v059211.js';
 
 const today='2026-12-12';
@@ -122,6 +123,11 @@ test('Training & Performance shows one six-week direct-set chart per directly tr
  assert.match(html,/Gezeigt werden direkte Arbeitssätze/);
 });
 
+test('encoded muscle labels decode repeated URL-encoding layers',()=>{
+ assert.equal(decodeMuscleLabel277('Seitliche%2520Schulter'),'Seitliche Schulter');
+ assert.equal(decodeMuscleLabel277('Gerade%252520Bauchmuskeln'),'Gerade Bauchmuskeln');
+});
+
 test('mobile muscle charts decode legacy encoded labels and keep axis labels readable',()=>{
  const weeks=[{start:'2026-12-07',muscles:{latissimus:{direct:2},'side-core':{direct:1}}}];
  const html=muscleVolumeCharts277(weeks,{});
@@ -155,6 +161,8 @@ test('Today snapshot uses labeled horizontal kg deltas for Fitdays changes and h
  assert.match(html,/aria-label="Muskel: plus 1,0 Kilogramm"/);
  assert.equal((html.match(/class="tss292-delta-row"/g)||[]).length,3);
  assert.match(html,/Schulter-Taille-Verhältnis/);
+ assert.match(html,/<details class="tss292-shell" data-training-snapshot-disclosure open/);
+ assert.match(html,/<summary class="tss292-heading">/);
  assert.match(html,/Muskel/);
  assert.equal((html.match(/<article class="tss292-card/g)||[]).length,2);
  assert.equal(trainingLifeSnapshot292({}, {today:'2026-12-13'}),'');
@@ -169,7 +177,7 @@ test('Smart Import Hub refresh aggregate stores actual inputs, muscle weeks and 
   {day:'2026-12-01',weightKg:84,bodyFatPct:22,muscleKg:61}
  ]},strengthGuidedSessions:[{completed:true,source:'compass-guided-v5920',startedAt:'2026-12-10T10:00:00Z',exercises:[{exerciseId:'dumbbell-row',confirmedSets:[{confirmed:true,setNumber:1,reps:10,rir:2,weightKg:12,completedDay:'2026-12-10'}]}]}]};
  const result=await buildTrainingProgressSnapshot292(state,{today:'2026-12-13',computedAt:'2026-12-13T10:00:00Z'});
- assert.equal(result.version,'0.5.92.95');
+ assert.equal(result.version,'0.5.92.96');
  assert.equal(result.today,'2026-12-13');
  assert.match(result.signature,/^[a-f0-9]{64}$/);
  assert.equal(result.vtaper.length,2);
