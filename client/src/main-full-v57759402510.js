@@ -371,7 +371,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.94';
+const COMPASS_CLIENT_VERSION='0.5.92.95';
 const app=document.getElementById('app');
 const COMPASS55_MODE_KEY='compass.ui.focus.v57755';
 let compass55Mode=(()=>{try{return localStorage.getItem(COMPASS55_MODE_KEY)==='extended'?'extended':'focus';}catch{return 'focus';}})();
@@ -581,7 +581,7 @@ let giftYear58=Number(localDate().slice(0,4)),giftOccasion58='christmas',giftEdi
 let mealComposeText='',mealComposeModel=null;
 let mensaApi=null,mensaLoadPending=null,mensaLoadError='',mensaImportDraft=null,mensaMessage='',mensaEmailDraftRaw='';
 // Nutrition Intelligence: code-split. Never imported for Today, Inbox or Planen.
-let nutritionCoachApi52=null,nutritionCoachPending52=null,nutritionCoachError52='',nutritionCoachDays52=14,nutritionCoachMetric52='protein',nutritionCoachAnchor52=localDateString(new Date()),nutritionCoachReport52=null;
+let nutritionCoachApi52=null,nutritionCoachPending52=null,nutritionCoachError52='',nutritionCoachDays52=28,nutritionCoachMetric52='protein',nutritionCoachAnchor52=localDateString(new Date()),nutritionCoachReport52=null;
 let coachHorizon88=6,coachDeficitOpen57=false,coachDeficitLevel57=null;
 let proteinSolutionsOpen180=false,nutritionQuickQuantityId180='',nutritionQuickOpen=false, timeJournalPeriod=7,timeJournalEditId='',timeJournalShowForm=false,nutritionPeriod=30,nutritionEditId='',nutritionView712='overview',nutritionTimingMode725='week',nutritionTimingAnchor725=localDateString(new Date()),nutritionTimingSelected725='',nutritionTrendsMode726='week',nutritionTrendsAnchor726=localDateString(new Date()),nutritionTrendsMetric726='protein',nutritionDay712=localDateString(new Date()),nutritionProduct712='matcha-powder',foodQueuedCount=0,journalSyncStatus='lokal',journalSyncBusy=false;
 let nutritionConnInput727='lastMeal',nutritionConnOutcome727='sleep',nutritionConnRange727='90';
@@ -3543,6 +3543,7 @@ function insightsScreen(){if(insightTab==='body'||insightTab==='strength')queueM
    renderManualDozen:()=>dailyDozenView(state,{day:dailyDozenDay733,today:localDate()}),
    renderSync:()=>journalSyncPanel(),
    renderOverview:()=>nutritionCoachApi52?nutritionCoachApi52.nutritionCoachDashboard52(state,{days:nutritionCoachDays52,anchor:nutritionCoachAnchor52,today:localDateString(new Date()),metric:nutritionCoachMetric52,report:nutritionCoachReport52}):nutritionCoachError52?`<section class="ni152-error" role="alert"><p>${h(nutritionCoachError52)}</p><button type="button" data-action="ni152-retry">Erneut laden</button></section>`:'<p role="status">Ernährungsübersicht wird bei Bedarf nachgeladen …</p>',
+   renderOverviewPeriods:()=>nutritionCoachApi52?nutritionCoachApi52.nutritionCoachDashboard52(state,{days:nutritionCoachDays52,anchor:nutritionCoachAnchor52,today:localDateString(new Date()),metric:nutritionCoachMetric52,report:nutritionCoachReport52,periodsOnly:true}):'',
    renderMensa:()=>mensaApi?mensaApi.mensaCatalogPanel(state,{draft:mensaImportDraft,day:today,status:mensaMessage,emailText:mensaEmailDraftRaw}):mensaLoadError?`<section class="mensa-load-failure" role="alert"><p>${h(mensaLoadError)}</p><button type="button" data-action="mensa-retry-load">Erneut laden</button></section>`:'<p role="status">Mensa-Datenbank wird geladen …</p>',
    renderSection:kind=>kind==='daily-dozen'?dailyDozen5930View(dailyDozen5930(state,{day:dailyDozenDay733}))
     :kind==='nutrients'?nutritionIntelligenceView(state,{day:nutritionDay712,detail:nutritionProduct712})
@@ -6149,8 +6150,8 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
  }
  if(action==='ni152-retry'){nutritionCoachError52='';ensureNutritionCoach52();render();return;}
  if(action==='ni152-metric'){if(!['kcal','protein','salt','fiber','saturated'].includes(id))return;nutritionCoachMetric52=id;render();return;}
- if(action==='ni152-period'){const v=Number(id);if(![7,14,42,90].includes(v))return;nutritionCoachDays52=v;nutritionCoachAnchor52=localDateString(new Date());render();return;}
- if(action==='ni152-shift'){if(!nutritionCoachApi52||!['prev','next'].includes(id))return;nutritionCoachAnchor52=nutritionCoachApi52.shiftNutritionCoachWindow52(nutritionCoachDays52,nutritionCoachAnchor52,id,localDateString(new Date()));render();return;}
+ if(action==='ni152-period'){const v=id==='all'?'all':Number(id);if(![1,7,28,42,90,365,'all'].includes(v))return;nutritionCoachDays52=v;nutritionCoachAnchor52=localDateString(new Date());render();return;}
+ if(action==='ni152-shift'){if(!nutritionCoachApi52||nutritionCoachDays52==='all'||!['prev','next'].includes(id))return;nutritionCoachAnchor52=nutritionCoachApi52.shiftNutritionCoachWindow52(nutritionCoachDays52,nutritionCoachAnchor52,id,localDateString(new Date()));render();return;}
  if(action==='ni152-analyze'){if(!nutritionCoachApi52||!state)return;try{nutritionCoachReport52=nutritionCoachApi52.nutritionCoachAnalyze52(state,{days:nutritionCoachDays52,anchor:nutritionCoachAnchor52,today:localDateString(new Date())});render();}catch(ex){toast('Ernährungsanalyse: '+ex.message,true);}return;}
  if(action==='ni712-view'){if(!['overview','journal','nutrients','timing','trends','connections','fats','daily-dozen','anti-aging','phyto','mensa'].includes(id))return;if(id==='daily-dozen')dailyDozenDay733=localDate();nutritionView712=id;if(id!=='journal')nutritionEditId='';if(id==='nutrients')nutritionDay712=localDateString(new Date());render();return;}
  // Nutrition 3: independent, read-only scatter series and light-weight subpanel updates.

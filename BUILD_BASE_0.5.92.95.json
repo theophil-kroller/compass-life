@@ -1,0 +1,8 @@
+{
+  "version": "0.5.92.95",
+  "base": "0.5.92.94",
+  "baseArchive": "Compass_Life_0.5.92.94_FULL_SOURCE.zip",
+  "scope": "Streamline health insight sections and align nutrition overview time-range/navigation order",
+  "cloudflareWorkerChanged": false,
+  "baseSha256": "fd0cc2b7a830d2d1e9590b8e6afa69a5173ab25dae7546c6133162d5069b0add"
+}

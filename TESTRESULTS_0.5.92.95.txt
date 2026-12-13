@@ -1,0 +1,8 @@
+Compass Life 0.5.92.95 test record
+
+- `npm run build`: PASS (production bundle and PWA precache generated).
+- `npm run check:deploy`: PASS; import graph, named imports, Worker checks and release tests pass.
+- Full release test suite: 466 tests; 465 passed, 0 failed, 1 skipped.
+- Targeted healthspan, experiments, nutrition, hypertrophy and mobile tests: 75 passed, 0 failed.
+- Desktop/mobile manual browser visual check not performed in this execution environment.
+- After the final nutrition overview ordering adjustment, the affected healthspan, experiments and nutrition tests were rerun: 47 passed, 0 failed.

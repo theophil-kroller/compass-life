@@ -16,6 +16,15 @@ test('7/14/42/90-day windows have date-based paging even across calendar weeks',
  assert.equal(shiftNutritionCoachWindow52(7,'2026-11-09','next','2026-11-16'),'2026-11-16');
  assert.equal(shiftNutritionCoachWindow52(42,'2026-10-05','next','2026-11-16'),'2026-11-16');
 });
+test('nutrition overview uses shared periods first, tabs second, and supports full history locally',()=>{
+ const s=state(),all=nutritionCoachOverview52(s,{days:'all',anchor:'2026-11-16',today:'2026-11-16'});
+ assert.equal(all.window.start,'2026-11-10');assert.equal(all.window.end,'2026-11-16');assert.equal(all.loggedDays,4);
+ const periods=nutritionCoachDashboard52(s,{days:28,anchor:'2026-11-16',today:'2026-11-16',periodsOnly:true});
+ for(const label of ['Heute','7 Tage','4 Wochen','6 Wochen','90 Tage','1 Jahr','Gesamter Zeitraum'])assert.match(periods,new RegExp(label));
+ const html=nutritionWorkspace4017(s,{day:'2026-11-16',view:'overview',renderOverview:()=>'<main>Charts</main>',renderOverviewPeriods:()=>'<div>Zeitraum</div>',renderSection:()=>'',renderHistory:()=>'',renderJournal:()=>'',renderManualDozen:()=>'',renderSync:()=>''});
+ assert.ok(html.indexOf('Zeitraum')<html.indexOf('Überblick'));assert.ok(html.indexOf('Überblick')<html.indexOf('Charts'));
+ assert.doesNotMatch(nutritionCoachDashboard52(s,{days:28,anchor:'2026-11-16',today:'2026-11-16'}),/COMPASS · NUTRITION INTELLIGENCE|Deine Ernährung im Überblick/);
+});
 test('historical food products and named sources are ranked from actual logged portion values',()=>{
  const s=state(),m=nutritionCoachOverview52(s,{days:14,anchor:'2026-11-16',today:'2026-11-16'});
  assert.equal(m.loggedDays,4);assert.equal(m.products.find(p=>p.id==='salt-loaf-test').count,4);
