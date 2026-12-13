@@ -1,0 +1,14 @@
+Compass Life 0.5.92.98 validation
+Date: 2026-12-13 (client date context)
+
+PASS  npm run build
+PASS  npm run check:deploy
+      Import graph: 417 modules, no missing relative imports
+      Named imports: 417 modules, no unresolved named imports
+      Worker syntax check: passed
+      Release tests: 466 passed, 1 skipped, 0 failed
+PASS  node --test tests/compass-059298-health-view-polish.test.mjs tests/compass-059191-healthspan.test.mjs tests/compass-059277-hypertrophy.test.mjs
+      32 passed, 0 skipped, 0 failed
+
+Build emitted existing Vite chunking notices for modules imported both statically and dynamically. They did not fail the build.
+No manual browser or phone visual review was performed.

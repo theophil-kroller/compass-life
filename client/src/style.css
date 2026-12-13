@@ -566,6 +566,7 @@ footer{padding:30px 0 12px;display:flex;justify-content:center;align-items:cente
 .insight-periods{border:1px solid #DEE9E2;background:#F7FAF7;padding:4px;border-radius:11px;display:flex;gap:2px;flex-wrap:wrap}
 .insight-period{background:transparent;color:#6F8A7B;border:0;border-radius:8px;padding:9px 11px;min-height:33px;font-size:11px;font-weight:600;white-space:nowrap}
 .insight-period:hover{background:#E8F2EA}.insight-period.selected{background:#FFF;color:#255C49;box-shadow:0 1px 6px #264D3719}
+.insight-period:disabled{color:#A4ADA7;cursor:default;opacity:.62}.insight-period:disabled:hover{background:transparent}
 .insight-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:13px}
 .insight-kpi{display:flex;flex-direction:column;align-items:flex-start;gap:9px;background:#FFF;border:1px solid #E1EAE4;border-radius:15px;min-height:124px;padding:19px 20px}
 .insight-kpi>span{font-size:11px;color:#748E7C;font-weight:620}.insight-kpi strong{font:normal clamp(22px,2vw,28px) Georgia,serif;color:#2A624E;letter-spacing:-.6px}

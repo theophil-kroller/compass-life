@@ -61,5 +61,5 @@ export async function buildTrainingProgressSnapshot292(state,{today=new Date().t
  const source={today,bodyMeasurements:state.nutritionJournal?.bodyMeasures88||[],fitdays:state.healthImports?.fitdays||[],strength:training.sessions||[]};
  const digest=await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(source)));
  const signature=[...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,'0')).join('');
- return {version:'0.5.92.97',today,computedAt,signature,vtaper:paired,composition:{count:body.count,first:body.first||null,last:body.last||null,changes:(body.changes||[]).filter(x=>finite(x.delta)).map(({key,label,delta})=>({key,label,delta}))},weeks};
+ return {version:'0.5.92.98',today,computedAt,signature,vtaper:paired,composition:{count:body.count,first:body.first||null,last:body.last||null,changes:(body.changes||[]).filter(x=>finite(x.delta)).map(({key,label,delta})=>({key,label,delta}))},weeks};
 }

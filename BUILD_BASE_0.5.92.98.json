@@ -1,0 +1,9 @@
+{
+  "release": "0.5.92.98",
+  "base_release": "0.5.92.97",
+  "base_archive": "Compass_Life_0.5.92.97_FULL_SOURCE_FRESH.zip",
+  "base_archive_sha256": "993c1c55fd8a8ae88f1262c8658426e8e1539748b2b7cfe95913f27bf09506c1",
+  "patch_type": "incremental source diff",
+  "worker_changed": false,
+  "data_migration": false
+}

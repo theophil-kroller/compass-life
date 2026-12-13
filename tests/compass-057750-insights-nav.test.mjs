@@ -40,9 +40,10 @@ test('Sidebar is five items, active route gets focus, sub-navigation includes bo
  assert.equal((mobile.match(/ins750-primary/g)||[]).length,5);
 });
 test('Health tabs receive conservative traffic-light color from the fresh persisted warning; stale is neutral',()=>{
- const statuses=insightsStatus292({}, {stale:false,error:false,snapshot:{day:'2026-12-13',computedAt:'2026-12-13T10:00:00Z',warning:{status:'watch'}}},'2026-12-13');
+ const today=new Date().toLocaleDateString('sv-SE');
+ const statuses=insightsStatus292({}, {stale:false,error:false,snapshot:{day:today,computedAt:new Date().toISOString(),warning:{status:'watch'}}},today);
  assert.equal(statuses.heart.tone,'watch');assert.equal(statuses['health-recovery'].tone,'watch');assert.equal(statuses.strength.tone,'watch');
- const stale=insightsStatus292({}, {stale:true,snapshot:{day:'2026-12-12',warning:{status:'stable'}}},'2026-12-13');
+ const stale=insightsStatus292({}, {stale:true,snapshot:{day:'2000-01-01',warning:{status:'stable'}}},today);
  assert.equal(stale.heart.tone,'unknown');
  assert.doesNotThrow(()=>insightsStatus292({strengthJournal:{}},null,'2026-12-13'));
  assert.doesNotThrow(()=>insightsStatus292({strengthJournal:{annotations:[]}}, {snapshot:{},stale:true},'2026-12-13'));
