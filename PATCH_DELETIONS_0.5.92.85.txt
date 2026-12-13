@@ -1,0 +1,12 @@
+Files removed from 0.5.92.84:
+client/dist/assets/finance-premium-v57753-BtuZfOJf.js
+client/dist/assets/index-cqanxL1R.js
+client/dist/assets/insights-explorer-Dce61_rq.js
+client/dist/assets/insights-productivity-AgPUzVHb.js
+client/dist/assets/insights-wellness-BYjdUy2-.js
+client/dist/assets/mensa-catalog-v57759402512-BI-4oSat.js
+client/dist/assets/nutrition-coach-v059152-CDHHZTeu.js
+client/dist/assets/strength-coach-v5775910-DsochOnG.js
+client/dist/assets/strength-equipment-v059115-mChasImT.js
+client/dist/assets/strength-exercise-library-ui-v059131-B8qx7LNx.js
+client/dist/assets/strength-guided-v5775920-Do6KJsba.js

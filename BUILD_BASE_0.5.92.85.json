@@ -1,0 +1,8 @@
+{
+  "version": "0.5.92.85",
+  "base": "0.5.92.84",
+  "baseArchive": "Compass_Life_0.5.92.84_FULL_SOURCE.zip",
+  "scope": "Garmin Sleep Score CSV import for nightly SpO2 mean/minimum; reuse existing Healthspan dashboard",
+  "cloudflareWorkerChanged": false,
+  "baseSha256": "21a6b7164b7d2bc46e34d89ecd01812594d0ef3a2104f01c2182ee2ad8d72322"
+}

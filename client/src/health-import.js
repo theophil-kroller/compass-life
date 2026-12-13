@@ -83,8 +83,47 @@ export async function parseHealthTableFile(bytes){
  const rows=await readFitdaysRows(bytes),tape=parseFitdaysSmartTapeRows(rows);
  return tape?{fitdays:[],bodyTape:tape}:{fitdays:parseFitdaysRows(rows),bodyTape:[]};
 }
+const sleepCsvText=x=>String(x??'').trim().toLowerCase().replace(/₂/g,'2').replace(/²/g,'2').replace(/ö/g,'o').replace(/ä/g,'a').replace(/ü/g,'u');
+const sleepCsvNumber=x=>{const m=String(x??'').trim().replace(',','.').match(/-?\d+(?:\.\d+)?/);return m?Number(m[0]):null;};
+const sleepCsvDay=x=>{const s=String(x??'').trim();if(/^\d{4}-\d\d-\d\d$/.test(s))return s;const m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/);if(!m)return '';const year=m[3].length===2?`20${m[3]}`:m[3],month=m[1].padStart(2,'0'),day=m[2].padStart(2,'0'),iso=`${year}-${month}-${day}`;return Number.isFinite(Date.parse(iso+'T12:00:00Z'))?iso:'';};
+/** Garmin Connect Sleep Score CSV reports: import only explicitly dated nightly metrics.
+ * Weekly rollups are recognized but not expanded into fictitious daily measurements. */
+export function parseGarminSleepScoreRows(rows){
+ if(!Array.isArray(rows)||!rows.length)return null;
+ const first=rows[0].map(sleepCsvText),title=first[0]||'';
+ const detail=title.includes('sleep score')&&rows.some(r=>sleepCsvText(r?.[0])==='avg spo2');
+ const dailyTable=title.includes('sleep score')&&first.some(x=>x==='pulse ox');
+ const weeklyAggregate=first.some(x=>x==='avg score')&&first.some(x=>x==='avg duration');
+ if(!detail&&!dailyTable&&!weeklyAggregate)return null;
+ const validSpO2=x=>Number.isFinite(x)&&x>=50&&x<=100?Math.round(x*100)/100:null;
+ const output=[];
+ if(dailyTable){
+  const index=Object.fromEntries(first.map((x,i)=>[x,i]));
+  for(const row of rows.slice(1)){
+   const day=sleepCsvDay(row?.[0]);if(!day||!Number.isFinite(Date.parse(day+'T12:00:00Z')))continue;
+   const rawMean=String(row[index['pulse ox']]??'').trim(),mean=validSpO2(sleepCsvNumber(rawMean));if(mean===null)continue;
+   const decimalDigits=(rawMean.replace(',','.').split('.')[1]||'').replace(/\D/g,'').length;
+   const night={day,source:'garmin-sleep-score-csv',sourceLabel:'Garmin Connect · Sleep Score CSV',sleepSpO2Mean:mean,sleepSpO2MeanPrecision:Math.min(3,decimalDigits)};
+   const resp=sleepCsvNumber(row[index['respiration']]);if(Number.isFinite(resp)&&resp>=2&&resp<=80)night.sleepRespirationMean=Math.round(resp*100)/100;
+   output.push(night);
+  }
+ }else if(detail){
+  const pairs=new Map();for(const row of rows.slice(1))if(row?.length>=2)pairs.set(sleepCsvText(row[0]),row[1]);
+  const day=sleepCsvDay(pairs.get('date'));
+  if(day&&Number.isFinite(Date.parse(day+'T12:00:00Z'))){
+   const night={day,source:'garmin-sleep-score-csv',sourceLabel:'Garmin Connect · Sleep Score Tagesbericht'};
+   const rawMean=String(pairs.get('avg spo2')??'').trim(),mean=validSpO2(sleepCsvNumber(rawMean)),min=validSpO2(sleepCsvNumber(pairs.get('lowest spo2')));
+   if(mean!==null){night.sleepSpO2Mean=mean;night.sleepSpO2MeanPrecision=Math.min(3,(rawMean.replace(',','.').split('.')[1]||'').replace(/\D/g,'').length);}if(min!==null)night.sleepSpO2Min=min;
+   const resp=sleepCsvNumber(pairs.get('avg respiration'));if(Number.isFinite(resp)&&resp>=2&&resp<=80)night.sleepRespirationMean=Math.round(resp*100)/100;
+   const heart=sleepCsvNumber(pairs.get('avg overnight heart rate'));if(Number.isFinite(heart)&&heart>=15&&heart<=250)night.sleepHeartRateMean=Math.round(heart);
+   if(Number.isFinite(night.sleepSpO2Mean)||Number.isFinite(night.sleepSpO2Min))output.push(night);
+  }
+ }
+ const warning=weeklyAggregate&&!dailyTable&&!detail?'Wochenübersicht enthält keine tagesgenauen SpO₂-Werte; aggregierte Schlafwochen wurden nicht als Nächte importiert.':!output.length?'Keine gültigen, datierten SpO₂-Werte in diesem Sleep-Export gefunden.':'';
+ return {recognized:true,nights:output,warning};
+}
 // Preserve explicitly imported nocturnal oxygen/respiration summaries even if FIT supplies more phase samples.
-export function mergeNight204(a,b){if(!a)return {...b};const preferred=(b.stages?.length||0)>=(a.stages?.length||0)?b:a;const out={...preferred};for(const k of ['sleepSpO2Mean','sleepSpO2Min','sleepRespirationMean','sleepHeartRateMean']){const v=Number.isFinite(b[k])?b[k]:a[k];if(Number.isFinite(v))out[k]=v;}return out;}
+export function mergeNight204(a,b){if(!a)return {...b};const preferred=(b.stages?.length||0)>=(a.stages?.length||0)?b:a;const out={...preferred};for(const k of ['sleepSpO2Mean','sleepSpO2Min','sleepRespirationMean','sleepHeartRateMean']){let useB=Number.isFinite(b[k]);if(k==='sleepSpO2Mean'&&Number.isFinite(a[k])&&Number.isFinite(b[k])&&Number.isFinite(a.sleepSpO2MeanPrecision)&&Number.isFinite(b.sleepSpO2MeanPrecision)&&a.sleepSpO2MeanPrecision>b.sleepSpO2MeanPrecision)useB=false;const v=useB?b[k]:a[k];if(Number.isFinite(v))out[k]=v;}if(Number.isFinite(a.sleepSpO2MeanPrecision)||Number.isFinite(b.sleepSpO2MeanPrecision))out.sleepSpO2MeanPrecision=Math.max(a.sleepSpO2MeanPrecision||0,b.sleepSpO2MeanPrecision||0);return out;}
 function mergeGarmin(records){
  const nights=new Map(),hrvs=new Map(),wellness=new Map(),fitness=new Map(),sessions=new Map();
  for(const rows of records){const r=garminWellnessFromRecords(rows);
@@ -129,7 +168,11 @@ export async function inspectHealthFiles(files){
    const bytes=new Uint8Array(await file.arrayBuffer());
    if(/\.csv$/i.test(file.name)&&isGarminActivitiesCsv(new TextDecoder('utf-8').decode(bytes.subarray(0,2048)))){
     result.garminSessions.push(...parseGarminActivitiesCsv(new TextDecoder('utf-8').decode(bytes)));
-   }else if(isXls(bytes)||/fitdays/i.test(file.name)||/\.(csv|xls|xlsx)$/i.test(file.name)){
+   }else if(/\.(csv|xls|xlsx)$/i.test(file.name)){
+    const rows=await readFitdaysRows(bytes),sleepCsv=/\.csv$/i.test(file.name)?parseGarminSleepScoreRows(rows):null;
+    if(sleepCsv){result.garminNights.push(...sleepCsv.nights);if(sleepCsv.warning){partial=true;result.errors.push(`${file.name}: ${sleepCsv.warning}`);}}
+    else {const tabular=parseFitdaysSmartTapeRows(rows);if(tabular)result.bodyTape.push(...tabular);else result.fitdays.push(...parseFitdaysRows(rows));}
+   }else if(isXls(bytes)||/fitdays/i.test(file.name)){
     const tabular=await parseHealthTableFile(bytes);result.fitdays.push(...tabular.fitdays);result.bodyTape.push(...tabular.bodyTape);
    }else{
     const v=await parseGarminFile(bytes,file.name);result.garminNights.push(...v.nights);result.garminHrv.push(...v.hrvs);result.garminWellness.push(...(v.wellness||[]));result.garminFitness.push(...(v.fitness||[]));result.garminSessions.push(...(v.sessions||[]));

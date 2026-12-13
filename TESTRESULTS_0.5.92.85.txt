@@ -1,0 +1,16 @@
+Compass Life 0.5.92.85 – tatsächlich ausgeführte Prüfungen
+
+Erfolgreich:
+- `npm run build` (Client/Vite/PWA): Produktionsbuild erfolgreich; PWA precache erzeugt.
+- Fokussierte Prüfungen: 40/40 erfolgreich (`compass-059285-garmin-sleep-csv`, `compass-059284-mushroom-latte`, `compass-059280-personal-analysis`, `compass-059209-cardio-bp`, `gtd-05493-health-complete-import`).
+- Die vier Nutzerdateien wurden direkt über den neuen Importpfad geprüft: 4/4 Dateien erkannt; 3 eindeutige Nächte mit vorhandenem SpO₂-Mittelwert und 1 Nacht mit explizitem Minimum. Der Jahresbericht wurde wegen fehlender tagesgenauer SpO₂-Daten korrekt nicht als Tagesmessungen importiert.
+- Importvorschau, lokale Speicherung, Deduplizierung, bestehende Health-Dashboard-Zeitreihe und Präzisionsvorrang bei überlappenden Berichten geprüft.
+
+Vollständige Alttestsuite `npm test`:
+- 3.211 Einzeltests mit ✔ und 215 mit ✖; zusätzlich scheitert die Testdatei `compass-059220-calendar-fold.test.mjs`, daher keine normale Node-Abschlusszeile.
+- Sichtbare Beispiele: ältere Tests erwarten vorherige Versionen/Markup; `gtd-057734-longevity-tea-mobile.test.mjs` scheitert an einer temporären Fixture, die `food-plants-v059149.js` nicht kopiert. Diese Fehler wurden nicht als behoben ausgegeben.
+- Rohprotokoll: `TESTRESULTS_0.5.92.85_FULL.log` (außerhalb des Full-Source-Archivs).
+
+Build-Warnungen:
+- Vite meldet bestehende gemischte statische/dynamische Imports.
+- Haupt-JavaScript-Bundle liegt über der 500-kB-Warnschwelle.
