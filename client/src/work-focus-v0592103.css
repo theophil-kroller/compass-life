@@ -63,3 +63,14 @@
 .fw105-check:hover{border-color:#b9cbbd;background:#f0f5f0}
 .fw105-compact .muted-line{margin:0;font-size:12px}
 @media(max-width:800px){.fw105-compact{max-height:none}.fw105-check{min-height:40px}.fw105-progress-buttons button{min-height:40px}}
+
+
+/* 0.5.92.107 — expanded workday keeps the compact task inspector visible. */
+.shell.workday-expanded103 .content-work>.today-layout.wd49-inspector{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,320px);gap:12px;align-items:start}
+.shell.workday-expanded103 .content-work>.today-layout.wd49-inspector>.today-center{grid-column:1;grid-row:1;min-width:0}
+.shell.workday-expanded103 .content-work>.today-layout.wd49-inspector>.inspector-rail{display:flex!important;grid-column:2;grid-row:1;position:sticky;top:8px;align-self:start;max-height:calc(100dvh - 120px);overflow:auto}
+@media(max-width:800px){
+ .shell.workday-expanded103 .content-work>.today-layout.wd49-inspector{display:flex;flex-direction:column;gap:10px}
+ .shell.workday-expanded103 .content-work>.today-layout.wd49-inspector>.today-center{order:1;width:100%}
+ .shell.workday-expanded103 .content-work>.today-layout.wd49-inspector>.inspector-rail{display:flex!important;order:2;position:static;width:100%;max-height:none;overflow:visible}
+}

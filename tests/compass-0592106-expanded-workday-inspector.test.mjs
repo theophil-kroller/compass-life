@@ -27,3 +27,10 @@ test('compact inspector stays restrained and responsive',()=>{
  assert.match(css,/\.fw105-check\.is-done/);
  assert.match(css,/@media\(max-width:800px\)\{\.fw105-compact/);
 });
+
+test('expanded workday displays the compact inspector beside the calendar after task selection',()=>{
+ assert.match(main,/workday-task-open[\s\S]*workdayTaskInspectorOpen104=true;render\(true\)/);
+ assert.match(css,/\.shell\.workday-expanded103 \.content-work>\.today-layout\.wd49-inspector\{display:grid;grid-template-columns:minmax\(0,1fr\) minmax\(260px,320px\)/);
+ assert.match(css,/\.shell\.workday-expanded103 \.content-work>\.today-layout\.wd49-inspector>\.inspector-rail\{display:flex!important/);
+ assert.match(css,/@media\(max-width:800px\)\{[\s\S]*today-layout\.wd49-inspector\{display:flex;flex-direction:column/);
+});
