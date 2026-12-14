@@ -372,7 +372,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.105';
+const COMPASS_CLIENT_VERSION='0.5.92.106';
 const app=document.getElementById('app');
 let todayTrainingSnapshotOpen292=true;
 globalThis.__compassTodayTrainingSnapshotOpen292=true;
@@ -2138,7 +2138,7 @@ function focusWorkdayTaskInspector105(t){
  ${children.length?`<section class="fw105-subitems"><strong>Unteraufgaben <small>${children.filter(x=>x.completed).length}/${children.length}</small></strong>${children.map(x=>`<button type="button" class="fw105-check ${x.completed?'is-done':''}" data-action="workday-subtask-toggle" data-id="${h(x.id)}" aria-pressed="${x.completed}"><span aria-hidden="true">${x.completed?'✓':'○'}</span><span>${h(x.title)}</span></button>`).join('')}</section>`:''}
  ${!items.length&&!children.length?'<p class="muted-line">Für diese Aufgabe gibt es keine Unterpunkte.</p>':''}</section>`;
 }
-function compass55InspectorContent(){const task=state?.tasks?.[selectedTaskId];return `${todayInspectorOpen&&task&&!task.archived?(workdayTaskInspectorOpen104&&workday37Active&&compass55Mode==='focus'?focusWorkdayTaskInspector105(task):`<section class="work-card inspector-card today-focus-inspector"><div class="work-heading"><span>${ico('checkSquare',18)} Aufgabe bearbeiten</span><button type="button" class="today-inspector-close" data-action="today-inspector-close" title="Inspector schließen" aria-label="Inspector schließen – Was passt jetzt? anzeigen">${ico('x',17)}</button></div>${taskEditor()}</section>`):(compass56RecommendationMarkup&&compass56RecommendationDay===selectedDay?compass56RecommendationPanel():compass56RecommendationButton())+todayHealth227()}`;}
+function compass55InspectorContent(){const task=state?.tasks?.[selectedTaskId];return `${todayInspectorOpen&&task&&!task.archived?(workdayTaskInspectorOpen104&&workday37Active&&workdayExpanded103?focusWorkdayTaskInspector105(task):`<section class="work-card inspector-card today-focus-inspector"><div class="work-heading"><span>${ico('checkSquare',18)} Aufgabe bearbeiten</span><button type="button" class="today-inspector-close" data-action="today-inspector-close" title="Inspector schließen" aria-label="Inspector schließen – Was passt jetzt? anzeigen">${ico('x',17)}</button></div>${taskEditor()}</section>`):(compass56RecommendationMarkup&&compass56RecommendationDay===selectedDay?compass56RecommendationPanel():compass56RecommendationButton())+todayHealth227()}`;}
 let ctx40Expanded=false;
 function todayWork(locked=false){
  const selected=localDateString(new Date())===selectedDay;
