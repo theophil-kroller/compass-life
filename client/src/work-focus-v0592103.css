@@ -32,3 +32,14 @@
  .shell.workday-expanded103 .wd103-expanded .wd49-layout{min-height:0}
  .shell.workday-expanded103 .wd103-expanded .wd37-timeline{min-height:45dvh}
 }
+
+/* 0.5.92.104 — task blocks open the existing task inspector, with a compact
+   progress preview that stays inside the scheduled calendar card. */
+.wd38-block-open{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;width:100%;height:100%;padding:7px 30px 7px 9px;border:0;background:transparent;color:inherit;text-align:left;overflow:hidden;cursor:pointer;font:inherit}
+.wd38-block-open>strong,.wd38-block-open>small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wd38-block-open:focus-visible{outline:2px solid var(--accent,#2f705b);outline-offset:-3px;border-radius:5px}
+.wd104-progress{display:flex;align-items:center;gap:7px;width:min(190px,85%);font-size:11px;line-height:1.2;color:var(--ink,#26372f)}
+.wd104-progress progress{width:100%;height:6px;accent-color:#c79b2e}
+.wd104-progress span{flex:0 0 auto;font-weight:700}
+.today-focus-inspector [data-action="today-inspector-cancel"]{white-space:nowrap}
+@media(max-width:760px){.wd38-block-open{padding-left:7px}.wd104-progress{width:min(150px,78%)}}

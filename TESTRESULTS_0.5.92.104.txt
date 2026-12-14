@@ -1,0 +1,11 @@
+Compass Life 0.5.92.104 — local verification
+
+Production build: PASS (npm run build)
+Import graph: PASS (417 modules)
+Named import linking: PASS (417 JS modules)
+Worker syntax checks: PASS
+Release tests: 476 passed, 1 skipped, 0 failed (477 total)
+Focused workday inspector tests: 3 passed, 0 failed
+ZIP integrity: to be verified during packaging
+Deployment: not performed
+Cloudflare Worker: unchanged

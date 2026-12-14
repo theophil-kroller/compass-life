@@ -372,7 +372,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.103';
+const COMPASS_CLIENT_VERSION='0.5.92.104';
 const app=document.getElementById('app');
 let todayTrainingSnapshotOpen292=true;
 globalThis.__compassTodayTrainingSnapshotOpen292=true;
@@ -463,6 +463,7 @@ let selectedInboxId=null;
 let selectedDreamId=null;
 let selectedTaskId=null;
 let todayInspectorOpen=false;
+let workdayTaskInspectorOpen104=false;
 let inlineEditingTaskId=null;
 let selectedProjectId=null;
 let projectVaultView48="",projectCreating48=false;
@@ -2302,7 +2303,7 @@ function taskEditor(){const t=state?.tasks?.[selectedTaskId];if(!t||t.archived)r
  </details>
  <details class="v42-progress-editor v559-progress-options"><summary>${ico('settings',14)} Fortschrittsziel festlegen ${progress?'· '+current+'/'+t.progressTarget:''}</summary><div class="v42-progress-edit-grid"><label>Gesamtzahl (Max.)<input name="progressTarget" type="number" min="1" max="100000" step="1" value="${t.progressTarget??''}" placeholder="z. B. 36"/></label><label>Bereits erledigt<input name="progressCurrent" type="number" min="0" max="${t.progressTarget??100000}" step="1" value="${current}"/></label></div><small class="v42-progress-help">Fortschritt zählt Stücke, schließt die Aufgabe aber nicht automatisch ab.</small></details>
  <details class="inspector-extra v559-metadata"><summary>${ico('settings',14)} Titel, Projekt & GTD-Status</summary><div class="v559-meta-fields">${template?'':`<label>Titel<input required name="title" maxlength="180" value="${h(t.title)}"/></label>`}<label>Projekt<select name="projectId">${projectOptions(t.projectId)}</select></label><label>GTD-Status<select name="workflow">${workflowOptions(t.workflow)}</select></label>${t.projectId?`<label>Unteraufgabe von<select name="parentTaskId">${taskParentOptions(t.projectId,t.parentTaskId,t.id)}</select></label>`:''}<label class="flag-check"><input type="checkbox" name="flagged" ${t.flagged?'checked':''}/> Flagged</label></div></details>
- <div class="task-edit-actions v559-sticky-actions"><button class="primary-btn" type="submit">Speichern</button><button class="secondary-btn" type="button" data-action="task-archive" data-id="${h(t.id)}">${template?'Aus Vorlage entfernen':'Archivieren'}</button>${!template?`<button type="button" class="secondary-btn p49-trash-button" data-action="task49-trash" data-id="${h(t.id)}">${ico('trash',14)} Papierkorb</button>`:''}${t.completed?`<button type="button" class="secondary-btn" data-action="gtd-repeat-task" data-id="${h(t.id)}">${ico('sync',15)} Erneut anlegen</button>`:''}</div></form>${state.taskConflicts?.[t.id]?`<div class="task-conflict"><strong>Änderungskonflikt</strong><p>Die Aufgabe wurde auf einem anderen Gerät bearbeitet. Beide Fassungen bleiben erhalten.</p><button type="button" data-action="task-conflict-local" data-id="${h(t.id)}">Meine Änderungen übernehmen</button><button type="button" data-action="task-conflict-remote" data-id="${h(t.id)}">Cloud-Version übernehmen</button></div>`:''}`;
+ <div class="task-edit-actions v559-sticky-actions"><button class="primary-btn" type="submit">Speichern</button>${workdayTaskInspectorOpen104?'<button type="button" class="secondary-btn" data-action="today-inspector-cancel">Abbrechen</button>':''}<button class="secondary-btn" type="button" data-action="task-archive" data-id="${h(t.id)}">${template?'Aus Vorlage entfernen':'Archivieren'}</button>${!template?`<button type="button" class="secondary-btn p49-trash-button" data-action="task49-trash" data-id="${h(t.id)}">${ico('trash',14)} Papierkorb</button>`:''}${t.completed?`<button type="button" class="secondary-btn" data-action="gtd-repeat-task" data-id="${h(t.id)}">${ico('sync',15)} Erneut anlegen</button>`:''}</div></form>${state.taskConflicts?.[t.id]?`<div class="task-conflict"><strong>Änderungskonflikt</strong><p>Die Aufgabe wurde auf einem anderen Gerät bearbeitet. Beide Fassungen bleiben erhalten.</p><button type="button" data-action="task-conflict-local" data-id="${h(t.id)}">Meine Änderungen übernehmen</button><button type="button" data-action="task-conflict-remote" data-id="${h(t.id)}">Cloud-Version übernehmen</button></div>`:''}`;
 }
 
 
@@ -4033,6 +4034,7 @@ function compass55BindTaskEditForm(root=app){
     if(!validLocalTask(t)||!validTaskParent(state,id,t.projectId,t.parentTaskId)){toast('Aufgabenfelder bzw. Hierarchie prüfen.',true);return;}
     if(t.projectId!==existing.projectId&&Object.values(state.tasks).some(child=>!child.archived&&child.parentTaskId===id)){toast('Unteraufgaben zuerst einzeln verschieben, bevor du das Projekt dieser Aufgabe wechselst.',true);return;}
     await mutate(s=>{s.tasks[id]=t;s.taskPending[id]=true;for(const tag of [...t.tags,...t.contextTags])rememberTag(s,tag);},taskEditForm,true,{fastGtd:true,fastPlanning:true,singleTaskId:id,inlineGtd:tab==='next',onApplied:()=>{notice='Aufgabe aktualisiert.';error='';if(tab==='next'){if(!refreshNext61()||!refreshTaskInspector66())render(true);}},onFailed:()=>{notice='';error='Aufgabe konnte nicht lokal gesichert werden.';}});
+    if(workdayTaskInspectorOpen104){workdayTaskInspectorOpen104=false;todayInspectorOpen=false;selectedTaskId=null;render(true);}
   };
   }
 
@@ -7741,8 +7743,10 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
       if(title!==existing.title){await mutate(s=>{s.tasks[id].title=title;s.tasks[id].updatedAt=stamp();s.taskPending[id]=true;},null,true,{fastGtd:true,fastPlanning:true,singleTaskId:id});render();}
       inlineEditingTaskId=null;render();return;
     }
+    if(action==='workday-task-open'){const t=state?.tasks?.[id];if(tab!=='today'||!workday37Active||!t||t.archived)return;selectedTaskId=id;todayInspectorOpen=true;workdayTaskInspectorOpen104=true;render(true);if(window.matchMedia?.('(max-width:800px)')?.matches)requestAnimationFrame(()=>app.querySelector('.today-focus-inspector')?.scrollIntoView?.({behavior:'smooth',block:'start'}));return;}
     if(action==='task-select'){if(!state?.tasks?.[id])return;if(tab==='forecast')forecastInspectorOpen401=true;selectedTaskId=id;if(tab==='today')todayInspectorOpen=true;if(!refreshTaskInspector66()&&!compass55RefreshInspector())render(true);if(tab==='today'&&window.matchMedia?.('(max-width:800px)')?.matches)requestAnimationFrame(()=>app.querySelector('.today-focus-inspector')?.scrollIntoView?.({behavior:'smooth',block:'start'}));return;}
-    if(action==='today-inspector-close'){todayInspectorOpen=false;selectedTaskId=null;render(true);return;}
+    if(action==='today-inspector-cancel'){if(workdayTaskInspectorOpen104){const form=app.querySelector('#task-edit-form');if(form)editDraftGuard.commit(form);workdayTaskInspectorOpen104=false;todayInspectorOpen=false;selectedTaskId=null;render(true);}return;}
+    if(action==='today-inspector-close'){if(workdayTaskInspectorOpen104){const form=app.querySelector('#task-edit-form');if(form)editDraftGuard.commit(form);}workdayTaskInspectorOpen104=false;todayInspectorOpen=false;selectedTaskId=null;render(true);return;}
     if(action==='flag-existing'){if(!state?.tasks?.[id])return;await mutate(s=>{s.tasks[id].flagged=true;s.taskPending??={};s.taskPending[id]=true;});return;}
     if(action==='inbox-flag'){const r=state?.records?.[id];if(!r||r.deleted||r.tags?.includes('dreams'))return;let tags;try{tags=setInboxFlag(r.tags,!inboxFlagged(r));}catch(ex){toast(ex.message,true);return;}selectedInboxId=id;await mutate(s=>{const record=s.records[id];record.tags=tags;record.updatedAt=stamp();s.pending.push(makeMutation(record));});return;}
     if(action==='task-progress-plus'||action==='task-progress-minus'){
@@ -8037,7 +8041,7 @@ document.addEventListener('keydown',ev=>{
   if(ev.key==='Escape'&&feelingOverlayOpen){ev.preventDefault();feelingOverlayOpen=false;render();return;}
   if(ev.key==='Escape'&&captureOverlayOpen){ev.preventDefault();captureOverlayOpen=false;render();return;}
   if(ev.key==='Escape'&&nutritionEditId&&tab==='insights'&&insightTab==='nutrition'){ev.preventDefault();dismissNutritionInspector230();render(true);return;}
-  if(ev.key==='Escape'&&todayInspectorOpen&&tab==='today'){ev.preventDefault();todayInspectorOpen=false;selectedTaskId=null;render(true);return;}
+  if(ev.key==='Escape'&&todayInspectorOpen&&tab==='today'){ev.preventDefault();if(workdayTaskInspectorOpen104){const form=app.querySelector('#task-edit-form');if(form)editDraftGuard.commit(form);}workdayTaskInspectorOpen104=false;todayInspectorOpen=false;selectedTaskId=null;render(true);return;}
   if(ev.key==='Escape'&&forecastInspectorOpen401&&tab==='forecast'){ev.preventDefault();forecastInspectorOpen401=false;selectedTaskId=null;render(true);return;}
   if(!typing&&!ev.ctrlKey&&!ev.altKey&&!ev.metaKey&&ev.key.toLowerCase()==='n'&&state){ev.preventDefault();runAction('capture-focus');}
 });
