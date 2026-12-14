@@ -29,6 +29,6 @@ test('ordinary captures keep distinct IDs and replay does not resurrect newer de
 });
 test('production capture is durable before state/confirmation, no full save, gate covers Today, sync and lock wait for journal',()=>{
  const main=readFileSync(new URL('../client/src/main-full-v57759402510.js',import.meta.url),'utf8');const body=main.slice(main.indexOf('async function captureNutrition59'),main.indexOf('function nutritionCaptured59'));
- assert.ok(body.indexOf('await vault.appendCoreGtdDelta')<body.indexOf('applyGtdDelta(state,result.delta)'));assert.ok(body.indexOf('await write;')<body.indexOf('scheduleJournalSync(0,true)'));assert.doesNotMatch(body,/\b(mutate|persist|structuredClone|render)\(/);
+ assert.ok(body.indexOf('await vault.appendCoreGtdDelta')<body.indexOf('applyGtdDelta(state,result.delta)'));assert.ok(body.indexOf('await write;')<body.indexOf('scheduleWorkFocusSync102(0)'));assert.doesNotMatch(body,/\b(mutate|persist|structuredClone|render)\(/);
  assert.match(main,/const write=action==='mensa-eat-today'\|\|/);assert.match(main,/if\(pendingNutrition59\)return pendingNutrition59.*persist\(\)/);assert.match(main,/if\(pendingNutrition59\)await pendingNutrition59.catch\(\(\)=>\{\}\);\s*assertSession/);assert.match(main,/applyJournalPayload\(state,merged\);refreshMensaIsland59\(\)/);
 });
