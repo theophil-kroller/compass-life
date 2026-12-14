@@ -5,9 +5,9 @@ const read=name=>readFileSync(new URL('../client/src/'+name,import.meta.url),'ut
 const coach=read('strength-coach-v5775910.js');
 test('mobile capture controls are icon-only, preserve original actions and accessible names',()=>{
  const main=read('main-full-v57759402510.js'),css=read('context-companion-v059251.css');
- assert.match(main,/class="cc51-capture quick-utility-button work-keep102" data-action="capture-focus" aria-label="Inbox schnell erfassen" title="Inbox schnell erfassen">\$\{ico\('inbox',18\)\}<\/button>/);
- assert.match(main,/class="fw65-top-trigger work-secondary102"[^>]+data-action="feeling-open"[^>]+aria-label=/);
- assert.match(main,/class="quick-utility-button pj92-food-trigger work-keep102"[^>]+data-action="pj92-food-open"[^>]+aria-label=/);
+ assert.match(main,/class="cc51-capture quick-utility-button" data-action="capture-focus" aria-label="Inbox schnell erfassen" title="Inbox schnell erfassen">\$\{ico\('inbox',18\)\}<\/button>/);
+ assert.match(main,/class="fw65-top-trigger"[^>]+data-action="feeling-open"[^>]+aria-label=/);
+ assert.match(main,/class="quick-utility-button pj92-food-trigger"[^>]+data-action="pj92-food-open"[^>]+aria-label=/);
  assert.match(css,/\.pj92-food-trigger \.quick-utility-label,\.shell\.mobile50-today \.utility-right \.fw65-top-trigger \.fw65-top-caption\{display:none!important\}/);
 });
 test('workout and action precede settings and analysis; no open attribute by default',()=>{

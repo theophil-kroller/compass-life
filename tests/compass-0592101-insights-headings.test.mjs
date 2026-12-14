@@ -8,7 +8,7 @@ const main=readFileSync(resolve(root,'client/src/main-full-v57759402510.js'),'ut
 const routes=readFileSync(resolve(root,'client/src/lazy-routes-v57754.js'),'utf8');
 const legacy=readFileSync(resolve(root,'client/src/insights.js'),'utf8');
 test('removes redundant body and strength headings while preserving the period selector',()=>{
- assert.match(main,/const COMPASS_CLIENT_VERSION='0\.5\.92\.102'/);
+ assert.match(main,/const COMPASS_CLIENT_VERSION='0\.5\.92\.103'/);
  assert.match(main,/\['healthspan','body','strength'\]\.includes\(insightTab\)\?'':`<div class="insight-heading-main">/);
  assert.match(main,/\(isHealthView\|\|\['sleep','body','stress','energy'\]\.includes\(insightTab\)\)\?`<div class="insight-periods"/);
  assert.match(routes,/id:'body',label:'Körper',icon:'layers',state:'live',subtitle:''/);

@@ -1,0 +1,34 @@
+/* Sidebar collapse and a focused, larger workday view. The utility/navigation bar stays visible. */
+.shell.nav-collapsed103>.sidebar{display:none!important}
+.shell.nav-collapsed103>.workspace{width:100%!important;max-width:none}
+.nav-restore103{display:grid;place-items:center;flex:none;width:42px;height:42px;padding:4px;border:1px solid #d7e0d9;background:#e3e9e3;color:#456355;border-radius:12px}
+.nav-restore103 img,.nav-toggle103 img{display:block;object-fit:cover;border-radius:9px}
+.nav-toggle103{padding:0;cursor:pointer}
+.nav-toggle103:hover,.nav-restore103:hover{filter:brightness(.97);box-shadow:0 2px 8px #214d3d22}
+.shell.workday-expanded103 .content-work{padding:8px clamp(10px,1.5vw,24px)}
+.shell.workday-expanded103 .content-work>:not(.sr-only):not(.ctx42-date-row):not(.alert):not(.today-layout):not(dialog){display:none!important}
+.shell.workday-expanded103 .content-work>.today-layout{display:block;max-width:none}
+.shell.workday-expanded103 .content-work>.today-layout>.date-rail,
+.shell.workday-expanded103 .content-work>.today-layout>.inspector-rail{display:none!important}
+.shell.workday-expanded103 .content-work>.today-layout>.today-center{display:block;width:100%;max-width:none}
+.shell.workday-expanded103 .today-center>:not(.wd37-shell){display:none!important}
+.shell.workday-expanded103 .content-work>.ctx42-date-row{margin-bottom:4px}
+.shell.workday-expanded103 .content-work>.ctx42-date-row>*:not(.daynav38):not(.mobile50-month-toggle){display:none!important}
+.shell.workday-expanded103 .wd37-shell{width:100%;max-width:none;gap:8px}
+.shell.workday-expanded103 .wd37-header{padding:9px 14px;border-radius:12px}
+.shell.workday-expanded103 .wd37-header h2{font-size:20px}
+.shell.workday-expanded103 .wd103-expanded .wd49-layout{min-height:calc(100dvh - 196px)}
+.shell.workday-expanded103 .wd103-expanded .wd37-timeline{min-height:calc(100dvh - 205px)}
+.wd103-expand{width:38px;min-width:38px;height:36px;display:inline-grid;place-items:center;padding:0!important}
+.wd103-expand svg{display:block}
+@media(max-width:700px){
+ .shell.nav-collapsed103 .utility-bar{padding-inline:8px;gap:7px}
+ .shell.nav-collapsed103 .nav-restore103{width:36px;height:36px}
+ .shell.nav-collapsed103 .search-shell{max-width:48%;min-width:0}
+ .shell.workday-expanded103 .content-work{padding:6px 6px 8px}
+ .shell.workday-expanded103 .wd37-header{padding:7px 8px;gap:5px}
+ .shell.workday-expanded103 .wd37-header h2{font-size:16px;white-space:nowrap}
+ .shell.workday-expanded103 .wd49-controls{gap:4px}
+ .shell.workday-expanded103 .wd103-expanded .wd49-layout{min-height:0}
+ .shell.workday-expanded103 .wd103-expanded .wd37-timeline{min-height:45dvh}
+}

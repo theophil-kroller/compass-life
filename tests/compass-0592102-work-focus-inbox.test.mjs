@@ -5,7 +5,7 @@ import vm from 'node:vm';
 
 const root=new URL('../',import.meta.url);
 const main=readFileSync(new URL('../client/src/main-full-v57759402510.js',import.meta.url),'utf8');
-const css=readFileSync(new URL('../client/src/work-focus-v0592102.css',import.meta.url),'utf8');
+const css=readFileSync(new URL('../client/src/work-focus-v0592103.css',import.meta.url),'utf8');
 
 function captureHarness({fail=false}={}){
  const state={records:{},pending:[],history:[]};let persisted=null;
@@ -37,11 +37,11 @@ test('Inbox quick capture leaves state untouched when encrypted local storage re
  assert.deepEqual(Object.keys(h.state.records),[]);assert.equal(h.state.pending.length,0);assert.equal(h.context.synced,undefined);
 });
 
-test('work focus keeps day planning and Next Actions visible and defers unrelated journal syncs',()=>{
- assert.match(main,/work-focus-toggle102/);assert.match(main,/workday-focus102/);
- assert.match(main,/if\(workdayFullFocus102&&!workFocusSyncPermit102\)\{workFocusDeferredSync102=true;return;\}/);
+test('expanded workday keeps day planning and Next Actions visible and defers unrelated journal syncs',()=>{
+ assert.match(main,/workday-expand103/);assert.match(main,/workday-expanded103/);
+ assert.match(main,/if\(workdayExpanded103&&!workFocusSyncPermit102\)\{workFocusDeferredSync102=true;return;\}/);
  assert.match(main,/function scheduleWorkFocusSync102\(/);
  assert.match(main,/scheduleWorkFocusSync102\(0\)/);
- assert.match(css,/\.shell\.workday-focus102 \.wd49-shell \.wd49-layout \.wd37-candidates\{display:block!important/);
- assert.match(css,/\.shell\.work-tools-collapsed102 \.utility-right/);
+ assert.match(css,/\.shell\.workday-expanded103 \.wd37-shell/);
+ assert.match(css,/\.shell\.nav-collapsed103>\.sidebar\{display:none!important/);
 });
