@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+const main=read('client/src/main-full-v57759402510.js');
+const css=read('client/src/work-focus-v0592103.css');
+
+test('Focus mode opens a compact workday task inspector; Extended keeps the full task editor',()=>{
+ assert.match(main,/workdayTaskInspectorOpen104&&workday37Active&&compass55Mode==='focus'\?focusWorkdayTaskInspector105\(task\):`<section class="work-card inspector-card today-focus-inspector">/);
+ assert.match(main,/function focusWorkdayTaskInspector105\(t\)/);
+ assert.match(main,/data-action="today-inspector-close" title="Zurück zu Next Actions"/);
+});
+
+test('compact inspector provides existing counter, checklist toggles and child task completion',()=>{
+ const panel=main.slice(main.indexOf('function focusWorkdayTaskInspector105'),main.indexOf('function compass55InspectorContent'));
+ assert.match(panel,/data-action="task-progress-plus"/);
+ assert.match(panel,/data-action="task-progress-minus"/);
+ assert.match(panel,/data-action="workday-checklist-toggle"/);
+ assert.match(panel,/data-action="workday-subtask-toggle"/);
+ assert.match(main,/if\(action==='workday-checklist-toggle'\)[\s\S]*withChecklist228\(t\.note,items\)/);
+ assert.match(main,/if\(action==='workday-subtask-toggle'\)[\s\S]*parentTaskId!==parent\.id/);
+});
+
+test('compact inspector stays restrained and responsive',()=>{
+ assert.match(css,/\.fw105-compact\{display:grid;gap:12px/);
+ assert.match(css,/\.fw105-check\.is-done/);
+ assert.match(css,/@media\(max-width:800px\)\{\.fw105-compact/);
+});

@@ -372,7 +372,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.104';
+const COMPASS_CLIENT_VERSION='0.5.92.105';
 const app=document.getElementById('app');
 let todayTrainingSnapshotOpen292=true;
 globalThis.__compassTodayTrainingSnapshotOpen292=true;
@@ -2129,7 +2129,16 @@ function queueTodayTrainingVolume227(day,sourceState){
  if(typeof requestIdleCallback==='function')requestIdleCallback(paint,{timeout:1600});else setTimeout(paint,250);
 }
 function todayHealth227(){const day=localDate();if(selectedDay!==day)return '';const hints=preparationHints226(proactiveTodayHints216()).health;const html=preparationGroup226('health','Gesundheit & Regeneration',todayBP70(state,day)+preparationHost226('health',day,hints)+todayEarlyWarningHost214(),{open:prep226Open.has('health'),summary:preparationCount226(hints)});queueMicrotask(()=>queueTodayTrainingVolume227(day,state));return html+`<div data-training-volume-today="${day}"></div>`;}
-function compass55InspectorContent(){return `${todayInspectorOpen&&state?.tasks?.[selectedTaskId]&&!state.tasks[selectedTaskId].archived?`<section class="work-card inspector-card today-focus-inspector"><div class="work-heading"><span>${ico('checkSquare',18)} Aufgabe bearbeiten</span><button type="button" class="today-inspector-close" data-action="today-inspector-close" title="Inspector schließen" aria-label="Inspector schließen – Was passt jetzt? anzeigen">${ico('x',17)}</button></div>${taskEditor()}</section>`:(compass56RecommendationMarkup&&compass56RecommendationDay===selectedDay?compass56RecommendationPanel():compass56RecommendationButton())+todayHealth227()}`;}
+function focusWorkdayTaskInspector105(t){
+ const children=Object.values(state?.tasks||{}).filter(x=>x&&!x.archived&&x.parentTaskId===t.id&&!isTemplateTask(state,x)).sort((a,b)=>(a.sortOrder||0)-(b.sortOrder||0)||String(a.title).localeCompare(String(b.title),'de'));
+ const items=checklist228(t.note),target=Number(t.progressTarget),current=Number(t.progressCurrent??0),hasProgress=Number.isSafeInteger(target)&&target>0&&Number.isSafeInteger(current)&&current>=0;
+ return `<section class="work-card inspector-card today-focus-inspector fw105-compact" aria-label="Aufgabe bearbeiten"><div class="work-heading"><span>${ico('checkSquare',18)} ${h(t.title)}</span><button type="button" class="today-inspector-close" data-action="today-inspector-close" title="Zurück zu Next Actions" aria-label="Aufgaben-Inspector schließen">${ico('x',17)}</button></div>
+ ${hasProgress?`<div class="fw105-progress"><div><strong>Fortschritt</strong><span>${Math.min(current,target)} / ${target}</span></div><progress max="${target}" value="${Math.min(current,target)}" aria-label="${Math.min(current,target)} von ${target}"></progress><div class="fw105-progress-buttons"><button type="button" data-action="task-progress-minus" data-id="${h(t.id)}" aria-label="Fortschritt um eins verringern" ${current<=0||t.completed?'disabled':''}>−1</button><button type="button" data-action="task-progress-plus" data-id="${h(t.id)}" aria-label="Fortschritt um eins erhöhen" ${current>=target||t.completed?'disabled':''}>+1</button></div></div>`:''}
+ ${items.length?`<section class="fw105-subitems"><strong>Checkliste <small>${items.filter(x=>x.done).length}/${items.length}</small></strong>${items.map((item,index)=>`<button type="button" class="fw105-check ${item.done?'is-done':''}" data-action="workday-checklist-toggle" data-id="${h(t.id)}" data-step="${index}" role="checkbox" aria-checked="${item.done}"><span aria-hidden="true">${item.done?'✓':'○'}</span><span>${h(item.title)}</span></button>`).join('')}</section>`:''}
+ ${children.length?`<section class="fw105-subitems"><strong>Unteraufgaben <small>${children.filter(x=>x.completed).length}/${children.length}</small></strong>${children.map(x=>`<button type="button" class="fw105-check ${x.completed?'is-done':''}" data-action="workday-subtask-toggle" data-id="${h(x.id)}" aria-pressed="${x.completed}"><span aria-hidden="true">${x.completed?'✓':'○'}</span><span>${h(x.title)}</span></button>`).join('')}</section>`:''}
+ ${!items.length&&!children.length?'<p class="muted-line">Für diese Aufgabe gibt es keine Unterpunkte.</p>':''}</section>`;
+}
+function compass55InspectorContent(){const task=state?.tasks?.[selectedTaskId];return `${todayInspectorOpen&&task&&!task.archived?(workdayTaskInspectorOpen104&&workday37Active&&compass55Mode==='focus'?focusWorkdayTaskInspector105(task):`<section class="work-card inspector-card today-focus-inspector"><div class="work-heading"><span>${ico('checkSquare',18)} Aufgabe bearbeiten</span><button type="button" class="today-inspector-close" data-action="today-inspector-close" title="Inspector schließen" aria-label="Inspector schließen – Was passt jetzt? anzeigen">${ico('x',17)}</button></div>${taskEditor()}</section>`):(compass56RecommendationMarkup&&compass56RecommendationDay===selectedDay?compass56RecommendationPanel():compass56RecommendationButton())+todayHealth227()}`;}
 let ctx40Expanded=false;
 function todayWork(locked=false){
  const selected=localDateString(new Date())===selectedDay;
@@ -7756,8 +7765,20 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
       const quick=tab!=='people';
       await mutate(s=>{s.tasks[id]={...s.tasks[id],progressCurrent:next,updatedAt:stamp()};s.taskPending[id]=true;},null,quick,
         quick?{fastPlanning:true,fastGtd:true,singleTaskId:id,inlineGtd:true,onApplied:()=>paintGtdProgress(app,id,state.tasks[id])}:null);
+      if(workdayTaskInspectorOpen104)render(true);
       if(next===t.progressTarget)toast('Stückziel erreicht! Die Aufgabe bleibt offen, bis du sie abschließt.');
       return;
+    }
+    if(action==='workday-checklist-toggle'){
+      const t=state?.tasks?.[id],index=Number(stepId);if(!workdayTaskInspectorOpen104||!t||t.archived||t.completed||state.taskConflicts?.[id]||!Number.isInteger(index))return;
+      const items=checklist228(t.note);if(index<0||index>=items.length)return;items[index]={...items[index],done:!items[index].done};
+      let note;try{note=withChecklist228(t.note,items);}catch(ex){toast(ex.message,true);return;}
+      const next={...t,note,updatedAt:stamp()};if(!validLocalTask(next))return toast('Checklistenänderung konnte nicht gespeichert werden.',true);
+      await mutate(s=>{s.tasks[id]=next;s.taskPending[id]=true;},null,true,{fastGtd:true,fastPlanning:true,singleTaskId:id});return;
+    }
+    if(action==='workday-subtask-toggle'){
+      const t=state?.tasks?.[id],parent=state?.tasks?.[selectedTaskId];if(!workdayTaskInspectorOpen104||!parent||!t||t.archived||t.parentTaskId!==parent.id||state.taskConflicts?.[id]||state.projects?.[t.projectId]?.isTemplate)return;
+      await mutate(s=>{s.tasks[id]={...s.tasks[id],completed:!s.tasks[id].completed,updatedAt:stamp()};s.taskPending[id]=true;},null,true,{fastGtd:true,fastPlanning:true,singleTaskId:id});return;
     }
     if(action==='task-flag'){if(!state?.tasks?.[id])return;await mutate(s=>{s.tasks[id].flagged=!s.tasks[id].flagged;s.taskPending[id]=true;},null,false,{fastGtd:true,fastPlanning:true,singleTaskId:id});return;}
     if(action==='wf715-suggest'){
