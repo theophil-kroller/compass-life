@@ -4,8 +4,15 @@ Produktionsbuild:
   npm run build
   Erfolgreich. Vite transformierte 556 Module und erzeugte die PWA-Dateien.
 
-Bekannte Build-Warnungen:
-  Gemischte statische/dynamische Imports sowie große Bundles.
+Deploy-Prüfung:
+  npm run check:deploy
+  Importgraph und benannte Imports: OK, 417 Module.
+  Worker-Syntax: OK.
+  Release-Tests: 482 bestanden, 1 übersprungen, 0 fehlgeschlagen (483 gesamt).
 
-Release-Tests wurden in diesem Build nicht ausgeführt.
-Nicht deployed. Kein manueller Browser-/Smartphone-Test.
+Planungs-Regressionstests:
+  node --test tests/gtd-0548-daily-drag-plan.test.mjs tests/compass-059237-workday.test.mjs
+  23 bestanden, 0 fehlgeschlagen.
+
+Bekannte Vite-Warnungen zu gemischten Imports und Bundlegrößen.
+Kein manueller Browser-/Smartphone-Test. Nicht deployed.

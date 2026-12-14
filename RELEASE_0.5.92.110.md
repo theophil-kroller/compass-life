@@ -1,14 +1,16 @@
 # Compass Life 0.5.92.110
 
-- Offene Aufgaben bleiben in „Next Actions“ planbar, auch wenn bereits ein Arbeitsblock dafür eingeplant ist.
+- Offene Aufgaben bleiben in „Next Actions“ planbar, auch wenn bereits Arbeitsblöcke dafür eingeplant sind.
 - Weitere Blöcke können für dieselbe Aufgabe angesetzt werden, bis die Aufgabe abgeschlossen ist.
-- Aufwandsschätzungen dienen weiter als Orientierung für die vorgeschlagene Blocklänge, sind aber keine Buchungsobergrenze.
-- Abgeschlossene, archivierte, zurückgestellte oder anderweitig nicht verfügbare Aufgaben bleiben von der Planung ausgeschlossen.
+- Aufwandsschätzungen orientieren die vorgeschlagene Blocklänge, bilden aber keine Buchungsobergrenze.
+- Abgeschlossene, archivierte, zurückgestellte oder anderweitig nicht verfügbare Aufgaben bleiben ausgeschlossen.
 - Vergangene Zeitfenster, Kalendertermine und bereits belegte Arbeitsblöcke bleiben geschützt.
+- Behebt zusätzlich den Versionskonflikt zwischen Paketmetadaten und Hauptdatei, der den GitHub-Deploy-Check gestoppt hatte.
 - Keine Datenmigration. Cloudflare Worker und Schema unverändert. Build nicht deployed.
 
 ## Prüfung
 
-- Produktionsbuild mit `npm run build`.
-- ZIP-Integrität der bereitgestellten Archive wird geprüft.
-- Release-Tests wurden in diesem Build nicht ausgeführt.
+- `npm run build`: erfolgreich.
+- `npm run check:deploy`: erfolgreich; 482 bestanden, 1 übersprungen, 0 fehlgeschlagen (483 gesamt).
+- Planungstests: 23 bestanden, 0 fehlgeschlagen.
+- ZIP-Integrität der bereitgestellten Archive geprüft.
