@@ -372,7 +372,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.108';
+const COMPASS_CLIENT_VERSION='0.5.92.109';
 const app=document.getElementById('app');
 let todayTrainingSnapshotOpen292=true;
 globalThis.__compassTodayTrainingSnapshotOpen292=true;
@@ -4050,7 +4050,7 @@ function compass55BindTaskEditForm(root=app){
 function compass55BindDataActions(root){
  root.querySelectorAll('[data-action]').forEach(el=>{if(el.closest('#fw705-network-results'))return;el.onclick=ev=>{
     if(el.dataset.action==='ni154-select-category')ev.preventDefault();
-    if(['capture-close-backdrop','pj92-food-close-backdrop','worktime-quick-close-backdrop','t577-capture-cancel'].includes(el.dataset.action)&&el.classList.contains('quick-panel-backdrop')&&ev.target!==el)return;
+    if(['capture-close-backdrop','pj92-food-close-backdrop','worktime-quick-close-backdrop','t577-capture-cancel'].includes(el.dataset.action)&&(el.classList.contains('quick-panel-backdrop')||el.classList.contains('capture-modal-layer'))&&ev.target!==el)return;
     if(el.dataset.action==='date-adjust'||el.dataset.action==='date-clear'){
       const field=el.closest('form')?.querySelector(`[name="${el.dataset.field}"]`);
       if(!field)return;

@@ -1,0 +1,18 @@
+Compass Life 0.5.92.109 – Testresultate
+
+Gezielte Tests:
+  node --test tests/compass-0592109-inbox-modal-submit.test.mjs tests/compass-0592102-work-focus-inbox.test.mjs
+  4 bestanden, 0 fehlgeschlagen
+
+Produktionsbuild:
+  npm run build
+  Erfolgreich. Vite meldet bekannte Warnungen zu gemischten statischen/dynamischen Imports sowie Chunkgrößen.
+
+Release-Prüfung:
+  npm run check:deploy
+  Importgraph: OK, 417 Module
+  Named imports: OK, 417 JavaScript-Module
+  Worker-Syntaxprüfung: OK
+  Release-Tests: 483 gesamt, 482 bestanden, 1 übersprungen, 0 fehlgeschlagen
+
+Kein manueller Browser-/Smartphone-Test. Nicht deployed.
