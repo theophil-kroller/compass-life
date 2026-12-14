@@ -29,7 +29,7 @@ export const INSIGHT_TABS=[
  {id:'activity',label:'Aktivität',icon:'heart',state:'live',subtitle:'Garmin-Schritte und Aktivitätsdateien sowie Health-Connect-Training'},
  {id:'worktime',label:'Arbeitszeit',icon:'clock',state:'live',subtitle:'Arbeitszeit, Überstunden, Zeitausgleich & Urlaub'},
  {id:'focus',label:'Produktivität',icon:'target',state:'live',subtitle:'Arbeitsphasen, Meetings und Gesundheitsdaten · lokale Zusammenhänge'},
- {id:'body',label:'Körper',icon:'layers',state:'live',subtitle:'Fitdays-Report · Körpergewicht, Körperfett und Segmente'},
+ {id:'body',label:'Körper',icon:'layers',state:'live',subtitle:''},
  {id:'places',label:'Orte',icon:'compass',state:'live',subtitle:'Weltkarte, Aufenthaltsverlauf und Schlaf nach Ort · lokal im Vault'},
  {id:'explore',label:'Explore',icon:'spark',state:'live',subtitle:'Eigene Zusammenhänge und explorative 95%-Konfidenzbänder'},
  {id:'sources',label:'Datenquellen',icon:'settings',state:'live',subtitle:'Garmin, Fitdays und Health Connect · Import & Verbindungen'}

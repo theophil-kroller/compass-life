@@ -1,0 +1,7 @@
+{
+  "release": "0.5.92.101",
+  "base_release": "0.5.92.100",
+  "patch_type": "incremental UI cleanup",
+  "worker_changed": false,
+  "data_migration": false
+}

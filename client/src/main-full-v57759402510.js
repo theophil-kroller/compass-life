@@ -371,7 +371,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.100';
+const COMPASS_CLIENT_VERSION='0.5.92.101';
 const app=document.getElementById('app');
 let todayTrainingSnapshotOpen292=true;
 globalThis.__compassTodayTrainingSnapshotOpen292=true;
@@ -3562,7 +3562,7 @@ function insightsScreen(){if(insightTab==='body'||insightTab==='strength')queueM
  return chrome(`<div class="insight-workspace cf52-insight cf52-${insightTab}" aria-label="Compass Insights · Personal Analytics">
  <div class="calm-insight-toolbar" aria-label="Mobile Insights-Navigation"><nav class="calm-insights-nav" aria-label="Insights-Kategorien">${tabs}</nav><button type="button" class="calm-source-action" data-action="insights-tab" data-id="sources" title="Garmin und Fitdays importieren">${ico('settings',16)}<span>Datenquellen</span></button></div>
  ${insights750Subtabs(tab,insightTab,healthPanel750(insightTab)?(insightTab==='healthspan'?healthTab750(healthspanTab205):healthTab750(insightTab)):null,statusMap)}
- <div class="insight-view-header ${insightTab==='healthspan'?'healthspan-focus-header':''} ${insightTab==='sources'?'insight-source-heading':''} ${insightTab==='nutrition'?'nf4017-hide-heading':''}">${insightTab==='healthspan'?'':`<div class="insight-heading-main"><div><div class="insight-kicker">${h(tabDef.label.toUpperCase())} / ${insightTab==='sources'?'VERWALTUNG':'ANALYSE'}</div><h2>${h(tabDef.subtitle)}</h2></div>${healthChoices}</div>`}${(isHealthView||['sleep','body','stress','energy'].includes(insightTab))?`<div class="insight-periods" aria-label="Zeitraum auswählen">${periods}</div>`:''}</div>
+ <div class="insight-view-header ${insightTab==='healthspan'?'healthspan-focus-header':''} ${insightTab==='sources'?'insight-source-heading':''} ${insightTab==='nutrition'?'nf4017-hide-heading':''}">${['healthspan','body','strength'].includes(insightTab)?'':`<div class="insight-heading-main"><div><div class="insight-kicker">${h(tabDef.label.toUpperCase())} / ${insightTab==='sources'?'VERWALTUNG':'ANALYSE'}</div><h2>${h(tabDef.subtitle)}</h2></div>${healthChoices}</div>`}${(isHealthView||['sleep','body','stress','energy'].includes(insightTab))?`<div class="insight-periods" aria-label="Zeitraum auswählen">${periods}</div>`:''}</div>
  ${insightTab==='feelings'?`<div class="fw65-periods" role="group" aria-label="Gefühlsverlauf Zeitraum"><button data-action="feeling-period" data-id="7" class="${feelingDays===7?'selected':''}">7 Tage</button><button data-action="feeling-period" data-id="30" class="${feelingDays===30?'selected':''}">30 Tage</button><button data-action="feeling-period" data-id="90" class="${feelingDays===90?'selected':''}">90 Tage</button></div>`:''}${content}
 
 
