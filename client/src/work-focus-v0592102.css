@@ -1,0 +1,40 @@
+/* Compact work mode: keep navigation and quick capture; give the day plan the viewport. */
+.shell.workday-focus102>.sidebar{display:none!important}
+.shell.workday-focus102.work-focus-nav-open102>.sidebar{display:flex!important;position:fixed;z-index:80;left:0;top:56px;bottom:0;height:calc(100dvh - 56px);width:min(280px,86vw);box-shadow:0 12px 35px #162b2333}
+.shell.workday-focus102>.workspace{width:100%!important;max-width:none}
+.shell.workday-focus102 .utility-bar{height:56px;padding-inline:12px;gap:8px}
+.shell.workday-focus102 .utility-right{gap:6px;min-width:0}
+.shell.workday-focus102 .utility-right>:not(.work-keep102){display:none!important}
+.shell.workday-focus102 .work-full-focus102{background:#e8f2ed;border-color:#94b6a4;color:#214d3d}
+.shell.workday-focus102 .content-work{padding:10px clamp(10px,1.5vw,24px) 8px}
+.shell.workday-focus102 .content-work>:not(.sr-only):not(.ctx42-date-row):not(.alert):not(.today-layout):not(dialog){display:none!important}
+.shell.workday-focus102 .content-work>.today-layout{display:block;max-width:none}
+.shell.workday-focus102 .content-work>.today-layout>.date-rail,
+.shell.workday-focus102 .content-work>.today-layout>.inspector-rail{display:none!important}
+.shell.workday-focus102 .content-work>.today-layout>.today-center{display:block;width:100%;max-width:none}
+.shell.workday-focus102 .today-center>:not(.wd37-shell){display:none!important}
+.shell.workday-focus102 .wd37-shell{width:100%;max-width:none;gap:8px}
+.shell.workday-focus102 .wd37-header{padding:8px 12px;border-radius:11px}
+.shell.workday-focus102 .wd37-header h2{font-size:18px}
+.shell.workday-focus102 .wd49-shell .wd49-layout{grid-template-columns:minmax(0,1fr) minmax(250px,30%);gap:8px}
+.shell.workday-focus102 .wd49-shell .wd49-layout .wd37-timeline{grid-column:1;grid-row:1}
+.shell.workday-focus102 .wd49-shell .wd49-layout .wd37-candidates{grid-column:2;grid-row:1;position:sticky;top:6px}
+.shell.workday-focus102 .wd49-shell .wd37-candidate-list{max-height:calc(100dvh - 220px)}
+.shell.workday-focus102 .content-work>.ctx42-date-row{margin-bottom:4px}
+.shell.workday-focus102 .content-work>.ctx42-date-row>*:not(.daynav38):not(.mobile50-month-toggle){display:none!important}
+.shell.work-tools-collapsed102 .utility-right>:not(.work-keep102){display:none!important}
+.shell.work-tools-collapsed102 .utility-right{gap:5px}
+.work-focus102-saved{color:#315f49}
+@media(max-width:800px){
+ .shell.workday-focus102 .utility-bar{height:52px;padding-inline:7px;overflow-x:auto;overscroll-behavior-x:contain}
+ .shell.workday-focus102 .utility-right{width:max-content;min-width:max-content}
+ .shell.workday-focus102.work-focus-nav-open102>.sidebar{top:52px;height:calc(100dvh - 52px);width:min(320px,92vw)}
+ .shell.workday-focus102 .work-keep102{min-width:40px;width:auto;min-height:40px;padding:5px 8px}
+ .shell.workday-focus102 .work-keep102 .quick-utility-label{display:inline;font-size:10px}
+ .shell.workday-focus102 .content-work{padding:7px 7px 8px}
+ .shell.workday-focus102 .wd49-shell .wd49-layout{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:6px}
+ .shell.workday-focus102 .wd49-shell .wd49-layout .wd37-candidates{display:block!important;position:static;grid-column:1;grid-row:1;max-height:none}
+ .shell.workday-focus102 .wd49-shell .wd49-layout .wd37-timeline{grid-column:1;grid-row:2}
+ .shell.workday-focus102 .wd49-shell .wd37-candidate-list{max-height:36dvh}
+ .shell.workday-focus102 .wd49-shell .wd37-timeline{max-height:48dvh;overflow:auto}
+}

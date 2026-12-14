@@ -1,4 +1,5 @@
 import {todayBP70} from './bp-today-v059270.js';
+import './work-focus-v0592102.css';
 import {openOmron70} from './bp-dashboard-v059270.js';
 import {paintPriorityHints63,priorityMatrix63} from './strategic-priority-v059263.js';
 import {ordered62,ordered64,moveOrder62,priorityChange62,priority62,priorityControl62,priorityFilters62,poolRow62,mergePriority62,priorityField65,projectPriorityView65,bindPriority62,readPrioritySort64,writePrioritySort64} from './priority-control-v059262.js';
@@ -371,7 +372,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.101';
+const COMPASS_CLIENT_VERSION='0.5.92.102';
 const app=document.getElementById('app');
 let todayTrainingSnapshotOpen292=true;
 globalThis.__compassTodayTrainingSnapshotOpen292=true;
@@ -429,6 +430,7 @@ let vaultIdleMinutes163=readVaultIdleMinutes163();
 let saveQueue=Promise.resolve();
 let pendingAgenda58=null,agendaRefreshTimer58=null;
 let pendingNutrition59=null,nutritionRefreshTimer59=null,nutritionRefreshDirty59=false;
+let pendingCapture102=null;
 let pendingClock56=null,clockRefreshTimer56=null,clockRefreshDirty56=false;
 let calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
 let selectedDay=localDateString(new Date());
@@ -616,6 +618,7 @@ async function waitJournalQuiet67(){const until=Date.now()+15000;while(state&&nu
 function journalFingerprint(s){return JSON.stringify([planningPayload67(s),s?.nextPriority62||null,s?.quickWorktime||null,s?.timeJournal||null,s?.nutritionJournal||null,s?.touchJournal||null,s?.giftPlanner58||null,s?.strengthJournal||null,s?.dreamJournal||null,s?.receiptJournal||null,s?.mensaCatalog||null,s?.miracleMorning||null,s?.feelingCheckins||null,s?.habitsQuick||null,s?.calendarArchive?.updatedAt||null,s?.outlookCalendar61?.updatedAt||null,s?.familyRadar||null,s?.teachingRadar||null,s?.taskInspiration||null,s?.habitTimeSessions||null,s?.makkoHoSessions||null,s?.strengthGuidedSessions||null,s?.strengthCycle||null,s?.financeMobileDecisions||null,s?.lifeWeekEvents||null,s?.healthspan191||null,s?.peopleSyncEnabled?{people:s.people||{},deleted:s.peopleDeleted||{}}:null]);}
 function scheduleJournalSync(delay=0,urgent=false){
  clearTimeout(journalSyncTimer);journalSyncTimer=null;
+ if(workdayFullFocus102&&!workFocusSyncPermit102){workFocusDeferredSync102=true;return;}
  if(!state||!authToken||!state.privateDeviceMirror?.key||!navigator.onLine)return;
  // On a phone a confirmed set must reach the E2EE cloud shortly after it was
  // saved, not only after >=10 idle seconds (when the PWA may already be closed).
@@ -624,6 +627,12 @@ function scheduleJournalSync(delay=0,urgent=false){
    if(!urgent&&!journalQuiet67()&&Date.now()-journalWait67<15000){scheduleJournalSync(350,urgent);return;}
    journalWait67=0;syncPersonalJournal().catch(ex=>{journalLastError=ex.message;console.warn('Journal-Abgleich ausstehend:',ex.message);});
  },Math.max(urgent?0:1800,delay));
+}
+function scheduleWorkFocusSync102(delay=0){
+ if(!workdayFullFocus102){scheduleJournalSync(delay,true);return;}
+ workFocusSyncPermit102=true;
+ try{scheduleJournalSync(delay,true);}finally{workFocusSyncPermit102=false;}
+ workFocusDeferredSync102=false;
 }
 
 
@@ -1178,6 +1187,7 @@ window.addEventListener('focus',resumeIntelligence213,{passive:true});
 document.addEventListener('visibilitychange',resumeIntelligence213);
 function persist() {
   workday57Snapshot=null;
+  if(pendingCapture102)return pendingCapture102.catch(()=>{}).then(()=>persist());
   // Never checkpoint a pre-punch snapshot over an already queued punch.
   if(pendingClock56)return pendingClock56.catch(()=>{}).then(()=>persist());
   if(pendingAgenda58)return pendingAgenda58.catch(()=>{}).then(()=>persist());
@@ -1324,10 +1334,20 @@ async function addCapture(title,note=''){
   const cleanTitle=String(title||'').trim();const cleanNote=String(note||'').trim();
   if(!cleanTitle||cleanTitle.length>1000)throw new Error('Bitte einen Gedanken mit maximal 1.000 Zeichen eingeben.');
   if(cleanNote.length>10000)throw new Error('Die Notiz ist zu lang (max. 10.000 Zeichen).');
-  await mutate(s=>{
-    const r={id:crypto.randomUUID(),title:cleanTitle,note:cleanNote,tags:[],deleted:false,updatedAt:stamp()};
-    s.records[r.id]=r;s.pending.push(makeMutation(r));s.history.push({type:'captured',at:stamp(),id:r.id});
-  });
+ if(!state)throw new Error('Der Tresor muss entsperrt sein.');
+ if(pendingCapture102)await pendingCapture102;
+ const owner=state,id=crypto.randomUUID(),at=stamp();
+ const r={id,title:cleanTitle,note:cleanNote,tags:[],deleted:false,updatedAt:at};
+ const delta={kind:'gtd',records:{[id]:r},pending:[...(owner.pending||[]),makeMutation(r)]};
+ const write=(async()=>{
+  await vault.appendCoreGtdDelta(delta);
+  if(state===owner){applyGtdDelta(state,delta);state.history.push({type:'captured',at,id});}
+ })();
+ pendingCapture102=write;
+ try{await write;}finally{if(pendingCapture102===write)pendingCapture102=null;}
+ if(state!==owner)throw new Error('Tresor gewechselt. Bitte prüfen, ob der Eintrag in der Inbox steht.');
+ scheduleCoreCompaction();scheduleCloudRecoveryBackup();scheduleSync();
+ return r;
 }
 
 
@@ -1563,7 +1583,7 @@ function chrome(content,{todayMensaMarkup=''}={}){
  const today=new Intl.DateTimeFormat('de-AT',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
  const title=tab==='today'&&selectedDay!==localDateString(new Date())?new Intl.DateTimeFormat('de-AT',{weekday:'long',day:'numeric',month:'long'}).format(new Date(`${selectedDay}T12:00:00`)):(({today:'Heute',forecast:'Forecast',radar:'Konferenzen',projects:'Projekte',templates:'Vorlagen',shopping:'Einkaufslisten',next:'Next Actions',flagged:'Flagged',hold:'On Hold',someday:'Dreams',review:'Wochenreview',overview:'Übersicht',inbox:'Inbox',system:'System & Synchronisation',activity:'Aktivitäten',people:'Menschen',progress:'Fortschritt',recovery:'Erholung',health:'Gesundheit',insights:'Insights',finance:'Finanzen'})[tab]||'Heute');
  const sub=({activity:'Sessions bearbeiten, zuordnen und verwalten.',people:'Gespräche, offene Punkte und Kontakte.',progress:'Fortschritt bei Projekten und Tätigkeiten.',recovery:'Aktive Erholung und freie Zeit im Blick.',health:'Schlaf, HRV und Körperzusammensetzung – Garmin und Fitdays an einem Ort.',insights:'Personal Analytics · Muster in Schlaf, Energie und Produktivität erkennen.',today:'Was heute wirklich zählt.',forecast:'Termine, Fristen und Agenden auf einer Zeitachse.',radar:'Forschungsmöglichkeiten und verifizierbare Einreichfristen.',projects:'Ergebnisse verfolgen, nächste Schritte verbinden.',shopping:'Einkäufe direkt abhaken und danach archivieren.',next:'Alle ausführbaren nächsten Schritte, auch ohne Datum.',flagged:'Bewusst hervorgehobene Aufgaben.',hold:'Bewusst pausiert oder auf Rückmeldung wartend.',someday:'Someday / Maybe · Ein Raum für Ideen ohne Verpflichtung.',review:'Gedanken klären, Verpflichtungen prüfen und bewusst wählen.',overview:'Alle Lebensbereiche auf einen Blick.',inbox:'Alles erfassen. Später in Ruhe klären.',system:'Deine Geräteverbindung und Datensicherheit.'})[tab]||'';
- return `<div class="shell premium751 compass55-${compass55Mode}${tab==='today'?' mobile50-today':''}"><aside class="sidebar" data-cm930-mode="${compass55Mode}" data-cm930-menu-open="${cm930MobileMenuOpen?'true':'false'}" aria-label="Navigation">
+ return `<div class="shell premium751 compass55-${compass55Mode}${tab==='today'?' mobile50-today':''}${workdayFullFocus102&&tab==='today'&&workday37Active?' workday-focus102':''}${workdayFullFocus102&&workFocusNavOpen102?' work-focus-nav-open102':''}${workToolsCollapsed102?' work-tools-collapsed102':''}"><aside class="sidebar" data-cm930-mode="${compass55Mode}" data-cm930-menu-open="${cm930MobileMenuOpen?'true':'false'}" aria-label="Navigation">
  <div class="brand"><span class="brand-icon premium751-brandmark"><img src="${import.meta.env.BASE_URL}icon-192.png" width="38" height="38" alt="" decoding="async"/></span><span class="brand-name">Compass<small>Personal Life Manager · ${COMPASS_VISIBLE_RELEASE}</small></span></div>
  
  <button type="button" class="cc51-menu" data-action="cm930-menu-toggle" aria-label="Menü" aria-expanded="${cm930MobileMenuOpen}">${ico('menu',22)}</button><div class="compass57-mobile-mode"><div class="compass55-mode-switch compass56-mode-switch" role="group" aria-label="Anzeigemodus"><button type="button" data-action="compass55-mode" data-id="${compass55Mode==='focus'?'extended':'focus'}" class="compass56-mode-button ${compass55Mode==='focus'?'is-active':''}" aria-label="${compass55Mode==='focus'?'Focus aktiv. Zu Extended wechseln':'Extended aktiv. Zu Focus wechseln'}" aria-pressed="${compass55Mode==='focus'}" title="${compass55Mode==='focus'?'Focus (zu Extended wechseln)':'Extended (zu Focus wechseln)'}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.25"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg></button></div></div>
@@ -1578,9 +1598,9 @@ function chrome(content,{todayMensaMarkup=''}={}){
  </nav>`:''}${navigationMarkup53(num)}<div class="sidebar-foot">${ico('shield',16)} <span>Dein persönlicher Arbeitsraum</span></div>
  </aside><main class="workspace"><div class="utility-bar">
  <button type="button" class="search-shell capture-shortcut" data-action="capture-focus" title="Zur Schnellerfassung">${ico('search',17)}<span>Schnell erfassen ...</span><kbd>Ctrl / ⌘ K</kbd></button>
- <div class="utility-right"><button type="button" class="cc51-capture quick-utility-button" data-action="capture-focus" aria-label="Inbox schnell erfassen" title="Inbox schnell erfassen">${ico('inbox',18)}</button><div class="compass57-desktop-mode"><div class="compass55-mode-switch compass56-mode-switch" role="group" aria-label="Anzeigemodus"><button type="button" data-action="compass55-mode" data-id="${compass55Mode==='focus'?'extended':'focus'}" class="compass56-mode-button ${compass55Mode==='focus'?'is-active':''}" aria-label="${compass55Mode==='focus'?'Focus aktiv. Zu Extended wechseln':'Extended aktiv. Zu Focus wechseln'}" aria-pressed="${compass55Mode==='focus'}" title="${compass55Mode==='focus'?'Focus (zu Extended wechseln)':'Extended (zu Focus wechseln)'}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.25"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg></button></div></div><button class="fw65-top-trigger" type="button" data-action="feeling-open" aria-label="Feeling Wheel öffnen – Gefühl erfassen" title="Wie fühlst du dich gerade? · Feeling Wheel" aria-haspopup="dialog"><span class="fw65-top-wheel" aria-hidden="true">✦</span><span class="fw65-top-caption">Gefühl</span></button>${shopping741QuickButton()}<button type="button" class="quick-utility-button dream743-quick" data-action="dream743-open" title="Traumwelt · schnelle Erfassung" aria-label="Nachttraum, Tagtraum oder Fantasie erfassen">🌙<span class="quick-utility-label">Traum</span></button>${worktimeQuickButton()}${habitQuickButton()}<button type="button" class="quick-utility-button pj92-food-trigger" data-action="pj92-food-open" title="Ernährung schnell erfassen" aria-label="Ernährung erfassen" aria-haspopup="dialog">${ico('food',18)}<span class="quick-utility-label">Ernährung</span></button><button type="button" class="quick-utility-button t577-top-trigger" data-action="t577-open" aria-label="Berührung & Nähe erfassen" title="Berührung & Nähe erfassen" aria-haspopup="dialog">🫂<span class="quick-utility-label">Nähe</span></button><button class="icon-utility" type="button" data-action="smart49-open" title="Smart Import Hub öffnen" aria-label="Dateien zentral importieren">${ico('upload',18)}</button>${weather.status==='loaded'?`<button class="weather-quick" type="button" data-action="weather-city" title="Wetterstandort ändern">${ico('sun',15)} <span>${h(weather.city)} · ${h(weather.temperature)} °C · ${h(weather.label)}</span></button>`:`<button class="weather-quick" type="button" data-action="weather-load" title="Wetter für Graz abrufen">${ico('sun',15)} <span>${weather.status==='loading'?'Wetter lädt …':'Wetter · Graz'}</span></button>`}
+ <div class="utility-right"><button type="button" class="cc51-capture quick-utility-button work-keep102" data-action="capture-focus" aria-label="Inbox schnell erfassen" title="Inbox schnell erfassen">${ico('inbox',18)}</button><button type="button" class="quick-utility-button work-keep102 work-menu-toggle102" data-action="work-nav-toggle102" aria-label="Menü öffnen" aria-expanded="${workFocusNavOpen102}" title="Navigation ein- oder ausblenden">${ico('menu',18)}</button><button type="button" class="quick-utility-button work-keep102 work-full-focus102" data-action="work-focus-toggle102" aria-pressed="${workdayFullFocus102&&tab==='today'&&workday37Active}" title="${workdayFullFocus102&&tab==='today'&&workday37Active?'Arbeitsfokus beenden':'Mein Arbeitstag und Next Actions maximieren'}">${ico('target',18)}<span class="quick-utility-label">${workdayFullFocus102&&tab==='today'&&workday37Active?'Fokus aus':'Fokus'}</span></button><button type="button" class="quick-utility-button work-keep102 work-tools-toggle102" data-action="work-tools-toggle102" aria-expanded="${!workToolsCollapsed102}" title="${workToolsCollapsed102?'Menüleiste erweitern':'Menüleiste einklappen'}">${ico(workToolsCollapsed102?'chevronDown':'chevronUp',16)}<span class="quick-utility-label">${workToolsCollapsed102?'Mehr':'Weniger'}</span></button><div class="compass57-desktop-mode work-keep102"><div class="compass55-mode-switch compass56-mode-switch" role="group" aria-label="Anzeigemodus"><button type="button" data-action="compass55-mode" data-id="${compass55Mode==='focus'?'extended':'focus'}" class="compass56-mode-button ${compass55Mode==='focus'?'is-active':''}" aria-label="${compass55Mode==='focus'?'Focus aktiv. Zu Extended wechseln':'Extended aktiv. Zu Focus wechseln'}" aria-pressed="${compass55Mode==='focus'}" title="${compass55Mode==='focus'?'Focus (zu Extended wechseln)':'Extended (zu Focus wechseln)'}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.25"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg></button></div></div><button class="fw65-top-trigger work-secondary102" type="button" data-action="feeling-open" aria-label="Feeling Wheel öffnen – Gefühl erfassen" title="Wie fühlst du dich gerade? · Feeling Wheel" aria-haspopup="dialog"><span class="fw65-top-wheel" aria-hidden="true">✦</span><span class="fw65-top-caption">Gefühl</span></button>${shopping741QuickButton()}<button type="button" class="quick-utility-button dream743-quick work-secondary102" data-action="dream743-open" title="Traumwelt · schnelle Erfassung" aria-label="Nachttraum, Tagtraum oder Fantasie erfassen">🌙<span class="quick-utility-label">Traum</span></button>${worktimeQuickButton()}${habitQuickButton()}<button type="button" class="quick-utility-button pj92-food-trigger work-keep102" data-action="pj92-food-open" title="Ernährung schnell erfassen" aria-label="Ernährung erfassen" aria-haspopup="dialog">${ico('food',18)}<span class="quick-utility-label">Ernährung</span></button><button type="button" class="quick-utility-button t577-top-trigger work-secondary102" data-action="t577-open" aria-label="Berührung & Nähe erfassen" title="Berührung & Nähe erfassen" aria-haspopup="dialog">🫂<span class="quick-utility-label">Nähe</span></button><button class="icon-utility work-secondary102" type="button" data-action="smart49-open" title="Smart Import Hub öffnen" aria-label="Dateien zentral importieren">${ico('upload',18)}</button>${weather.status==='loaded'?`<button class="weather-quick work-secondary102" type="button" data-action="weather-city" title="Wetterstandort ändern">${ico('sun',15)} <span>${h(weather.city)} · ${h(weather.temperature)} °C · ${h(weather.label)}</span></button>`:`<button class="weather-quick work-secondary102" type="button" data-action="weather-load" title="Wetter für Graz abrufen">${ico('sun',15)} <span>${weather.status==='loading'?'Wetter lädt …':'Wetter · Graz'}</span></button>`}
  <span class="connection"><span class="connection-dot ${state?(authToken?'green':'amber'):'gray'}"></span><span>${state?(authToken?(state.privateDeviceMirror?.key?(journalSyncStatus==='ok'?'Journal auf diesem Gerät abgeglichen':journalSyncStatus==='abgleich'?'Journal gleicht ab':'Journal lokal'):'Cloud verbunden · Journal nur lokal'):'Nur lokal · kein Sync'):'Tresor gesperrt'}</span></span>
- <span class="avatar" aria-label="Persönlicher Arbeitsbereich">${ico('compass',18)}</span>${state?`<button class="icon-utility" type="button" data-action="lock" title="Tresor sperren" aria-label="Tresor sperren">${ico('lock',19)}</button>`:''}</div></div>
+ <span class="avatar" aria-label="Persönlicher Arbeitsbereich">${ico('compass',18)}</span>${state?`<button class="icon-utility work-keep102" type="button" data-action="lock" title="Tresor sperren" aria-label="Tresor sperren">${ico('lock',19)}</button>`:''}</div></div>
  <div class="content ${tab==='today'||tab==='forecast'?'content-work':tab==='finance'?'content-finance':''}">
  <h1 class="sr-only">${h(title)}</h1>${tab==='today'?`<div class="ctx42-date-row"><nav class="daynav38" aria-label="Tag auswählen"><button type="button" data-action="daynav38" data-id="previous" title="Vorheriger Tag" aria-label="Vorheriger Tag">‹</button><button type="button" data-action="daynav38" data-id="today" title="Zu Heute springen" aria-label="Heute anzeigen">${h(workday37Active&&workday43View==='week'?weekDays43(selectedDay)[0].slice(8)+'.'+weekDays43(selectedDay)[0].slice(5,7)+'. – '+weekDays43(selectedDay)[6].slice(8)+'.'+weekDays43(selectedDay)[6].slice(5,7)+'.':selectedDay===localDate()?'Heute · '+new Intl.DateTimeFormat('de-AT',{day:'numeric',month:'long'}).format(new Date(selectedDay+'T12:00:00')):title)}</button><button type="button" data-action="daynav38" data-id="next" title="Nächster Tag" aria-label="Nächster Tag">›</button></nav><button type="button" class="mobile50-month-toggle" data-action="mobile50-month" aria-label="Monatskalender ${mobileMonth50?'schließen':'öffnen'}" aria-expanded="${mobileMonth50}">${ico('calendar',18)}</button>${locationCycle46(state)}</div>`:''}
  ${notice&&!((tab==='finance'||tab==='insights')&&notice==='Synchronisiert. Alle verfügbaren Änderungen abgeglichen.')?`<div role="status" class="alert good ${tab==='finance'?'fin31-sync-status':''}">${h(notice)}</div>`:''}${error?`<div role="alert" class="alert bad">${h(error)}</div>`:''}
@@ -2600,6 +2620,8 @@ let mobileMonth50=false,mobileHintsOpen50=false,mobileTodayInitialized51=false;
 function mobileCompanion51(){return window.matchMedia('(max-width:760px)').matches;}
 function resetMobileToday51(){if(!mobileCompanion51())return;workday37Active=true;workday43View='day';workday49Planning=false;workday45Review=false;workday47Teaching=false;workday44Editor=null;workday49MobileTasks=false;workday37Selection=null;mobileTodayInitialized51=true;}
 let workday37Active=false,workday37Selection=null,workday37Duration=60,workday37All=false,workday37Area='all',workday43View='day',workday44Editor=null,workday45Review=false,workday47Teaching=false,workday48Balance=false,workday49Planning=false,workday49MobileTasks=false,lifeBalance49Day=null;
+let workdayFullFocus102=false,workFocusNavOpen102=false,workToolsCollapsed102=false,workFocusDeferredSync102=false,workFocusSyncPermit102=false;
+try{workdayFullFocus102=localStorage.getItem('compass.work.focus102')==='1';workToolsCollapsed102=localStorage.getItem('compass.work.tools102')==='1';}catch{}
 try{workday37Active=localStorage.getItem('compass.workday37.active')==='1';workday43View=localStorage.getItem('compass.workday43.view')==='week'?'week':'day';}catch{}
 function setWorkday43View(view){if(mobileCompanion51()){workday49Planning=false;workday45Review=false;workday47Teaching=false;workday49MobileTasks=false;}workday44Editor=null;workday43View=view==='week'?'week':'day';workday37Selection=null;try{if(!mobileCompanion51())localStorage.setItem('compass.workday43.view',workday43View);}catch{}}
 function workday38Context(day=selectedDay,now=new Date(),sharedOwn=null){
@@ -2897,7 +2919,7 @@ async function captureNutrition59(input){
  pendingNutrition59=write;
  try{await write;performanceTrace.end('Ernährung: lokal sicher',tab,started);}
  finally{if(pendingNutrition59===write)pendingNutrition59=null;}
- scheduleCoreCompaction();scheduleCloudRecoveryBackup();scheduleJournalSync(0,true);
+ scheduleCoreCompaction();scheduleCloudRecoveryBackup();scheduleWorkFocusSync102(0);
  return result;
 }
 function nutritionCaptured59(message,{close=true}={}){
@@ -4179,7 +4201,7 @@ async function commitAgenda58(command,form,kind,message,toggledId=null){
  performanceTrace.end('Agenda · lokal sicher',tab,started);
  if(form)editDraftGuard.commit(form);
  scheduleCoreCompaction();scheduleCloudRecoveryBackup();
- if(Object.keys(delta.meetings58).length)scheduleJournalSync(12000);
+ if(Object.keys(delta.meetings58).length)scheduleWorkFocusSync102(0);
  if(Object.keys(delta.tasks).length){scheduleAgendaRefresh58();scheduleWatchCalendarSnapshot();if(busy)syncResyncRequested=true;else scheduleSync();}
  if(tab==='today'&&selectedDay===day&&(kind==='uko'||selectedAgendaEventId===eventId)){
   // Preserve a note draft when its separate quick-toggle is used.
@@ -4948,11 +4970,12 @@ function bind() {
   };
   app.querySelectorAll('#capture-form, #capture-modal-form').forEach(form=>form.onsubmit=async ev=>{
     ev.preventDefault();
-    const submit=form.querySelector('[type=submit]');if(submit)submit.disabled=true;
+    if(form.dataset.saving102==='1')return;form.dataset.saving102='1';
+    const submit=form.querySelector('[type=submit]');if(submit){submit.disabled=true;submit.setAttribute('aria-busy','true');}
     try {const data=new FormData(form);if(state)await addCapture(data.get('title'),data.get('note'));else await vault.appendSealedCapture(data.get('title'),data.get('note'));captureOverlayOpen=false;
       captureDraft={title:'',note:'',noteOpen:false};dashboardCaptureDraft='';captureSkipNextSnapshot=true;
       notice=state?'Sicher in deiner Inbox gespeichert'+(authToken?' · Cloud-Abgleich vorgemerkt':' · nur auf diesem Gerät')+'.':'Verschlüsselt vorgemerkt. Nach dem Entsperren gelangt der Eintrag in deine Inbox.';error='';render();
-    }catch(ex){if(submit)submit.disabled=false;toast(ex.message,true);}
+    }catch(ex){if(submit){submit.disabled=false;submit.removeAttribute('aria-busy');}delete form.dataset.saving102;toast(ex.message,true);}
   });
   const outlook61File=app.querySelector('#outlook61-file');if(outlook61File)outlook61File.onchange=async()=>{
   const file=outlook61File.files?.[0];if(!file)return;
@@ -5615,6 +5638,14 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
  return runActionImpl230(action,id,stepId,plannerDay);
 }
 async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
+ if(action==='work-nav-toggle102'){workFocusNavOpen102=!workFocusNavOpen102;render(true);return;}
+ if(action==='work-focus-toggle102'){
+  const active=workdayFullFocus102&&tab==='today'&&workday37Active;
+  if(active){workdayFullFocus102=false;try{localStorage.setItem('compass.work.focus102','0');}catch{};if(workFocusDeferredSync102)scheduleJournalSync(0,true);}
+  else{tab='today';selectedDay=localDate();calendarMonth=new Date(selectedDay+'T12:00:00');manuallyChosenDay=false;workday37Active=true;workdayFullFocus102=true;workday49Planning=false;workday49MobileTasks=false;workday44Editor=null;if(journalSyncTimer){clearTimeout(journalSyncTimer);journalSyncTimer=null;workFocusDeferredSync102=true;}try{localStorage.setItem('compass.work.focus102','1');localStorage.setItem('compass.workday37.active','1');}catch{}}
+  render(true);return;
+ }
+ if(action==='work-tools-toggle102'){workToolsCollapsed102=!workToolsCollapsed102;try{localStorage.setItem('compass.work.tools102',workToolsCollapsed102?'1':'0');}catch{}render(true);return;}
  if(action==='deadline51-open'){if(!state||tab!=='today')return;deadline51Snapshot=lastPlanningModel51||workday45Model();showDeadline51();return;}
  if(action==='deadline51-close'){closeDeadline51();return;}
  if(action==='deadline51-task'){closeDeadline51();return runActionImpl230('task-select',id);}
@@ -7635,7 +7666,7 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
       if(!confirm('Alle lokal importierten Garmin- und Fitdays-Messungen auf diesem Gerät löschen? Health-Connect-Daten in der Cloud bleiben unverändert.'))return;
       await mutate(s=>{delete s.healthImports;});selectedGarminNight='';healthFilePreview=null;toast('Lokale Garmin- und Fitdays-Daten gelöscht.');return;
     }
-      if(action==='lock'){if(pendingClock56)await pendingClock56.catch(()=>{});if(pendingNutrition59)await pendingNutrition59.catch(()=>{});if(pendingAgenda58)await pendingAgenda58.catch(()=>{});await morningBeforeLock();feelingOverlayOpen=false;feelingDraft=newFeelingDraft();captureOverlayOpen=false;captureSkipNextSnapshot=true;captureDraft={title:'',note:'',noteOpen:false};dashboardCaptureDraft='';smartHubEntries=[];smartHubStage=null;healthFilePreview=null;smartHubFolders.health=null;smartHubFolders.finance=null;delete smartHubFolderStatus.health;delete smartHubFolderStatus.finance;healthFilePreview=null;selectedGarminNight='';clearTimeout(syncTimer);calendarToken='';calendarEvents=[];calendarExpires=0;healthDays=[];healthDevices=[];healthPairCode='';healthError='';widgetPairCode='';widgetDevices=[];await editDraftGuard.flush().catch(()=>{});await vault.flushCoreWrites().catch(()=>{});editDraftGuard.reset();forgetCloudRecovery();researchWatchToken215='';healthDaysReady216=false;healthRequest216++;resetCalendars218();intelligence213.stop();analysisScheduler278.stop();vault.lock();personalAnalysis280Snapshot=null;trainingProgress292Snapshot=null;state=null;outlook724Token='';outlook724Connected=false;outlook61Connected=false;outlook724Preview=[];authToken='';currentUser='';notice='';error='';render(true);return;}
+      if(action==='lock'){if(pendingClock56)await pendingClock56.catch(()=>{});if(pendingNutrition59)await pendingNutrition59.catch(()=>{});if(pendingAgenda58)await pendingAgenda58.catch(()=>{});if(pendingCapture102)await pendingCapture102.catch(()=>{});await morningBeforeLock();feelingOverlayOpen=false;feelingDraft=newFeelingDraft();captureOverlayOpen=false;captureSkipNextSnapshot=true;captureDraft={title:'',note:'',noteOpen:false};dashboardCaptureDraft='';smartHubEntries=[];smartHubStage=null;healthFilePreview=null;smartHubFolders.health=null;smartHubFolders.finance=null;delete smartHubFolderStatus.health;delete smartHubFolderStatus.finance;healthFilePreview=null;selectedGarminNight='';clearTimeout(syncTimer);calendarToken='';calendarEvents=[];calendarExpires=0;healthDays=[];healthDevices=[];healthPairCode='';healthError='';widgetPairCode='';widgetDevices=[];await editDraftGuard.flush().catch(()=>{});await vault.flushCoreWrites().catch(()=>{});editDraftGuard.reset();forgetCloudRecovery();researchWatchToken215='';healthDaysReady216=false;healthRequest216++;resetCalendars218();intelligence213.stop();analysisScheduler278.stop();vault.lock();personalAnalysis280Snapshot=null;trainingProgress292Snapshot=null;state=null;outlook724Token='';outlook724Connected=false;outlook61Connected=false;outlook724Preview=[];authToken='';currentUser='';notice='';error='';render(true);return;}
     if(action==='widget-pair'){if(!authToken)return;try{const out=await request(config.apiUrl,authToken,'/api/widget/pair/start',{method:'POST'});widgetPairCode=out.code;widgetConnectError='';render();}catch(ex){widgetConnectError=ex.message;render();}return;}
     if(action==='widget-revoke'){if(!authToken||!confirm('Widget-Gerät wirklich trennen? Der Widget-Zugang wird sofort ungültig.'))return;try{await request(config.apiUrl,authToken,'/api/widget/device/revoke',{method:'POST',body:JSON.stringify({deviceHash:id})});await reloadWidgetDevices();}catch(ex){widgetConnectError=ex.message;render();}return;}
     if(action==='health-pair'){
@@ -8036,7 +8067,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('offline',render);
 for(const e of ['pointerdown','keydown','touchstart','wheel','touchmove','input'])document.addEventListener(e,()=>{lastActivity=Date.now();coreIdlePolicy.noteActivity(lastActivity);analysisScheduler278.noteActivity(lastActivity);},{passive:true});
 let idleLockInProgress210=false;
-setInterval(async()=>{if(state&&!idleLockInProgress210&&vaultIdleElapsed163({now:Date.now(),lastActivity,minutes:vaultIdleMinutes163,activeRoutine:document.documentElement.dataset.compassRoutineActive==='yes',graceUntil:Number(document.documentElement.dataset.compassRoutineGraceUntil||0)})){idleLockInProgress210=true;try{if(pendingNutrition59)await pendingNutrition59.catch(()=>{});if(pendingAgenda58)await pendingAgenda58.catch(()=>{});if(pendingClock56)await pendingClock56.catch(()=>{});await morningBeforeLock();feelingOverlayOpen=false;feelingDraft=newFeelingDraft();captureOverlayOpen=false;captureDraft={title:'',note:'',noteOpen:false};dashboardCaptureDraft='';captureSkipNextSnapshot=true;smartHubEntries=[];smartHubStage=null;healthFilePreview=null;smartHubFolders.health=null;smartHubFolders.finance=null;delete smartHubFolderStatus.health;delete smartHubFolderStatus.finance;clearTimeout(syncTimer);await editDraftGuard.flush().catch(()=>{});await vault.flushCoreWrites().catch(()=>{});editDraftGuard.reset();forgetCloudRecovery();researchWatchToken215='';healthDaysReady216=false;healthRequest216++;resetCalendars218();intelligence213.stop();analysisScheduler278.stop();vault.lock();personalAnalysis280Snapshot=null;state=null;healthDays=[];healthDevices=[];authToken='';currentUser='';calendarToken='';calendarEvents=[];calendarExpires=0;notice='Wegen Inaktivität automatisch gesperrt.';render();}finally{idleLockInProgress210=false;}}},60000);
+setInterval(async()=>{if(state&&!idleLockInProgress210&&vaultIdleElapsed163({now:Date.now(),lastActivity,minutes:vaultIdleMinutes163,activeRoutine:document.documentElement.dataset.compassRoutineActive==='yes',graceUntil:Number(document.documentElement.dataset.compassRoutineGraceUntil||0)})){idleLockInProgress210=true;try{if(pendingNutrition59)await pendingNutrition59.catch(()=>{});if(pendingAgenda58)await pendingAgenda58.catch(()=>{});if(pendingClock56)await pendingClock56.catch(()=>{});if(pendingCapture102)await pendingCapture102.catch(()=>{});await morningBeforeLock();feelingOverlayOpen=false;feelingDraft=newFeelingDraft();captureOverlayOpen=false;captureDraft={title:'',note:'',noteOpen:false};dashboardCaptureDraft='';captureSkipNextSnapshot=true;smartHubEntries=[];smartHubStage=null;healthFilePreview=null;smartHubFolders.health=null;smartHubFolders.finance=null;delete smartHubFolderStatus.health;delete smartHubFolderStatus.finance;clearTimeout(syncTimer);await editDraftGuard.flush().catch(()=>{});await vault.flushCoreWrites().catch(()=>{});editDraftGuard.reset();forgetCloudRecovery();researchWatchToken215='';healthDaysReady216=false;healthRequest216++;resetCalendars218();intelligence213.stop();analysisScheduler278.stop();vault.lock();personalAnalysis280Snapshot=null;state=null;healthDays=[];healthDevices=[];authToken='';currentUser='';calendarToken='';calendarEvents=[];calendarExpires=0;notice='Wegen Inaktivität automatisch gesperrt.';render();}finally{idleLockInProgress210=false;}}},60000);
 (async()=>{
   try{config=await fetch(`${import.meta.env.BASE_URL}runtime-config.json`,{cache:'no-store'}).then(r=>r.json());}
   catch{config={};}
