@@ -1,0 +1,18 @@
+Compass Life 0.5.92.108 – Testresultate
+
+Fokussierter Test:
+  node --test tests/compass-0592106-expanded-workday-inspector.test.mjs
+  5 bestanden, 0 fehlgeschlagen
+
+Produktionsbuild:
+  npm run build
+  Erfolgreich. Vite meldet bekannte Warnungen zu gemischten statischen/dynamischen Imports sowie Chunkgrößen.
+
+Release-Prüfung:
+  npm run check:deploy
+  Importgraph: OK, 417 Module
+  Named imports: OK, 417 JavaScript-Module
+  Worker-Syntaxprüfung: OK
+  Release-Tests: 482 gesamt, 481 bestanden, 1 übersprungen, 0 fehlgeschlagen
+
+Kein manueller Browser-/Smartphone-Test. Nicht deployed.

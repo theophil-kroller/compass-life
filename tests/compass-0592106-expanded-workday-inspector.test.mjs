@@ -34,3 +34,11 @@ test('expanded workday displays the compact inspector beside the calendar after 
  assert.match(css,/\.shell\.workday-expanded103 \.content-work>\.today-layout\.wd49-inspector>\.inspector-rail\{display:flex!important/);
  assert.match(css,/@media\(max-width:800px\)\{[\s\S]*today-layout\.wd49-inspector\{display:flex;flex-direction:column/);
 });
+
+test('open task inspector is the only content in the right rail; recommendations return when it closes',()=>{
+ const inspector=main.slice(main.indexOf('function compass55InspectorContent'),main.indexOf('let ctx40Expanded'));
+ assert.match(inspector,/if\(todayInspectorOpen&&task&&!task\.archived\)return workdayTaskInspectorOpen104&&workday37Active&&workdayExpanded103\?/);
+ assert.match(inspector,/return \(compass56RecommendationMarkup[\s\S]*\+todayHealth227\(\);/);
+ const workspace=main.slice(main.indexOf('function compass56TodayWorkspace'),main.indexOf('// Menu catalog module'));
+ assert.doesNotMatch(workspace,/compass56RecommendationButton\(\)\+todayHealth227\(\)/);
+});
