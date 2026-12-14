@@ -2749,7 +2749,7 @@ async function workday37Place(taskId,start,moveId=null,targetDay=null){
  const block=moveId?dayPlanBlocks(state).find(b=>b.id===moveId):null;
  const candidate=moveId?null:workday37Model(day,context).candidates.find(x=>x.task.id===taskId);
  if(moveId&&!block||!moveId&&!candidate)throw Error('Aufgabe oder Arbeitsblock an diesem Tag nicht verfügbar.');
- const minutes=block?block.minutes:candidate.remaining===null?Math.min(workday37Duration,30):Math.min(workday37Duration,candidate.remaining);
+ const minutes=block?block.minutes:candidate.remaining===null?Math.min(workday37Duration,30):candidate.remaining<5?workday37Duration:Math.min(workday37Duration,candidate.remaining);
  // Validate before asking about theme exceptions, then validate again at commit.
  placeDayBlock(state,forecast,{taskId,day,start,minutes,moveId},{idFactory:()=> 'preview-60'});
  if(!confirmTheme44(taskId,day,start,minutes))return;

@@ -18,9 +18,9 @@ test('timeline includes fixed events and local blocks, free windows exclude both
  assert.equal(m.rows.filter(r=>r.kind==='event').length,1);assert.equal(m.rows.find(r=>r.kind==='event').title,'Meeting');assert.equal(m.freeMinutes,360);assert.equal(m.plannedMinutes,60);
  assert.ok(m.rows.filter(r=>r.kind==='free').every(r=>r.start>=ts(today,'10:00')&&(r.end<=ts(today,'11:00')||r.start>=ts(today,'12:00'))));
 });
-test('carry-over proposes a validated move, not a duplicate; preserves original date and deadline',()=>{
+test('carry-over proposes a validated move while the unfinished task stays planable',()=>{
  const s=state(task('a',{dueDate:yesterday}));s.uiPreferences.dailyPlanBlocks=[block('old','a',yesterday)];const before=structuredClone(s);
- const m=workdayModel237(s,f(),today,[],now);assert.equal(m.carry.length,1);assert.equal(m.suggestions.length,1);assert.equal(m.candidates.length,0);assert.deepEqual(s,before);
+ const m=workdayModel237(s,f(),today,[],now);assert.equal(m.carry.length,1);assert.equal(m.suggestions.length,1);assert.equal(m.candidates.some(x=>x.task.id==='a'),true);assert.deepEqual(s,before);
  const result=placeDayBlock(s,f(),m.suggestions[0],{now});assert.equal(result.length,1);assert.equal(result[0].id,'old');assert.equal(result[0].day,today);assert.equal(result[0].firstPlannedDay,yesterday);assert.equal(result[0].rescheduleCount,1);assert.equal(s.tasks.a.dueDate,yesterday);
  const next=placeDayBlock({...s,uiPreferences:{dailyPlanBlocks:result}},f(),{taskId:'a',moveId:'old',day:tomorrow,start:ts(tomorrow,'10:00'),minutes:60},{now});assert.equal(next[0].rescheduleCount,2);assert.equal(next[0].firstPlannedDay,yesterday);assert.equal(next[0].previousPlannedDay,today);
 });
@@ -31,9 +31,9 @@ test('multiple carry-over proposals do not overlap and completed/blocked tasks a
 test('stale calendar cannot propose or offer free time; saved blocks remain visible',()=>{
  const s=state(task('a'),task('b'));s.uiPreferences.dailyPlanBlocks=[block('a','a',yesterday),block('b','b',today)];const m=workdayModel237(s,{...f(),status:'stale'},today,[],now);assert.equal(m.ready,false);assert.equal(m.suggestions.length,0);assert.equal(m.rows.filter(r=>r.kind==='free').length,0);assert.equal(m.rows.filter(r=>r.kind==='block').length,1);
 });
-test('manual move checks calendar and existing blocks; unknown estimate can be carried without duplicate',()=>{
+test('manual move checks calendar and existing blocks; unknown estimate stays available for another block',()=>{
  const s=state(task('a',{estimateMinutes:null}),task('b'));s.uiPreferences.dailyPlanBlocks=[block('a','a',yesterday,'09:00',30),block('b','b',today,'10:00')];const events=[event('Meeting','11:00','12:00')],forecast=f(events);
- const m=workdayModel237(s,forecast,today,events,now);assert.equal(m.suggestions.length,1);assert.equal(m.candidates.some(x=>x.task.id==='a'),false);
+ const m=workdayModel237(s,forecast,today,events,now);assert.equal(m.suggestions.length,1);assert.equal(m.candidates.some(x=>x.task.id==='a'),true);
  for(const time of ['10:00','11:00'])assert.throws(()=>placeDayBlock(s,forecast,{taskId:'a',moveId:'a',day:today,start:ts(today,time),minutes:30},{now}));
 });
 test('remaining estimate accounts for existing allocations across days; research prioritised after due tasks',()=>{

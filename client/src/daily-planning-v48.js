@@ -30,7 +30,6 @@ export function dayCandidates(state,day,limit=48,{forecast=null,today=forecast?.
    const score=(urgency.score??0)+(task.plannedDate===day?12:0)+(task.flagged?8:0)+(inDay.has(task.id)?3:0);
    return {task,minutes,scheduled,due,urgency,score,estimateUnknown:minutes===null};
   })
-  .filter(x=>x.minutes===null?x.scheduled===0:x.minutes>x.scheduled)
   .sort((a,b)=>b.urgency.level-a.urgency.level||b.score-a.score||((a.due||'9999').localeCompare(b.due||'9999'))||a.task.title.localeCompare(b.task.title,'de'))
   .slice(0,Math.max(1,Math.min(150,limit)));
 }
@@ -67,9 +66,8 @@ export function placeDayBlock(state,forecast,proposal,{now=new Date(),idFactory=
  const others=entries.filter(b=>b.id!==moveId);
  if(others.some(b=>b.start<end&&start<b.end))throw Error('Dieses Zeitfenster ist bereits für eine andere Aufgabe vorgemerkt.');
  const remaining=remainingTaskMinutes(task);
- const allocated=others.filter(b=>b.taskId===taskId&&!b.done&&!task.completed).reduce((n,b)=>n+b.minutes,0);
- if(remaining!==null&&allocated+minutes>remaining)throw Error('Die geplante Zeit übersteigt den geschätzten Restaufwand dieser Aufgabe.');
- if(remaining===null&&others.some(b=>b.taskId===taskId))throw Error('Für weitere Blöcke bitte zunächst den Aufgabenaufwand schätzen.');
+ // Estimates guide suggested block lengths, but must never hide an unfinished
+ // action or prevent the user from scheduling another block.
  const id=moveId||idFactory?.()||globalThis.crypto?.randomUUID?.();
  if(typeof id!=='string'||!id||id.length>=100)throw Error('Block-ID fehlt.');
  const history=current?Object.fromEntries(['rescheduleCount','firstPlannedDay','previousPlannedDay','firstPlannedStart','previousPlannedStart','rescheduleHistory'].filter(k=>current[k]!==undefined).map(k=>[k,current[k]])):{ };

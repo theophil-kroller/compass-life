@@ -1,0 +1,11 @@
+Compass Life 0.5.92.110 – Buildnachweis
+
+Produktionsbuild:
+  npm run build
+  Erfolgreich. Vite transformierte 556 Module und erzeugte die PWA-Dateien.
+
+Bekannte Build-Warnungen:
+  Gemischte statische/dynamische Imports sowie große Bundles.
+
+Release-Tests wurden in diesem Build nicht ausgeführt.
+Nicht deployed. Kein manueller Browser-/Smartphone-Test.

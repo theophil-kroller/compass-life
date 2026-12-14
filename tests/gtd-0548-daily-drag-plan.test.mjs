@@ -53,26 +53,27 @@ test('A dragged block can be moved without self-overlap, but a completed block c
  s.uiPreferences.dailyPlanBlocks=updateDayBlock({...s,uiPreferences:{dailyPlanBlocks:moved}},moved[0].id,'toggleDone');
  assert.throws(()=>place(s,f,'a',ts('11:00'),60,moved[0].id),/nicht mehr verschoben/);
 });
-test('Long action may be split into multiple non-overlapping work blocks within remaining estimate',()=>{
+test('Long action may be split into multiple non-overlapping work blocks beyond its estimate',()=>{
  const s=state(task('paper',{estimateMinutes:180}));const f=forecast();
  s.uiPreferences.dailyPlanBlocks=place(s,f,'paper',ts('09:00'),60);
  const more=place(s,f,'paper',ts('10:00'),60);
  assert.equal(more.length,2);s.uiPreferences.dailyPlanBlocks=more;
- assert.throws(()=>place(s,f,'paper',ts('11:00'),90),/übersteigt/);
- assert.equal(place(s,f,'paper',ts('11:00'),60).length,3);
+ const beyondEstimate=place(s,f,'paper',ts('11:00'),90);
+ assert.equal(beyondEstimate.length,3);s.uiPreferences.dailyPlanBlocks=beyondEstimate;
+ assert.equal(place(s,f,'paper',ts('12:30'),60).length,4);
 });
-test('Piece counter reduces remaining time, so user cannot overbook stale estimates',()=>{
+test('Piece counter informs remaining estimate but never blocks an unfinished task',()=>{
  const s=state(task('exams',{estimateMinutes:240,progressTarget:40,progressCurrent:30}));
  assert.equal(dayCandidates(s,today)[0].minutes,60);
- assert.throws(()=>place(s,forecast(),'exams',ts('09:00'),90),/Restaufwand/);
+ assert.equal(place(s,forecast(),'exams',ts('09:00'),90).length,1);
 });
-test('Unknown estimates show as unknown and allow only one explicitly provisional block',()=>{
+test('Unknown estimates remain planable across multiple explicitly provisional blocks',()=>{
  const s=state(task('unknown',{estimateMinutes:null}));
  assert.equal(dayCandidates(s,today)[0].estimateUnknown,true);
  s.uiPreferences.dailyPlanBlocks=place(s,forecast(),'unknown',ts('09:00'),30);
  assert.equal(s.uiPreferences.dailyPlanBlocks[0].estimateUnknown,true);
- assert.deepEqual(dayCandidates(s,today),[]);
- assert.throws(()=>place(s,forecast(),'unknown',ts('10:00'),30),/schätzen/);
+ assert.equal(dayCandidates(s,today)[0].task.id,'unknown');
+ assert.equal(place(s,forecast(),'unknown',ts('10:00'),30).length,2);
 });
 test('No placement on stale/incomplete/disconnected calendar or into the past',()=>{
  const s=state(task('x'));const f=forecast();
