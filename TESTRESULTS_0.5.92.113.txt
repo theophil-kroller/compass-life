@@ -1,0 +1,6 @@
+0.5.92.113 local verification
+npm run check:deploy: PASS (497 passed, 1 skipped)
+npm run build: PASS
+npm test: 3235 passed, 123 failed, 1 skipped
+All 123 failing test names also fail in 0.5.92.112.
+Mobile browser interaction could not be tested: Chromium binary unavailable in execution environment.

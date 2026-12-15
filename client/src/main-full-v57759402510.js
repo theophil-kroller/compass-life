@@ -25,7 +25,8 @@ import {saveCoach206,saveScreen206} from './healthspan-coach-v059206.js';
 import {FOOD_CATALOG_FIELDS_189,FOOD_CATALOG_PROMPT_189,parseFoodCatalogJson189,saveFoodCatalog189,archiveFoodCatalog189,foodFormInput189,customFoodCatalogView189} from './food-user-catalog-v059189.js';
 import './food-user-catalog-v059189.css';
 import {planningPayload67,applyPlanning67,setPlanning67} from './planning-sync-v059267.js';
-import {wireFoodMenu148} from './food-menu-v059148.js';
+import {wireFoodMenu148,foodSearch148} from './food-menu-v059148.js';
+import {mobileFoodIndex113,mobileFoodResults113,mobileFoodMarkup113} from './mobile-food-dialog-v0592113.js';
 import {proteinBudgetAlert180} from './protein-budget-alert-v059180.js';
 import {quantityFood180,quantityAmount180,quantityPicker180} from './nutrition-quantity-picker-v059180.js';
 import './protein-budget-alert-v059180.css';
@@ -373,7 +374,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.112';
+const COMPASS_CLIENT_VERSION='0.5.92.113';
 const app=document.getElementById('app');
 let todayTrainingSnapshotOpen292=true;
 globalThis.__compassTodayTrainingSnapshotOpen292=true;
@@ -1230,7 +1231,7 @@ function toast(s,isError=false,interactive=false) {if(isError){error=s;notice=''
 const nutritionWriteGate230=createUiWriteGate230();
 function nutritionWriteStatus230(busy){for(const btn of app.querySelectorAll('[data-action="mensa-eat-today"]')){btn.disabled=busy;btn.setAttribute('aria-busy',String(busy));if(busy){btn.dataset.label59=btn.textContent;btn.textContent='Wird gespeichert …';}else if(btn.dataset.label59){btn.textContent=btn.dataset.label59;delete btn.dataset.label59;}}for(const host of app.querySelectorAll('.pj92-food-panel,.ni81-inspector')){host.setAttribute('aria-busy',String(busy));const prev=host.querySelector('.ui230-write-status');if(!busy){prev?.remove();continue;}if(!prev){const node=document.createElement('p');node.className='ui230-write-status';node.setAttribute('role','status');node.textContent='Wird lokal gespeichert …';(host.querySelector('.quick-panel-head,.ni81-inspector-heading')||host).after(node);}}}
 function guardedNutritionWrite230(work){return nutritionWriteGate230.run(work,()=>uiFeedback230('Speichern läuft bereits …'),()=>nutritionWriteStatus230(true),()=>nutritionWriteStatus230(false));}
-function dismissNutritionQuick230(){nutritionQuickOpen=false;nutritionQuickQuantityId180='';app.querySelector('.pj92-food-panel')?.closest('.quick-panel-backdrop')?.remove();}
+function dismissNutritionQuick230(){foodViewportCleanup113?.();nutritionQuickOpen=false;nutritionQuickQuantityId180='';app.querySelector('.pj92-food-panel')?.closest('.quick-panel-backdrop')?.remove();}
 function dismissNutritionInspector230(){nutritionEditId='';app.querySelector('[data-nutrition-inspector]')?.remove();}
 function nutritionSaved230(message,isError=false){dismissNutritionQuick230();try{toast(message,isError,true);}catch(ex){console.error('Compass: Nahrung gespeichert, Anzeige fehlgeschlagen',ex);uiFeedback230(message+' · Lokal gespeichert. Anzeige bitte neu laden.',true);}}
 function nutritionInspectorSaved230(message){dismissNutritionInspector230();try{toast(message,false,true);}catch(ex){console.error('Compass: Eintrag gespeichert, Anzeige fehlgeschlagen',ex);uiFeedback230(message+' · Lokal gespeichert. Anzeige bitte neu laden.',true);}}
@@ -1824,11 +1825,40 @@ function warmNutrition67(){
  clearTimeout(nutritionWarmTimer67);nutritionWarmTimer67=setTimeout(()=>{if(state&&!nutritionQuickOpen&&document.visibilityState==='visible'&&Date.now()-lastActivity>=2500&&!journalSyncBusy)nutritionMenu67();},3000);
 }
 function nutritionQuickOverlay(){
+ if(typeof window!=='undefined'&&window.matchMedia('(max-width: 700px)').matches){
+  return `<div class="quick-panel-backdrop food113-backdrop" data-action="pj92-food-close-backdrop"><section class="quick-panel pj92-food-panel food113-panel" role="dialog" aria-modal="true" aria-labelledby="pj92-food-title"><header class="food113-head"><div><p class="capture-eyebrow">ERNÄHRUNG</p><h2 id="pj92-food-title">Was gab es gerade?</h2></div><button type="button" class="food113-close" data-action="pj92-food-close" aria-label="Ernährungsmenü schließen">×</button></header><div class="food113-search"><label for="food113-search">Lebensmittel suchen</label><input id="food113-search" data-mobile-food-search113 type="search" placeholder="z. B. Mango" autocomplete="off" enterkeyhint="search"><select data-mobile-food-group113 aria-label="Lebensmittelgruppe"><option value="">Alle Gruppen</option></select></div><div class="food113-scroll" data-food113-scroll>${quantityPicker180()}<div data-food113-results></div><details data-food67-extra><summary>Tagesbilanz · weitere Erfassung</summary><div data-food67-extra-host></div></details><button type="button" data-action="pj92-food-insights" class="secondary-btn">Ernährungstagebuch ansehen →</button></div></section></div>`;
+ }
  return `<div class="quick-panel-backdrop" data-action="pj92-food-close-backdrop"><section class="quick-panel pj92-food-panel" role="dialog" aria-modal="true" aria-labelledby="pj92-food-title"><div class="quick-panel-head"><div><p class="capture-eyebrow">ERNÄHRUNG · EIN TIPP GENÜGT</p><h2 id="pj92-food-title">Was gab es gerade?</h2></div><button type="button" class="capture-modal-close quick-close68" data-action="pj92-food-close" aria-label="Ernährung schließen">×</button></div>${quantityPicker180()}${nutritionMenu67()}<p data-food67-status role="status" aria-live="polite" hidden></p><details data-food67-extra><summary>Tagesbilanz · weitere Erfassung</summary><div data-food67-extra-host></div></details><button type="button" data-action="pj92-food-insights" class="secondary-btn">Ernährungstagebuch ansehen →</button>${!state?'<small>Ohne Entsperren: Einträge bleiben bis zum nächsten Entsperren nur auf diesem Gerät gespeichert.</small>':''}</section></div>`;
+}
+let foodViewportCleanup113=null,foodReturnFocus113=null;
+function bindMobileFood113(panel){
+ const search=panel.querySelector('[data-mobile-food-search113]');if(!search||panel.dataset.food113Ready)return;panel.dataset.food113Ready='1';
+ let limit=24,timer=null;
+ foodViewportCleanup113?.();
+ // Keep the keyboard from swallowing the first tap on the close control.
+ panel.querySelector('.food113-close')?.addEventListener('pointerdown',ev=>{if(document.activeElement===search)ev.preventDefault();});
+ const overlay=panel.closest('.food113-backdrop'),viewport=window.visualViewport;
+ const resize=()=>{if(!overlay?.isConnected)return;overlay.style.setProperty('--food113-height',(viewport?.height||window.innerHeight)+'px');overlay.style.setProperty('--food113-top',(viewport?.offsetTop||0)+'px');};
+ viewport?.addEventListener('resize',resize);viewport?.addEventListener('scroll',resize);window.addEventListener('resize',resize);resize();
+ foodViewportCleanup113=()=>{clearTimeout(timer);viewport?.removeEventListener('resize',resize);viewport?.removeEventListener('scroll',resize);window.removeEventListener('resize',resize);foodViewportCleanup113=null;};
+ const index=mobileFoodIndex113(nutritionFoods(state),state?.nutritionJournal?.entries||[],foodSearch148);
+ const group=panel.querySelector('[data-mobile-food-group113]'),host=panel.querySelector('[data-food113-results]'),scroll=panel.querySelector('[data-food113-scroll]');
+ for(const name of index.groups){const option=document.createElement('option');option.value=name;option.textContent=name;group.append(option);}
+ const paint=()=>{
+  const result=mobileFoodResults113(index,search.value,group.value,limit);
+  host.innerHTML=mobileFoodMarkup113(result,limit);
+  compass55BindDataActions(host);
+  host.querySelector('[data-food113-more]')?.addEventListener('click',()=>{limit+=24;paint();});
+ };
+ search.addEventListener('input',()=>{limit=24;clearTimeout(timer);timer=setTimeout(paint,90);});
+ group.addEventListener('change',()=>{limit=24;clearTimeout(timer);paint();scroll.scrollTop=0;});
+ paint();
+ panel.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.preventDefault();closeNutrition67();}});
 }
 function bindNutritionPanel67(root){
  const panel=root.querySelector('.pj92-food-panel');if(!panel)return;
  wireFoodMenu148(panel,state);
+ bindMobileFood113(panel);
  const qty=panel.querySelector('#pj180-qty-form');if(qty)qty.onsubmit=ev=>{ev.preventDefault();runAction('pj180-qty-confirm');};
  const extra=panel.querySelector('[data-food67-extra]');if(!extra)return;
  extra.ontoggle=()=>{if(!extra.open)return;const host=extra.querySelector('[data-food67-extra-host]');if(host.dataset.loaded==='1')return;if(host.dataset.loaded==='stale'){const stale=host.querySelector('[data-food67-stale]');if(stale)stale.outerHTML=quickEnergyMeter(state);const protein=host.querySelector('[data-food67-protein]');if(protein){protein.hidden=false;refreshProtein67();}host.dataset.loaded='1';return;}
@@ -1839,6 +1869,7 @@ function bindNutritionPanel67(root){
 function refreshProtein67(){const host=app.querySelector('[data-food67-protein]');if(!host||!state)return false;host.innerHTML=proteinBudgetAlert180(state,{showSolutions:proteinSolutionsOpen180});compass55BindDataActions(host);return true;}
 function openNutrition67(){
  const started=performanceTrace.start();
+ foodReturnFocus113=document.activeElement;
  if(app.querySelector('.pj92-food-panel'))return;
  if(app.querySelector('.quick-panel-backdrop,.capture-modal-backdrop')||touchQuickOpen||morningPlayerOpen){render(true);return;}
  const shell=app.querySelector('.shell');if(!shell){render(true);return;}
@@ -1846,7 +1877,7 @@ function openNutrition67(){
  shell.append(overlay);overlay.onclick=ev=>{if(ev.target===overlay)closeNutrition67();};compass55BindDataActions(overlay);bindNutritionPanel67(overlay);lastEditRenderSignature=editRenderSignature();
  performanceTrace.end('Ernährung: Menü öffnen',tab,started);
 }
-function closeNutrition67(){dismissNutritionQuick230();lastEditRenderSignature=editRenderSignature();scheduleNutritionRefresh59();if(state&&(journalSyncStatus!=='ok'||journalSyncTimer))scheduleJournalSync(0,true);}
+function closeNutrition67(){dismissNutritionQuick230();foodReturnFocus113?.focus?.({preventScroll:true});foodReturnFocus113=null;lastEditRenderSignature=editRenderSignature();scheduleNutritionRefresh59();if(state&&(journalSyncStatus!=='ok'||journalSyncTimer))scheduleJournalSync(0,true);}
 function openTouch68(){
  const shell=app.querySelector('.shell');
  if(!shell||app.querySelector('.quick-panel-backdrop,.capture-modal-backdrop')||morningPlayerOpen){render(true);return;}
@@ -2925,8 +2956,9 @@ function scheduleNutritionRefresh59(){
 const captureQueue112=createCaptureQueue112();
 function queueFood112(item,label){
  const owner=state;if(!owner)throw Error('Tresor gesperrt.');
- const panel=app.querySelector('.pj92-food-panel'),search=panel?.querySelector('[data-pj148-search]');
+ const panel=app.querySelector('.pj92-food-panel'),search=panel?.querySelector('[data-mobile-food-search113],[data-pj148-search]');
  if(search?.value){search.value='';search.dispatchEvent(new Event('input',{bubbles:true}));search.focus({preventScroll:true});}
+ const scroll=panel?.querySelector('[data-food113-scroll]');if(scroll)scroll.scrollTop=0;
  const result=captureQueue112.run(async()=>{
   if(state!==owner)throw Error('Tresor gewechselt. Eintrag wurde nicht gespeichert.');
   // Other journal writers may be active when this capture reaches the front.
