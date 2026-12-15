@@ -1,0 +1,6 @@
+Local verification 0.5.92.111
+npm run build: PASS
+npm run check:deploy: PASS (491 passed, 1 skipped)
+npm test: 3229 passed, 123 failed, 1 skipped
+Baseline 0.5.92.110: same 123 failing test names.
+No GitHub deployment performed. Large Vite chunk warning remains.

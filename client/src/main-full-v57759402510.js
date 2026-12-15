@@ -1,3 +1,4 @@
+import {feelingInviteView111,dismissFeelingInvite111} from './feeling-invitation-v0592111.js';
 import {todayBP70} from './bp-today-v059270.js';
 import './work-focus-v0592103.css';
 import {openOmron70} from './bp-dashboard-v059270.js';
@@ -372,7 +373,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.110';
+const COMPASS_CLIENT_VERSION='0.5.92.111';
 const app=document.getElementById('app');
 let todayTrainingSnapshotOpen292=true;
 globalThis.__compassTodayTrainingSnapshotOpen292=true;
@@ -2941,7 +2942,7 @@ function mensaQuickStatus(){
  return {day,offer,eaten};
 }
 function mensaTodayCompact(){return state&&selectedDay===localDateString(new Date())?mensaTodayButton(state,new Date()):'';}
-function todayScreen(){const coreStarted=performanceTrace.start();const workspace=compass56TodayWorkspace();performanceTrace.end('Heute: Aufgaben und Kalender',tab,coreStarted);
+function todayScreen(){const coreStarted=performanceTrace.start();const workspace=feelingInviteView111(state)+compass56TodayWorkspace();performanceTrace.end('Heute: Aufgaben und Kalender',tab,coreStarted);
    const chromeStarted=performanceTrace.start();const html=chrome(workspace,{todayMensaMarkup:mensaTodayCompact()});performanceTrace.end('Heute: Shell und Hinweise',tab,chromeStarted);return html;}
 function homeScreen(){
  const k=state?.krakenPortfolio,valuation=k?.balances?krakenWealthSummary(k):null;
@@ -6355,7 +6356,8 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
 
 
 
- if(action==='feeling-open'){nutritionQuickOpen=false;feelingEditingId='';captureOverlayOpen=false;worktimeQuickOpen=false;habitQuickOpen=false;feelingOverlayOpen=true;render();app.querySelector(feelingInputMode==='words'?'#fw705-search-input':'#fw65-dialog .fw65-emotion')?.focus({preventScroll:true});return;}
+ if(action==='feeling-invite-dismiss111'){dismissFeelingInvite111();render();return;}
+ if(action==='feeling-open'){dismissFeelingInvite111();nutritionQuickOpen=false;feelingEditingId='';captureOverlayOpen=false;worktimeQuickOpen=false;habitQuickOpen=false;feelingOverlayOpen=true;render();app.querySelector(feelingInputMode==='words'?'#fw705-search-input':'#fw65-dialog .fw65-emotion')?.focus({preventScroll:true});return;}
  if(action==='worktime-quick-open'){
    if(!state&&!sealedCaptureAvailable){uiFeedback230('Bitte einmal entsperren und die verschlüsselte Schnellerfassung aktivieren.',true);return;}
    const other=nutritionQuickOpen||captureOverlayOpen||feelingOverlayOpen||habitQuickOpen||touchQuickOpen||morningPlayerOpen;

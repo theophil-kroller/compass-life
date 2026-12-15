@@ -10,6 +10,7 @@ export const FOOD_FILTERS_148=Object.freeze([
 ]);
 const norm=s=>String(s??'').toLocaleLowerCase('de-AT').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
 const explicit=Object.freeze({
+ 'pomelo-raw':'fruitnuts',
  'brie-generic-20261205':'dairy',
  'mucki-schwedenbomben-chocolate-coconut-protein-500ml-20261202':'drinks',
  'weihnachtsfeier-panna-cotta-20261201':'sweets',

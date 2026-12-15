@@ -1,3 +1,4 @@
+import {POMELO_ID,POMELO_FOOD,POMELO_PROFILE,pomeloPortion} from './food-pomelo-v0592111.js';
 import {magnum72,profile72,portion72} from './food-magnum-v059272.js';
 import {DRINK_FOODS_190,DRINK_PROFILES_190,drinkPortion190} from './food-nutrients-drinks-v059190.js';
 import {BRIE_FOOD_189,BRIE_PROFILE_189,foodQuantity189} from './food-user-catalog-v059189.js';
@@ -33,6 +34,7 @@ export const FOODS_148=Object.freeze([
   ROOBAR_FOOD_172,
   ...FROZEN_BERRIES_178,
   RAPUNZEL_DRIED_MANGO_FOOD_179,
+  POMELO_FOOD,
   HOFER_FROZEN_PEAS_FOOD_282,
   MUSHROOM_LATTE_FOOD_284,
   BEET_SALAD_FOOD_164,
@@ -111,6 +113,7 @@ export const PROFILES_148=Object.freeze({
   [ROOBAR_ID_172]:ROOBAR_PROFILE_172,
   ...FROZEN_BERRY_PROFILES_178,
   [RAPUNZEL_DRIED_MANGO_ID_179]:RAPUNZEL_DRIED_MANGO_PROFILE_179,
+  [POMELO_ID]:POMELO_PROFILE,
   [HOFER_FROZEN_PEAS_ID_282]:HOFER_FROZEN_PEAS_PROFILE_282,
   [MUSHROOM_LATTE_ID_284]:MUSHROOM_LATTE_PROFILE_284,
   [BEET_SALAD_ID_164]:BEET_SALAD_PROFILE_164,
@@ -612,6 +615,7 @@ export function foodPortion148(id,amount='',defaultAmount=''){
  if(id===MUCKI_ID_184)return muckiPortion184(amount,defaultAmount);
  if(Object.hasOwn(CHRISTMAS_MENU_BY_ID_182,id)||id==='aperol-spritz')return christmasMenuPortion182(id,amount,defaultAmount);
  if(id===RAPUNZEL_DRIED_MANGO_ID_179)return rapunzelDriedMangoPortion179(amount,defaultAmount);
+ if(id===POMELO_ID)return pomeloPortion(amount,defaultAmount);
  if(id===HOFER_FROZEN_PEAS_ID_282)return hoferFrozenPeasPortion282(amount,defaultAmount);
  if(id===MUSHROOM_LATTE_ID_284)return mushroomLattePortion284(amount,defaultAmount);
  if(Object.hasOwn(FROZEN_BERRY_INDEX_178,id))return frozenBerryPortion178(id,amount,defaultAmount);

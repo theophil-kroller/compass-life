@@ -1,3 +1,4 @@
+import {POMELO_ID,pomeloPortion} from './food-pomelo-v0592111.js';
 import {RAPUNZEL_DRIED_MANGO_ID_179,rapunzelDriedMangoPortion179} from './food-rapunzel-dried-mango-v059179.js';
 import {FROZEN_BERRY_INDEX_178,frozenBerryPortion178} from './food-frozen-berries-v059178.js';
 import {FOOD_INDEX_170,foodPortion170} from './food-proteins-nectar-v059170.js';
@@ -126,6 +127,11 @@ export function dailyDozenIngredientEvidence404(state,day){
    const portion=frozenBerryPortion178(id,a);
    if(portion)add('berries',portion.grams/75,`${FROZEN_BERRY_INDEX_178[id].title} · ${round(portion.grams)} g (Handvoll ggf. geschätzt)`,sourceId);
    continue; // berries, not a second generic fruit portion
+  }
+  if(id===POMELO_ID){
+   const portion=pomeloPortion(a);
+   if(portion)add('fruit',portion.grams/120,`Pomelo · ${round(portion.grams)} g essbares Fruchtfleisch, 120 g als Orientierungsportion`,sourceId);
+   continue;
   }
   if(id===HOFER_FROZEN_PEAS_ID_282){
    const portion=hoferFrozenPeasPortion282(a);
