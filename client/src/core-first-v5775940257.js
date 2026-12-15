@@ -42,6 +42,14 @@ export function applyGtdDelta(state,delta){
  if(delta.clock56)applyClockDelta56(state,delta.clock56);
  if(delta.meetings58)applyAgenda58(state,delta.meetings58);
  if(delta.nutrition59)applyNutrition59(state,delta.nutrition59);
+ if(delta.strength112?.session?.id){
+  const {session,cycle}=delta.strength112,rows=state.strengthGuidedSessions??=[];
+  const i=rows.findIndex(x=>x.id===session.id);
+  if(i<0)rows.push(session);
+  else if(String(session.updatedAt||'')>=String(rows[i].updatedAt||''))rows[i]=session;
+  if(cycle&&!state.strengthCycle)state.strengthCycle=cycle;
+  if(rows.length>150)state.strengthGuidedSessions=rows.slice(-150);
+ }
  for(const field of ['tasks','projects','taskPending','projectPending']){
   const target=state[field] ||= {};
   for(const [id,value] of Object.entries(dict(delta[field]))){

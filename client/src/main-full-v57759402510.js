@@ -14,7 +14,7 @@ import {teachingPanel47,teachingEventMarkup47,teachingForecast47,teachingEvent47
 import './teaching-intelligence-v059247.css';
 import {meetingKey46,meetingCount46,meetingModel46,meetingMarkup46,meetingCommand46,meetingHistoryMarkup46,bindMeetingHistory46,meetingHistoryView46,restoreMeetingHistory46} from './meeting-intelligence-v059246.js';
 import './meeting-intelligence-v059246.css';
-import {deferUiRender230,createUiWriteGate230,publishUiFeedback230} from './ui-interaction-v059230.js';
+import {createCaptureQueue112,deferUiRender230,createUiWriteGate230,publishUiFeedback230} from './ui-interaction-v059230.js';
 import './ui-interaction-v059230.css';
 import {context223,saveDialogue223,checkpoint223,previewActions223,importActions223} from './research-dialogue-v059223.js';
 import {saveHrvAnchor222} from './healthspan-hrv-v059222.js';
@@ -373,7 +373,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.111';
+const COMPASS_CLIENT_VERSION='0.5.92.112';
 const app=document.getElementById('app');
 let todayTrainingSnapshotOpen292=true;
 globalThis.__compassTodayTrainingSnapshotOpen292=true;
@@ -1188,6 +1188,7 @@ function resumeIntelligence213(){if(state&&document.visibilityState!=='hidden'){
 window.addEventListener('focus',resumeIntelligence213,{passive:true});
 document.addEventListener('visibilitychange',resumeIntelligence213);
 function persist() {
+  if(pendingStrength112)return pendingStrength112.catch(()=>{}).then(()=>persist());
   workday57Snapshot=null;
   if(pendingCapture102)return pendingCapture102.catch(()=>{}).then(()=>persist());
   // Never checkpoint a pre-punch snapshot over an already queued punch.
@@ -1787,19 +1788,23 @@ async function punchClock56(entry){
  uiFeedback230(entry.type==='start'?(target?'Arbeitszeit gestartet.':'Arbeitszeit vorgemerkt: eingestempelt.'):(target?'Arbeitszeit gestoppt.':'Arbeitszeit vorgemerkt: ausgestempelt.'));
 }
 
+let pendingStrength112=null;
 async function storeStrengthGuidedSession(session){
  if(!state||!session?.id||session.source!=='compass-guided-v5920')return;
- await mutate(st=>{
-   const previous=Array.isArray(st.strengthGuidedSessions)?st.strengthGuidedSessions:[];
-   const at=previous.findIndex(item=>item.id===session.id);
-   const updated={...session};
-   if(at<0)st.strengthGuidedSessions=[...previous,updated].slice(-150);
-   else {const next=previous.slice();next[at]=updated;st.strengthGuidedSessions=next;}
-   // A verified set, not opening the coach, is the trigger. The cycle stores
-   // only metadata; confirmation data remains in its original workout record.
-   if(updated.exercises?.some(e=>e.confirmedSets?.some(x=>x.confirmed===true)))
-     applyCycleAction35(st,{action:'init',today:localDate()});
- },null,true);
+ const owner=state;
+ if(pendingStrength112)await pendingStrength112.catch(()=>{});
+ if(state!==owner)throw Error('Tresor gewechselt.');
+ const updated=structuredClone(session);
+ let cycle=null;
+ if(!owner.strengthCycle&&updated.exercises?.some(e=>e.confirmedSets?.some(x=>x.confirmed===true))){
+   const staged={...owner,strengthGuidedSessions:[...(owner.strengthGuidedSessions||[]).filter(s=>s.id!==updated.id),updated]};applyCycleAction35(staged,{action:'init',today:localDate()});cycle=staged.strengthCycle||null;
+ }
+ const delta={kind:'gtd',strength112:{session:updated,cycle}};
+ const write=(async()=>{await vault.appendCoreGtdDelta(delta);if(state===owner){applyGtdDelta(owner,delta);journalRevision++;journalSyncStatus='lokal';}})();
+ pendingStrength112=write;
+ try{await write;}finally{if(pendingStrength112===write)pendingStrength112=null;}
+ scheduleCoreCompaction();scheduleCloudRecoveryBackup();
+
  if(state?.privateDeviceMirror?.key&&authToken&&navigator.onLine){
   journalSyncStatus='lokal';scheduleJournalSync(1800);
  }
@@ -1823,7 +1828,7 @@ function nutritionQuickOverlay(){
 }
 function bindNutritionPanel67(root){
  const panel=root.querySelector('.pj92-food-panel');if(!panel)return;
- wireFoodMenu148(panel);
+ wireFoodMenu148(panel,state);
  const qty=panel.querySelector('#pj180-qty-form');if(qty)qty.onsubmit=ev=>{ev.preventDefault();runAction('pj180-qty-confirm');};
  const extra=panel.querySelector('[data-food67-extra]');if(!extra)return;
  extra.ontoggle=()=>{if(!extra.open)return;const host=extra.querySelector('[data-food67-extra-host]');if(host.dataset.loaded==='1')return;if(host.dataset.loaded==='stale'){const stale=host.querySelector('[data-food67-stale]');if(stale)stale.outerHTML=quickEnergyMeter(state);const protein=host.querySelector('[data-food67-protein]');if(protein){protein.hidden=false;refreshProtein67();}host.dataset.loaded='1';return;}
@@ -2917,6 +2922,20 @@ function scheduleNutritionRefresh59(){
   if(render()!==false)nutritionRefreshDirty59=false;
  },1800);
 }
+const captureQueue112=createCaptureQueue112();
+function queueFood112(item,label){
+ const owner=state;if(!owner)throw Error('Tresor gesperrt.');
+ const panel=app.querySelector('.pj92-food-panel'),search=panel?.querySelector('[data-pj148-search]');
+ if(search?.value){search.value='';search.dispatchEvent(new Event('input',{bubbles:true}));search.focus({preventScroll:true});}
+ const result=captureQueue112.run(async()=>{
+  if(state!==owner)throw Error('Tresor gewechselt. Eintrag wurde nicht gespeichert.');
+  // Other journal writers may be active when this capture reaches the front.
+  if(pendingNutrition59)await pendingNutrition59.catch(()=>{});
+  return captureNutrition59({item});
+ });
+ result.then(()=>{uiFeedback230(label+' erfasst ✓');},ex=>{uiFeedback230(label+' konnte nicht gespeichert werden: '+ex.message,true);});
+ return result;
+}
 async function captureNutrition59(input){
  if(!state)throw Error('Tresor gesperrt.');
  if(pendingNutrition59)throw Error('Ernährung wird bereits gespeichert.');
@@ -2924,9 +2943,9 @@ async function captureNutrition59(input){
  if(pendingClock56)await pendingClock56.catch(()=>{});
  if(pendingAgenda58)await pendingAgenda58.catch(()=>{});
  if(!state||pendingNutrition59)throw Error('Tresor gesperrt oder Speicherung läuft.');
- const started=performanceTrace.start(),result=stageNutrition59(state,input);
+ const owner=state,started=performanceTrace.start(),result=stageNutrition59(owner,input);
  if(!result.added)return result;
- const write=(async()=>{await vault.appendCoreGtdDelta(result.delta);if(state){applyGtdDelta(state,result.delta);journalRevision++;journalSyncStatus='lokal';invalidateDerivedInsights();}})();
+ const write=(async()=>{await vault.appendCoreGtdDelta(result.delta);if(state===owner){applyGtdDelta(owner,result.delta);journalRevision++;journalSyncStatus='lokal';invalidateDerivedInsights();}})();
  pendingNutrition59=write;
  try{await write;performanceTrace.end('Ernährung: lokal sicher',tab,started);}
  finally{if(pendingNutrition59===write)pendingNutrition59=null;}
@@ -5645,7 +5664,14 @@ async function placeInDailyPlan(taskId,start,moveId=null){
  toast('Arbeitsblock im lokalen Tagesplan gespeichert – kein Google-Termin erstellt.');
 }
 async function runAction(action,id,stepId=null,plannerDay=null) {
+ if(state&&action==='pj92-food-tap'&&!quantityFood180(id)&&id!=='mensa-study-veggie'){
+  const isFlax=id==='spar-bio-flaxseed';
+  const item={id:crypto.randomUUID(),foodId:id,at:stamp(),...(isFlax?{amount:'1 TL (3 g)',note:'Vor dem Schlucken gekaut (roh). Packungswarnung: nur zum Kochen/Backen.'}:{})};
+  const label=nutritionFoods(state).find(f=>f.id===id)?.title||'Lebensmittel';
+  void queueFood112(item,label).catch(()=>{});return;
+ }
  const write=action==='mensa-eat-today'||action==='pj180-qty-confirm'||action==='pj92-food-delete'||action==='fc189-archive'||(action==='pj92-food-tap'&&!quantityFood180(id));
+ if(state&&action==='pj180-qty-confirm')return runActionImpl230(action,id,stepId,plannerDay);
  if(write)return guardedNutritionWrite230(async()=>{nutritionPanelAtWrite68=app.querySelector('.pj92-food-panel');try{return await runActionImpl230(action,id,stepId,plannerDay);}finally{nutritionPanelAtWrite68=null;}});
  return runActionImpl230(action,id,stepId,plannerDay);
 }
@@ -6120,7 +6146,8 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
    const amount=quantityAmount180(nutritionQuickQuantityId180,count);
    const item={id:crypto.randomUUID(),foodId:amount.foodId,at:stamp(),amount:amount.amount};
    if(!state){await vault.appendSealedNutrition(item);foodQueuedCount++;nutritionSaved230('Menge verschlüsselt vorgemerkt.');}
-   else{await captureNutrition59({item});nutritionCaptured59(`${amount.quantity} ${quantityFood180(amount.foodId).plural} erfasst.`);}
+   else{const picker=app.querySelector('#pj180-qty-form');if(picker)picker.hidden=true;nutritionQuickQuantityId180='';
+    void queueFood112(item,`${amount.quantity} ${quantityFood180(amount.foodId).plural}`).catch(()=>{});}
   }catch(ex){uiFeedback230(ex.message,true);}return;
  }
  if(action==='pj92-food-tap'&&quantityFood180(id)){

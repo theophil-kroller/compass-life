@@ -231,7 +231,10 @@ export function openGuidedWorkout({plan,onSession=async()=>{},resumeSession=null
   }
   snapshot.updatedAt=new Date().toISOString();snapshot.started=started;snapshot.currentExerciseIndex=ex;if(finished){snapshot.completed=completed;snapshot.finishedAt=snapshot.updatedAt;}
   const data=structuredClone(snapshot),serial=++saveSerial;saveStatus='saving';const show=()=>{const indicator=el.querySelector('[data-save-status]');if(indicator)indicator.textContent=saveStatus==='saved'?'✓ Gesichert':saveStatus==='saving'?'Speichert …':'⚠ Nicht gesichert · erneut versuchen';};show();
-  saveChain=saveChain.catch(()=>{}).then(()=>onSession(data)).then(()=>{if(serial===saveSerial){saveStatus='saved';show();}},e=>{if(serial===saveSerial){saveStatus='error';show();}throw e;});return saveChain;}
+  saveChain=saveChain.catch(()=>{}).then(()=>new Promise(resolve=>{
+   if(typeof requestAnimationFrame==='function'&&!document.hidden)requestAnimationFrame(()=>setTimeout(resolve,0));
+   else setTimeout(resolve,0);
+  })).then(()=>onSession(data)).then(()=>{if(serial===saveSerial){saveStatus='saved';show();}},e=>{if(serial===saveSerial){saveStatus='error';show();}throw e;});return saveChain;}
  function releaseWake(){try{void wakeLock?.release?.();}catch{}wakeLock=null;}
  async function wake(){if(!active||closed||document.hidden||wakeLock||!navigator.wakeLock?.request)return;try{const lock=await navigator.wakeLock.request('screen');if(closed||!active){void lock.release();return;}wakeLock=lock;lock.addEventListener?.('release',()=>{if(wakeLock===lock)wakeLock=null;});}catch{}}
  const visibility=()=>{if(document.visibilityState==='visible'&&active)void wake();else releaseWake();};

@@ -74,3 +74,5 @@
  .shell.workday-expanded103 .content-work>.today-layout.wd49-inspector>.today-center{order:1;width:100%}
  .shell.workday-expanded103 .content-work>.today-layout.wd49-inspector>.inspector-rail{display:flex!important;order:2;position:static;width:100%;max-height:none;overflow:visible}
 }
+.pc62-row .wd112-edit{flex:0 0 34px;border:1px solid #c8d8d1;border-radius:8px;background:#f4f8f5;color:#254d40;cursor:pointer;min-height:34px}
+.wd49-notice{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}

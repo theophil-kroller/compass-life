@@ -114,7 +114,7 @@ export function foodSearch148(food){
  return norm([title,food?.id,food?.group,food?.defaultAmount,aliases,extras].join(' '));
 }
 /** Called after overlay render. Only native DOM visibility, no rerender, no persistence. */
-export function wireFoodMenu148(app){
+export function wireFoodMenu148(app,state=null){
  const menu=app?.querySelector?.('[data-pj148-menu]');
  if(!menu||menu.dataset.pj148Ready==='1')return;
  menu.dataset.pj148Ready='1';
@@ -124,6 +124,15 @@ export function wireFoodMenu148(app){
  const recommendations=menu.querySelector('[data-pj148-recommended]');
  const summary=menu.querySelector('[data-pj148-count]');
  let selected=menu.dataset.pj148Initial||'all';
+ const counts=new Map();
+ for(const entry of state?.nutritionJournal?.entries||[]){
+  if(!entry||entry.deleted||!entry.foodId)continue;
+  const r=counts.get(entry.foodId)||{count:0,last:0};r.count++;r.last=Math.max(r.last,Date.parse(entry.at)||0);counts.set(entry.foodId,r);
+ }
+ const results=menu.ownerDocument.createElement('section');results.className='pj112-search-results';results.hidden=true;
+ const grid=menu.querySelector('.pj92-food-grid');if(grid)grid.before(results);
+ const originals=sections.flatMap(s=>s.tiles);
+
  const apply=()=>{
   const query=norm(search?.value||'').trim();let visible=0;
   for(const {section,tiles} of sections){
@@ -136,7 +145,25 @@ export function wireFoodMenu148(app){
    }
    section.hidden=sectionCount===0;visible+=sectionCount;
   }
-  if(recommendations)recommendations.hidden=!!query||selected!=='quick';
+  if(state&&results.isConnected||state&&grid){
+   results.hidden=!query;
+   if(query){
+    const matches=originals.filter(x=>x.text.includes(query)).sort((a,b)=>{
+     const x=counts.get(a.tile.dataset.id)||{},y=counts.get(b.tile.dataset.id)||{};
+     return (y.count||0)-(x.count||0)||(y.last||0)-(x.last||0);
+    });
+    const heading=menu.ownerDocument.createElement('h3');heading.textContent='Suchergebnisse · häufigste zuerst';results.replaceChildren(heading);
+    const list=menu.ownerDocument.createElement('div');list.className='pj112-result-grid';
+    for(const {tile} of matches.slice(0,40)){
+     const copy=tile.cloneNode(true);copy.hidden=false;copy.removeAttribute('data-action');copy.removeAttribute('data-id');
+     const n=counts.get(tile.dataset.id)?.count||0;if(n){const badge=menu.ownerDocument.createElement('em');badge.textContent=n+'× erfasst';copy.append(badge);}
+     copy.addEventListener('click',()=>tile.click());list.append(copy);
+    }
+    results.append(list);
+   }
+   for(const {section} of sections)section.hidden=!!query||section.hidden;
+   if(recommendations)recommendations.hidden=!!query||selected!=='quick';
+  }else if(recommendations)recommendations.hidden=!!query||selected!=='quick';
   for(const chip of chips){const active=chip.dataset.pj148Filter===selected&&!query;chip.classList.toggle('active',active);chip.setAttribute('aria-pressed',String(active));}
   if(summary)summary.textContent=query?`${visible} Treffer in allen Gruppen`:selected==='quick'?'Zuletzt passend erfasste Lebensmittel':`${visible} Produkte sichtbar`;
  };

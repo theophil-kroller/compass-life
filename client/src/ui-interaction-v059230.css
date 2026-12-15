@@ -20,3 +20,8 @@
 .quick-panel:is(.pj92-food-panel,.t577-capture-panel) .quick-panel-head{display:flex;position:sticky;top:0;z-index:12;background:var(--surface,#fff);justify-content:space-between;align-items:center;gap:8px;flex:none}
 .quick-panel:is(.pj92-food-panel,.t577-capture-panel) .quick-panel-head>div{min-width:0;overflow-wrap:anywhere}
 .quick-panel .quick-panel-head button.quick-close68{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;color:#173c36;background:#edf5f2;font:normal 30px/1 Arial;touch-action:manipulation}
+/* Capture confirmation can be dismissed while the next food remains editable. */
+.ui230-feedback{pointer-events:auto;cursor:pointer}
+.pj112-search-results{padding:8px 0}
+.pj112-search-results[hidden]{display:none}
+.pj112-result-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:7px}

@@ -18,5 +18,21 @@ export function publishUiFeedback230(root,message,{error=false}={}){
  if(!node){node=doc.createElement('div');node.id='ui230-feedback';node.className='ui230-feedback';doc.body.append(node);}
  node.setAttribute('role',error?'alert':'status');node.setAttribute('aria-live',error?'assertive':'polite');
  node.classList.toggle('is-error',error);node.textContent=String(message||'');node.hidden=false;
+ node.tabIndex=0;node.title='Hinweis schließen';node.onclick=()=>{node.hidden=true;};
+ node.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();node.hidden=true;}};
  return node;
+}
+
+/** Serial local writes. A failed operation does not block later captures. */
+export function createCaptureQueue112(){
+ let tail=Promise.resolve(),pending=0;
+ return {get pending(){return pending;},run(work){
+  pending++;const result=tail.catch(()=>{}).then(work);
+  tail=result.finally(()=>{pending--;});tail.catch(()=>{});return result;
+ },idle(){return tail.catch(()=>{});}};
+}
+export function foodFrequency112(entries=[]){
+ const counts=new Map();for(const e of entries){if(!e||e.deleted||!e.foodId)continue;
+  const r=counts.get(e.foodId)||{count:0,last:0};r.count++;r.last=Math.max(r.last,Date.parse(e.at)||0);counts.set(e.foodId,r);
+ }return counts;
 }

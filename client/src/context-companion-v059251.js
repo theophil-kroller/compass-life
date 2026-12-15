@@ -10,7 +10,7 @@ export function notice51(model,{duration}={}){
  if(risks.length){const r=risks[0];messages.push(`${r.title||'Aufgabe'} · ${reason[r.status]||'Frist prüfen'}${risks.length>1?' · +'+(risks.length-1)+' weitere Frist(en)':''}`);}
  if(moves)messages.push(`${moves} ${moves===1?'Arbeitsblock':'Arbeitsblöcke'} neu planen`);
  if(model?.researchGap>0)messages.push(`Dissertation: ${duration(model.researchGap)} fehlen im bekannten Plan`);
- return messages.length?`<button type="button" class="wd49-notice" data-action="deadline51-open" aria-haspopup="dialog">${esc(messages.join(' · '))} <span aria-hidden="true">›</span></button>`:'';
+ return messages.length?`<button type="button" class="wd49-notice" data-action="deadline51-open" aria-haspopup="dialog"><span aria-hidden="true">⚠</span> ${risks.length+moves+(model?.researchGap>0?1:0)} ${risks.length+moves+(model?.researchGap>0?1:0)===1?'Planungshinweis':'Planungshinweise'}</button>`:'';
 }
 export function deadlineDetails51(model,{duration}={}){
  const risks=actionableRisks51(model),moves=[...(model?.proposals||[]),...(model?.unplaced||[])];
