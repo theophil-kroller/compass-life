@@ -27,6 +27,7 @@ import './food-user-catalog-v059189.css';
 import {planningPayload67,applyPlanning67,setPlanning67} from './planning-sync-v059267.js';
 import {wireFoodMenu148,foodSearch148} from './food-menu-v059148.js';
 import {mobileFoodIndex113,mobileFoodResults113,mobileFoodMarkup113} from './mobile-food-dialog-v0592113.js';
+import {createFoodFeedback114,buildMobileFoodIndex114} from './mobile-food-feedback-v0592114.js';
 import {proteinBudgetAlert180} from './protein-budget-alert-v059180.js';
 import {quantityFood180,quantityAmount180,quantityPicker180} from './nutrition-quantity-picker-v059180.js';
 import './protein-budget-alert-v059180.css';
@@ -374,7 +375,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.113';
+const COMPASS_CLIENT_VERSION='0.5.92.114';
 const app=document.getElementById('app');
 let todayTrainingSnapshotOpen292=true;
 globalThis.__compassTodayTrainingSnapshotOpen292=true;
@@ -1826,10 +1827,11 @@ function warmNutrition67(){
 }
 function nutritionQuickOverlay(){
  if(typeof window!=='undefined'&&window.matchMedia('(max-width: 700px)').matches){
-  return `<div class="quick-panel-backdrop food113-backdrop" data-action="pj92-food-close-backdrop"><section class="quick-panel pj92-food-panel food113-panel" role="dialog" aria-modal="true" aria-labelledby="pj92-food-title"><header class="food113-head"><div><p class="capture-eyebrow">ERNÄHRUNG</p><h2 id="pj92-food-title">Was gab es gerade?</h2></div><button type="button" class="food113-close" data-action="pj92-food-close" aria-label="Ernährungsmenü schließen">×</button></header><div class="food113-search"><label for="food113-search">Lebensmittel suchen</label><input id="food113-search" data-mobile-food-search113 type="search" placeholder="z. B. Mango" autocomplete="off" enterkeyhint="search"><select data-mobile-food-group113 aria-label="Lebensmittelgruppe"><option value="">Alle Gruppen</option></select></div><div class="food113-scroll" data-food113-scroll>${quantityPicker180()}<div data-food113-results></div><details data-food67-extra><summary>Tagesbilanz · weitere Erfassung</summary><div data-food67-extra-host></div></details><button type="button" data-action="pj92-food-insights" class="secondary-btn">Ernährungstagebuch ansehen →</button></div></section></div>`;
+  return `<div class="quick-panel-backdrop food113-backdrop" data-action="pj92-food-close-backdrop"><section class="quick-panel pj92-food-panel food113-panel" role="dialog" aria-modal="true" aria-labelledby="pj92-food-title"><header class="food113-head"><div><p class="capture-eyebrow">ERNÄHRUNG</p><h2 id="pj92-food-title">Was gab es gerade?</h2></div><button type="button" class="food113-close" data-action="pj92-food-close" aria-label="Ernährungsmenü schließen">×</button></header><div data-food114-feedback class="food114-feedback-slot"></div><div class="food113-search"><label for="food113-search">Lebensmittel suchen</label><input id="food113-search" data-mobile-food-search113 type="search" placeholder="z. B. Mango" autocomplete="off" enterkeyhint="search"><select data-mobile-food-group113 aria-label="Lebensmittelgruppe"><option value="">Alle Gruppen</option></select></div><div class="food113-scroll" data-food113-scroll>${quantityPicker180()}<div data-food113-results></div><details data-food67-extra><summary>Tagesbilanz · weitere Erfassung</summary><div data-food67-extra-host></div></details><button type="button" data-action="pj92-food-insights" class="secondary-btn">Ernährungstagebuch ansehen →</button></div></section></div>`;
  }
  return `<div class="quick-panel-backdrop" data-action="pj92-food-close-backdrop"><section class="quick-panel pj92-food-panel" role="dialog" aria-modal="true" aria-labelledby="pj92-food-title"><div class="quick-panel-head"><div><p class="capture-eyebrow">ERNÄHRUNG · EIN TIPP GENÜGT</p><h2 id="pj92-food-title">Was gab es gerade?</h2></div><button type="button" class="capture-modal-close quick-close68" data-action="pj92-food-close" aria-label="Ernährung schließen">×</button></div>${quantityPicker180()}${nutritionMenu67()}<p data-food67-status role="status" aria-live="polite" hidden></p><details data-food67-extra><summary>Tagesbilanz · weitere Erfassung</summary><div data-food67-extra-host></div></details><button type="button" data-action="pj92-food-insights" class="secondary-btn">Ernährungstagebuch ansehen →</button>${!state?'<small>Ohne Entsperren: Einträge bleiben bis zum nächsten Entsperren nur auf diesem Gerät gespeichert.</small>':''}</section></div>`;
 }
+const foodFeedback114=createFoodFeedback114();
 let foodViewportCleanup113=null,foodReturnFocus113=null;
 function bindMobileFood113(panel){
  const search=panel.querySelector('[data-mobile-food-search113]');if(!search||panel.dataset.food113Ready)return;panel.dataset.food113Ready='1';
@@ -1841,18 +1843,24 @@ function bindMobileFood113(panel){
  const resize=()=>{if(!overlay?.isConnected)return;overlay.style.setProperty('--food113-height',(viewport?.height||window.innerHeight)+'px');overlay.style.setProperty('--food113-top',(viewport?.offsetTop||0)+'px');};
  viewport?.addEventListener('resize',resize);viewport?.addEventListener('scroll',resize);window.addEventListener('resize',resize);resize();
  foodViewportCleanup113=()=>{clearTimeout(timer);viewport?.removeEventListener('resize',resize);viewport?.removeEventListener('scroll',resize);window.removeEventListener('resize',resize);foodViewportCleanup113=null;};
- const index=mobileFoodIndex113(nutritionFoods(state),state?.nutritionJournal?.entries||[],foodSearch148);
  const group=panel.querySelector('[data-mobile-food-group113]'),host=panel.querySelector('[data-food113-results]'),scroll=panel.querySelector('[data-food113-scroll]');
- for(const name of index.groups){const option=document.createElement('option');option.value=name;option.textContent=name;group.append(option);}
+ let index=null;
  const paint=()=>{
+  if(!index)return;
   const result=mobileFoodResults113(index,search.value,group.value,limit);
   host.innerHTML=mobileFoodMarkup113(result,limit);
   compass55BindDataActions(host);
   host.querySelector('[data-food113-more]')?.addEventListener('click',()=>{limit+=24;paint();});
  };
- search.addEventListener('input',()=>{limit=24;clearTimeout(timer);timer=setTimeout(paint,90);});
+ host.textContent='Lebensmittel werden vorbereitet …';
+ void buildMobileFoodIndex114(nutritionFoods(state),state?.nutritionJournal?.entries||[],foodSearch148,mobileFoodIndex113,{cancelled:()=>!panel.isConnected}).then(result=>{
+  if(!result||!panel.isConnected)return;
+  index=result;
+  for(const name of index.groups){const option=document.createElement('option');option.value=name;option.textContent=name;group.append(option);}
+  paint();
+ }).catch(ex=>{if(panel.isConnected){host.textContent='Suche konnte nicht geladen werden.';foodFeedback114.show(ex.message,{error:true});}});
+ search.addEventListener('input',()=>{limit=24;clearTimeout(timer);timer=setTimeout(paint,40);});
  group.addEventListener('change',()=>{limit=24;clearTimeout(timer);paint();scroll.scrollTop=0;});
- paint();
  panel.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.preventDefault();closeNutrition67();}});
 }
 function bindNutritionPanel67(root){
@@ -2965,7 +2973,7 @@ function queueFood112(item,label){
   if(pendingNutrition59)await pendingNutrition59.catch(()=>{});
   return captureNutrition59({item});
  });
- result.then(()=>{uiFeedback230(label+' erfasst ✓');},ex=>{uiFeedback230(label+' konnte nicht gespeichert werden: '+ex.message,true);});
+ result.then(()=>{foodFeedback114.show(label+' erfasst ✓');},ex=>{foodFeedback114.show(label+' konnte nicht gespeichert werden: '+ex.message,{error:true});});
  return result;
 }
 async function captureNutrition59(input){

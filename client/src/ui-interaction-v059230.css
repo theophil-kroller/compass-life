@@ -42,3 +42,8 @@
 .food113-tile strong{font-size:.88rem;overflow-wrap:anywhere}.food113-tile small{font-size:.72rem;color:#416456;overflow-wrap:anywhere}
 .food113-count{font-size:.8rem;color:#416456;margin:4px 0 10px}.food113-more{margin:12px 0;width:100%}
 .food113-scroll [data-food67-extra]{margin:12px 0}
+/* Capture confirmation stays above the keyboard and never blocks input. */
+.food114-feedback-slot{flex:0 0 auto;min-height:0}
+.food114-feedback{box-sizing:border-box;margin:0;padding:7px 14px;background:#dcefe4;color:#164b34;font-size:.88rem;font-weight:650;line-height:1.35;overflow-wrap:anywhere;pointer-events:none}
+.food114-feedback.is-error{background:#fce5e2;color:#8b231d}
+.food114-feedback.food114-floating{position:fixed;z-index:10000;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);border-radius:10px;box-shadow:0 2px 10px #0002}
