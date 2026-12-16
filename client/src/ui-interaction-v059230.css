@@ -47,3 +47,10 @@
 .food114-feedback{box-sizing:border-box;margin:0;padding:7px 14px;background:#dcefe4;color:#164b34;font-size:.88rem;font-weight:650;line-height:1.35;overflow-wrap:anywhere;pointer-events:none}
 .food114-feedback.is-error{background:#fce5e2;color:#8b231d}
 .food114-feedback.food114-floating{position:fixed;z-index:10000;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);border-radius:10px;box-shadow:0 2px 10px #0002}
+.clock115-filter,.clock115-range,.clock115-range label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.clock115-filter,.clock115-range{margin:12px 0}
+.clock115-filter select,.clock115-range input{font:inherit;color:inherit;border:1px solid #aebfb7;border-radius:8px;padding:8px;background:var(--surface,#fff);min-width:0}
+.clock115-scroll{overflow-x:auto}
+.clock115-table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
+.clock115-table th,.clock115-table td{padding:10px 8px;border-bottom:1px solid #cbd9d0;white-space:nowrap}
+.clock115-table th{font-size:.85rem;color:inherit}
