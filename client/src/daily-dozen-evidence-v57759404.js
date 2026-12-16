@@ -1,3 +1,4 @@
+import {WOK_ID_116,WOK_INGREDIENTS_116,wokPortion116} from './food-wok-bulgur-tofu-v0592116.js';
 import {POMELO_ID,pomeloPortion} from './food-pomelo-v0592111.js';
 import {RAPUNZEL_DRIED_MANGO_ID_179,rapunzelDriedMangoPortion179} from './food-rapunzel-dried-mango-v059179.js';
 import {FROZEN_BERRY_INDEX_178,frozenBerryPortion178} from './food-frozen-berries-v059178.js';
@@ -43,6 +44,17 @@ export function dailyDozenIngredientEvidence404(state,day){
  };
  for(const e of entries){
   const id=String(e.foodId||''),a=String(e.amount||''),g=grams(a),factor=scale(e),sourceId=String(e.id||id);
+  if(id===WOK_ID_116){
+   const portion=wokPortion116(a);
+   if(portion){
+    const f=portion.portions,weight=name=>WOK_INGREDIENTS_116.find(x=>x.name===name).g*f;
+    add('wholegrains',weight('Bulgur, gekocht')/100,'Wok · Bulgur (Vollkorn angenommen, Menge geschätzt)',sourceId);
+    add('beans',weight('Fester Tofu')/90,'Wok · Tofu (Menge geschätzt)',sourceId);
+    add('cruciferous',weight('Brokkoli, gegart')/80,'Wok · Brokkoli (Menge geschätzt)',sourceId);
+    add('vegetables',(weight('Karotten, gegart')+weight('Erbsen, gegart')+weight('Sojasprossen'))/80,'Wok · Gemüse (Mengen geschätzt)',sourceId);
+   }
+   continue;
+  }
   if(id===MUSHROOM_LATTE_ID_284){
    const portion=mushroomLattePortion284(a);
    if(portion){

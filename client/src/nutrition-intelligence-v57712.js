@@ -232,7 +232,7 @@ function rescale(profile,amount,unit,part='product'){
  if(!profile||!Number.isFinite(amount)||amount<0||profile.reference.unit!==unit)return null;
  const factor=amount/profile.reference.amount;
  const values=Object.fromEntries(Object.entries(profile.nutrients).map(([k,v])=>[k,round(v*factor)]));
- return {values,amount,unit,source:profile.source,name:profile.name,part,estimatedKeys:profile.estimatedNutrients||[],extra:Object.entries(profile.extra).map(([key,v])=>({key,...v,value:v.value===null?null:round(v.value*factor)})),note:profile.note};
+ return {values,amount,unit,source:profile.source,name:profile.name,part,estimatedKeys:profile.estimatedNutrients||[],partialKeys:profile.partialNutrients||[],extra:Object.entries(profile.extra).map(([key,v])=>({key,...v,value:v.value===null?null:round(v.value*factor)})),note:profile.note};
 }
 export function nutritionParts(foodId,amount='',food=null,recipe=null){
  if(food?.nutrientBasis==='per100'){const qty=foodQuantity189(food,amount);if(!qty)return [];const values=Object.fromEntries(Object.entries(food.nutrients||{}).filter(([,v])=>typeof v==='number'&&Number.isFinite(v)&&v>=0).map(([k,v])=>[k,round(v*qty.factor)]));return Object.keys(values).length?[{name:food.title,part:'Eigenes Produkt',source:food.source||'Nutzerangabe',amount:qty.value,unit:qty.unit,values,estimatedKeys:food.estimated?Object.keys(values):[],extra:[],note:food.description||''}]:[];}
@@ -306,7 +306,7 @@ export function nutrientEntry(food,entry){
  if(entry?.foodSnapshot?.nutrientBasis==='per100')food=entry.foodSnapshot;
  const parts=nutritionParts(entry.foodId,entry.amount,food,entry.recipe),totals={},knownKeys=new Set();
  const sources=new Set(),partialKeys=new Set(),estimatedKeys=new Set();
- for(const p of parts){sources.add(p.source);for(const [k,v] of Object.entries(p.values)){totals[k]=round((totals[k]||0)+v);knownKeys.add(k);if(p.estimatedKeys?.includes(k))estimatedKeys.add(k);}}
+ for(const p of parts){sources.add(p.source);for(const k of p.partialKeys||[])partialKeys.add(k);for(const [k,v] of Object.entries(p.values)){totals[k]=round((totals[k]||0)+v);knownKeys.add(k);if(p.estimatedKeys?.includes(k))estimatedKeys.add(k);}}
  if(parts.length>1)for(const key of knownKeys)if(parts.some(p=>!Object.hasOwn(p.values,key)))partialKeys.add(key);
  if(!parts.length){const k=nutritionKcalEstimate(food,entry.amount,entry.recipe);if(k){totals.kcal=round((k.low+k.high)/2);knownKeys.add('kcal');sources.add('Grobe Schätzung');}}
  return {entry,food,parts,values:totals,knownKeys,partialKeys,estimatedKeys,sources:[...sources]};

@@ -1,3 +1,4 @@
+import {WOK_ID_116,WOK_DAY_116,WOK_FOOD_116} from './food-wok-bulgur-tofu-v0592116.js';
 /** Compass .40.25.12 · On-demand Rooftop menu catalog. No external requests from quick tap or Today. */
 import {MENSA_SEED} from './mensa-seed-v57759402511.js';
 import {mensaOffer,mergeMensaCatalog,mensaConsumed,logMensaMeal,mensaResearchReminder,mensaTodayButton} from './mensa-journal-v57759402512.js';
@@ -172,6 +173,10 @@ export function mensaCatalogPanel(state,{draft=null,day=viennaDay(),status='',em
  const reminder=mensaResearchReminder(state,day);
  return `<section class="mensa-panel" aria-label="Mensa Rooftop Menü-Datenbank"><header><div><small>MENSA ROOFTOP · STREMAYRGASSE · LOKAL VERSCHLÜSSELT</small><h3>Study-Teller · Menü-Datenbank</h3><p>Nur hier: Menübestand prüfen und GPT-Recherche importieren. Der Study-Teller-Button liest bereits gespeicherte Daten, ohne Suche oder Cloud-Abfrage.</p></div><span class="mensa-count">${rows.length} Tage gespeichert</span></header>
  ${status?`<p class="mensa-status">${esc(status)}</p>`:''}
+ <section class="mensa-research"><h4>Deine Wok-Alternative · ${WOK_DAY_116}</h4>
+ <strong>${esc(WOK_FOOD_116.title)}</strong><small>Bulgur, Karotten, Brokkoli, Erbsen, Sojasprossen und Tofu · Portion geschätzt</small>
+ ${day===WOK_DAY_116?`<button type="button" class="secondary-btn" data-action="pj92-food-tap" data-id="${WOK_ID_116}">Als gegessen eintragen</button>`:'<small>Im Ernährungsliste oder über die Lebensmittelsuche als Wok auffindbar.</small>'}
+ </section>
  ${reminder.needsResearch?`<p class="mensa-reminder">Für ${reminder.missing.length} der nächsten drei Werktage fehlen Menüdaten. Aktuelle und weitere verfügbare Wochen mit GPT recherchieren und importieren.</p>`:''}
  <div class="mensa-week-sections">${weeks.map(w=>`<section class="mensa-week-section"><header class="mensa-week-head"><h4>${esc(w.label)}</h4><small>${w.offers.length} Gerichte gespeichert · ${w.missing.length} Werktage ohne veröffentlichte Daten</small></header><div class="mensa-menu-list">${w.offers.map(o=>`<article><time>${esc(o.menuDate)}</time><strong>${esc(o.title)}</strong><small>${showKcal(o)} · ${o.evidence?.sourceType==='email_subscription'?'Quelle: E-Mail-Abo':o.menuStatus==='confirmed_from_published_menu'?'Online-Menüquelle geprüft':'Quelle nicht unabhängig geprüft'}</small>${o.evidence?.sourceUrl?`<a href="${esc(o.evidence.sourceUrl)}" rel="noopener noreferrer" target="_blank">Quelle</a>`:''}</article>`).join('')||'<p class="mensa-empty-week">Noch kein Speiseplan veröffentlicht oder importiert. Keine geschätzten Gerichtsnamen.</p>'}</div></section>`).join('')}</div>
  <details class="mensa-archive"><summary>Gespeicherte Menüs (${rows.length}) ansehen</summary><div class="mensa-archive-list">${rows.map(o=>`<div><time>${esc(o.menuDate)}</time><span>${esc(o.title)} · ${showKcal(o)}</span></div>`).join('')}</div></details>

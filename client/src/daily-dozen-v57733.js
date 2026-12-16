@@ -1,3 +1,4 @@
+import {WOK_ID_116} from './food-wok-bulgur-tofu-v0592116.js';
 import {POMELO_ID} from './food-pomelo-v0592111.js';
 import {RAPUNZEL_DRIED_MANGO_ID_179} from './food-rapunzel-dried-mango-v059179.js';
 import {FROZEN_BERRY_INDEX_178} from './food-frozen-berries-v059178.js';
@@ -43,7 +44,7 @@ export function dailyDozenSummary(state,day){
  // The legacy tracker omits a few documented ingredient-based recipes. Use their ingredient
  // evidence here without touching the existing other-food credit rules.
  const customDailyIds=new Set((state?.nutritionJournal?.customFoods||[]).filter(f=>/matcha|kurkuma|turmeric/i.test(String(f.title||''))).map(f=>f.id));
- const recipeEntries=(state?.nutritionJournal?.entries||[]).filter(e=>['basmati-lentil-dal-broccoli-personal','ironmaxx-vegan-protein-shake-mixed-berries','korean-spicy-tofu-vegetable-strudel','steamed-potatoes-sichuan-veg-personal','black-rice-cooked-personal','homemade-beet-potato-sheep-cheese-salad-20261121','rapunzel-cranberries-apple-concentrate-100g-20261125','turmeric',POMELO_ID,HOFER_FROZEN_PEAS_ID_282,MUSHROOM_LATTE_ID_284,'golden-turtle-peanuts-raw-with-skin-500g'].includes(e?.foodId)||customDailyIds.has(e?.foodId)||String(e?.foodId||'').startsWith('mensa-menu-')||Object.hasOwn(PLANT_DD_149,e?.foodId)||Object.hasOwn(FROZEN_BERRY_INDEX_178,e?.foodId)||e?.foodId===RAPUNZEL_DRIED_MANGO_ID_179);
+ const recipeEntries=(state?.nutritionJournal?.entries||[]).filter(e=>[WOK_ID_116,'basmati-lentil-dal-broccoli-personal','ironmaxx-vegan-protein-shake-mixed-berries','korean-spicy-tofu-vegetable-strudel','steamed-potatoes-sichuan-veg-personal','black-rice-cooked-personal','homemade-beet-potato-sheep-cheese-salad-20261121','rapunzel-cranberries-apple-concentrate-100g-20261125','turmeric',POMELO_ID,HOFER_FROZEN_PEAS_ID_282,MUSHROOM_LATTE_ID_284,'golden-turtle-peanuts-raw-with-skin-500g'].includes(e?.foodId)||customDailyIds.has(e?.foodId)||String(e?.foodId||'').startsWith('mensa-menu-')||Object.hasOwn(PLANT_DD_149,e?.foodId)||Object.hasOwn(FROZEN_BERRY_INDEX_178,e?.foodId)||e?.foodId===RAPUNZEL_DRIED_MANGO_ID_179);
  const recipeEvidence=dailyDozenIngredientEvidence404({nutritionJournal:{entries:recipeEntries,customFoods:state?.nutritionJournal?.customFoods||[]},mensaCatalog:state?.mensaCatalog},day);
  const breadEvidence=breadEvidenceForDay(state,day);
  const rows=DAILY_DOZEN.map(c=>{const partial=Math.max(0,(Number(evidence.totals[c.id])||0)+(Number(recipeEvidence.totals[c.id])||0)+(c.id==='wholegrains'?(Number(breadEvidence.totals.wholegrains)||0):0)),auto=clamp(partial,c.target),manual=record[c.id];
