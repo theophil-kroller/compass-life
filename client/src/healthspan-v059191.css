@@ -153,6 +153,15 @@
 .bp117-extra{margin:6px 0 10px}.bp117-extra .bp117-slot-card{padding:12px}
 .bp117-charts{margin:6px 0}.bp117-charts>p{font-size:.85rem;opacity:.84}.bp117-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.bp117-chart-grid>section{min-width:0;padding:10px;border:1px solid rgba(126,177,170,.24);border-radius:14px}.bp117-chart-grid>section h4{margin:2px 0 6px}.bp117-chart-grid .bp70plots{grid-template-columns:1fr}.bp117-chart-grid .bp71plot{min-width:0}.bp117-chart-grid .bp79-slots-chart{width:100%;min-width:0!important}
 @media(max-width:600px){.bp117-slot-grid,.bp117-chart-grid{grid-template-columns:1fr}.bp117-slot-card{padding:12px}.bp117-latest>strong{font-size:2rem}.bp117-chart-grid .bp70plots{overflow:visible}.bp117-chart-grid .bp79-slots-chart{min-width:0!important;width:100%}}
+.bp118-chart-pair{display:grid;grid-template-columns:1fr;gap:7px;margin-top:12px}
+.bp118-chart-pair .bp71plot{min-width:0;padding:10px 8px;border:1px solid rgba(126,177,170,.2);border-radius:12px;background:rgba(7,22,38,.22)}
+.bp118-chart-pair .bp71plot>strong{display:block;margin:0 0 4px;font-size:.95rem}
+.bp118-chart-pair .bp79-slots-chart{display:block;width:100%;height:auto;min-width:0!important}
+.bp118-chart-pair .bp79-slots-chart text{fill:#eef3f8!important}
+.bp118-peer-label{display:block;margin-top:4px;color:#f3d98f!important;font-size:.77rem;line-height:1.35}
+.bp117-slot-card .bp117-history{margin-top:8px}
+.bp118-legend{justify-content:flex-start;margin:8px 0 12px}.bp118-legend span{font-size:.77rem;line-height:1.35}.bp118-legend .bp118-dash{width:18px;height:0;border-top:2px dashed #f3d98f;border-radius:0;background:transparent}
+@media(max-width:600px){.bp118-chart-pair .bp79-slots-chart{width:100%;min-width:0!important}.bp118-chart-pair .bp71plot{padding:8px 4px}}
 .hs191-freshness{margin-top:10px;border-top:1px solid #53677e;padding-top:8px}.hs191-freshness summary{cursor:pointer;color:#e5c27d;font-size:.82rem}.hs191-freshness>div{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px}.hs191-freshness span,.hs191-freshness>small{font-size:.76rem;color:#d4deeb}.hs191-freshness strong{color:#f3f6ff;font-variant-numeric:tabular-nums}.hs191-freshness>small{display:block;margin-top:8px}
 
 /* 0.5.92.84 · readable ESC 2024 home-BP range legend. */

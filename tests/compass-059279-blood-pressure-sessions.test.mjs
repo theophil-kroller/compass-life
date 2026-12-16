@@ -12,8 +12,8 @@ test('afternoon readings remain separate from evening and all original values ar
  const clinical=[row(today,'15:01',132),row(today,'15:02',128),row(today,'18:00',120),row(today,'18:02',118)];
  const model=bpModel209({today,clinical,span:'28'});assert.equal(model.all.length,4);assert.equal(model.category,null);
  const html=bloodPressureView209({today,clinical,profile:{},span:'28'});
- for(const text of ['Zu Hause · Morgen und Abend','Letzte Messsitzung','7-Tage-Mittel','Zusätzliche Tagesmessungen','Nachmittag','Messprotokoll · letzte 14 Tage','119 / 75','Einzelmessungen: 15:01 132/75 · 15:02 128/75'])assert.ok(html.includes(text),text);
- assert.match(html,/Morgen-?, Tages- und Abendmessungen getrennt/);
+ for(const text of ['Verlauf · Morgen und Abend','Letzte Messsitzung','7-Tage-Mittel','Zusätzliche Tagesmessungen','Nachmittag','Messprotokoll · letzte 14 Tage','119 / 75','Einzelmessungen: 15:01 132/75 · 15:02 128/75'])assert.ok(html.includes(text),text);
+ assert.match(html,/Verlauf · Morgen und Abend/);
 });
 test('duplicate times are not connected across same-day sessions and time-binned points carry actual timestamps',()=>{
  const rows=[row('2026-12-10','07:00',124),row('2026-12-10','07:15',128),row('2026-12-11','07:00',126)];

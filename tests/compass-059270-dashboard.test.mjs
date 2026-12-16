@@ -19,11 +19,14 @@ test('home dashboard presents morning and evening separately without misleading 
   {...row(d,'22:00'),systolic:111,diastolic:70},
   {...row(d,'22:02'),systolic:109,diastolic:69}
  ]);
- const html=bloodPressureView209({today,clinical,profile:{birthDate:'1982-01-12'},span:'7'});
- for(const label of ['Morgen','Abend','Letzte Messsitzung','7-Tage-Mittel','Sitzungen an 3 Tagen','Verlauf als Diagramm ansehen'])assert.ok(html.includes(label),label);
+ const html=bloodPressureView209({today,clinical,profile:{birthDate:'1982-01-12',sex:'male'},span:'7'});
+ for(const label of ['Morgen','Abend','Letzte Messsitzung','7-Tage-Mittel','Sitzungen an 3 Tagen','Verlauf · Morgen und Abend'])assert.ok(html.includes(label),label);
  assert.match(html,/106,?\s*\/\s*67/);
- assert.doesNotMatch(html,/stroke-dasharray|Gruppenmittel ·/);
- assert.match(html,/keine Verbindungslinien zwischen den Tagen/);
+ assert.equal((html.match(/class="bp79-slots-chart"/g)||[]).length,4);
+ assert.match(html,/RKI-Altersgruppenmittel/);
+ assert.match(html,/stroke-dasharray="6 5"/);
+ assert.match(html,/ohne Verbindungslinien/);
+ assert.doesNotMatch(html,/Verlauf als Diagramm ansehen/);
 });
 test('category only with morning and evening pairs',()=>{
  const clinical=['2026-01-01','2026-01-02',today].flatMap(d=>['07:00','07:02','18:00','18:01'].map(t=>row(d,t)));
