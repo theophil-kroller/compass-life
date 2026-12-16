@@ -133,6 +133,26 @@
 .bp79-slot-head strong{font-size:.9rem}.bp79-slot-stat>b{display:block;font-size:1.28rem;line-height:1.25}.bp79-slot-stat>b small{font-size:.72rem;font-weight:500}.bp79-slot-stat>small{display:block;margin-top:4px;line-height:1.35}
 .bp79-legend{margin-top:8px}.bp79-legend span{font-size:.77rem}.bp79-history-details,.bp79-context-details{margin-top:10px}.bp79-history{display:grid;gap:8px;margin-top:10px}.bp79-history-day{padding:10px 12px;border:1px solid rgba(112,142,157,.25);border-radius:12px;background:rgba(78,154,144,.045)}.bp79-history-day>strong{display:block;margin-bottom:5px}.bp79-history-slot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;border-top:1px solid rgba(112,142,157,.16)}.bp79-history-slot>span{display:flex;align-items:center;gap:6px;min-width:0}.bp79-history-slot>b{text-align:right;font-size:.9rem}.bp79-history-slot>b small{font-weight:400}.bp79-history-raw{display:block;text-align:right;font-size:.78rem;color:var(--muted,#aab7bf)}.bp79-slots-chart text{font:12px system-ui}.bp79-slots-chart text:first-of-type{font-size:11px}
 @media(max-width:600px){.bp79-slot-stats{grid-template-columns:1fr}.bp79-slot-stat{padding:10px}.bp79-history-slot{align-items:flex-start;flex-direction:column;gap:3px}.bp79-history-slot>b{text-align:left}.bp79-history-raw{text-align:left}.bp79-slots-chart{min-width:460px!important}.bp70plots:has(.bp79-slots-chart){overflow-x:auto;grid-template-columns:1fr}}
+.bp117-intro{margin:0 0 8px;opacity:.86}
+.bp117-slot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0}
+.bp117-slot-card{min-width:0;padding:16px;border:1px solid rgba(126,177,170,.34);border-radius:16px;background:linear-gradient(145deg,rgba(49,121,112,.22),rgba(17,44,66,.45));box-shadow:0 5px 16px rgba(0,0,0,.08)}
+.bp117-slot-card header{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.bp117-slot-card header i{width:12px;height:12px;border-radius:50%;flex:none}
+.bp117-slot-card header h4{margin:0;font-size:1.05rem}
+.bp117-latest{padding:12px;border-radius:12px;background:rgba(255,255,255,.075)}
+.bp117-latest>small{display:block;opacity:.86;font-size:.82rem}
+.bp117-latest>strong{display:block;margin:4px 0;font-size:clamp(1.8rem,5vw,2.4rem);line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.bp117-latest>strong span{opacity:.62;font-weight:400}.bp117-latest>strong small{font-size:.38em;font-weight:500;letter-spacing:0}
+.bp117-latest>div{display:flex;gap:16px;font-size:.78rem;opacity:.8}
+.bp117-average{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:3px 8px;padding:12px 2px 8px;border-bottom:1px solid rgba(126,177,170,.24)}
+.bp117-average>span{font-weight:600}.bp117-average>b{font-variant-numeric:tabular-nums}.bp117-average>small{grid-column:1/-1;opacity:.78}
+.bp117-empty{padding:16px 12px;border-radius:12px;background:rgba(255,255,255,.06);opacity:.84}
+.bp117-history{margin-top:8px}.bp117-history summary,.bp117-charts summary,.bp117-extra summary{cursor:pointer;font-weight:600;padding:8px 0}
+.bp117-reading{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 2px;border-top:1px solid rgba(126,177,170,.18);font-size:.9rem}
+.bp117-reading>b{font-variant-numeric:tabular-nums;white-space:nowrap}.bp117-reading>b small{font-weight:400;opacity:.8}
+.bp117-extra{margin:6px 0 10px}.bp117-extra .bp117-slot-card{padding:12px}
+.bp117-charts{margin:6px 0}.bp117-charts>p{font-size:.85rem;opacity:.84}.bp117-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.bp117-chart-grid>section{min-width:0;padding:10px;border:1px solid rgba(126,177,170,.24);border-radius:14px}.bp117-chart-grid>section h4{margin:2px 0 6px}.bp117-chart-grid .bp70plots{grid-template-columns:1fr}.bp117-chart-grid .bp71plot{min-width:0}.bp117-chart-grid .bp79-slots-chart{width:100%;min-width:0!important}
+@media(max-width:600px){.bp117-slot-grid,.bp117-chart-grid{grid-template-columns:1fr}.bp117-slot-card{padding:12px}.bp117-latest>strong{font-size:2rem}.bp117-chart-grid .bp70plots{overflow:visible}.bp117-chart-grid .bp79-slots-chart{min-width:0!important;width:100%}}
 .hs191-freshness{margin-top:10px;border-top:1px solid #53677e;padding-top:8px}.hs191-freshness summary{cursor:pointer;color:#e5c27d;font-size:.82rem}.hs191-freshness>div{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px}.hs191-freshness span,.hs191-freshness>small{font-size:.76rem;color:#d4deeb}.hs191-freshness strong{color:#f3f6ff;font-variant-numeric:tabular-nums}.hs191-freshness>small{display:block;margin-top:8px}
 
 /* 0.5.92.84 · readable ESC 2024 home-BP range legend. */

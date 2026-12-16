@@ -8,9 +8,22 @@ test('afternoon readings are not an evening protocol; OMRON defaults to home con
  const clinical=[row(today,'15:01','unknown'),row(today,'15:02','unknown')];
  const m={today,clinical,profile:{birthDate:'1982-01-12'},metrics:[{id:'hrv',allRows:[{day:today,value:48}]}]};
  const html=bloodPressureView209(m);
- for(const label of ['Zu Hause','Mit 43 Jahren','48 ms','Systolisch · mmHg','Diastolisch · mmHg','2 Messungen'])assert.ok(html.includes(label),label);
+ for(const label of ['Zu Hause','Mit 43 Jahren','48 ms','Morgen','Abend','Zusätzliche Tagesmessungen'])assert.ok(html.includes(label),label);
  assert.doesNotMatch(html,/bp70-home|Messort für OMRON prüfen/);
  assert.equal(bpModel209(m).category,null);
+});
+test('home dashboard presents morning and evening separately without misleading connection lines',()=>{
+ const clinical=['2026-01-01','2026-01-02',today].flatMap(d=>[
+  {...row(d,'07:00'),systolic:108,diastolic:68},
+  {...row(d,'07:02'),systolic:106,diastolic:67},
+  {...row(d,'22:00'),systolic:111,diastolic:70},
+  {...row(d,'22:02'),systolic:109,diastolic:69}
+ ]);
+ const html=bloodPressureView209({today,clinical,profile:{birthDate:'1982-01-12'},span:'7'});
+ for(const label of ['Morgen','Abend','Letzte Messsitzung','7-Tage-Mittel','Sitzungen an 3 Tagen','Verlauf als Diagramm ansehen'])assert.ok(html.includes(label),label);
+ assert.match(html,/106,?\s*\/\s*67/);
+ assert.doesNotMatch(html,/stroke-dasharray|Gruppenmittel ·/);
+ assert.match(html,/keine Verbindungslinien zwischen den Tagen/);
 });
 test('category only with morning and evening pairs',()=>{
  const clinical=['2026-01-01','2026-01-02',today].flatMap(d=>['07:00','07:02','18:00','18:01'].map(t=>row(d,t)));
