@@ -1,0 +1,10 @@
+Compass 0.5.92.119
+
+Passed: targeted nutrition tests (14/14)
+- Christmas treat catalog search and serving scaling
+- Lebkuchen label values
+- no Daily Dozen credits for sweets
+- existing Wok and Pomelo regression tests
+
+Passed: production Vite build
+Note: Vite emitted existing mixed static/dynamic import and large-chunk warnings. Build completed successfully.

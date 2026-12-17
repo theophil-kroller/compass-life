@@ -1,4 +1,5 @@
 import {WOK_ID_116,WOK_FOOD_116,WOK_PROFILE_116,wokPortion116} from './food-wok-bulgur-tofu-v0592116.js';
+import {CHRISTMAS_TREATS_FOODS_119,CHRISTMAS_TREATS_PROFILES_119,CHRISTMAS_COOKIES_ID_119,LEBKUCHEN_NIKOLO_ID_119,christmasTreatPortion119} from './food-christmas-treats-v0592119.js';
 import {POMELO_ID,POMELO_FOOD,POMELO_PROFILE,pomeloPortion} from './food-pomelo-v0592111.js';
 import {magnum72,profile72,portion72} from './food-magnum-v059272.js';
 import {DRINK_FOODS_190,DRINK_PROFILES_190,drinkPortion190} from './food-nutrients-drinks-v059190.js';
@@ -22,6 +23,7 @@ import {PROTEIN_CUP_FOODS_155,PROTEIN_CUP_PROFILES_155,PROTEIN_CUP_GRAMS_155} fr
 /** 0.5.91.48 · Additive food presets. Existing IDs/categories and logged entries are never rewritten.
  * Source: user photographed Milsani label + structured user-supplied recipe handoff. */
 export const FOODS_148=Object.freeze([
+  ...CHRISTMAS_TREATS_FOODS_119,
   ...DRINK_FOODS_190,
   BRIE_FOOD_189,
   MUCKI_FOOD_184,
@@ -102,6 +104,7 @@ export const FOODS_148=Object.freeze([
   }
 ]);
 export const PROFILES_148=Object.freeze({
+  ...CHRISTMAS_TREATS_PROFILES_119,
   ...DRINK_PROFILES_190,
   [BRIE_FOOD_189.id]:BRIE_PROFILE_189,
   [MUCKI_ID_184]:MUCKI_PROFILE_184,
@@ -613,6 +616,7 @@ export const RECIPE_EVIDENCE_148=Object.freeze({
 export const HOMEMADE_148=new Set([BEET_SALAD_ID_164,RAW_CACAO_OAT_ID_165,MILLET_BAKE_ID_166,MILLET_BAKE_PEAR_ID_166,TAKEAWAY_NOODLE_BOX_ID_167,'homemade_indian_lemon_red_cabbage_20261114','homemade_red_cabbage_beet_kimchi_20261114']);
 export const HOMEMADE_BAKING_148=new Set(['homemade-muffin-low-sugar-20261114','homemade-cake-slice-low-sugar-20261114']);
 export function foodPortion148(id,amount='',defaultAmount=''){
+ if(id===CHRISTMAS_COOKIES_ID_119||id===LEBKUCHEN_NIKOLO_ID_119)return christmasTreatPortion119(id,amount,defaultAmount);
  if(Object.hasOwn(DRINK_PROFILES_190,id))return drinkPortion190(id,amount,defaultAmount);
  if(id===BRIE_FOOD_189.id){const p=foodQuantity189({nutrientBasis:'per100',reference:{amount:100,unit:'g'},defaultAmount},amount);return p?{grams:p.value,unit:'g',portions:p.value/30}:null;}
  if(id===MUCKI_ID_184)return muckiPortion184(amount,defaultAmount);
