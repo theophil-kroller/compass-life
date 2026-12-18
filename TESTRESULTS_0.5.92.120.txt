@@ -1,0 +1,6 @@
+Compass 0.5.92.120
+
+Passed: 34 targeted coach, progression, hypertrophy, workout-resume, and planner tests.
+Passed: production Vite build.
+
+The production build reports existing mixed static/dynamic import and large-chunk warnings. It completed successfully.

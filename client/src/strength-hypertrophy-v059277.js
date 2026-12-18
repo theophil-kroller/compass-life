@@ -176,7 +176,9 @@ export function adaptivePlan277(state, plan, {today, snapshot, nutrition, pain=f
  return {...plan,hypertrophy277:decision,exercises:plan.exercises.map(exercise=>{
   if(mode==='Growth') return exercise;
   const sets=mode==='Maintenance'?Math.max(1,Math.floor(exercise.sets*.65)):exercise.sets;
-  return {...exercise,sets,targetReps:exercise.targetReps?.slice(0,sets)??null,
+  const setCountChanges=[...(exercise.setCountChanges||[])];
+  if(sets<exercise.sets)setCountChanges.push({from:exercise.sets,to:sets,reason:`Maintenance-Modus wegen ${reasons.join(' ')}`});
+  return {...exercise,sets,setCountChanges,targetReps:exercise.targetReps?.slice(0,sets)??null,
    suggestedKg:finite(exercise.lastKg)&&finite(exercise.suggestedKg)&&exercise.suggestedKg>exercise.lastKg?exercise.lastKg:exercise.suggestedKg,
    progressionHint:mode==='Recovery'?'Training pausieren.':'Last stabilisieren · '+rir+' RIR anpeilen.'};
  })};

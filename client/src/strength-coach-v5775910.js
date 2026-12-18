@@ -20,14 +20,16 @@ import './strength-workout-resume-v57759405.css';
 import {rirProgression46} from './strength-rir-progress-v57759406.js';
 import {activeChallenge42,challengeBadge42} from './strength-challenge-v059142.js';
 import './strength-challenge-v059142.css';
-import {coach34Feedback,coach34RecommendedSets,coach34RirGuidance} from './strength-adaptive-v5775934.js';
+import {coach34Feedback,coach34SetDecision,coach34RirGuidance} from './strength-adaptive-v5775934.js';
 import './strength-adaptive-v5775934.css';
 import {readCycle35,coachCycle35} from './strength-cycle-v5775935.js';
 import {DEFAULT_EQUIPMENT_115,readEquipment115,saveEquipment115,dumbbellCount115,exactLoad115,nextLoad115,equipmentDecision115,equipmentMarkup115} from './strength-equipment-v059115.js';
 import './strength-equipment-v059115.css';
 import './strength-cycle-v5775935.css';
 import {readHomeAttachments135,saveHomeAttachments135,HOME_ATTACHMENT_NOTICE_135} from './strength-home-attachments-v059135.js';
-import {selectVtaperExercises135,capShoulderSets135} from './strength-vtaper-balance-v059135.js';
+import {selectVtaperExercises135,capShoulderSets135,SHOULDER_TARGETS_135,shoulderContribution135} from './strength-vtaper-balance-v059135.js';
+import {coachPlateau47,coachRestRecommendation47} from './strength-plateau-v57759407.js';
+import {coachExerciseComment120} from './strength-coach-explanation-v0592120.js';
 
 const safe=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const GROUPS={back:'Rücken/Lat',shoulders:'Schultern',core:'Bauch/Rumpf',chest:'Brust',forearms:'Griff/Unterarme',calves:'Waden',quads:'Oberschenkel',posterior:'Beinrückseite',glutes:'Gesäß',biceps:'Bizeps',triceps:'Trizeps'};
@@ -332,8 +334,15 @@ export function planNextWorkout(state,{goal='vtaper',equipment='home',minutes=45
   const spec=strongLifts?STRONG_LIFTS[variant].find(row=>row[0]===id):null;
   const [baseSets,reps,restSeconds]=spec?[spec[1],String(spec[2]),id==='deadlift'?180:150]:(WORKOUT_SETS[id]||[3,'8–12',90]);
   const primary=item.primary||IDEAS.find(x=>x[0]===id)?.[1]||'core';
-  let sets=strongLifts?baseSets:coach34RecommendedSets({state,goal:selectedGoal,exerciseId:id,primary,baseSets,history,health,today:todayValue});
-  if(vtaper135)sets=capShoulderSets135({id,baseSets:sets,shoulder:vtaper135.shoulder});
+  const setDecision=strongLifts?{sets:baseSets,reasons:[]}:coach34SetDecision({state,goal:selectedGoal,exerciseId:id,primary,baseSets,history,health,today:todayValue});
+  let sets=setDecision.sets;const setCountChanges=[];
+  if(sets<baseSets)setCountChanges.push({from:baseSets,to:sets,reason:setDecision.reasons.join(' ')||'Der adaptive Satzrahmen begrenzt den Umfang für diese Einheit.'});
+  if(vtaper135){const priorSets=sets;sets=capShoulderSets135({id,baseSets:sets,shoulder:vtaper135.shoulder});if(sets<priorSets){
+   const head=Object.entries(shoulderContribution135(id)).find(([,credit])=>credit>0)?.[0];
+   const labels={anterior:'vordere Schulter',lateral:'seitliche Schulter',posterior:'hintere Schulter'};
+   const current=Number(vtaper135.shoulder?.counts?.[head]||0),limit=SHOULDER_TARGETS_135[head]?.softMaximum;
+   setCountChanges.push({from:priorSets,to:sets,reason:`Die Wochenplanung hat ${current.toLocaleString('de-AT',{maximumFractionDigits:1})} Satzbeteiligungen für die ${labels[head]||'Schulter'} dokumentiert${Number.isFinite(limit)?` und liegt damit nahe am Compass-Orientierungsrahmen von ${limit}`:''}. Der Coach begrenzt den zusätzlichen Umfang.`});
+  }}
   const age=ageDays(history.last[primary],todayValue);
   const seven=history.counts7[primary]||0;
   const progression=strengthProgressionForExercise(history,id,{reps,sets,equipment:location,strongLifts});
@@ -362,13 +371,13 @@ export function planNextWorkout(state,{goal='vtaper',equipment='home',minutes=45
   if(id==='reverse-fly')reason+=' Hintere Schulter: bei Nackenempfindlichkeit sitzend mit abgestütztem Oberkörper und leichtem Gewicht ausführen; bei Beschwerden abbrechen.';
   if(id==='dumbbell-shoulder-press')reason+=' Schulterdrücken nur schmerzfrei und ohne HWS-Ausweichbewegung; alternativ Floor Press oder Seitheben.';
   if(optionalMetadata)reason+=' Freiwillige Zusatzübung: '+optionalMetadata.cue+' '+optionalMetadata.recovery;
-  return {id,title:typeof strengthExerciseLabel==='function'?strengthExerciseLabel(id):(item.name||id),primary,kind:IDEAS.find(x=>x[0]===id)?.[3]||'squat',sets,reps,restSeconds,ageDays:age,sevenSets:seven,
-   lastKg:corrected.lastKg,suggestedKg:corrected.suggestedKg,equipmentDecision,challenge42,equipmentDumbbells:dumbbellCount,progressionAction:corrected.action,progressionHint:corrected.message,targetReps:rirModel?.targetReps||null,rirConfidence:rirModel?.confidence||null,
+  return {id,title:typeof strengthExerciseLabel==='function'?strengthExerciseLabel(id):(item.name||id),primary,kind:IDEAS.find(x=>x[0]===id)?.[3]||'squat',sets,reps,restSeconds,ageDays:age,sevenSets:seven,setCountChanges,
+   lastKg:corrected.lastKg,suggestedKg:corrected.suggestedKg,equipmentDecision,challenge42,equipmentDumbbells:dumbbellCount,progressionAction:corrected.action,progressionHint:corrected.message,targetReps:rirModel?.targetReps||null,lastRir:rirModel?.lastRir??null,rirConfidence:rirModel?.confidence||null,
    reason,order:index+1};
  });
  // The existing .28 adaptive-sets bridge still transforms the original per-exercise
  // prescription first. Reduce *only on explicit opt-in* to an active deload.
- if(cycle?.deloadActive&&selectedGoal==='vtaper')exercises=exercises.map(e=>({...e,sets:Math.max(1,Math.ceil(e.sets/2))}));
+ if(cycle?.deloadActive&&selectedGoal==='vtaper')exercises=exercises.map(e=>{const reduced=Math.max(1,Math.ceil(e.sets/2));return {...e,sets:reduced,setCountChanges:reduced<e.sets?[...(e.setCountChanges||[]),{from:e.sets,to:reduced,reason:'Die im Trainingszyklus bewusst gewählte Entlastungswoche reduziert den Umfang. Die Last wird dabei nicht automatisch erhöht.'}]:e.setCountChanges};});
  const latestAge=ageDays(history.latest,todayValue);
  const recentlyTrained=history.valid.length>0&&latestAge!==null&&latestAge<=1;
  const cautious=recentlyTrained||health.attention||pain;
@@ -391,12 +400,18 @@ export function planNextWorkout(state,{goal='vtaper',equipment='home',minutes=45
   recoveryNote:suggestRecovery?'Rücken/Schultern oder andere geplante Muskeln wurden erst kürzlich mehrfach beansprucht. Heute ggf. Pause, Mobilität oder andere Muskelgruppen wählen; keine exakt berechnete biologische Regeneration.':cautious?'Letztes bestätigtes Coach- oder zugeordnetes Garmin-Training heute/gestern. Diesen Vorschlag erst am nächsten geeigneten Trainingstag umsetzen; vorher Erholung und Leistungsfähigkeit prüfen.':
    evidence==='none'?'Keine zugeordneten Übungssätze vorhanden: Es gibt keine belastbare Aussage zur Regeneration.':
    evidence==='limited'?'Für die Erholungsbeurteilung liegen noch zu wenige zugeordnete Trainingstage vor.':'Übungsauswahl basiert auf dokumentierter Belastung, nicht auf gemessener Muskelregeneration.'};
+ let result;
  if(selectedGoal==='vtaper'){
   const food=nutritionDay(state,todayValue);
   const nutrition=food.entries.length?{day:todayValue,kcal:food.totals.kcal??null,protein:food.totals.protein??null}:null;
-  return adaptivePlan277(state,planned,{today:todayValue,snapshot:healthSnapshot,nutrition,pain});
- }
- return strongLifts&&typeof strengthenStrongliftsPlan88==='function'?strengthenStrongliftsPlan88(state,planned,{healthAttention:health.attention===true,pain}):planned;
+  result=adaptivePlan277(state,planned,{today:todayValue,snapshot:healthSnapshot,nutrition,pain});
+ }else result=strongLifts&&typeof strengthenStrongliftsPlan88==='function'?strengthenStrongliftsPlan88(state,planned,{healthAttention:health.attention===true,pain}):planned;
+ return {...result,exercises:result.exercises.map(exercise=>{
+  const trend=coachPlateau47(state,exercise.id,{today:todayValue,primary:exercise.primary,healthAttention:health.attention===true||pain,weeklyKnownSets:history.usable?history.counts7[exercise.primary]:null,activeDeload:cycle?.deloadActive===true});
+  const plateauEvidence={...trend,recommendedRestSeconds:coachRestRecommendation47(exercise.primary),weeklyKnownSets:history.usable?history.counts7[exercise.primary]:null};
+  const described={...exercise,plateauEvidence};
+  return {...described,coachInsight:coachExerciseComment120(described,result)};
+ })};
 }
 function coachPrefs(){
  try{const o=JSON.parse(localStorage.getItem(WORKOUT_PREF_KEY)||'{}');return {goal:GOALS[o.goal]?o.goal:'vtaper',equipment:o.equipment==='gym'?'gym':'home',minutes:[25,45,65].includes(Number(o.minutes))?Number(o.minutes):25,mode:o.mode==='stronglifts'?'stronglifts':'smart',optionalExercise:'',optionalAppend:false,techniqueApproved:false};}
@@ -445,7 +460,7 @@ export function openStrengthCoach({state,today,onSession=async()=>{},onSettings=
   ${plan.suggestRecovery?`<aside class="str625-rest-advice" style="background:#f0f4ed;border-left:3px solid #688b76;padding:9px 12px;border-radius:9px;margin:9px 0;font-size:12px">Heute eher Erholung oder andere Muskelgruppen einplanen. <details><summary>Begründung</summary><p>${safe(plan.recoveryNote)}</p></details></aside>`:``}
   ${plan.timeFit==='longer'?`<p class="str619-alert">Dieser Plan benötigt voraussichtlich mehr als die gewählten ${plan.budget} Minuten. Die Sätze werden nicht künstlich verkürzt.</p>`:''}
   ${coachHint277(plan.hypertrophy277)}
-  <div class="str619-workout" role="list">${plan.exercises.map(x=>`<article class="str619-exercise" role="listitem"><div class="str619-number">${x.order}</div><div class="str619-description"><h4>${safe(x.title)}</h4><div class="str619-prescription"><strong>${x.sets} × ${safe(x.reps)}</strong>${Number.isFinite(x.suggestedKg)?`<strong class="str52-load">${safe(x.suggestedKg)} kg <small>Vorschlag</small></strong>`:x.lastKg!==null?`<span>zuletzt ${safe(x.lastKg)} kg</span>`:''}<span>${x.restSeconds} s Satzpause</span></div>${x.challenge42&&x.challenge42.kind!=='recovery'?`<p class="str52-challenge">${safe(x.challenge42.title)}${x.challenge42.kind==='load-trial'?' · nur erster Arbeitssatz, bei schlechterer Technik oder RIR zurück zur bisherigen Last.':''}</p>`:''}${x.lastKg!==null&&!x.challenge42?`<p class="str625-lastload" style="font-size:12px;color:#517866;margin:5px 0 0">${safe(x.progressionHint)}</p>`:``}<details><summary>Übungsdetails</summary>${x.challenge42?challengeBadge42(x.challenge42):''}${x.challenge42&&x.progressionHint!==x.challenge42.detail?`<p>${safe(x.progressionHint)}</p>`:''}${x.targetReps?.length?`<small class="str46-rep-target">RIR-Ziele: ${safe(x.targetReps.join(' / '))}</small>`:''}${x.equipmentDecision?equipmentMarkup115(x.equipmentDecision,{compact:true}):''}<p>${safe(x.reason)}</p>${x.warmupSets?.length?`<p>Aufwärmen: ${x.warmupSets.map(w=>`${w.kg} kg × ${w.reps}`).join(" · ")}</p>`:""}${x.plates?.possible?`<p>Scheiben je Seite: ${x.plates.perSide.map(p=>`${p.count} × ${p.kg} kg`).join(" · ")||"Nur Stange"}</p>`:""}</details></div></article>`).join('')}</div>
+  <div class="str619-workout" role="list">${plan.exercises.map(x=>`<article class="str619-exercise" role="listitem"><div class="str619-number">${x.order}</div><div class="str619-description"><h4>${safe(x.title)}</h4><div class="str619-prescription"><strong>${x.sets} × ${safe(x.reps)}</strong>${Number.isFinite(x.suggestedKg)?`<strong class="str52-load">${safe(x.suggestedKg)} kg <small>Vorschlag</small></strong>`:x.lastKg!==null?`<span>zuletzt ${safe(x.lastKg)} kg</span>`:''}<span>${x.restSeconds} s Satzpause</span></div>${x.challenge42&&x.challenge42.kind!=='recovery'?`<p class="str52-challenge">${safe(x.challenge42.title)}${x.challenge42.kind==='load-trial'?' · nur erster Arbeitssatz, bei schlechterer Technik oder RIR zurück zur bisherigen Last.':''}</p>`:''}${x.lastKg!==null&&!x.challenge42?`<p class="str625-lastload" style="font-size:12px;color:#517866;margin:5px 0 0">${safe(x.progressionHint)}</p>`:``}${x.coachInsight?`<p class="str120-insight"><strong>Coach-Einordnung</strong> ${safe(x.coachInsight)}</p>`:''}<details><summary>Übungsdetails</summary>${x.challenge42?challengeBadge42(x.challenge42):''}${x.challenge42&&x.progressionHint!==x.challenge42.detail?`<p>${safe(x.progressionHint)}</p>`:''}${x.targetReps?.length?`<small class="str46-rep-target">RIR-Ziele: ${safe(x.targetReps.join(' / '))}</small>`:''}${x.equipmentDecision?equipmentMarkup115(x.equipmentDecision,{compact:true}):''}<p>${safe(x.reason)}</p>${x.warmupSets?.length?`<p>Aufwärmen: ${x.warmupSets.map(w=>`${w.kg} kg × ${w.reps}`).join(" · ")}</p>`:""}${x.plates?.possible?`<p>Scheiben je Seite: ${x.plates.perSide.map(p=>`${p.count} × ${p.kg} kg`).join(" · ")||"Nur Stange"}</p>`:""}</details></div></article>`).join('')}</div>
   ${plan.goal==='vtaper'?`<details class="str277-volume"><summary><span class="str277-volume-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 17V9m6 8V4m6 13v-5"/><path d="M4 6h4m2-4h4m2 8h4"/></svg></span><span><strong>Wochenvolumen pro Muskelgruppe</strong><small>6 Wochen · Arbeitssätze · MV / MEV / MRV</small></span><span class="str277-volume-chevron" aria-hidden="true">⌄</span></summary><div data-volume277></div></details>`:''}
   <p class="str52-rhythm">Trainingsrhythmus · ${rhythm52.count} von 7 Tagen</p>
   <details class="str52-disclosure str52-settings" ${settingsOpen?'open':''}><summary>Training anpassen</summary>
