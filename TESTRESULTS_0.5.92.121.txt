@@ -1,0 +1,16 @@
+Compass 0.5.92.121 release verification
+
+- npm run check:deploy: PASS
+  - Import graph: 427 modules, no missing relative imports
+  - Named import linking: 427 modules
+  - Worker syntax checks: PASS
+  - Release tests: 525 total, 524 passed, 0 failed, 1 benchmark skipped
+- npm run build: PASS
+  - Vite production build completed
+  - PWA service worker generated, 71 precache entries
+- Fitdays+ workbook validation: PASS
+  - 111 measurements parsed from the provided XLSX
+  - Date range: 2024-09-04 through 2026-12-19
+  - Latest row: 2026-12-19 11:59, 83.1 kg, 22.0% body fat
+
+Build notes: Vite reported existing mixed static/dynamic import and large-chunk warnings. They did not prevent the build. No database migration is required.

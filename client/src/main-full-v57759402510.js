@@ -375,7 +375,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.120';
+const COMPASS_CLIENT_VERSION='0.5.92.121';
 const app=document.getElementById('app');
 let todayTrainingSnapshotOpen292=true;
 globalThis.__compassTodayTrainingSnapshotOpen292=true;
@@ -1148,7 +1148,7 @@ const intelligence213=createSnapshotEngine213({
 function renderPersonalAnalysis280(){const host=app.querySelector('[data-personal-analysis-280]');if(host){host.innerHTML=personalAnalysisCard280(personalAnalysis280Snapshot);const search=host.querySelector('[data-life-timeline-search]');search?.addEventListener('input',()=>{const q=search.value.trim().toLocaleLowerCase();host.querySelectorAll('[data-life-timeline-entry]').forEach(row=>{row.hidden=!!q&&!row.dataset.search?.includes(q);});});}const todayHost=app.querySelector('[data-life-snapshot-host]');if(todayHost)todayHost.innerHTML=personalLifeSnapshotCard282(personalAnalysis280Snapshot,localDate());}
 function schedulePersonalAnalysis280(delay=0){if(!state)return false;return analysisScheduler278.schedule('personal-analysis-cycles-280',async()=>{
  const inputSignature=personalAnalysisSignature280(state,localDate(),healthDays);
- if(personalAnalysis280Snapshot?.version==='0.5.92.82'&&personalAnalysis280Snapshot?.inputSignature===inputSignature)return;
+ if(personalAnalysis280Snapshot?.version==='0.5.92.121'&&personalAnalysis280Snapshot?.inputSignature===inputSignature)return;
  const previous=await vault.loadPersonalAnalysis280().catch(()=>personalAnalysis280Snapshot);
  const next=buildPersonalAnalysis280(state,{today:localDate(),healthDays,activities:activeActivities(watchSessions,state),previous,computedAt:new Date().toISOString()});
  next.inputSignature=inputSignature;await vault.savePersonalAnalysis280(next);personalAnalysis280Snapshot=next;renderPersonalAnalysis280();refreshProactiveIsland216();

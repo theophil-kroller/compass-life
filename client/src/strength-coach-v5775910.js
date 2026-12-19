@@ -29,7 +29,7 @@ import './strength-cycle-v5775935.css';
 import {readHomeAttachments135,saveHomeAttachments135,HOME_ATTACHMENT_NOTICE_135} from './strength-home-attachments-v059135.js';
 import {selectVtaperExercises135,capShoulderSets135,SHOULDER_TARGETS_135,shoulderContribution135} from './strength-vtaper-balance-v059135.js';
 import {coachPlateau47,coachRestRecommendation47} from './strength-plateau-v57759407.js';
-import {coachExerciseComment120} from './strength-coach-explanation-v0592120.js';
+import {coachExerciseComment121} from './strength-coach-explanation-v0592121.js';
 
 const safe=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const GROUPS={back:'Rücken/Lat',shoulders:'Schultern',core:'Bauch/Rumpf',chest:'Brust',forearms:'Griff/Unterarme',calves:'Waden',quads:'Oberschenkel',posterior:'Beinrückseite',glutes:'Gesäß',biceps:'Bizeps',triceps:'Trizeps'};
@@ -410,7 +410,7 @@ export function planNextWorkout(state,{goal='vtaper',equipment='home',minutes=45
   const trend=coachPlateau47(state,exercise.id,{today:todayValue,primary:exercise.primary,healthAttention:health.attention===true||pain,weeklyKnownSets:history.usable?history.counts7[exercise.primary]:null,activeDeload:cycle?.deloadActive===true});
   const plateauEvidence={...trend,recommendedRestSeconds:coachRestRecommendation47(exercise.primary),weeklyKnownSets:history.usable?history.counts7[exercise.primary]:null};
   const described={...exercise,plateauEvidence};
-  return {...described,coachInsight:coachExerciseComment120(described,result)};
+  return {...described,coachInsight:coachExerciseComment121(described,result)};
  })};
 }
 function coachPrefs(){

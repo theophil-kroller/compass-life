@@ -91,7 +91,7 @@ test('personal baseline flags one observed trend, not an additive health score',
 
 test('personal trend Today hint requires same-day snapshot and states its limits',()=>{
  const snapshot={today:'2026-12-12',personalInsight:{id:'trend',metric:'hrv',label:'HRV',text:'HRV changed.',action:'Check how you feel.'},freshness:{garmin:{metrics:{hrv:{level:'date-only',observedAt:'2026-12-12'}}}}};
- const hint=personalAnalysisTodayHint281(snapshot,'2026-12-12');assert.match(hint.detail,/kein Score, keine Diagnose/i);
+ const hint=personalAnalysisTodayHint281(snapshot,'2026-12-12');assert.match(hint.detail,/7-Tage-Median gegenüber der persönlichen Referenz/i);
  assert.equal(personalAnalysisTodayHint281(snapshot,'2026-12-13'),null);
 });
 test('daily snapshot skips generic activity summaries and shows only a specific personal observation',()=>{

@@ -170,7 +170,7 @@ export function strengthSummariesWithFit(state){
   const sets=reportedCount(row.totalSets),reps=reportedCount(row.totalReps);
   if(matched>=0){
    const fit=fits[matched];
-   fits[matched]={...fit,reportedSets:sets??fit.reportedSets??null,reportedReps:reps??fit.reportedReps??null,
+   fits[matched]={...fit,durationMinutes:row.durationMinutes??fit.durationMinutes??null,reportedSets:sets??fit.reportedSets??null,reportedReps:reps??fit.reportedReps??null,
     summarySource:'garmin-activities-csv',summaryTitle:row.title||fit.summaryTitle||null};
    used.add(matched);
   }else{
@@ -288,6 +288,37 @@ function activityTable(m){return m.sessions.length?`<details class="str728-detai
  const counts=new Map();for(const x of s.sets||[]){const name=x.exercise||strengthMuscles(x.category).name;const row=counts.get(name)||{name,count:0,reps:[],weights:[]};row.count++;if(x.reps!==null)row.reps.push(x.reps);if(x.weightKg!==null)row.weights.push(x.weightKg);counts.set(name,row);}
  return `<section class="str728-session"><header><strong>${e(s.day)}</strong><small>${setsCount(s)} Sätze${s.day===m.today?' · heutiger Tag noch offen':''}</small></header>${s.reportedSets>setsKnown(s)?`<p class="str728-note">Zusätzlich ${s.reportedSets-setsKnown(s)} Sätze laut CSV, noch ohne FIT-Einzelheiten.</p>`:''}${[...counts.values()].map(v=>`<div><span>${e(v.name)}</span><small>${v.count} Sätze · ${v.reps.length?`${v.reps.join('/')} Wdh.`:'Wdh. unbekannt'} · ${v.weights.length?`${v.weights.map(w=>fmt(w,1)).join('/')} kg`:'Gewicht unbekannt'}</small></div>`).join('')}</section>`;
  }).join('')}</div></details>`:'<p class="str728-note">Noch keine Krafttrainingseinheiten aus Garmin Activities-CSV oder Aktivitäts-FIT importiert.</p>';}
+const monthKey=(date)=>`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}`;
+/** Monthly strength duration from Garmin activity summaries and recorded load-volume
+ * from confirmed FIT/Coach sets. Unknown months and unweighted sets stay blank.
+ */
+export function strengthMonthlyProgress121(state,{today=day(new Date())}={}){
+ const anchor=new Date(`${today}T12:00:00`),monthNames=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+ const rows=Array.from({length:12},(_,i)=>{const d=new Date(anchor.getFullYear(),anchor.getMonth()-(11-i),1,12),key=monthKey(d);return {key,label:monthNames[d.getMonth()],year:d.getFullYear(),minutes:null,activities:0,volumeKg:null,volumeSets:0};});
+ const byMonth=new Map(rows.map(x=>[x.key,x]));
+ for(const session of strengthSummariesWithFit(state)){
+  const key=String(session.day||session.start||'').slice(0,7),row=byMonth.get(key);if(!row)continue;
+  let minutes=Number.isFinite(session.durationMinutes)?session.durationMinutes:null;
+  if(minutes===null&&Number.isFinite(Date.parse(session.start||''))&&Number.isFinite(Date.parse(session.end||''))){const elapsed=(Date.parse(session.end)-Date.parse(session.start))/60000;if(elapsed>0&&elapsed<=720)minutes=elapsed;}
+  if(minutes!==null&&minutes>0&&minutes<=720){row.minutes=(row.minutes||0)+minutes;row.activities++;}
+ }
+ const model=strengthPeriod(state,{range:'all',today,includeCoach:true});
+ for(const event of model.events){const row=byMonth.get(String(event.day||'').slice(0,7));if(!row||!Number.isFinite(event.weightKg)||event.weightKg<=0||!Number.isFinite(event.reps)||event.reps<=0)continue;row.volumeKg=(row.volumeKg||0)+event.weightKg*event.reps;row.volumeSets++;}
+ return rows;
+}
+function monthlyBars121(rows,key,{digits=1,unit='',label}={}){
+ const vals=rows.map(x=>x[key]).filter(Number.isFinite),max=Math.max(1,...vals),fmtValue=v=>Number(v).toLocaleString('de-AT',{maximumFractionDigits:digits});
+ const cells=rows.map(x=>{const value=x[key],present=Number.isFinite(value),height=present?Math.max(3,100*value/max):0,description=present?`${x.label} ${x.year}: ${fmtValue(value)} ${unit}`:`${x.label} ${x.year}: kein verwertbarer Importwert`;
+  return `<div class="str121-month-cell" title="${e(description)}" aria-label="${e(description)}"><small>${present?e(fmtValue(value)): '–'}</small><i class="${present?'has-value':''}" style="height:${height}%"></i><span>${e(x.label)}</span></div>`;
+ }).join('');
+ return `<div class="str121-month-chart" role="img" aria-label="${e(label)}"><div class="str121-month-bars">${cells}</div></div>`;
+}
+export function strengthMonthlyProgressView121(state,{today=day(new Date())}={}){
+ const rows=strengthMonthlyProgress121(state,{today}),time=rows.filter(x=>Number.isFinite(x.minutes)),volume=rows.filter(x=>Number.isFinite(x.volumeKg));
+ if(!time.length&&!volume.length)return '';
+ const hours=time.reduce((n,x)=>n+x.minutes,0)/60,totalVolume=volume.reduce((n,x)=>n+x.volumeKg,0);
+ return `<section class="work-card str121-monthly"><div class="work-heading"><span>📆 Krafttraining pro Monat</span><small>${rows[0].label} ${rows[0].year} – ${rows.at(-1).label} ${rows.at(-1).year}</small></div><div class="str121-month-grid"><article><header><strong>Trainingszeit</strong><small>Garmin · ${time.length}/12 Monate mit Wert</small></header><b class="str121-month-total">${hours.toLocaleString('de-AT',{maximumFractionDigits:1})} h</b>${monthlyBars121(rows,'minutes',{digits:0,unit:'min',label:'Krafttrainingszeit pro Monat in Minuten'})}<p class="str728-note">Monatssumme aus importierten Garmin-Krafttrainingsaktivitäten. Kein Balken bedeutet, dass dafür kein verwertbarer Zeitwert vorliegt.</p></article><article><header><strong>Dokumentiertes Lastvolumen</strong><small>${volume.length}/12 Monate mit Gewicht und Wiederholungen</small></header><b class="str121-month-total">${Math.round(totalVolume).toLocaleString('de-AT')} kg × Wdh.</b>${monthlyBars121(rows,'volumeKg',{digits:0,unit:'kg × Wdh.',label:'Dokumentiertes Trainingsvolumen pro Monat, Gewicht mal Wiederholungen'})}<p class="str728-note">Summe aus bestätigten Sätzen mit erfasstem Gewicht × Wiederholungen. Sätze ohne Gewicht sind nicht eingerechnet.</p></article></div></section>`;
+}
 export function strengthInsightsView(state,{range='28',side='front',today=day(new Date())}={}){
  const m=strengthPeriod(state,{range,today}); const groups=m.groups;
  return `<div class="str728-root" aria-label="Compass Krafttraining und Muskelkarte">
@@ -299,6 +330,7 @@ export function strengthInsightsView(state,{range='28',side='front',today=day(ne
  <div class="str728-visual"><div class="str728-body-panel">${bodySvg(m,side)}<p class="str728-caption">${side==='front'?'Vorderseite':'Rückseite'} · klassifizierte Übungssätze; Farbintensität nach dokumentierten Haupt- und Nebenbeteiligungen</p></div><div class="str728-distribution"><h3>Beanspruchte Gruppen <small>Haupt / unterstützend</small></h3>${groupTiles(m)}<div class="str728-key"><i style="background:#DBE5E1"></i> Keine klassifizierten Sätze <i style="background:#285F76"></i> mehr erfasste Satzbeteiligungen</div></div></div>
  <p class="str728-note"><strong>Wichtig:</strong> Die Muskelzuordnung ist eine nachvollziehbare <em>Heuristik aus FIT-Übungskategorien</em> sowie bestätigten Coach- und manuellen Übungszuordnungen, nicht Garmins exakte Muskelkarte und keine direkte Messung von Muskelwachstum. Unbenannte oder nicht eindeutig klassifizierte Übungen bleiben offen – nicht automatisch „untrainiert“.</p>
  </section>
+ ${strengthMonthlyProgressView121(state,{today})}
  <section class="work-card"><div class="work-heading"><span>📈 Trainingsrhythmus · einzelne Tagespunkte</span><small>aktive Sätze</small></div>${strengthTrainingDots(m)}</section>
  <section class="work-card"><div class="work-heading"><span>⚖️ Trainingsbalance &amp; Übungsideen</span><small>Vorschläge, keine Vorgaben</small></div>${ideas(m)}</section>
  <section class="work-card"><div class="work-heading"><span>🗓️ Trainingsjournal</span><small>${m.trainingDays} Trainingstage · ${m.sessions.length} Einheiten</small></div>${activityTable(m)}<p class="str728-note">Erneute Garmin-Imports ergänzen Einheiten ohne Doppelzählung: Für dieselbe Aktivität werden FIT-Einzelsätze und die CSV-Zusammenfassung anhand des Startzeitpunkts zusammengeführt. An einem noch laufenden Tag gelten alle Ergebnisse als Zwischenstand; Exakt zugeordnete Coach-/Garmin-Satzpaare zählen nicht doppelt; unsichere Überschneidungen bleiben sichtbar.</p></section>

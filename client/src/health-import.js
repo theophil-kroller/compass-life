@@ -11,6 +11,10 @@ const LIMIT_FILE=120*1024*1024,MAX_ENTRIES=12000,MAX_UNPACK=210*1024*1024;
 const isoFromFitdays=x=>{
  const s=String(x||'').trim();let m=s.match(/^(\d{1,2}):(\d\d)\s+([A-Za-z]+)\.?(\d{1,2}),\s*(\d{4})$/);
  if(m){const months=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'],idx=months.indexOf(m[3].slice(0,3).toLowerCase());if(idx<0)return null;return `${m[5]}-${String(idx+1).padStart(2,'0')}-${m[4].padStart(2,'0')}T${m[1].padStart(2,'0')}:${m[2]}:00`;}
+ // New Fitdays+ exports use an English month-first timestamp such as
+ // "Dec.19,2026 11:59" and label the time column "Time" instead of "Date".
+ m=s.match(/^([A-Za-z]{3,})\.?\s*(\d{1,2}),\s*(\d{4})\s+(\d{1,2}):(\d\d)$/);
+ if(m){const months=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'],idx=months.indexOf(m[1].slice(0,3).toLowerCase()),month=idx+1,day=Number(m[2]),hour=Number(m[4]),minute=Number(m[5]);if(idx<0||day<1||day>31||hour>23||minute>59)return null;const iso=`${m[3]}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;if(!Number.isFinite(Date.parse(iso+'T12:00:00Z'))||new Date(`${iso}T12:00:00Z`).getUTCDate()!==day)return null;return `${iso}T${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}:00`;}
  m=s.match(/^(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d)(?::\d\d)?/);if(m)return m[1]+'T'+m[2]+':00';
  if(x instanceof Date&&!isNaN(x))return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}T${String(x.getHours()).padStart(2,'0')}:${String(x.getMinutes()).padStart(2,'0')}:00`;
  return null;
@@ -20,15 +24,15 @@ const within=(x,min,max)=>Number.isFinite(x)&&x>=min&&x<=max?Math.round(x*100)/1
 const headings=x=>String(x||'').toLowerCase().replace(/\s+/g,' ').trim();
 export function parseFitdaysRows(rows){
  if(!Array.isArray(rows)||!rows.length)throw Error('Fitdays-Tabelle ist leer');
- const headIndex=rows.findIndex(r=>Array.isArray(r)&&r.some(c=>headings(c)==='date')&&r.some(c=>headings(c)==='weight'));
- if(headIndex<0)throw Error('Fitdays-Spalten „Date“ und „Weight“ nicht gefunden');
- const head=rows[headIndex].map(headings),column=(n)=>head.indexOf(n),value=(r,n)=>numeric(r[column(n)]);
+ const headIndex=rows.findIndex(r=>Array.isArray(r)&&r.some(c=>['date','time'].includes(headings(c)))&&r.some(c=>headings(c)==='weight'));
+ if(headIndex<0)throw Error('Fitdays-Spalten „Date“/„Time“ und „Weight“ nicht gefunden');
+ const head=rows[headIndex].map(headings),column=(n)=>head.indexOf(n),dateColumn=head.includes('date')?column('date'):column('time'),value=(r,n)=>numeric(r[column(n)]);
  // Optional columns really supplied by the exported file; never impute them.
  // Fitdays export labels differ between app languages and models.
  const optional=(r,aliases,low,high)=>{const index=head.findIndex(label=>aliases.includes(label));return index<0?null:within(numeric(r[index]),low,high);};
  const output=[];for(const r of rows.slice(headIndex+1)){
   if(!Array.isArray(r))continue;
-  const at=isoFromFitdays(r[column('date')]);if(!at)continue;
+  const at=isoFromFitdays(r[dateColumn]);if(!at)continue;
   const weight=within(value(r,'weight'),20,350);
   if(weight===null)continue;
   const bodyFat=within(value(r,'body fat'),1,75),muscleMass=within(value(r,'muscle mass'),2,200);

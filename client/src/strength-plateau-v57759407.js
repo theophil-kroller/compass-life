@@ -57,7 +57,8 @@ export function sessionEvidence47(state,exerciseId,today){
    const reps=median(sets.map(s=>s.reps));
    const validRir=sets.map(s=>s.rir).filter(x=>Number.isInteger(x)&&x>=0&&x<=4);
    const rest=coachRestEvidence47({...exercise,confirmedSets:sets});
-   out.push({day,sessionId:session.id||session.startedAt,exerciseId,reps,load,sets:sets.length,rir:median(validRir),rest:rest.medianMeasuredSeconds,restCount:rest.measuredCount,intervalCount:rest.intervalCount});
+   const ordered=[...sets].sort((a,b)=>(a.setNumber||a.index||0)-(b.setNumber||b.index||0));
+   out.push({day,sessionId:session.id||session.startedAt,exerciseId,reps,repSets:ordered.map(s=>s.reps),load,sets:sets.length,rir:median(validRir),rirSets:ordered.map(s=>Number.isInteger(s.rir)?s.rir:null),rest:rest.medianMeasuredSeconds,restCount:rest.measuredCount,intervalCount:rest.intervalCount});
    }
   }
  }
@@ -68,20 +69,19 @@ export function sessionEvidence47(state,exerciseId,today){
 
 export function coachPlateau47(state,exerciseId,{today=new Date().toISOString().slice(0,10),primary='back',healthAttention=false,weeklyKnownSets=null,activeDeload=false}={}){
  const series=sessionEvidence47(state,exerciseId,today);
- if(series.length<4)return {status:'insufficient',count:series.length,reason:'Mindestens vier dokumentierte vollständige Trainingstage nötig.',action:'gather',restDays:series.filter(s=>s.rest!==null).length};
- const recent=series.slice(-4),days=deltaDays(recent[0].day,recent.at(-1).day);
- if(days<21)return {status:'insufficient',count:recent.length,reason:'Trainingsvergleich benötigt mindestens 21 Tage.',action:'gather',restDays:recent.filter(s=>s.rest!==null).length};
- const loads=recent.map(s=>s.load);
- if(loads.some(x=>x===null)&&!loads.every(x=>x===null))return {status:'incomparable',count:4,reason:'Sätze mit dokumentierter und unbekannter Last nicht vermischen.',action:'review'};
- if(loads.every(x=>x!==null)&&Math.max(...loads)-Math.min(...loads)>Math.max(1,median(loads)*.05))
-  return {status:'incomparable',count:4,reason:'Die Trainingsgewichte haben sich verändert; kein gleichartiger Plateauvergleich.',action:'review'};
+ const eligible=series.filter(s=>Number.isFinite(s.load)&&s.load>0);
+ if(!eligible.length)return {status:'insufficient',count:0,totalSessions:series.length,requiredCount:4,reason:`Gewicht fehlt in ${series.length} vollständigen Trainingseinheit(en). Für den Plateauvergleich braucht Compass vier Einheiten mit dokumentierter Last.`,action:'gather',restDays:0,observations:series.slice(-3)};
+ const currentLoad=eligible.at(-1).load,tolerance=Math.max(.25,currentLoad*.05),sameLoad=eligible.filter(s=>Math.abs(s.load-currentLoad)<=tolerance);
+ if(sameLoad.length<4)return {status:'insufficient',count:sameLoad.length,totalSessions:series.length,requiredCount:4,currentLoad,reason:`Bei ${round(currentLoad,2)} kg liegen ${sameLoad.length} von 4 benötigten vergleichbaren Einheiten mit dokumentiertem Gewicht vor. Einheiten mit anderer oder fehlender Last werden nicht vermischt.`,action:'gather',restDays:sameLoad.filter(s=>s.rest!==null).length,observations:sameLoad.slice(-3)};
+ const recent=sameLoad.slice(-4),days=deltaDays(recent[0].day,recent.at(-1).day);
+ if(days===null||days<21){const missing=days===null?null:Math.max(0,21-days);return {status:'insufficient',count:recent.length,totalSessions:series.length,requiredCount:4,currentLoad,days,daysRemaining:missing,reason:days===null?'Für die vier Einheiten fehlen verlässliche Trainingstage.':`Vier passende Einheiten bei ${round(currentLoad,2)} kg gefunden, aber sie umfassen erst ${days} Tage. Für den Vergleich braucht Compass mindestens 21 Tage${missing?` (noch ${missing} Tage)`:''}.`,action:'gather',restDays:recent.filter(s=>s.rest!==null).length,observations:recent};}
  const gains=recent.at(-1).reps-recent[0].reps;
- if(gains>=1)return {status:'progressing',count:4,days,deltaReps:round(gains),action:'continue',reason:'Wiederholungsleistung ist gestiegen.'};
+ if(gains>=1)return {status:'progressing',count:4,totalSessions:series.length,days,currentLoad,deltaReps:round(gains),action:'continue',reason:`Bei ${round(currentLoad,2)} kg stieg die mittlere Wiederholungszahl um ${round(gains,0)}.`,observations:recent};
  const consistent=recent.map(s=>s.reps);const narrow=Math.max(...consistent)-Math.min(...consistent)<=1;
- if(!narrow)return {status:'incomparable',count:4,days,action:'review',reason:'Schwankende Satzleistung: noch kein belastbares Plateau.'};
+ if(!narrow)return {status:'incomparable',count:4,totalSessions:series.length,days,currentLoad,action:'review',reason:`Bei ${round(currentLoad,2)} kg schwankte die Satzleistung deutlich. Noch kein Plateau, das eine Strategieänderung begründet.`,observations:recent};
  const actualRest=recent.map(s=>s.rest).filter(Number.isFinite);
  if(actualRest.length>=3&&Math.max(...actualRest)-Math.min(...actualRest)>=120)
-  return {status:'incomparable',count:4,days,action:'standardize-rest',reason:'Die dokumentierten Satzpausen variieren um mindestens zwei Minuten. Zuerst die Pausen vergleichbar halten.'};
+  return {status:'incomparable',count:4,totalSessions:series.length,days,currentLoad,action:'standardize-rest',reason:'Die dokumentierten Satzpausen variieren um mindestens zwei Minuten. Zuerst die Pausen vergleichbar halten.',observations:recent};
  const restMedian=median(actualRest),recommended=coachRestRecommendation47(primary);
  const lir=recent.map(s=>s.rir).filter(Number.isFinite),lastRir=lir.length?lir.at(-1):null;
  let action='review',reason='Mögliches Leistungsplateau: Ursachen prüfen, bevor du Belastung oder Übung änderst.';
@@ -93,7 +93,7 @@ export function coachPlateau47(state,exerciseId,{today=new Date().toISOString().
  else if(actualRest.length<2){action='measure-rest';reason='Pausendauer bislang unzureichend dokumentiert; zuerst die tatsächlichen Pausen zwischen den Sätzen messen.';}
  else if(days<35){action='continue';reason='Zuerst unter vergleichbaren Bedingungen länger beobachten; Übungswechsel nicht schon nach wenigen Wochen erzwingen.';}
  else {action='variation';reason='Bei stabilen Pausen und unveränderter Satzleistung eine gezielte Änderung des Wiederholungsbereichs oder Übungswinkels als 3–4-wöchigen Versuch erwägen.';}
- return {status:'possible-plateau',count:4,days,deltaReps:round(gains),restMedianSeconds:round(restMedian),measuredRestDays:actualRest.length,lastRir,action,reason};
+ return {status:'possible-plateau',count:4,totalSessions:series.length,days,currentLoad,deltaReps:round(gains),restMedianSeconds:round(restMedian),recommendedRestSeconds:recommended,measuredRestDays:actualRest.length,lastRir,action,reason,observations:recent};
 }
 
 /** Segment trends are BIA estimates only. Separate lean arm/trunk mass cannot
