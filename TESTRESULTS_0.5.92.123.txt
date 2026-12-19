@@ -1,0 +1,10 @@
+Compass 0.5.92.123 test results
+
+Focused data-sync tests: 4 passed, 0 failed.
+Release gate: 535 tests, 534 passed, 0 failed, 1 benchmark skipped.
+Worker syntax checks: passed.
+Import graph check: passed, 429 modules.
+Named import linking: passed, 429 JS modules.
+Production build: passed.
+
+Vite emitted existing warnings about mixed static/dynamic imports and large bundled chunks. They did not prevent the build.

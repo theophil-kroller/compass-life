@@ -340,6 +340,8 @@ import {mergeHabitQuick} from './habit-device-sync-v5731.js';
 import {putHabitTimeSession,habitTimeInsightsView} from './habit-time-v57759402525.js';
 import './habit-time-v57759402525.css';
 import {markSuccessfulImport} from './import-status-v558.js';
+import {dataSyncCenterMarkup123} from './data-sync-center-v059123.js';
+import './data-sync-center-v059123.css';
 import {worktimeYearComparisonView} from './worktime-multiyear-v555.js';
 import {recoveryCandidates,recoveryEvidence,recoveryView} from './recovery-timeoff-v554.js';
 import {conferenceEntries,conferenceRadarView,conferenceProjectPlan,newConference,setConferenceStatus,RADAR_TOPICS,RADAR_REGIONS,RADAR_FOCI} from './conference-radar-v555.js';
@@ -375,7 +377,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.122';
+const COMPASS_CLIENT_VERSION='0.5.92.123';
 const app=document.getElementById('app');
 let todayTrainingSnapshotOpen292=true;
 globalThis.__compassTodayTrainingSnapshotOpen292=true;
@@ -892,6 +894,7 @@ let financeLedgerQuery='',financeLedgerFilter='all',financeLedgerPage=0;
 let financeTripSelected='',financeTripQuery='',financeTripMode='suggested',financeTripPage=0;
 let exploreX='sleepMinutes',exploreY='workMinutes',exploreLag=0;
 let smartHubEntries=[],smartHubBusy=false,smartHubNotice='',smartHubStage=null;
+let dataSyncBusy123=false,dataSyncReport123=null;
 let healthImportJob=null,healthImportStop=false,healthImportIssues=[];
 let smartHubScanSource='';
 const smartHubFolders={health:null,finance:null};
@@ -1148,7 +1151,7 @@ const intelligence213=createSnapshotEngine213({
 function renderPersonalAnalysis280(){const host=app.querySelector('[data-personal-analysis-280]');if(host){host.innerHTML=personalAnalysisCard280(personalAnalysis280Snapshot);const search=host.querySelector('[data-life-timeline-search]');search?.addEventListener('input',()=>{const q=search.value.trim().toLocaleLowerCase();host.querySelectorAll('[data-life-timeline-entry]').forEach(row=>{row.hidden=!!q&&!row.dataset.search?.includes(q);});});}const todayHost=app.querySelector('[data-life-snapshot-host]');if(todayHost)todayHost.innerHTML=personalLifeSnapshotCard282(personalAnalysis280Snapshot,localDate());}
 function schedulePersonalAnalysis280(delay=0){if(!state)return false;return analysisScheduler278.schedule('personal-analysis-cycles-280',async()=>{
  const inputSignature=personalAnalysisSignature280(state,localDate(),healthDays);
- if(personalAnalysis280Snapshot?.version==='0.5.92.122'&&personalAnalysis280Snapshot?.inputSignature===inputSignature)return;
+ if(personalAnalysis280Snapshot?.version==='0.5.92.123'&&personalAnalysis280Snapshot?.inputSignature===inputSignature)return;
  const previous=await vault.loadPersonalAnalysis280().catch(()=>personalAnalysis280Snapshot);
  const next=buildPersonalAnalysis280(state,{today:localDate(),healthDays,activities:activeActivities(watchSessions,state),previous,computedAt:new Date().toISOString()});
  next.inputSignature=inputSignature;await vault.savePersonalAnalysis280(next);personalAnalysis280Snapshot=next;renderPersonalAnalysis280();refreshProactiveIsland216();
@@ -3001,7 +3004,8 @@ function mensaQuickStatus(){
  return {day,offer,eaten};
 }
 function mensaTodayCompact(){return state&&selectedDay===localDateString(new Date())?mensaTodayButton(state,new Date()):'';}
-function todayScreen(){const coreStarted=performanceTrace.start();const workspace=feelingInviteView111(state)+compass56TodayWorkspace();performanceTrace.end('Heute: Aufgaben und Kalender',tab,coreStarted);
+function todayDataSyncPanel123(){return dataSyncCenterMarkup123(state,{today:localDate(),busy:dataSyncBusy123,report:dataSyncReport123,online:navigator.onLine,authenticated:!!authToken,syncBusy:busy});}
+function todayScreen(){const coreStarted=performanceTrace.start();const workspace=feelingInviteView111(state)+compass56TodayWorkspace()+todayDataSyncPanel123();performanceTrace.end('Heute: Aufgaben und Kalender',tab,coreStarted);
    const chromeStarted=performanceTrace.start();const html=chrome(workspace,{todayMensaMarkup:mensaTodayCompact()});performanceTrace.end('Heute: Shell und Hinweise',tab,chromeStarted);return html;}
 function homeScreen(){
  const k=state?.krakenPortfolio,valuation=k?.balances?krakenWealthSummary(k):null;
@@ -3168,6 +3172,39 @@ async function syncTrainingAndHealth177(){
  });
  render();
  return result;
+}
+async function syncAllData123(){
+ if(dataSyncBusy123)return;
+ if(busy){dataSyncReport123=[{label:'Compass-Synchronisation',status:'skip',message:'Ein anderer Abgleich läuft bereits.'}];render(true);return;}
+ dataSyncBusy123=true;dataSyncReport123=null;render(true);
+ const report=[];const add=(label,status,message)=>report.push({label,status,message});
+ try{
+  if(!state){add('Lokaler Tresor','fail','Bitte Compass entsperren.');return;}
+  if(!navigator.onLine){add('Internetverbindung','fail','Offline · Daten bleiben lokal.');return;}
+  if(authToken){
+   const last=lastSyncAt;await syncNow();
+   if(error)add('Compass-Aufgaben, Inbox & Projekte','fail',error.replace(/^Synchronisation:\s*/,''));
+   else add('Compass-Aufgaben, Inbox & Projekte','ok',lastSyncAt!==last?'Abgleich abgeschlossen.':'Verbindung geprüft.');
+  }else add('Compass-Aufgaben, Inbox & Projekte','skip','Bitte zuerst anmelden.');
+  if(state?.privateDeviceMirror?.key&&authToken){
+   try{const r=await syncTrainingAndHealth177();
+    if(r?.healthOk===false)add('Importierte Gesundheitsdaten','fail',String(r.healthError||'Abgleich fehlgeschlagen.'));
+    else add('Importierte Gesundheitsdaten','ok','Geräteabgleich bestätigt.');
+    if(r?.journalOk===false)add('Training, Ernährung & Zeitjournal','fail',String(r.journalError||'Abgleich fehlgeschlagen.'));
+    else add('Training, Ernährung & Zeitjournal','ok','Journal abgeglichen.');
+   }catch(ex){add('Geräteabgleich','fail',String(ex.message||ex));}
+  }else add('Geräteabgleich','skip','Nicht eingerichtet · Einrichtung unter Einstellungen.');
+  if(authToken){
+   const previousHealth=healthLastUpdated;await reloadHealth();
+   add('Health-Connect-Tagesdaten',healthError?'fail':'ok',healthError|| (healthLastUpdated!==previousHealth?'Aktualisiert.':'Verbindung geprüft.'));
+   const previousWatchError=watchError;await reloadWatchSessions();
+   add('Garmin-Aktivitäten',watchError?'fail':'ok',watchError||'Aktivitäten neu abgerufen.');
+  }else{add('Health-Connect-Tagesdaten','skip','Bitte zuerst anmelden.');add('Garmin-Aktivitäten','skip','Bitte zuerst anmelden.');}
+  if(calendarToken&&Date.now()<calendarExpires){await fetchCalendar();add('Google Kalender',googleError218?'fail':'ok',googleError218?calendarStatus:'Kalenderdaten geprüft.');}
+  else add('Google Kalender','skip','Keine aktive Kalenderfreigabe · gespeicherte Termine bleiben verfügbar.');
+  add('Neue Importdateien','skip','Fitdays-, Garmin- und Finanzdateien im Smart Import Hub prüfen und den Import bestätigen.');
+ }catch(ex){add('Abgleich','fail',String(ex.message||ex));}
+ finally{dataSyncReport123=report;dataSyncBusy123=false;if(state)render(true);}
 }
 function openSyncSetup177(reason){
  tab='system';calmNavGroup='';render();
@@ -6367,6 +6404,7 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
  if(action==='pj92-food-edit'){nutritionEditId=id;nutritionView712='journal';render(true);return;}
  if(action==='pj92-food-edit-cancel'){dismissNutritionInspector230();render(true);return;}
  if(action==='pj92-food-delete'){if(!state||!confirm('Ernährungseintrag entfernen?'))return;try{journalSyncStatus='lokal';await mutate(s=>{ensureJournal(s);const item=s.nutritionJournal.entries.find(e=>e.id===id);if(!item||item.deleted)throw Error('Eintrag nicht mehr verfügbar.');item.deleted=true;item.updatedAt=stamp();},null,true);nutritionInspectorSaved230('Eintrag entfernt.');}catch(ex){toast(ex.message,true);}return;}
+ if(action==='sync-all-data123'){await syncAllData123();return;}
  if(action==='str742-sync-now'){
   const check=privateSyncReadiness177({unlocked:!!state,online:navigator.onLine,configured:configured(),authenticated:!!authToken,hasKey:!!state?.privateDeviceMirror?.key,mode:state?.privateDeviceMirror?.mode});
   if(!check.ready){toast(check.help,true);if(check.reason==='login'||check.reason==='key'||check.reason==='configured')openSyncSetup177(check.reason);return;}
