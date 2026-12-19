@@ -22,7 +22,7 @@ function planner(period={events:[],sessions:[],unassigned:0},now='2026-10-25'){
  const ctx={EXERCISES,strengthPeriod:()=>period,detailedMuscleData:()=>({regions:{}}),console,
    readHomeAttachments135:()=>({cableReady:false,pullupReady:false}),selectVtaperExercises135:()=>null,
    coach34SetDecision:({baseSets})=>({sets:baseSets,reasons:[]}),adaptivePlan277:(state,plan)=>({...plan,exercises:plan.exercises||[]}),coachPlateau47:()=>({status:'insufficient',count:0,reason:'Keine Vergleichsdaten.'}),coachRestRecommendation47:()=>120,
-   coachExerciseComment121:()=>'',nutritionDay:()=>({entries:[],totals:{}}),activeChallenge42:()=>null,
+   coachExerciseComment122:()=>'',nutritionDay:()=>({entries:[],totals:{}}),activeChallenge42:()=>null,
    localStorage:{getItem:()=>null,setItem:()=>{}},Date,Intl,Number,Math,String};
  const api=runInNewContext(transformed+'\nthis.API={combinedStrengthEvents,planNextWorkout};',ctx);
  const session=(sets,day='2026-10-25')=>({id:'c1',source:'compass-guided-v5920',startedAt:`${day}T09:00:00.000Z`,completed:true,

@@ -207,3 +207,8 @@
 .hs211-summary-night{font-weight:600;color:#f5f4ed!important}
 .healthspan-focus-header{margin:0 0 10px!important;align-items:flex-start!important}
 .healthspan-focus-header .insight-periods{margin:0;justify-content:flex-start}
+
+/* 0.5.92.122 · BP session trends need a readable chart area, not the generic 85px icon cap. */
+.bp118-chart-pair .bp79-slots-chart{max-height:none!important;max-width:100%;aspect-ratio:405/230}
+
+.bp122-insight{margin:8px 0 12px;padding:12px 14px;border-left:3px solid #e0c589;border-radius:8px;background:rgba(224,197,137,.09);line-height:1.5}.bp122-insight strong{color:#f3d98f}

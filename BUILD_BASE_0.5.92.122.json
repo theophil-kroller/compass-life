@@ -1,0 +1,13 @@
+{
+  "version": "0.5.92.122",
+  "patchBase": "0.5.92.121",
+  "migrationRequired": false,
+  "sourceOnly": true,
+  "fullSourceFileCount": 2624,
+  "patchFileCount": 19,
+  "removedFromBase": [],
+  "build": "npm run build passed",
+  "releaseGate": "531 tests, 530 passed, 1 benchmark skipped",
+  "targetedTests": "21 passed, 0 failed",
+  "fullHistoricalSuite": "3,392 tests, 3,271 passed, 120 failed, 1 skipped; legacy failures documented in TESTRESULTS_0.5.92.122.txt"
+}

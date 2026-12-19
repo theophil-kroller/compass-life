@@ -1,0 +1,11 @@
+Compass 0.5.92.122 release verification
+
+Release gate
+- `npm run check:deploy`: PASS
+- Release suite: 531 tests, 530 passed, 0 failed, 1 benchmark skipped.
+- Build: `npm run build`: PASS. Vite emitted its existing chunk-size and mixed static/dynamic import warnings.
+- Targeted Coach, Fitdays, blood-pressure, and dashboard tests: 21 passed, 0 failed.
+
+Broader historical suite
+- `npm test`: 3,392 tests, 3,271 passed, 120 failed, 1 skipped.
+- Failures are in legacy tests outside this release gate, including old hardcoded release/version assumptions, old snapshots, and test harnesses that copy partial source files. The new 0.5.92.122 targeted tests pass.

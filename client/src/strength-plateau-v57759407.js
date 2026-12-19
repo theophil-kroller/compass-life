@@ -70,18 +70,18 @@ export function sessionEvidence47(state,exerciseId,today){
 export function coachPlateau47(state,exerciseId,{today=new Date().toISOString().slice(0,10),primary='back',healthAttention=false,weeklyKnownSets=null,activeDeload=false}={}){
  const series=sessionEvidence47(state,exerciseId,today);
  const eligible=series.filter(s=>Number.isFinite(s.load)&&s.load>0);
- if(!eligible.length)return {status:'insufficient',count:0,totalSessions:series.length,requiredCount:4,reason:`Gewicht fehlt in ${series.length} vollständigen Trainingseinheit(en). Für den Plateauvergleich braucht Compass vier Einheiten mit dokumentierter Last.`,action:'gather',restDays:0,observations:series.slice(-3)};
+ if(!eligible.length)return {status:'insufficient',series,count:0,totalSessions:series.length,requiredCount:4,reason:`Gewicht fehlt in ${series.length} vollständigen Trainingseinheit(en). Für den Plateauvergleich braucht Compass vier Einheiten mit dokumentierter Last.`,action:'gather',restDays:0,observations:series.slice(-3)};
  const currentLoad=eligible.at(-1).load,tolerance=Math.max(.25,currentLoad*.05),sameLoad=eligible.filter(s=>Math.abs(s.load-currentLoad)<=tolerance);
- if(sameLoad.length<4)return {status:'insufficient',count:sameLoad.length,totalSessions:series.length,requiredCount:4,currentLoad,reason:`Bei ${round(currentLoad,2)} kg liegen ${sameLoad.length} von 4 benötigten vergleichbaren Einheiten mit dokumentiertem Gewicht vor. Einheiten mit anderer oder fehlender Last werden nicht vermischt.`,action:'gather',restDays:sameLoad.filter(s=>s.rest!==null).length,observations:sameLoad.slice(-3)};
+ if(sameLoad.length<4)return {status:'insufficient',series,count:sameLoad.length,totalSessions:series.length,requiredCount:4,currentLoad,reason:`Bei ${round(currentLoad,2)} kg liegen ${sameLoad.length} von 4 benötigten vergleichbaren Einheiten mit dokumentiertem Gewicht vor. Einheiten mit anderer oder fehlender Last werden nicht vermischt.`,action:'gather',restDays:sameLoad.filter(s=>s.rest!==null).length,observations:sameLoad.slice(-3)};
  const recent=sameLoad.slice(-4),days=deltaDays(recent[0].day,recent.at(-1).day);
- if(days===null||days<21){const missing=days===null?null:Math.max(0,21-days);return {status:'insufficient',count:recent.length,totalSessions:series.length,requiredCount:4,currentLoad,days,daysRemaining:missing,reason:days===null?'Für die vier Einheiten fehlen verlässliche Trainingstage.':`Vier passende Einheiten bei ${round(currentLoad,2)} kg gefunden, aber sie umfassen erst ${days} Tage. Für den Vergleich braucht Compass mindestens 21 Tage${missing?` (noch ${missing} Tage)`:''}.`,action:'gather',restDays:recent.filter(s=>s.rest!==null).length,observations:recent};}
+ if(days===null||days<21){const missing=days===null?null:Math.max(0,21-days);return {status:'insufficient',series,count:recent.length,totalSessions:series.length,requiredCount:4,currentLoad,days,daysRemaining:missing,reason:days===null?'Für die vier Einheiten fehlen verlässliche Trainingstage.':`Vier passende Einheiten bei ${round(currentLoad,2)} kg gefunden, aber sie umfassen erst ${days} Tage. Für den Vergleich braucht Compass mindestens 21 Tage${missing?` (noch ${missing} Tage)`:''}.`,action:'gather',restDays:recent.filter(s=>s.rest!==null).length,observations:recent};}
  const gains=recent.at(-1).reps-recent[0].reps;
- if(gains>=1)return {status:'progressing',count:4,totalSessions:series.length,days,currentLoad,deltaReps:round(gains),action:'continue',reason:`Bei ${round(currentLoad,2)} kg stieg die mittlere Wiederholungszahl um ${round(gains,0)}.`,observations:recent};
+ if(gains>=1)return {status:'progressing',series,count:4,totalSessions:series.length,days,currentLoad,deltaReps:round(gains),action:'continue',reason:`Bei ${round(currentLoad,2)} kg stieg die mittlere Wiederholungszahl um ${round(gains,0)}.`,observations:recent};
  const consistent=recent.map(s=>s.reps);const narrow=Math.max(...consistent)-Math.min(...consistent)<=1;
- if(!narrow)return {status:'incomparable',count:4,totalSessions:series.length,days,currentLoad,action:'review',reason:`Bei ${round(currentLoad,2)} kg schwankte die Satzleistung deutlich. Noch kein Plateau, das eine Strategieänderung begründet.`,observations:recent};
+ if(!narrow)return {status:'incomparable',series,count:4,totalSessions:series.length,days,currentLoad,action:'review',reason:`Bei ${round(currentLoad,2)} kg schwankte die Satzleistung deutlich. Noch kein Plateau, das eine Strategieänderung begründet.`,observations:recent};
  const actualRest=recent.map(s=>s.rest).filter(Number.isFinite);
  if(actualRest.length>=3&&Math.max(...actualRest)-Math.min(...actualRest)>=120)
-  return {status:'incomparable',count:4,totalSessions:series.length,days,currentLoad,action:'standardize-rest',reason:'Die dokumentierten Satzpausen variieren um mindestens zwei Minuten. Zuerst die Pausen vergleichbar halten.',observations:recent};
+  return {status:'incomparable',series,count:4,totalSessions:series.length,days,currentLoad,action:'standardize-rest',reason:'Die dokumentierten Satzpausen variieren um mindestens zwei Minuten. Zuerst die Pausen vergleichbar halten.',observations:recent};
  const restMedian=median(actualRest),recommended=coachRestRecommendation47(primary);
  const lir=recent.map(s=>s.rir).filter(Number.isFinite),lastRir=lir.length?lir.at(-1):null;
  let action='review',reason='Mögliches Leistungsplateau: Ursachen prüfen, bevor du Belastung oder Übung änderst.';
@@ -93,7 +93,7 @@ export function coachPlateau47(state,exerciseId,{today=new Date().toISOString().
  else if(actualRest.length<2){action='measure-rest';reason='Pausendauer bislang unzureichend dokumentiert; zuerst die tatsächlichen Pausen zwischen den Sätzen messen.';}
  else if(days<35){action='continue';reason='Zuerst unter vergleichbaren Bedingungen länger beobachten; Übungswechsel nicht schon nach wenigen Wochen erzwingen.';}
  else {action='variation';reason='Bei stabilen Pausen und unveränderter Satzleistung eine gezielte Änderung des Wiederholungsbereichs oder Übungswinkels als 3–4-wöchigen Versuch erwägen.';}
- return {status:'possible-plateau',count:4,totalSessions:series.length,days,currentLoad,deltaReps:round(gains),restMedianSeconds:round(restMedian),recommendedRestSeconds:recommended,measuredRestDays:actualRest.length,lastRir,action,reason,observations:recent};
+ return {status:'possible-plateau',series,count:4,totalSessions:series.length,days,currentLoad,deltaReps:round(gains),restMedianSeconds:round(restMedian),recommendedRestSeconds:recommended,measuredRestDays:actualRest.length,lastRir,action,reason,observations:recent};
 }
 
 /** Segment trends are BIA estimates only. Separate lean arm/trunk mass cannot
