@@ -1,0 +1,10 @@
+Compass 0.5.92.125 test results
+
+Focused Magnesium-Stick tests: 2 passed, 0 failed.
+Release gate: 537 tests, 536 passed, 0 failed, 1 benchmark skipped.
+Worker syntax checks: passed.
+Import graph check: passed, 430 modules.
+Named import linking: passed, 430 JS modules.
+Production build: passed.
+
+Vite reported existing mixed static/dynamic import and large-chunk warnings. They did not prevent the build.

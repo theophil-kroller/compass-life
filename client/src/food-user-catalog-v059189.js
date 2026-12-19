@@ -6,7 +6,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, x => ({'&':'&amp;','<':'&lt
 import {MICRO_FIELDS_190,MICRO_PROMPT_190,nutrientMax190} from './food-nutrients-drinks-v059190.js';
 export const FOOD_CATALOG_FIELDS_189=Object.freeze(['kcal','protein','carbs','sugar','fat','saturated','fiber','salt',...MICRO_FIELDS_190.map(([key])=>key)]);
 const FIELDS=FOOD_CATALOG_FIELDS_189;
-const GROUPS = Object.freeze(['Milchprodukte','Snacks','Obst & Nüsse','Gemüse','Mahlzeiten','Zutaten','Brot & Gebäck','Süßes','Getränke','Sport','Eigene']);
+const GROUPS = Object.freeze(['Milchprodukte','Snacks','Obst & Nüsse','Gemüse','Mahlzeiten','Zutaten','Brot & Gebäck','Süßes','Getränke','Sport','Supplements','Eigene']);
 const clean = (x, max) => String(x ?? '').trim().slice(0,max);
 const number = v => typeof v === 'string' && v.trim() === '' ? null : v === null || v === undefined ? null : Number(String(v).replace(',','.'));
 export const FOOD_CATALOG_SCHEMA_189 = 'compass_food_v1';

@@ -1,0 +1,12 @@
+{
+  "version": "0.5.92.125",
+  "patchBase": "0.5.92.124",
+  "migrationRequired": false,
+  "sourceOnly": true,
+  "fullSourceFileCount": 2641,
+  "patchFileCount": 13,
+  "removedFromBase": [],
+  "build": "npm run build passed",
+  "releaseGate": "537 tests, 536 passed, 0 failed, 1 benchmark skipped",
+  "focusedUTC": "2 passed, 0 failed"
+}
