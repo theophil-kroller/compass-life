@@ -119,3 +119,7 @@
 }
 
 .str52-challenge{font-size:12px;color:#315d48;font-weight:600;margin:5px 0 0;line-height:1.35}
+.str127-outcome{border:1px solid #d6e5dc;border-left:4px solid #438575;border-radius:10px;padding:10px 12px;margin:8px 0 12px;background:rgba(235,246,240,.72);line-height:1.42}
+.str127-outcome>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.str127-outcome>div span{font-weight:650;color:#315d48}
+.str127-outcome p{margin:4px 0 5px;font-size:12px;color:#52665e}.str127-outcome small{display:block;font-size:12px;color:#364f45}.str127-outcome .str127-calorie{margin-top:5px;color:#60756b}
+@media(max-width:700px){.str127-outcome{padding:9px 10px;margin:7px 0 10px}.str127-outcome>div{display:block}.str127-outcome>div span{display:block;margin-top:2px}}

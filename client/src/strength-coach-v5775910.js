@@ -30,6 +30,7 @@ import {readHomeAttachments135,saveHomeAttachments135,HOME_ATTACHMENT_NOTICE_135
 import {selectVtaperExercises135,capShoulderSets135,SHOULDER_TARGETS_135,shoulderContribution135} from './strength-vtaper-balance-v059135.js';
 import {coachPlateau47,coachRestRecommendation47} from './strength-plateau-v57759407.js';
 import {coachExerciseComment122} from './strength-coach-explanation-v0592122.js';
+import {coachVtaperOutcome127,coachVtaperSetAdjustment127} from './coach-vtaper-outcome-v0592127.js';
 
 const safe=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const GROUPS={back:'Rücken/Lat',shoulders:'Schultern',core:'Bauch/Rumpf',chest:'Brust',forearms:'Griff/Unterarme',calves:'Waden',quads:'Oberschenkel',posterior:'Beinrückseite',glutes:'Gesäß',biceps:'Bizeps',triceps:'Trizeps'};
@@ -406,12 +407,18 @@ export function planNextWorkout(state,{goal='vtaper',equipment='home',minutes=45
   const nutrition=food.entries.length?{day:todayValue,kcal:food.totals.kcal??null,protein:food.totals.protein??null}:null;
   result=adaptivePlan277(state,planned,{today:todayValue,snapshot:healthSnapshot,nutrition,pain});
  }else result=strongLifts&&typeof strengthenStrongliftsPlan88==='function'?strengthenStrongliftsPlan88(state,planned,{healthAttention:health.attention===true,pain}):planned;
- return {...result,exercises:result.exercises.map(exercise=>{
+ let describedExercises=result.exercises.map(exercise=>{
   const trend=coachPlateau47(state,exercise.id,{today:todayValue,primary:exercise.primary,healthAttention:health.attention===true||pain,weeklyKnownSets:history.usable?history.counts7[exercise.primary]:null,activeDeload:cycle?.deloadActive===true});
   const plateauEvidence={...trend,recommendedRestSeconds:coachRestRecommendation47(exercise.primary),weeklyKnownSets:history.usable?history.counts7[exercise.primary]:null};
-  const described={...exercise,plateauEvidence};
-  return {...described,coachInsight:coachExerciseComment122(described)};
- })};
+  return {...exercise,plateauEvidence};
+ });
+ const vTaperOutcome=selectedGoal==='vtaper'&&typeof coachVtaperOutcome127==='function'?coachVtaperOutcome127(state,{today:todayValue}):null;
+ const adjustment=selectedGoal==='vtaper'&&typeof coachVtaperSetAdjustment127==='function'?coachVtaperSetAdjustment127(vTaperOutcome,describedExercises,{weeklyShoulderSets:history.usable?history.counts7.shoulders:null,healthAttention:health.attention===true,deload:cycle?.deloadActive===true,pain}):{exercises:describedExercises,change:null};
+ describedExercises=adjustment.exercises.map(exercise=>({...exercise,coachInsight:coachExerciseComment122(exercise)}));
+ const extraMinutes=adjustment.change?Math.max(0,(adjustment.change.to-adjustment.change.from)*.8):0;
+ return {...result,exercises:describedExercises,vTaperOutcome, vTaperSetAdjustment:adjustment.change||null,
+  estimatedMinutes:Math.round((Number(result.estimatedMinutes)||0)+extraMinutes),
+  timeFit:(Number(result.estimatedMinutes)||0)+extraMinutes>budget?'longer':'fits'};
 }
 function coachPrefs(){
  try{const o=JSON.parse(localStorage.getItem(WORKOUT_PREF_KEY)||'{}');return {goal:GOALS[o.goal]?o.goal:'vtaper',equipment:o.equipment==='gym'?'gym':'home',minutes:[25,45,65].includes(Number(o.minutes))?Number(o.minutes):25,mode:o.mode==='stronglifts'?'stronglifts':'smart',optionalExercise:'',optionalAppend:false,techniqueApproved:false};}
@@ -457,6 +464,7 @@ export function openStrengthCoach({state,today,onSession=async()=>{},onSettings=
   ${!plan.health.attention&&!plan.suggestRecovery&&rhythm52.restSuggested?`<p class="str619-alert str52-warning" role="note">${safe(rhythm52.notice)}</p>`:''}
   ${plan.cycle?.deloadActive?`<p class="str619-alert str52-warning" role="note">Entlastungswoche aktiv · reduzierte Satzanzahl, keine Laststeigerung.</p>`:''}
   ${plan.cycle?.dueReview&&!plan.cycle.deloadActive&&['B','C'].includes(plan.cycle.recommendation?.code)?`<p class="str619-alert str52-warning" role="note">${safe(plan.cycle.recommendation.label)}. <button type="button" class="str52-review-link">Details</button></p>`:''}
+  ${plan.goal==='vtaper'&&plan.vTaperOutcome?`<section class="str127-outcome" aria-label="V-Taper Fortschritt"><div><strong>V-Taper · Ergebnisverlauf</strong><span>${safe(plan.vTaperOutcome.trendLabel)}</span></div><p>${safe(plan.vTaperOutcome.detail)}</p><small>${safe(plan.vTaperOutcome.strategy)}${plan.vTaperSetAdjustment?` Heute umgesetzt: ${safe(plan.vTaperSetAdjustment.from)} → ${safe(plan.vTaperSetAdjustment.to)} Sätze bei der Schulterübung.`:''}</small><small class="str127-calorie">Ernährungsrahmen: ungefähr 300 kcal unter Erhaltung. Nicht weiter verschärfen, solange der Verlauf und die Trainingsleistung nicht gemeinsam dafür sprechen.</small></section>`:''}
   ${plan.suggestRecovery?`<aside class="str625-rest-advice" style="background:#f0f4ed;border-left:3px solid #688b76;padding:9px 12px;border-radius:9px;margin:9px 0;font-size:12px">Heute eher Erholung oder andere Muskelgruppen einplanen. <details><summary>Begründung</summary><p>${safe(plan.recoveryNote)}</p></details></aside>`:``}
   ${plan.timeFit==='longer'?`<p class="str619-alert">Dieser Plan benötigt voraussichtlich mehr als die gewählten ${plan.budget} Minuten. Die Sätze werden nicht künstlich verkürzt.</p>`:''}
   ${coachHint277(plan.hypertrophy277)}
