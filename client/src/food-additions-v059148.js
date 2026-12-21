@@ -22,12 +22,14 @@ import {PLANT_FOODS_149,PLANT_PROFILES_149,plantPortion149} from './food-plants-
 import {PROTEIN_CUP_FOODS_155,PROTEIN_CUP_PROFILES_155,PROTEIN_CUP_GRAMS_155} from './food-protein-cups-v059155.js';
 import {MAGNESIUM_STICK_ID_125,MAGNESIUM_STICK_FOOD_125,MAGNESIUM_STICK_PROFILE_125,magnesiumStickPortion125} from './food-magnesium-stick-v0592125.js';
 import {FRESH_MENU_FOODS_126,FRESH_MENU_PROFILES_126,foodMenuPortion126} from './food-menu-additions-v0592126.js';
+import {HINTER_NEBENAN_FOODS_128,HINTER_NEBENAN_PROFILES_128,HINTER_NEBENAN_CURRY_RICE_ID_128,HINTER_NEBENAN_CHAPATI_ID_128,hinterNebenanPortion128} from './food-hinter-nebenan-menu-v0592128.js';
 /** 0.5.91.48 · Additive food presets. Existing IDs/categories and logged entries are never rewritten.
  * Source: user photographed Milsani label + structured user-supplied recipe handoff. */
 export const FOODS_148=Object.freeze([
   ...CHRISTMAS_TREATS_FOODS_119,
   MAGNESIUM_STICK_FOOD_125,
   ...FRESH_MENU_FOODS_126,
+  ...HINTER_NEBENAN_FOODS_128,
   ...DRINK_FOODS_190,
   BRIE_FOOD_189,
   MUCKI_FOOD_184,
@@ -111,6 +113,7 @@ export const PROFILES_148=Object.freeze({
   ...CHRISTMAS_TREATS_PROFILES_119,
   [MAGNESIUM_STICK_ID_125]:MAGNESIUM_STICK_PROFILE_125,
   ...FRESH_MENU_PROFILES_126,
+  ...HINTER_NEBENAN_PROFILES_128,
   ...DRINK_PROFILES_190,
   [BRIE_FOOD_189.id]:BRIE_PROFILE_189,
   [MUCKI_ID_184]:MUCKI_PROFILE_184,
@@ -622,6 +625,7 @@ export const RECIPE_EVIDENCE_148=Object.freeze({
 export const HOMEMADE_148=new Set([BEET_SALAD_ID_164,RAW_CACAO_OAT_ID_165,MILLET_BAKE_ID_166,MILLET_BAKE_PEAR_ID_166,TAKEAWAY_NOODLE_BOX_ID_167,'homemade_indian_lemon_red_cabbage_20261114','homemade_red_cabbage_beet_kimchi_20261114']);
 export const HOMEMADE_BAKING_148=new Set(['homemade-muffin-low-sugar-20261114','homemade-cake-slice-low-sugar-20261114']);
 export function foodPortion148(id,amount='',defaultAmount=''){
+ if(id===HINTER_NEBENAN_CURRY_RICE_ID_128||id===HINTER_NEBENAN_CHAPATI_ID_128)return hinterNebenanPortion128(id,amount,defaultAmount);
  if(Object.hasOwn(FRESH_MENU_PROFILES_126,id))return foodMenuPortion126(id,amount,defaultAmount);
  if(id===MAGNESIUM_STICK_ID_125)return magnesiumStickPortion125(amount,defaultAmount);
  if(id===CHRISTMAS_COOKIES_ID_119||id===LEBKUCHEN_NIKOLO_ID_119)return christmasTreatPortion119(id,amount,defaultAmount);

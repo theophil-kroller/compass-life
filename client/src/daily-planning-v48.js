@@ -9,7 +9,7 @@ import {deadlineIntelligence} from './deadline-intelligence-v45.js';
 const DAY=/^\d{4}-\d{2}-\d{2}$/;
 const MIN=60000;
 const safeDay=day=>typeof day==='string'&&DAY.test(day)&&new Date(day+'T12:00:00').toString()!=='Invalid Date';
-const validEntry=b=>b&&typeof b.id==='string'&&b.id.length<100&&typeof b.taskId==='string'&&b.taskId.length<100&&safeDay(b.day)&&Number.isSafeInteger(b.start)&&Number.isSafeInteger(b.end)&&Number.isSafeInteger(b.minutes)&&b.minutes>=5&&b.minutes<=240&&b.end-b.start===b.minutes*MIN&&new Date(b.start).getFullYear()>=2020;
+const validEntry=b=>b&&typeof b.id==='string'&&b.id.length<100&&typeof b.taskId==='string'&&b.taskId.length<100&&safeDay(b.day)&&Number.isSafeInteger(b.start)&&Number.isSafeInteger(b.end)&&Number.isSafeInteger(b.minutes)&&b.minutes>=5&&b.minutes<=600&&b.end-b.start===b.minutes*MIN&&new Date(b.start).getFullYear()>=2020;
 export function dayPlanBlocks(state,day=null){
  const raw=state?.uiPreferences?.dailyPlanBlocks;
  if(!Array.isArray(raw))return [];
@@ -51,7 +51,7 @@ function timeWithinDay(day,start,end){
 /** Validate from *current* capacity and GTD data at every placement, never trust a DOM slot. */
 export function placeDayBlock(state,forecast,proposal,{now=new Date(),idFactory=null}={}){
  const {taskId,day,start,minutes=60,moveId=null}=proposal||{};
- if(!safeDay(day)||typeof taskId!=='string'||!Number.isSafeInteger(start)||!Number.isSafeInteger(minutes)||minutes<5||minutes>240)throw Error('Ungültiger Arbeitsblock.');
+ if(!safeDay(day)||typeof taskId!=='string'||!Number.isSafeInteger(start)||!Number.isSafeInteger(minutes)||minutes<5||minutes>600)throw Error('Ungültiger Arbeitsblock.');
  if(forecast?.status!=='ready'||day<forecast.from||day>forecast.through)throw Error('Kalenderdaten fehlen oder sind nicht aktuell. Bitte Kalender aktualisieren.');
  const task=state?.tasks?.[taskId];
  if(!task||!isActionAvailable(state,task,day)||isTemplateTask(state,task)||state?.taskConflicts?.[taskId])throw Error('Diese Aufgabe ist keine verfügbare Next Action.');

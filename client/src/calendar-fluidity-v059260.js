@@ -3,11 +3,11 @@ import {dayPlanBlocks,placeDayBlock} from './daily-planning-v48.js';
 import {remainingTaskMinutes} from './proactive-planner-v47.js';
 import {timeAt44} from './time-theming-v059244.js';
 const M=60000;
-export function resizeMinutes60(original,delta){return Math.max(5,Math.min(240,original+Math.round(delta/15)*15));}
+export function resizeMinutes60(original,delta){return Math.max(5,Math.min(600,original+Math.round(delta/15)*15));}
 export function resizePlan60(state,forecast,id,minutes,{now=new Date(),allowEstimate=false}={}){
  const blocks=dayPlanBlocks(state),b=blocks.find(x=>x.id===id),t=state.tasks?.[b?.taskId];
  if(!b||b.done||!t||t.completed||b.end<=+now)throw Error('Dieser Arbeitsblock ist nicht mehr veränderbar.');
- if(!Number.isSafeInteger(minutes)||minutes<5||minutes>240||b.start+minutes*M<=+now)throw Error('Die neue Dauer muss zwischen 5 und 240 Minuten liegen und in die Zukunft reichen.');
+ if(!Number.isSafeInteger(minutes)||minutes<5||minutes>600||b.start+minutes*M<=+now)throw Error('Die neue Dauer muss zwischen 5 und 600 Minuten liegen und in die Zukunft reichen.');
  const remaining=remainingTaskMinutes(t),allocated=blocks.filter(x=>x.id!==id&&x.taskId===b.taskId&&!x.done).reduce((n,x)=>n+x.minutes,0);
  let estimate=null,working=state;
  if(remaining!==null&&allocated+minutes>remaining){
