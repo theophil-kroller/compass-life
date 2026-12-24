@@ -1,5 +1,6 @@
 import {WOK_ID_116,WOK_FOOD_116,WOK_PROFILE_116,wokPortion116} from './food-wok-bulgur-tofu-v0592116.js';
 import {KLETZENBROT_ID_130,KLETZENBROT_FOOD_130,KLETZENBROT_PROFILE_130,kletzenbrotPortion130} from './food-kletzenbrot-v0592130.js';
+import {BAD_BLUMAU_IDS_131,BAD_BLUMAU_FOODS_131,BAD_BLUMAU_PROFILES_131,LANDLIEBE_GRIESSPUDDING_ID_131,LANDLIEBE_GRIESSPUDDING_FOOD_131,LANDLIEBE_GRIESSPUDDING_PROFILE_131,badBlumauPortion131} from './food-bad-blumau-v0592131.js';
 import {CHRISTMAS_TREATS_FOODS_119,CHRISTMAS_TREATS_PROFILES_119,CHRISTMAS_COOKIES_ID_119,LEBKUCHEN_NIKOLO_ID_119,christmasTreatPortion119} from './food-christmas-treats-v0592119.js';
 import {POMELO_ID,POMELO_FOOD,POMELO_PROFILE,pomeloPortion} from './food-pomelo-v0592111.js';
 import {magnum72,profile72,portion72} from './food-magnum-v059272.js';
@@ -46,6 +47,8 @@ export const FOODS_148=Object.freeze([
   RAPUNZEL_DRIED_MANGO_FOOD_179,
   POMELO_FOOD,
   KLETZENBROT_FOOD_130,
+  ...BAD_BLUMAU_FOODS_131,
+  LANDLIEBE_GRIESSPUDDING_FOOD_131,
   WOK_FOOD_116,
   HOFER_FROZEN_PEAS_FOOD_282,
   MUSHROOM_LATTE_FOOD_284,
@@ -131,6 +134,8 @@ export const PROFILES_148=Object.freeze({
   [RAPUNZEL_DRIED_MANGO_ID_179]:RAPUNZEL_DRIED_MANGO_PROFILE_179,
   [POMELO_ID]:POMELO_PROFILE,
   [KLETZENBROT_ID_130]:KLETZENBROT_PROFILE_130,
+  ...BAD_BLUMAU_PROFILES_131,
+  [LANDLIEBE_GRIESSPUDDING_ID_131]:LANDLIEBE_GRIESSPUDDING_PROFILE_131,
   [WOK_ID_116]:WOK_PROFILE_116,
   [HOFER_FROZEN_PEAS_ID_282]:HOFER_FROZEN_PEAS_PROFILE_282,
   [MUSHROOM_LATTE_ID_284]:MUSHROOM_LATTE_PROFILE_284,
@@ -639,6 +644,7 @@ export function foodPortion148(id,amount='',defaultAmount=''){
  if(id===RAPUNZEL_DRIED_MANGO_ID_179)return rapunzelDriedMangoPortion179(amount,defaultAmount);
  if(id===POMELO_ID)return pomeloPortion(amount,defaultAmount);
  if(id===KLETZENBROT_ID_130)return kletzenbrotPortion130(amount,defaultAmount);
+ if(Object.values(BAD_BLUMAU_IDS_131).includes(id)||id===LANDLIEBE_GRIESSPUDDING_ID_131)return badBlumauPortion131(id,amount,defaultAmount);
  if(id===WOK_ID_116)return wokPortion116(amount,defaultAmount);
  if(id===HOFER_FROZEN_PEAS_ID_282)return hoferFrozenPeasPortion282(amount,defaultAmount);
  if(id===MUSHROOM_LATTE_ID_284)return mushroomLattePortion284(amount,defaultAmount);

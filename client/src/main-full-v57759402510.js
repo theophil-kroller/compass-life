@@ -341,6 +341,7 @@ import {putHabitTimeSession,habitTimeInsightsView} from './habit-time-v577594025
 import './habit-time-v57759402525.css';
 import {markSuccessfulImport} from './import-status-v558.js';
 import {dataSyncCenterMarkup123} from './data-sync-center-v059123.js';
+import {lifeReviewBundle131} from './life-review-export-v0592131.js';
 import './data-sync-center-v059123.css';
 import {worktimeYearComparisonView} from './worktime-multiyear-v555.js';
 import {recoveryCandidates,recoveryEvidence,recoveryView} from './recovery-timeoff-v554.js';
@@ -377,7 +378,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.130';
+const COMPASS_CLIENT_VERSION='0.5.92.131';
 const app=document.getElementById('app');
 let todayTrainingSnapshotOpen292=true;
 globalThis.__compassTodayTrainingSnapshotOpen292=true;
@@ -6405,6 +6406,7 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
  if(action==='pj92-food-edit-cancel'){dismissNutritionInspector230();render(true);return;}
  if(action==='pj92-food-delete'){if(!state||!confirm('Ernährungseintrag entfernen?'))return;try{journalSyncStatus='lokal';await mutate(s=>{ensureJournal(s);const item=s.nutritionJournal.entries.find(e=>e.id===id);if(!item||item.deleted)throw Error('Eintrag nicht mehr verfügbar.');item.deleted=true;item.updatedAt=stamp();},null,true);nutritionInspectorSaved230('Eintrag entfernt.');}catch(ex){toast(ex.message,true);}return;}
  if(action==='sync-all-data123'){await syncAllData123();return;}
+ if(action==='life-review-export131'){if(!state)return toast('Bitte zuerst den Tresor entsperren.',true);try{const bundle=lifeReviewBundle131(state,{calendarEvents,today:localDate(),now:new Date().toISOString()});const serialized=JSON.stringify(bundle,null,2);download('Compass_Lebensrueckblick_'+localDate()+'.json',bundle);try{await navigator.clipboard.writeText(serialized);toast('Lebensrückblick kopiert und JSON heruntergeladen. Du kannst den JSON-Text in einen neuen GPT-Chat einfügen.');}catch{toast('JSON heruntergeladen. Zwischenablage nicht verfügbar, bitte Datei öffnen und kopieren.',true);}}catch(ex){toast('Lebensrückblick konnte nicht erstellt werden: '+ex.message,true);}return;}
  if(action==='str742-sync-now'){
   const check=privateSyncReadiness177({unlocked:!!state,online:navigator.onLine,configured:configured(),authenticated:!!authToken,hasKey:!!state?.privateDeviceMirror?.key,mode:state?.privateDeviceMirror?.mode});
   if(!check.ready){toast(check.help,true);if(check.reason==='login'||check.reason==='key'||check.reason==='configured')openSyncSetup177(check.reason);return;}

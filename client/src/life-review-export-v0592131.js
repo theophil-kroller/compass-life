@@ -1,0 +1,43 @@
+const DAY_MS=86400000;
+const isoDay=value=>{if(typeof value!=='string')return '';if(/^\d{4}-\d{2}-\d{2}$/.test(value))return value;const d=new Date(value);return Number.isFinite(d.getTime())?d.toISOString().slice(0,10):'';};
+const finite=x=>typeof x==='number'&&Number.isFinite(x);
+const dateOf=x=>isoDay(x?.day||x?.date||x?.at||x?.start||x?.timestamp||'');
+const inWindow=(x,start,end)=>{const d=dateOf(x);return d&&d>=start&&d<=end;};
+const pick=(x,keys)=>Object.fromEntries(keys.filter(k=>x?.[k]!==undefined&&x?.[k]!==null).map(k=>[k,x[k]]));
+const sorted=(list)=>[...(Array.isArray(list)?list:[])].filter(x=>x&&typeof x==='object').sort((a,b)=>dateOf(a).localeCompare(dateOf(b)));
+const within=(list,start,end,limit=500)=>sorted(list).filter(x=>inWindow(x,start,end)).slice(-limit);
+const mean=xs=>xs.length?Math.round(xs.reduce((a,b)=>a+b,0)/xs.length*10)/10:null;
+function signalTrend(rows,key,{field='day',lookback=28}={}){
+ const points=rows.map(x=>({day:isoDay(x?.[field]||x?.at),value:x?.[key]})).filter(x=>x.day&&finite(x.value)).sort((a,b)=>a.day.localeCompare(b.day));
+ if(!points.length)return {n:0,latest:null,first:null,change:null,mean:null,series:[]};
+ const end=points.at(-1).day,endMs=Date.parse(end+'T12:00:00Z'),start=new Date(endMs-(lookback-1)*DAY_MS).toISOString().slice(0,10),period=points.filter(x=>x.day>=start);
+ return {n:period.length,latest:period.at(-1)?.value??null,first:period[0]?.value??null,change:period.length>1?Math.round((period.at(-1).value-period[0].value)*10)/10:null,mean:mean(period.map(x=>x.value)),series:period};
+}
+const healthKeys={garminNights:['day','at','start','end','sleepMinutes','sleepScore','deepMinutes','lightMinutes','remMinutes','awakeMinutes','totals','stages'],garminHrv:['day','at','nightAverageMs','weeklyAverageMs','lastNightMs','status'],garminWellness:['day','at','stress','bodyBattery','restingHeartRate','heartRate','steps','activeCalories','moderateMinutes','vigorousMinutes','activeMinutes','spo2','respiration'],garminFitness:['day','at','vo2Max','fitnessAge','trainingStatus','load'],garminSessions:['day','at','start','end','activity','type','sport','durationMinutes','calories','distanceKm','steps','averageHeartRate','maxHeartRate'],garminStrength:['day','at','start','end','exercise','sets','reps','weightKg','durationMinutes'],fitdays:['day','at','weightKg','bodyFatPct','muscleKg','fatFreeKg','waterPct','visceralFat','bmrKcal','bodyAge','waistCm','shoulderCm']};
+const JOURNAL_KEYS=['day','at','foodId','amount','meal','kcal','calories','protein','carbs','fat','sugar','fiber','salt','recipe'];
+const TIME_KEYS=['day','date','start','end','category','project','title','hours','minutes','durationMinutes','source','note'];
+const TASK_KEYS=['title','completed','archived','status','plannedDate','dueDate','startAt','endAt','estimateMinutes','progressCurrent','progressTarget','projectId','updatedAt'];
+const EVENT_KEYS=['summary','start','end','status','transparency','htmlLink'];
+export const LIFE_REVIEW_PROMPT_131=`Du bist mein evidenzorientierter persönlicher Lebens- und Gesundheitsanalyst. Werte den beigefügten Compass-Datensatz als zusammenhängenden Rückblick aus und gib mir eine klare, konkrete Einschätzung in gut lesbarem Deutsch. Nutze nur die gelieferten Daten. Trenne gemessene Beobachtungen von plausiblen Erklärungen und markiere fehlende oder lückenhafte Daten knapp. Erfinde keine Werte, Diagnosen, Kausalitäten oder Termine. Ich möchte echten Erkenntnisgewinn statt allgemeiner Floskeln oder langer Disclaimer.
+
+Bitte strukturiere die Antwort so: (1) wichtigste Entwicklung seit dem letzten verfügbaren Zeitraum, (2) Schlaf, Erholung, Stress, Puls/HRV und Aktivität mit echten Trends, (3) Körpergewicht und verfügbare Körpermaße, (4) Ernährung und Kalorien-/Makroverlauf, (5) dokumentierte berufliche Arbeitszeit und Balance, (6) was in den nächsten 60 Tagen ansteht, besonders Forschung und Lehre, mit möglichen Vorbereitungsschritten, (7) höchstens drei konkrete Prioritäten für die nächsten 7 Tage. Vergleiche Zeiträume nur, wenn ausreichende Daten vorliegen. Führe keine Finanzdaten an, sie sind absichtlich nicht enthalten. Falls ich zusätzlich ein aktuelles Foto anhänge, verwende es nur als ergänzenden visuellen Eindruck, kennzeichne jede visuelle Beobachtung klar und leite daraus keine Gesundheitswerte ab.`;
+function eventRow(e){const start=e?.start?.dateTime||e?.start?.date||e?.start||e?.startAt||'',end=e?.end?.dateTime||e?.end?.date||e?.end||e?.endAt||'';return {title:String(e?.summary||e?.title||'Termin').slice(0,180),start:String(start).slice(0,40),end:String(end).slice(0,40),status:e?.status||undefined,calendar:e?.calendarName||e?.sourceName||undefined};}
+export function lifeReviewBundle131(state,{calendarEvents=[],today=new Date().toISOString().slice(0,10),now=new Date().toISOString()}={}){
+ const st=state&&typeof state==='object'?state:{},end=isoDay(today)||new Date().toISOString().slice(0,10),endMs=Date.parse(end+'T12:00:00Z'),fromDays=n=>new Date(endMs-(n-1)*DAY_MS).toISOString().slice(0,10),from90=fromDays(90),from365=fromDays(365),futureEnd=new Date(endMs+60*DAY_MS).toISOString().slice(0,10),health=st.healthImports||{};
+ const healthData={};
+ for(const [key,fields] of Object.entries(healthKeys)){const rows=within(health[key],key==='fitdays'||key==='garminFitness'?from365:from90,end,1000);healthData[key]=rows.map(x=>pick(x,fields));}
+ const wellness=healthData.garminWellness||[],nights=healthData.garminNights||[],hrv=healthData.garminHrv||[],body=healthData.fitdays||[];
+ const bp=within(st.healthspan191?.measurements,from365,end,1000).map(x=>pick(x,['day','date','at','systolic','diastolic','pulse','period','source','position']));
+ const nutrition=within(st.nutritionJournal?.entries,from90,end,4000).filter(x=>!x.deleted).map(x=>pick(x,JOURNAL_KEYS));
+ const workDays=within(st.workTime?.days,from365,end,400);
+ const timeRows=[...(Array.isArray(st.quickWorktime?.sessions)?st.quickWorktime.sessions:[]),...(Array.isArray(st.timeJournal?.entries)?st.timeJournal.entries:[])];
+ const seenWork=new Set(),workEntries=within(timeRows,from365,end,6000).map(x=>({...x,...(st.timeJournal?.overrides?.[x.id]||{})})).filter(x=>!x.deleted&&['work','project'].includes(String(x.category||'').toLowerCase())&&x.start&&x.end&&Number.isFinite(Date.parse(x.start))&&Number.isFinite(Date.parse(x.end))&&Date.parse(x.end)>Date.parse(x.start)&&!seenWork.has(x.id)&&seenWork.add(x.id));
+ const bodyMeasures=within(st.nutritionJournal?.bodyMeasures88,from365,end,1000).map(x=>pick(x,['day','at','regionId','valueCm','source','note']));
+ const tasks=Object.values(st.tasks||{}).filter(x=>x&&!x.archived&&(!x.completed||dateOf(x)>=from90)).map(x=>pick(x,TASK_KEYS)).filter(x=>x.title).slice(0,1000);
+ const projects=Object.values(st.projects||{}).filter(x=>x&&x.kind==='project'&&x.status!=='completed'&&!x.archived).map(x=>pick(x,['title','status','startDate','targetDate','dueDate','progress','kind'])).slice(0,300);
+ const events=(Array.isArray(calendarEvents)?calendarEvents:[]).map(eventRow).filter(x=>{const d=isoDay(x.start);return d&&d>=end&&d<=futureEnd;}).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,1000);
+ const plannedTasks=tasks.filter(x=>[x.plannedDate,x.dueDate,x.startAt].some(d=>{const day=isoDay(d);return day&&day>=end&&day<=futureEnd;}));
+ const bundle={schema:'compass-life-review-v1',generatedAt:now,periods:{healthRecentDays:90,bodyAndFitnessDays:365,workHistoryDays:365,nutritionDays:90,upcomingDays:60},prompt:LIFE_REVIEW_PROMPT_131,data:{health:healthData,bloodPressure:bp,bodyMeasures,nutrition:{entries:nutrition},work:{daily:workDays.map(x=>pick(x,TIME_KEYS)),professionalIntervals:workEntries.map(x=>pick(x,TIME_KEYS))},training:{strengthJournal:within(st.strengthJournal?.annotations,from365,end,3000).map(x=>pick(x,['day','at','exercise','exerciseId','sets','reps','weightKg','rir','completed'])) ,guidedSessions:within(st.strengthGuidedSessions,from365,end,1000).map(x=>pick(x,['day','at','exercise','exerciseId','sets','reps','weightKg','rir','completed']))},wellbeing:{checkins:within(st.feelingCheckins,from90,end,500).map(x=>pick(x,['day','at','mood','energy','stress','items']))},upcoming:{calendar:events,plannedTasks,activeProjects:projects}}};
+ bundle.trends={sleepMinutes:signalTrend(nights,'sleepMinutes'),nightlyHrvMs:signalTrend(hrv,'nightAverageMs'),stress:signalTrend(wellness,'stress',{field:'at'}),bodyBattery:signalTrend(wellness,'bodyBattery',{field:'at'}),weightKg:signalTrend(body,'weightKg',{field:'at'}),bodyFatPct:signalTrend(body,'bodyFatPct',{field:'at'}),workHours:signalTrend(workDays,'hours')};
+ return bundle;
+}
