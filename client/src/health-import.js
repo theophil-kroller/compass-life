@@ -191,7 +191,9 @@ export async function inspectHealthFiles(files,{existingSessions=[]}={}){
   try{
    if(file.size>LIMIT_FILE)throw Error('Datei größer als 120 MB – Archiv bitte aufteilen');
    const bytes=new Uint8Array(await file.arrayBuffer());
-   if(/\.csv$/i.test(file.name)&&isGarminStrengthActivityCsv(new TextDecoder('utf-8').decode(bytes.subarray(0,2048)))){
+   // Garmin's per-activity detail files use activity_<id>.csv. Other CSVs
+   // (especially long-header Fitdays exports) go directly to their own reader.
+   if(/(?:^|[/\\])activity[_-]\d{8,}(?:\s*\(\d+\))?\.csv$/i.test(file.name)&&isGarminStrengthActivityCsv(new TextDecoder('utf-8').decode(bytes.subarray(0,2048)))){
     strengthDetails.push({detail:parseGarminStrengthActivityCsv(new TextDecoder('utf-8').decode(bytes),file.name),fileName:file.name});
    }else if(/\.csv$/i.test(file.name)&&isGarminActivitiesCsv(new TextDecoder('utf-8').decode(bytes.subarray(0,2048)))){
     result.garminSessions.push(...parseGarminActivitiesCsv(new TextDecoder('utf-8').decode(bytes)));

@@ -92,6 +92,20 @@ test('Smart Import Hub classifies Garmin per-activity CSV as health data automat
  const result=detectSmartImport({name:'activity_25502525625 (1).csv',head:sample});
  assert.equal(result.kind,'health');assert.match(result.reason,/Garmin-Krafttraining/);
 });
+test('Fitdays CSVs never enter the Garmin set parser, even with a long quoted header',async()=>{
+ const columns=['Date','Weight','Body Fat',...Array.from({length:180},(_,i)=>`Extra ${i}`)];
+ const quote=x=>`"${String(x).replaceAll('"','""')}"`;
+ const csv=columns.map(quote).join(',')+'\n'+['Dec.19,2026 11:59','75.2','22.3',...Array(180).fill('')].map(quote).join(',');
+ assert.ok(csv.indexOf('\n')>2048,'fixture crosses the 2 KB classification preview boundary');
+ const guessed=detectSmartImport({name:'Fitdays-Theo81706.csv',head:csv.slice(0,28000)});
+ assert.equal(guessed.kind,'health');assert.match(guessed.reason,/Fitdays-CSV/);
+ const preview=await inspectHealthFiles([new File([csv],'Fitdays-Theo81706.csv',{type:'text/csv'})]);
+ assert.match(preview.errors[0]||'',/Fitdays-Tabelle|verwertbaren Fitdays/);
+ assert.doesNotMatch(preview.errors.join(' '),/Garmin-Satzexport: unvollständiges Anführungszeichen/);
+});
+test('a malformed non-Garmin header safely fails the Garmin detail classifier',()=>{
+ assert.equal(isGarminStrengthActivityCsv('"Date","Weight","a very long field that stays open'),false);
+});
 test('production bridge wires the activity detail CSV into Smart Import preview and persistence',()=>{
  const bridge=readFileSync(new URL('../client/strength728-bridge.js',import.meta.url),'utf8');
  const hub=readFileSync(new URL('../client/src/smart-import-hub-v49.js',import.meta.url),'utf8');

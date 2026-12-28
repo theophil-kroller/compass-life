@@ -38,6 +38,9 @@ export function detectSmartImport({name='',head='',bytes=null}={}){
  const fit=Boolean(data?.length>=12&&String.fromCharCode(...data.slice(8,12))==='.FIT');
  if(fit||ole)return {kind:'health',reason:fit?'Garmin-FIT-Kennung':'Fitdays-XLS-Dateikennung',confidence:'high'};
  if(ext==='csv'||ext==='txt'){
+  // Fitdays CSVs can have very long quoted column headers. Classify them by
+  // their stable vendor filename before any Garmin detail-CSV header probe.
+  if(ext==='csv'&&/fitdays/i.test(filename))return {kind:'health',reason:'Fitdays-CSV nach Dateiname – Tabelleninhalt im Fitdays-Importer prüfen',confidence:'high'};
   const first=head.replace(/^\uFEFF/,'').trim();
   if(/^sleep score(?:\s+\d+\s+(?:day|days|week|weeks|month|months))?\s*[,;]/i.test(first)||/^date\s*[,;]\s*avg score\s*[,;].*avg duration/i.test(first))return {kind:'health',reason:'Garmin Sleep Score CSV',confidence:'high'};
   if(isOmron69(first))return {kind:'omron',reason:'OMRON · Blutdruck, Puls und TruRead',confidence:'high'};

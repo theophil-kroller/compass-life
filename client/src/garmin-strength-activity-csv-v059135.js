@@ -11,8 +11,13 @@ function csvRows(text){
 }
 export function isGarminStrengthActivityCsv(text){
  const firstLine=String(text??'').replace(/^\uFEFF/,'').split(/\r?\n/,1)[0]||'';
- const first=csvRows(firstLine)[0]?.map(heading)||[];
- return ['set','exercise name','reps'].every(x=>first.includes(x))&&first.includes('weight');
+ // This is a classifier. A truncated/non-Garmin CSV header must never turn
+ // into an import error just because the strict row parser sees an open quote.
+ // Full validation happens only after a filename/header identifies a detail CSV.
+ try{
+  const first=csvRows(firstLine)[0]?.map(heading)||[];
+  return ['set','exercise name','reps'].every(x=>first.includes(x))&&first.includes('weight');
+ }catch{return false;}
 }
 const number=x=>{const s=String(x??'').trim();if(!s||s==='--'||/^(bodyweight|körpergewicht)$/i.test(s))return null;const n=Number(s.replace(',','.'));return Number.isFinite(n)&&n>=0&&n<=10000?n:null;};
 const rirValue=x=>{const s=String(x??'').trim();if(/^4\+$/i.test(s))return 4;const n=number(s);return Number.isInteger(n)&&n<=4?n:null;};
