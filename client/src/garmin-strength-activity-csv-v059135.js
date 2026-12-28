@@ -1,6 +1,13 @@
 /** Garmin per-activity strength CSV export. Local-only, no user/account data. */
 const MAX_ROWS=500;
 const heading=x=>String(x??'').replace(/^\uFEFF/,'').trim().toLowerCase().replace(/\s+/g,' ');
+const canonicalActivityId=value=>{
+ const raw=String(value??'').trim().replace(/^'/,'');
+ if(!raw)return '';
+ if(/^\d+\.0+$/.test(raw))return raw.replace(/\.0+$/,'');
+ if(/^\d+(?:\.\d+)?e[+-]?\d+$/i.test(raw)){const n=Number(raw);if(Number.isSafeInteger(n)&&n>=0)return String(n);}
+ return raw;
+};
 function csvRows(text){
  const rows=[];let row=[],cell='',quoted=false;const csv=String(text??'').replace(/^\uFEFF/,'');
  for(let i=0;i<csv.length;i++){const ch=csv[i];if(ch==='"'){if(quoted&&csv[i+1]==='"'){cell+='"';i++;}else quoted=!quoted;continue;}
@@ -39,8 +46,8 @@ export function parseGarminStrengthActivityCsv(text,fileName=''){
 }
 export function matchGarminStrengthActivityCsv(detail,sessions=[]){
  if(!detail?.activityId)return null;
- const id=String(detail.activityId),rows=Array.isArray(sessions)?sessions:[];
- let row=rows.find(s=>String(s?.activityId||'')===id||String(s?.id||'').includes(id));
+ const id=canonicalActivityId(detail.activityId),rows=Array.isArray(sessions)?sessions:[];
+ let row=rows.find(s=>canonicalActivityId(s?.activityId)===id||new RegExp(`(?:^|[|:_-])${id.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}(?:$|[|:_-])`).test(String(s?.id||'')));
  if(!row||!row.start||!/^\d{4}-\d\d-\d\d/.test(row.day||''))return null;
  return {id:`strength|${row.start}`,activityId:id,day:row.day,start:row.start,end:row.end||null,source:'garmin-strength-activity-csv',summarySource:row.source||null,sets:detail.sets,activeSets:detail.sets.length,reportedSets:detail.sets.length,reportedReps:detail.reportedReps,complete:true};
 }
@@ -51,14 +58,20 @@ export function matchGarminStrengthActivityCsv(detail,sessions=[]){
  */
 export function matchGarminStrengthActivityCsvBatch(details=[],sessions=[],occupiedStrength=[]){
  const rows=Array.isArray(sessions)?[...new Map(sessions.filter(s=>s?.id).map(s=>[s.id,s])).values()]:[];
+ const occupied=Array.isArray(occupiedStrength)?occupiedStrength.filter(s=>s?.id):[];
+ // FIT-derived sessions are the records the muscle map actually renders. A
+ // detail CSV must therefore be allowed to target a matching session already
+ // in garminStrength, even when the Activities-CSV summary list is empty or
+ // has lost its Activity ID. Prefer the FIT record so the stable session key
+ // and its existing set data are retained by mergeStrengthImports.
+ const targets=[...new Map([...rows,...occupied].map(s=>[s.id,s])).values()];
  const detailRows=Array.isArray(details)?details:[];
  const matched=new Map(),usedIds=new Set(),usedSessionIds=new Set();
- for(const item of detailRows){const row=matchGarminStrengthActivityCsv(item.detail,rows);if(row){matched.set(item,row);usedIds.add(String(item.detail.activityId));usedSessionIds.add(String(row.id));}}
- const remainingDetails=detailRows.filter(item=>item?.detail?.activityId&&!usedIds.has(String(item.detail.activityId)));
- // A FIT-derived strength record at the same time is complementary evidence,
- // not proof that the detailed CSV was already imported. Allow it to be
- // enriched. mergeStrengthImports and strengthSummariesWithFit deduplicate by
- // stable session ID / activity time after this match.
+ for(const item of detailRows){const row=matchGarminStrengthActivityCsv(item.detail,targets);if(row){matched.set(item,row);usedIds.add(canonicalActivityId(item.detail.activityId));usedSessionIds.add(String(row.id));}}
+ const remainingDetails=detailRows.filter(item=>item?.detail?.activityId&&!usedIds.has(canonicalActivityId(item.detail.activityId)));
+ // Exact ID matching above handles FIT-derived sessions. Keep the chronology
+ // fallback limited to Activities-CSV summaries and only when its one-to-one
+ // relationship with the remaining detail files is complete.
  // The Activity-ID in an older Activities CSV can be present but formatted
  // differently from the per-activity filename. Keep these unmatched
  // Activities-CSV strength summaries eligible for the constrained chronology

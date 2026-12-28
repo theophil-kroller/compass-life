@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,existsSync} from 'node:fs';
 import {isGarminStrengthActivityCsv,parseGarminStrengthActivityCsv,matchGarminStrengthActivityCsv,matchGarminStrengthActivityCsvBatch} from '../client/src/garmin-strength-activity-csv-v059135.js';
 import {parseGarminActivitiesCsv} from '../client/src/garmin-activities-csv.js';
 import {detectSmartImport} from '../client/src/smart-import-hub-v49.js';
@@ -26,6 +26,13 @@ test('detailed CSV attaches only to the matching Garmin activity id',()=>{
  const matched=matchGarminStrengthActivityCsv(detail,[activity]);assert.equal(matched.day,'2026-12-27');assert.equal(matched.start,start);assert.equal(matched.sets.length,5);
  assert.equal(matchGarminStrengthActivityCsv(detail,[{...activity,activityId:'other'}]),null);
  assert.equal(matchGarminStrengthActivityCsv(detail,[]),null);
+});
+test('detailed CSV matches normalized numeric IDs saved in older FIT sessions',()=>{
+ const detail=parseGarminStrengthActivityCsv(sample,'activity_25502525625.csv');
+ const session={id:'strength|2026-12-27T09:00:00',activityId:'25502525625.0',start:'2026-12-27T09:00:00',day:'2026-12-27',source:'garmin-fit-strength'};
+ const matched=matchGarminStrengthActivityCsvBatch([{fileName:'activity_25502525625.csv',detail}],[],[session]);
+ assert.equal(matched.unmatched.length,0);assert.equal(matched.matched[0].start,session.start);
+ assert.equal(matched.matched[0].activityId,'25502525625');
 });
 test('older summaries without saved Activity IDs recover a complete one-to-one batch by Garmin ID chronology',()=>{
  const ids=['25480106720','25480515239','25502525625','25527356592'];
@@ -56,6 +63,29 @@ test('four detailed Garmin CSVs fill four already-saved summary-only Coach histo
  commitHealthImport(state,preview);
  const model=strengthPeriod(state,{range:'all',today:'2026-12-28'});
  assert.equal(model.sessions.length,4);assert.equal(model.events.length,8);assert.equal(model.knownSets,8);assert.equal(model.events[0].weightKg,7);
+ assert.deepEqual(model.sessions.map(x=>x.day),starts.map(x=>x.slice(0,10)));
+});
+test('the four provided Garmin detail exports enrich saved FIT sessions and appear in Coach history',{skip:!existsSync(new URL('../../upload/activity_25480106720.csv',import.meta.url))},async()=>{
+ const root=new URL('../../upload/',import.meta.url);
+ const files=[
+  ['activity_25480106720.csv','2026-12-22T23:48:00'],
+  ['activity_25480515239.csv','2026-12-23T08:47:00'],
+  ['activity_25502525625 (1).csv','2026-12-25T15:22:00'],
+  ['activity_25527356592.csv','2026-12-28T00:05:00']
+ ].map(([name])=>new File([readFileSync(new URL(name,root))],name,{type:'text/csv'}));
+ const ids=['25480106720','25480515239','25502525625','25527356592'];
+ const starts=['2026-12-22T23:48:00','2026-12-23T08:47:00','2026-12-25T15:22:00','2026-12-28T00:05:00'];
+ const fits=starts.map((start,i)=>({id:`strength|${start}`,activityId:ids[i],day:start.slice(0,10),start,end:start,source:'garmin-fit-strength',sets:[]}));
+ const preview=await inspectHealthFiles(files,{existingSessions:[],existingStrength:fits});
+ assert.deepEqual(preview.errors,[]);assert.deepEqual(preview.notices,[]);
+ assert.equal(preview.garminStrength.length,4);
+ const state={healthImports:{fitdays:[],garminNights:[],garminHrv:[],garminWellness:[],garminFitness:[],garminSessions:[],garminStrength:fits}};
+ commitHealthImport(state,preview);
+ const model=strengthPeriod(state,{range:'all',today:'2026-12-28'});
+ assert.equal(model.sessions.length,4);
+ assert.equal(model.events.length,32,'all set rows from the four supplied CSV files are visible');
+ assert.equal(model.sessions.find(x=>x.day==='2026-12-28').sets.length,9);
+ assert.equal(model.sessions.find(x=>x.day==='2026-12-25').sets[0].weightKg,7);
  assert.deepEqual(model.sessions.map(x=>x.day),starts.map(x=>x.slice(0,10)));
 });
 test('Garmin detail quantities retain exported kg suffixes',()=>{
