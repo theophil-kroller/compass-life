@@ -4557,18 +4557,23 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
       if(smartHubStage?.kind==='health'){
         const queue=planHealthQueue(smartHubStage.entries);
         // Keep the exact first batch from preview; later batches are read lazily.
-        const batches=queue.batches;
-        if(!batches.length){toast('Keine offenen Archive zur Verarbeitung.');return;}
+        // Keep per-activity Garmin detail CSVs together. The health queue is
+        // chunked, while legacy Activity-ID recovery needs the full detail set.
+        const detailEntries=queue.ordered.filter(e=>/^activity[_-]\d{8,}(?:\s*\(\d+\))?\.csv$/i.test(String(e.name||'')));
+        const detailEntrySet=new Set(detailEntries);
+        const firstBatchHasNoDetails=Boolean(queue.batches[0]?.every(e=>!detailEntrySet.has(e)));
+        const batches=queue.batches.map(batch=>batch.filter(e=>!detailEntrySet.has(e))).filter(batch=>batch.length);
+        if(!batches.length&&!detailEntries.length){toast('Keine offenen Archive zur Verarbeitung.');return;}
         smartHubBusy=true;healthImportStop=false;
         healthImportJob={total:queue.total,done:0,ok:0,partial:0,failed:0,batches:0,message:'Archive werden lokal verarbeitet …'};
-        let errorMessage='';
+        let errorMessage='',detailSummary='';
         render();
         for(let index=0;index<batches.length;index++){
           if(healthImportStop)break;
           const batch=batches[index];
           let preview;
           try{
-            preview=index===0?staged:await inspectHealthFiles(batch.map(e=>e.file),{existingSessions:state?.healthImports?.garminSessions||[],existingStrength:state?.healthImports?.garminStrength||[]});
+            preview=index===0&&firstBatchHasNoDetails?staged:await inspectHealthFiles(batch.map(e=>e.file),{existingSessions:state?.healthImports?.garminSessions||[],existingStrength:state?.healthImports?.garminStrength||[]});
             const report=healthBatchResult(batch,preview);
             // Persist a complete batch before registering any file hash. A file
             // that fails or is partly decoded is NOT marked complete.
@@ -4589,10 +4594,24 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
           // Allow the Stop control and progress display to respond between batches.
           await new Promise(resolve=>setTimeout(resolve,0));
         }
+        if(!healthImportStop&&detailEntries.length){
+          try{
+            const detailPreview=await inspectHealthFiles(detailEntries.map(e=>e.file),{existingSessions:state?.healthImports?.garminSessions||[],existingStrength:state?.healthImports?.garminStrength||[]});
+            const matchedIds=new Set((detailPreview.garminStrength||[]).map(s=>String(s.activityId||'')));
+            const acceptedDetails=detailEntries.filter(e=>{const id=String(String(e.name||'').match(/(?:^|[^0-9])(\d{8,})(?=(?:\s*\(\d+\))?\.csv$)/i)?.[1]||'');return id&&matchedIds.has(id);});
+            if(detailPreview.garminStrength?.length){await mutate(s=>{commitHealthImport(s,detailPreview);if(acceptedDetails.length)s.smartImportHistory=committedSmartImport(s.smartImportHistory,acceptedDetails,'health');});}
+            for(const e of acceptedDetails)e.duplicate=true;
+            healthImportJob.done+=detailEntries.length;healthImportJob.ok+=acceptedDetails.length;healthImportJob.failed+=detailEntries.length-acceptedDetails.length;
+            if(detailPreview.errors.length)healthImportIssues.push(...detailPreview.errors.slice(0,25));
+            if(detailPreview.notices.length)healthImportIssues.push(...detailPreview.notices.slice(0,25));
+            if(acceptedDetails.length)detailSummary=` Garmin-Satzdetails ergänzt: ${acceptedDetails.length} von ${detailEntries.length} Dateien · ${(detailPreview.garminStrength||[]).reduce((n,s)=>n+(s.sets?.length||0),0)} Sätze.`;
+            else detailSummary=' Garmin-Satzdateien bleiben offen, weil keine eindeutige Zuordnung zu gespeicherten Einheiten möglich war.';
+          }catch(ex){healthImportIssues.push(`Garmin-Satzdetails: ${String(ex.message||ex)}`);healthImportJob.failed+=detailEntries.length;healthImportJob.done+=detailEntries.length;detailSummary=` Garmin-Satzdateien: ${String(ex.message||ex)}`;}
+        }
         smartHubBusy=false;
         const c=healthImportCoverage(state?.healthImports||{});
         const remaining=smartHubEntries.filter(e=>e.kind==='health'&&!e.duplicate).length;
-        smartHubNotice=`Gesundheitsimport${healthImportStop?' angehalten':''}: ${healthImportJob.ok} Archive vollständig verarbeitet, ${healthImportJob.partial+healthImportJob.failed} mit Fehlern, ${remaining} noch offen. Im Vault: Stress ${c.stress.first||'–'} bis ${c.stress.last||'–'}, Schlaf ${c.nights.first||'–'} bis ${c.nights.last||'–'}.${errorMessage?` Fehler: ${errorMessage}`:''}`;
+        smartHubNotice=`Gesundheitsimport${healthImportStop?' angehalten':''}: ${healthImportJob.ok} Dateien vollständig verarbeitet, ${healthImportJob.partial+healthImportJob.failed} mit Fehlern, ${remaining} noch offen. Im Vault: Stress ${c.stress.first||'–'} bis ${c.stress.last||'–'}, Schlaf ${c.nights.first||'–'} bis ${c.nights.last||'–'}.${detailSummary}${errorMessage?` Fehler: ${errorMessage}`:''}`;
         healthImportJob=null;healthFilePreview=null;smartHubStage=null;insightWellnessDay='';
         toast(smartHubNotice,Boolean(errorMessage));return;
       }

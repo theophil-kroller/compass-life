@@ -55,8 +55,11 @@ export function matchGarminStrengthActivityCsvBatch(details=[],sessions=[],occup
  const matched=new Map(),usedIds=new Set(),usedSessionIds=new Set();
  for(const item of detailRows){const row=matchGarminStrengthActivityCsv(item.detail,rows);if(row){matched.set(item,row);usedIds.add(String(item.detail.activityId));usedSessionIds.add(String(row.id));}}
  const remainingDetails=detailRows.filter(item=>item?.detail?.activityId&&!usedIds.has(String(item.detail.activityId)));
- const occupied=new Set((Array.isArray(occupiedStrength)?occupiedStrength:[]).map(s=>String(s?.start||'')));
- const candidates=rows.filter(s=>!s.activityId&&!usedSessionIds.has(String(s.id||''))&&!occupied.has(String(s.start||''))&&
+ // A FIT-derived strength record at the same time is complementary evidence,
+ // not proof that the detailed CSV was already imported. Allow it to be
+ // enriched. mergeStrengthImports and strengthSummariesWithFit deduplicate by
+ // stable session ID / activity time after this match.
+ const candidates=rows.filter(s=>!s.activityId&&!usedSessionIds.has(String(s.id||''))&&
   /^\d{4}-\d\d-\d\d$/.test(s.day||'')&&Number.isFinite(Date.parse(s.start||''))&&
   (s.sport===19||/strength|krafttraining/i.test(`${s.activityType||''} ${s.title||''}`)));
  if(remainingDetails.length&&remainingDetails.length===candidates.length){
