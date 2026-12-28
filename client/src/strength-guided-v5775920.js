@@ -203,7 +203,7 @@ export function openGuidedWorkout({plan,onSession=async()=>{},resumeSession=null
  const coreExercises=plan.exercises.map(e=>({...e}));
 
  let ex=resumeSession?resumeExerciseIndex(resumeSession):0,started=Boolean(resumeSession),resting=false,restSeconds=0,restUntil=0,restTimer=null,restVibrated=false,closed=false,completed=false,active=Boolean(resumeSession),wakeLock=null,plateKg=null;
- let snapshot=resumeSession?structuredClone(resumeSession):makeGuidedSnapshot(plan),before=document.activeElement,saveChain=Promise.resolve(),saveStatus='saved',saveSerial=0;
+ let snapshot=resumeSession?structuredClone(resumeSession):makeGuidedSnapshot(plan),before=document.activeElement,saveChain=Promise.resolve(),saveStatus='local',saveSerial=0;
  let overview=!resumeSession&&plan.mode!=='single';
  // Do not store a fourth confirmed exercise merely for viewing a suggestion.
  const setBonusChoice=(choice)=>{
@@ -231,11 +231,11 @@ export function openGuidedWorkout({plan,onSession=async()=>{},resumeSession=null
    record.autoregulation277=afterFirst277(snapshot.hypertrophy277,exercise,record.confirmedSets);
   }
   snapshot.updatedAt=new Date().toISOString();snapshot.started=started;snapshot.currentExerciseIndex=ex;if(finished){snapshot.completed=completed;snapshot.finishedAt=snapshot.updatedAt;}
-  const data=structuredClone(snapshot),serial=++saveSerial;saveStatus='saving';const show=()=>{const indicator=el.querySelector('[data-save-status]');if(indicator)indicator.textContent=saveStatus==='saved'?'✓ Gesichert':saveStatus==='saving'?'Speichert …':'⚠ Nicht gesichert · erneut versuchen';};show();
+  const data=structuredClone(snapshot),serial=++saveSerial;saveStatus='saving';const show=()=>{const indicator=el.querySelector('[data-save-status]');if(indicator)indicator.textContent=saveStatus==='cloud'?'☁ Cloud bestätigt':saveStatus==='local'?'✓ Lokal gesichert':saveStatus==='saving'?'Speichert …':'⚠ Nicht gesichert · erneut versuchen';};show();
   saveChain=saveChain.catch(()=>{}).then(()=>new Promise(resolve=>{
    if(typeof requestAnimationFrame==='function'&&!document.hidden)requestAnimationFrame(()=>setTimeout(resolve,0));
    else setTimeout(resolve,0);
-  })).then(()=>onSession(data)).then(()=>{if(serial===saveSerial){saveStatus='saved';show();}},e=>{if(serial===saveSerial){saveStatus='error';show();}throw e;});return saveChain;}
+  })).then(()=>onSession(data)).then(result=>{if(serial===saveSerial){saveStatus=result?.cloudConfirmed===true?'cloud':'local';show();}},e=>{if(serial===saveSerial){saveStatus='error';show();}throw e;});return saveChain;}
  function releaseWake(){try{void wakeLock?.release?.();}catch{}wakeLock=null;}
  async function wake(){if(!active||closed||document.hidden||wakeLock||!navigator.wakeLock?.request)return;try{const lock=await navigator.wakeLock.request('screen');if(closed||!active){void lock.release();return;}wakeLock=lock;lock.addEventListener?.('release',()=>{if(wakeLock===lock)wakeLock=null;});}catch{}}
  const visibility=()=>{if(document.visibilityState==='visible'&&active)void wake();else releaseWake();};
@@ -290,7 +290,7 @@ export function openGuidedWorkout({plan,onSession=async()=>{},resumeSession=null
    ${resting?`<div class="str620-rest">Satzpause <small data-rest-phase>${restSeconds>90?'Phase 1 / 2':'Phase 2 / 2'}</small> · <strong data-rest-clock>${clock(restSeconds)}</strong><small>${plan.mode==='stronglifts'?`${curr.restSeconds} s geplant · Hinweis bei 1:30 Rest`: '90 + 90s · Vibration bei 1:30'}</small><button type="button" data-act="skip-rest">Überspringen</button></div>`:allDone?'<p class="str620-success">✓ Übung abgeschlossen.</p>':''}
    </div></div>
    <footer class="str620-bottom"><button class="str620-secondary" type="button" data-act="prev" ${ex===0?'disabled':''}>← Zurück</button><div class="str620-actions">${!started?'<button type="button" class="str620-primary" data-act="start">▶ Starten</button>':resting?'<button type="button" class="str620-primary" data-act="skip-rest">⏭ Weiter</button>':allDone?`<button type="button" class="str620-primary" data-act="next">${ex===plan.exercises.length-1?'✓ Training beenden':'Nächste Übung →'}</button>`:`<button type="button" class="str620-primary" data-act="confirm">✓ Satz ${done+1} bestätigen</button>`}</div></footer>
-   <button type="button" class="str620-save-status" data-save-status data-act="retry-save" title="Speicherstatus · antippen, um erneut zu sichern" aria-label="Gespeicherte Workoutdaten prüfen oder erneut sichern">${saveStatus==='saved'?'✓ Gesichert':saveStatus==='saving'?'Speichert …':'⚠ Nicht gesichert · erneut versuchen'}</button><small class="str620-disclaimer">Nur bestätigte Sätze werden als durchgeführt gespeichert. Garmin-Daten bleiben unverändert.</small>`;
+   <button type="button" class="str620-save-status" data-save-status data-act="retry-save" title="Speicherstatus · antippen, um erneut zu sichern" aria-label="Gespeicherte Workoutdaten prüfen oder erneut sichern">${saveStatus==='cloud'?'☁ Cloud bestätigt':saveStatus==='local'?'✓ Lokal gesichert':saveStatus==='saving'?'Speichert …':'⚠ Nicht gesichert · erneut versuchen'}</button><small class="str620-disclaimer">Nur bestätigte Sätze werden als durchgeführt gespeichert. Garmin-Daten bleiben unverändert.</small>`;
   el.querySelector('[data-act="close"]').onclick=()=>close();
   el.querySelector('[data-act="retry-save"]')?.addEventListener('click',()=>{if(started)void persist().catch(console.warn);});
   el.querySelector('[data-act="prev"]').onclick=()=>{if(ex===0)return;stopRest();ex--;plateKg=previousLoad(ex);void persist().catch(console.warn);render();};

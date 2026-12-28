@@ -379,7 +379,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.132';
+const COMPASS_CLIENT_VERSION='0.5.92.133';
 const app=document.getElementById('app');
 let todayTrainingSnapshotOpen292=true;
 globalThis.__compassTodayTrainingSnapshotOpen292=true;
@@ -620,7 +620,7 @@ if(typeof document!=='undefined')document.addEventListener('visibilitychange',()
 setInterval(()=>{if(state&&tab==='today'&&document.visibilityState==='visible'&&mensaTodayTimeOpen41()&&selectedDay===mensaLocalDay()&&mensaOffer(state,mensaLocalDay())&&(journalSyncStatus!=='ok'||!mensaConsumed(state,mensaLocalDay()))&&Date.now()-lastActivity>=2000&&!nutritionQuickOpen&&!selectedAgendaEventId&&!pendingNutrition59)automaticJournalResume743();},20000);
 setInterval(()=>{if(state?.privateDeviceMirror?.key&&tab==='today'&&document.visibilityState==='visible'&&!nutritionQuickOpen&&!worktimeQuickOpen&&!selectedAgendaEventId&&Date.now()-lastActivity>=5000)automaticJournalResume743();},45000);
 let weeklyOffset746=0;
-let journalSyncTimer=null,journalSyncInFlight=null,journalRevision=0,journalLastConfirmedAt=0,journalWait67=0;
+let journalSyncTimer=null,journalSyncInFlight=null,journalRevision=0,journalLastConfirmedAt=0,journalLastConfirmedRevision=0,journalWait67=0;
 function journalQuiet67(){return !pendingNutrition59&&!nutritionWriteGate230.busy&&Date.now()-lastActivity>=2500;}
 async function waitJournalQuiet67(){const until=Date.now()+15000;while(state&&nutritionQuickOpen&&!journalQuiet67()&&Date.now()<until)await new Promise(r=>setTimeout(r,350));}
 function journalFingerprint(s){return JSON.stringify([planningPayload67(s),s?.nextPriority62||null,s?.quickWorktime||null,s?.timeJournal||null,s?.nutritionJournal||null,s?.touchJournal||null,s?.giftPlanner58||null,s?.strengthJournal||null,s?.dreamJournal||null,s?.receiptJournal||null,s?.mensaCatalog||null,s?.miracleMorning||null,s?.feelingCheckins||null,s?.habitsQuick||null,s?.calendarArchive?.updatedAt||null,s?.outlookCalendar61?.updatedAt||null,s?.familyRadar||null,s?.teachingRadar||null,s?.taskInspiration||null,s?.habitTimeSessions||null,s?.makkoHoSessions||null,s?.strengthGuidedSessions||null,s?.strengthCycle||null,s?.financeMobileDecisions||null,s?.lifeWeekEvents||null,s?.healthspan191||null,s?.peopleSyncEnabled?{people:s.people||{},deleted:s.peopleDeleted||{}}:null]);}
@@ -1813,8 +1813,16 @@ async function storeStrengthGuidedSession(session){
  scheduleCoreCompaction();scheduleCloudRecoveryBackup();
 
  if(state?.privateDeviceMirror?.key&&authToken&&navigator.onLine){
-  journalSyncStatus='lokal';scheduleJournalSync(1800);
+  journalSyncStatus='lokal';
+  if(updated.completed===true){
+   // A finished workout is an explicit cross-device checkpoint. Wait for the
+   // encrypted cloud round-trip so the UI can distinguish local from cloud save.
+   try{const targetRevision=journalRevision;await syncPersonalJournal(targetRevision);return {localSaved:true,cloudConfirmed:journalLastConfirmedRevision>=targetRevision&&journalSyncStatus==='ok'};}
+   catch(ex){journalLastError=ex.message;scheduleJournalSync(1200,true);return {localSaved:true,cloudConfirmed:false};}
+  }
+  scheduleJournalSync(1800);
  }
+ return {localSaved:true,cloudConfirmed:false};
 }
 function habitQuickOverlay(){
  const items=habitItems(state);const doneSet=new Set(todayHabitIds(state));
@@ -3216,10 +3224,11 @@ function openSyncSetup177(reason){
    app.querySelector(selector)?.scrollIntoView?.({block:'center',behavior:'smooth'});
  });
 }
-async function syncPersonalJournal(){
+async function syncPersonalJournal(requiredRevision=null){
  // One E2EE journal flight per device. Mutations during flight queue an immediate
- // follow-up instead of being hidden by a generic "synced" status.
- if(journalSyncInFlight)return journalSyncInFlight;
+ // follow-up instead of being hidden by a generic "synced" status. A workout
+ // completion may require confirmation of the exact latest local revision.
+ if(journalSyncInFlight){const existing=journalSyncInFlight,result=await existing;if(Number.isSafeInteger(requiredRevision)&&journalLastConfirmedRevision<requiredRevision)return syncPersonalJournal(requiredRevision);return result;}
  if(!state||!authToken||!state.privateDeviceMirror?.key||!navigator.onLine){journalSyncStatus='lokal';return false;}
  const startRevision=journalRevision, journalMeasurement=performanceTrace.start();
  journalSyncInFlight=(async()=>{
@@ -3261,7 +3270,7 @@ async function syncPersonalJournal(){
     }
     // If the encrypted cloud snapshot already contains this data, a GET is sufficient.
     if(remote&&JSON.stringify(merged)===JSON.stringify(mergeJournalData(remoteData,{}))){
-      journalLastConfirmedAt=Date.now();journalRemoteActiveStart=merged.quickWorktime?.activeStart||'';journalSyncStatus='ok';return true;
+      journalLastConfirmedAt=Date.now();journalLastConfirmedRevision=Math.max(journalLastConfirmedRevision,startRevision);journalRemoteActiveStart=merged.quickWorktime?.activeStart||'';journalSyncStatus='ok';return true;
     }
     assertSession();
     const encrypted=await encryptSection(cfg.key,'journal',merged);
@@ -3283,7 +3292,7 @@ async function syncPersonalJournal(){
        throw Error('Cloud enthält noch nicht alle lokalen Journaländerungen. Erneut abgleichen.');
       }
       // Cloud confirmation is based on the roundtrip, not on the optimistic write.
-      journalLastConfirmedAt=Date.now();journalSyncStatus='ok';return true;
+      journalLastConfirmedAt=Date.now();journalLastConfirmedRevision=Math.max(journalLastConfirmedRevision,startRevision);journalSyncStatus='ok';return true;
     }catch(ex){if(ex.status!==409)throw ex;}
    }
    throw Error('Journal wurde gleichzeitig geändert. Bitte erneut abgleichen.');
