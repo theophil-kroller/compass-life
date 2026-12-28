@@ -59,7 +59,12 @@ export function matchGarminStrengthActivityCsvBatch(details=[],sessions=[],occup
  // not proof that the detailed CSV was already imported. Allow it to be
  // enriched. mergeStrengthImports and strengthSummariesWithFit deduplicate by
  // stable session ID / activity time after this match.
- const candidates=rows.filter(s=>!s.activityId&&!usedSessionIds.has(String(s.id||''))&&
+ // The Activity-ID in an older Activities CSV can be present but formatted
+ // differently from the per-activity filename. Keep these unmatched
+ // Activities-CSV strength summaries eligible for the constrained chronology
+ // fallback. Limit candidates to that summary source so FIT sessions and
+ // unrelated historical activity IDs cannot inflate the one-to-one set.
+ const candidates=rows.filter(s=>s.source==='garmin-activities-csv'&&!usedSessionIds.has(String(s.id||''))&&
   /^\d{4}-\d\d-\d\d$/.test(s.day||'')&&Number.isFinite(Date.parse(s.start||''))&&
   (s.sport===19||/strength|krafttraining/i.test(`${s.activityType||''} ${s.title||''}`)));
  if(remainingDetails.length&&remainingDetails.length===candidates.length){

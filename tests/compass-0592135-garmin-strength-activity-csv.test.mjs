@@ -38,6 +38,9 @@ test('older summaries without saved Activity IDs recover a complete one-to-one b
  const sameTimeFitRows=starts.map((start,i)=>({id:`strength|${start}`,start,day:start.slice(0,10),sets:[],source:'garmin-fit-strength'}));
  const complementary=matchGarminStrengthActivityCsvBatch(details,summaries,sameTimeFitRows);
  assert.equal(complementary.matched.length,4,'an existing summary-only FIT session must be enrichable by detail CSV');
+ const legacyIds=summaries.map((s,i)=>({...s,activityId:`legacy-${i}`}));
+ const recovered=matchGarminStrengthActivityCsvBatch(details,legacyIds);
+ assert.equal(recovered.matched.length,4,'a differently formatted legacy Activity ID must not exclude an otherwise unique CSV summary batch');
 });
 test('four detailed Garmin CSVs fill four already-saved summary-only Coach history days automatically',async()=>{
  const ids=['25480106720','25480515239','25502525625','25527356592'];
@@ -45,7 +48,7 @@ test('four detailed Garmin CSVs fill four already-saved summary-only Coach histo
  const names=[['Incline Reverse Fly','Alternating Dumbbell Row'],['Kneeling Ab Wheel','Dumbbell Lateral Raise'],['Dumbbell Floor Press','Alternating Dumbbell Biceps Curl'],['Overhead Dumbbell Triceps Extension','Lateral Raise']];
  const csv=(i)=>`"Set","Exercise Name","Time","Rest","Reps","Weight","Volume"\n${names[i].map((name,n)=>`"${n+1}","${name}","1:00","1:00","12","7 kg","84 kg"`).join('\n')}`;
  const files=ids.map((id,i)=>new File([csv(i)],`activity_${id}.csv`,{type:'text/csv'}));
- const summaries=starts.map((start,i)=>({id:`old-summary-${i}`,start,day:start.slice(0,10),sport:19,source:'garmin-activities-csv'}));
+ const summaries=starts.map((start,i)=>({id:`old-summary-${i}`,activityId:`legacy-${i}`,start,day:start.slice(0,10),sport:19,source:'garmin-activities-csv'}));
  const occupied=starts.map(start=>({id:`strength|${start}`,start,day:start.slice(0,10),source:'garmin-fit-strength',sets:[]}));
  const preview=await inspectHealthFiles(files,{existingSessions:summaries,existingStrength:occupied});
  assert.deepEqual(preview.errors,[]);assert.deepEqual(preview.notices,[]);assert.equal(preview.garminStrength.length,4);
