@@ -40,6 +40,17 @@ export function strength728Bridge(){
    replace('garminSessions:[],lastImportAt:null};','garminSessions:[],garminStrength:[],lastImportAt:null};','new vault collections');
    replace('target.garminSessions=[...sessionMap.values()].sort((a,b)=>a.start.localeCompare(b.start));',
     'target.garminSessions=[...sessionMap.values()].sort((a,b)=>a.start.localeCompare(b.start));\n target.garminStrength=mergeStrengthImports(target.garminStrength||[],preview.garminStrength||[]);','idempotent vault strength merge');
+   if(out.includes('export async function inspectHealthFiles(files){')){
+    replace("import {garminStrengthSessionsFromRecords,mergeStrengthImports} from './garmin-strength-v57728.js';",
+     "import {garminStrengthSessionsFromRecords,mergeStrengthImports} from './garmin-strength-v57728.js';\nimport {isGarminStrengthActivityCsv,parseGarminStrengthActivityCsv,matchGarminStrengthActivityCsv} from './garmin-strength-activity-csv-v059135.js';",'strength activity CSV imports');
+    replace('export async function inspectHealthFiles(files){','export async function inspectHealthFiles(files,{existingSessions=[]}={}){','strength activity CSV context');
+    replace('const result={fitdays:[],bodyTape:[],garminNights:[],garminHrv:[],garminWellness:[],garminFitness:[],garminSessions:[],garminStrength:[],errors:[],notices:[],processed:0,fileResults:[]};',
+     'const result={fitdays:[],bodyTape:[],garminNights:[],garminHrv:[],garminWellness:[],garminFitness:[],garminSessions:[],garminStrength:[],errors:[],notices:[],processed:0,fileResults:[]};\n const strengthDetails=[];','strength CSV staging');
+    replace("if(/\\.csv$/i.test(file.name)&&isGarminActivitiesCsv(new TextDecoder('utf-8').decode(bytes.subarray(0,2048)))){",
+     "if(/\\.csv$/i.test(file.name)&&isGarminStrengthActivityCsv(new TextDecoder('utf-8').decode(bytes.subarray(0,2048)))){\n    strengthDetails.push({detail:parseGarminStrengthActivityCsv(new TextDecoder('utf-8').decode(bytes),file.name),fileName:file.name});\n   }else if(/\\.csv$/i.test(file.name)&&isGarminActivitiesCsv(new TextDecoder('utf-8').decode(bytes.subarray(0,2048)))){",'strength CSV detection');
+    replace('result.garminSessions=unique(result.garminSessions,x=>x.id).sort((a,b)=>a.start.localeCompare(b.start));\n result.garminStrength=mergeStrengthImports([],result.garminStrength);',
+     'result.garminSessions=unique(result.garminSessions,x=>x.id).sort((a,b)=>a.start.localeCompare(b.start));\n result.garminStrength=mergeStrengthImports([],result.garminStrength);\n const knownSessions=[...(Array.isArray(existingSessions)?existingSessions:[]),...result.garminSessions];\n for(const item of strengthDetails){const matched=matchGarminStrengthActivityCsv(item.detail,knownSessions);if(matched)result.garminStrength.push(matched);else result.notices.push(`${item.fileName}: Satzdetails erkannt, aber keine Garmin-Aktivität mit passender Activity-ID gefunden. Bitte den passenden Activity-Export mit Activity-ID ebenfalls importieren.`);}\n result.garminStrength=mergeStrengthImports([],result.garminStrength);','strength CSV session mapping');
+   }
    return {code:out,map:null};
   }
   if(path.endsWith('/client/src/insights.js')){

@@ -58,7 +58,7 @@ export function guidedWeightCorrectionView122(state,{maxSessions=30,garminSessio
  const importedRows=imported.map(s=>{
   const sets=Array.isArray(s.sets)?s.sets:[];
   const label=esc(s.summaryTitle||s.title||'Garmin-Krafttraining');
-  const detail=sets.length?`<ol class="str122-imported-sets">${sets.map((set,index)=>`<li><span>${esc(set.exercise||'Übung nicht zugeordnet')} · Satz ${index+1}</span><strong>${Number.isFinite(set.reps)?`${esc(set.reps)} Wdh.`:'Wdh. offen'} · ${Number.isFinite(set.weightKg)?`${esc(set.weightKg)} kg`:'Gewicht offen'}</strong></li>`).join('')}</ol>`:
+  const detail=sets.length?`<ol class="str122-imported-sets">${sets.map((set,index)=>`<li><span>${esc(set.exercise||'Übung nicht zugeordnet')} · Satz ${index+1}</span><strong>${Number.isFinite(set.reps)?`${esc(set.reps)} Wdh.`:'Wdh. offen'} · ${Number.isFinite(set.weightKg)?`${esc(set.weightKg)} kg`:set.weightLabel?esc(set.weightLabel):'Gewicht offen'}${Number.isFinite(set.volume)?` · Volumen ${esc(set.volume)}`:''}</strong></li>`).join('')}</ol>`:
    `<p class="str122-imported-empty">Garmin hat hier nur die Aktivitätszusammenfassung gespeichert${Number.isInteger(s.reportedSets)?` · ${s.reportedSets} Sätze` : ''}. Einzelne Übungen und Satzgewichte sind in diesem Datensatz nicht enthalten.</p>`;
   const edit=sets.length?`<button type="button" class="secondary-btn" data-action="str732-edit" data-id="${esc(s.id)}">Sätze und Gewichte bearbeiten</button>`:'';
   return `<details class="str122-workout str122-garmin-workout"><summary>${esc(s.day||String(s.start||'').slice(0,10))} · ${label} · ${sets.length||s.reportedSets||'–'} Sätze <small>Garmin</small></summary>${detail}${edit}</details>`;
