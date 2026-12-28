@@ -1,5 +1,6 @@
 import {feelingInviteView111,dismissFeelingInvite111} from './feeling-invitation-v0592111.js';
 import {todayBP70} from './bp-today-v059270.js';
+import {attachGarminStrengthActivityCsv} from './garmin-strength-activity-csv-v059135.js';
 import './work-focus-v0592103.css';
 import {openOmron70} from './bp-dashboard-v059270.js';
 import {paintPriorityHints63,priorityMatrix63} from './strategic-priority-v059263.js';
@@ -379,7 +380,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.145';
+const COMPASS_CLIENT_VERSION='0.5.92.146';
 const app=document.getElementById('app');
 let todayTrainingSnapshotOpen292=true;
 globalThis.__compassTodayTrainingSnapshotOpen292=true;
@@ -3424,8 +3425,13 @@ function privateMirrorSettings(){
  `<form id="private-device-sync-setup" class="private-device-form"><label>Gerätetyp <select name="mode"><option value="source">Hauptgerät (Computer) · Daten senden</option><option value="receiver">Handy / Zweitgerät · Daten empfangen</option></select></label><label>Eigene Synchronisierungs-Passphrase (mind. 16 Zeichen) <input type="password" name="phrase" minlength="16" maxlength="200" required autocomplete="new-password" placeholder="Auf beiden Geräten dieselbe Passphrase"/></label><button class="primary-btn" type="submit" ${!authToken?'disabled':''}>Verschlüsselten Geräteabgleich aktivieren</button></form>`}
  <details><summary>Datenschutz und Funktionsumfang</summary><p class="small-muted">Nur Bankdaten einschließlich Korrekturen, finanzielle Ziele und lokale Garmin/Fitdays-Importe sowie manuelle Aktivitäten. Cloudflare sieht verschlüsselten Inhalt, Zeitpunkte und die Datenpaketgröße; keine Klartexte und keine Passphrase. Der Schlüssel liegt nur im verschlüsselten lokalen Tresor. Änderungen an diesen Bereichen erfolgen am Hauptgerät; andere Geräte erhalten eine schreibgeschützte Kopie. Beim Abgleich bleibt eine lokale Offline-Kopie erhalten. Verlierst du die Sync-Passphrase auf beiden Geräten und die eingerichteten Tresore, kann niemand Cloud-Daten entschlüsseln. Kein automatisches Zusammenführen widersprüchlicher Finanzkorrekturen.</p></details></section>`;
 }
+function garminManualStrengthTargets(){
+ const rows=[...(state?.healthImports?.garminSessions||[]),...(state?.healthImports?.garminStrength||[])],unique=new Map();
+ for(const row of rows){if(!row?.id||!row?.start||!/^\d{4}-\d\d-\d\d/.test(row.day||''))continue;const savedStrength=(state?.healthImports?.garminStrength||[]).includes(row);if(!savedStrength&&row.source!=='garmin-activities-csv'&&row.source!=='garmin-strength-activity-csv'&&row.sport!==19&&!/strength|krafttraining/i.test(`${row.activityType||''} ${row.title||''}`))continue;unique.set(String(row.id),row);}
+ return [...unique.values()].sort((a,b)=>String(b.start).localeCompare(String(a.start))).map(row=>({id:String(row.id),label:`${row.day} · ${new Intl.DateTimeFormat('de-AT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Vienna'}).format(new Date(row.start))} · ${row.title||row.activityType||'Krafttraining'}`}));
+}
 function systemScreen(){
- return chrome(`${smartImportHubView({state,entries:smartHubEntries,history:state?.smartImportHistory||[],folderStatus:smartHubFolderStatus,notice:smartHubNotice,busy:smartHubBusy,source:smartHubScanSource,storedCoverage:healthDataCoverage({...state?.healthImports,clinicalBP:state?.healthspan191?.measurements||[]},localDate()),healthPreview:smartHubStage?.kind==='health'?healthFilePreview:null,healthJob:healthImportJob})}<div class="system-grid"><section class="module-card module-active"><div class="module-head"><div class="module-title">${ico('cloud',22)}<h2>Cloud-Verbindung</h2></div></div><p class="module-subtitle">GitHub Pages · Cloudflare Worker · D1</p>
+ return chrome(`${smartImportHubView({state,entries:smartHubEntries,history:state?.smartImportHistory||[],folderStatus:smartHubFolderStatus,notice:smartHubNotice,busy:smartHubBusy,source:smartHubScanSource,storedCoverage:healthDataCoverage({...state?.healthImports,clinicalBP:state?.healthspan191?.measurements||[]},localDate()),healthPreview:smartHubStage?.kind==='health'?healthFilePreview:null,healthJob:healthImportJob,strengthTargets:garminManualStrengthTargets()})}<div class="system-grid"><section class="module-card module-active"><div class="module-head"><div class="module-title">${ico('cloud',22)}<h2>Cloud-Verbindung</h2></div></div><p class="module-subtitle">GitHub Pages · Cloudflare Worker · D1</p>
  <div class="connection-detail"><span class="connection-dot ${configured()?'green':'amber'}"></span><span>${configured()?'Konfiguration hinterlegt':'Google-Anmeldung noch nicht konfiguriert'}</span></div>
  <p class="small-muted">${configured()?'API: '+h(config.apiUrl):'In client/public/runtime-config.json sind noch Konfigurationswerte zu ergänzen.'}</p><p class="small-muted">Frontend: Compass ${COMPASS_VISIBLE_RELEASE} · benötigt Worker-API 11 oder neuer.</p>
  <div id="google-button" class="google-button"></div>${!authToken?'<p class="journal-diagnostics-error">Die Cloud-Sitzung fehlt oder ist abgelaufen. Deshalb kann weder das Trainingsjournal noch der Gesundheitsimport synchronisiert werden. Bitte hier zuerst die Compass-Cloud-Anmeldung wiederherstellen; dein Tresor bleibt lokal unangetastet.</p>':''}<p class="small-muted">${authToken?'Compass-Sitzung aktiv: '+h(currentUser)+' · bleibt nach erneutem Tresor-Entsperren erhalten.':'Google-Anmeldung einmalig verknüpfen; danach wird die Compass-Sitzung verschlüsselt im Tresor gespeichert.'}</p><p class="small-muted">Planung automatisch: nach Änderungen und bei geöffneter App regelmäßig. Bank- und Garmin-Importe werden erst mit aktiviertem privaten Geräteabgleich übertragen.</p>
@@ -7013,7 +7019,9 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
             const group=archives;
             const queue=group.length?planHealthQueue(group):null;
             const sample=queue?.batches[0]||[];
-            const preview=sample.length?await inspectHealthFiles(sample.map(e=>e.file),{existingSessions:state?.healthImports?.garminSessions||[],existingStrength:state?.healthImports?.garminStrength||[]}):{processed:0,garminNights:[]};
+            const strengthCsvs=archives.filter(e=>/^activity[_-]\d{8,}(?:\s*\(\d+\))?\.csv$/i.test(e.name||'')&&/krafttraining|einzelne sätze/i.test(e.reason||''));
+            const previewFiles=[...new Map([...sample,...strengthCsvs].map(e=>[e.name,e])).values()];
+            const preview=previewFiles.length?await inspectHealthFiles(previewFiles.map(e=>e.file),{existingSessions:state?.healthImports?.garminSessions||[],existingStrength:state?.healthImports?.garminStrength||[]}):{processed:0,garminNights:[]};
             if(sample.length&&!preview.processed)throw Error('Keine lesbaren Archive in der Vorschau. '+preview.errors.slice(0,2).join(' · '));
             if(!state||owner!==state||![...archives,...omron].every(e=>smartHubEntries.includes(e)))return;
             healthFilePreview={...preview,bp70:omron.length?{added,skipped}:null};
@@ -7740,6 +7748,16 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
       if(!healthFilePreview||smartHubBusy)return;
       if(healthFilePreview.bp70&&smartHubStage?.kind!=='health')return toast('Bitte Gesundheitsvorschau erneut öffnen.',true);
       const staged=healthFilePreview;
+      const manualGarminTargetsByFile=new Map([...app.querySelectorAll('[data-garmin-strength-file]')].map(el=>[el.dataset.garminStrengthFile,el.value]).filter(([,id])=>id));
+      const manualGarminCandidates=()=>[...(state?.healthImports?.garminSessions||[]),...(state?.healthImports?.garminStrength||[]),...(staged.garminSessions||[]),...(staged.garminStrength||[])];
+      const applyManualGarminMatches=preview=>{
+        const remaining=[];let added=0;
+        for(const item of preview.garminStrengthUnmatched||[]){const targetId=manualGarminTargetsByFile.get(item.fileName);const target=targetId?manualGarminCandidates().find(row=>String(row?.id)===String(targetId)):null;const matched=target&&attachGarminStrengthActivityCsv(item.detail,target);if(matched){preview.garminStrength.push(matched);added++;}else remaining.push(item);}
+        preview.garminStrengthUnmatched=remaining;
+        if(added){const files=new Set([...preview.garminStrengthUnmatched].map(x=>x.fileName));preview.notices=(preview.notices||[]).filter(note=>!([...manualGarminTargetsByFile.keys()].some(name=>note.startsWith(`${name}:`))&&!files.has(note.split(':')[0])));}
+        return added;
+      };
+      applyManualGarminMatches(staged);
       if(smartHubStage?.kind==='health'){
         const stage=smartHubStage,omron=stage.omron||[];
         if([...stage.entries,...omron].some(e=>!smartHubEntries.includes(e)||e.duplicate||e.kind!==(omron.includes(e)?'omron':'health')))return toast('Dateiauswahl geändert. Bitte Vorschau neu öffnen.',true);
@@ -7818,6 +7836,7 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
             // never uploaded and unrelated duplicate archives are untouched.
             const relatedFitArchives=await garminArchivesForStrengthDetails(smartHubEntries,detailEntries);
             const detailPreview=await inspectHealthFiles([...relatedFitArchives.map(e=>e.file),...detailEntries.map(e=>e.file)],{existingSessions:state?.healthImports?.garminSessions||[],existingStrength:state?.healthImports?.garminStrength||[]});
+            applyManualGarminMatches(detailPreview);
             const detailSessions=(detailPreview.garminStrength||[]).filter(s=>s.source==='garmin-strength-activity-csv');
             const matchedIds=new Set(detailSessions.map(s=>String(s.activityId||'')));
             const acceptedDetails=detailEntries.filter(e=>{const id=String(String(e.name||'').match(/(?:^|[^0-9])(\d{8,})(?=(?:\s*\(\d+\))?\.csv$)/i)?.[1]||'');return id&&matchedIds.has(id);});

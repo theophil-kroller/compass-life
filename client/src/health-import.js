@@ -183,7 +183,7 @@ export async function parseGarminFile(bytes,name=''){
 }
 export async function inspectHealthFiles(files,{existingSessions=[],existingStrength=[]}={}){
  if(!files?.length)throw Error('Bitte Dateien auswählen');
- const result={fitdays:[],bodyTape:[],garminNights:[],garminHrv:[],garminWellness:[],garminFitness:[],garminSessions:[],garminStrength:[],errors:[],notices:[],processed:0,fileResults:[]};
+ const result={fitdays:[],bodyTape:[],garminNights:[],garminHrv:[],garminWellness:[],garminFitness:[],garminSessions:[],garminStrength:[],garminStrengthUnmatched:[],errors:[],notices:[],processed:0,fileResults:[]};
  const strengthDetails=[];
  if(files.length>75)throw Error('Bitte maximal 75 Dateien gleichzeitig wählen');
  for(const file of files){
@@ -224,6 +224,7 @@ export async function inspectHealthFiles(files,{existingSessions=[],existingStre
  const knownSessions=[...(Array.isArray(existingSessions)?existingSessions:[]),...result.garminSessions];
  const detailMatch=matchGarminStrengthActivityCsvBatch(strengthDetails,knownSessions,[...(Array.isArray(existingStrength)?existingStrength:[]),...result.garminStrength]);
  result.garminStrength.push(...detailMatch.matched);
+ result.garminStrengthUnmatched=detailMatch.unmatched.map(item=>({fileName:item.fileName,detail:item.detail}));
  for(const item of detailMatch.unmatched)result.notices.push(`${item.fileName}: Satzdetails erkannt, aber keiner gespeicherten Garmin-Krafteinheit sicher zuzuordnen. Der Import lässt diese Details offen, statt sie einer falschen Einheit zuzuweisen.`);
  result.garminStrength=mergeStrengthImports([],result.garminStrength);
  return result;

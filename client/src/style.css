@@ -3353,3 +3353,4 @@ button.sleep550-cal-dot{cursor:pointer}button.sleep550-cal-dot:focus-visible{out
 .n577-day.is-incomplete .n577-date::after{content:' · unvollständig';display:block;font-size:.62rem;color:#876326}
 .n577-unlogged{margin:.65rem 0;padding:.6rem;border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:10px}
 .n577-unlogged>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px}
+.health-manual-strength-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,0.8fr);align-items:center;gap:8px;padding:8px 0;border-top:1px solid #dfe9e2}.health-manual-strength-row small{display:block;color:#718278;margin-top:3px}.health-manual-strength-row select{min-width:0;width:100%;padding:8px;border:1px solid #bfd0c3;border-radius:8px;background:#fff;color:#243b31}@media(max-width:680px){.health-manual-strength-row{grid-template-columns:1fr}.health-manual-strength-row select{min-height:42px}}
