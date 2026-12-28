@@ -62,6 +62,23 @@ test('historical completed workouts have accessible per-set edit controls',()=>{
  const html=guidedWeightCorrectionView122(sample());
  assert.match(html,/Tatsächliche Satzgewichte korrigieren/);assert.match(html,/data-session-id="s1"/);assert.match(html,/data-set-number="1"/);assert.match(html,/data-set-number="2"/);assert.match(html,/name="actualWeightKg"/);assert.match(html,/2026-11-03/);
 });
+test('Garmin-only strength days and their actual sets appear in the correction area with an edit path',()=>{
+ const session={id:'strength|2026-12-27T08:00:00.000Z',day:'2026-12-27',start:'2026-12-27T08:00:00.000Z',source:'garmin-fit-strength',sets:[
+  {index:0,exercise:'Dumbbell Lateral Raise',exerciseId:'dumbbell-lateral-raise',reps:12,weightKg:7,source:'garmin-fit-set'},
+  {index:1,exercise:'One-Arm Dumbbell Row',exerciseId:'dumbbell-row',reps:10,weightKg:14,source:'garmin-fit-set'}
+ ]};
+ const html=guidedWeightCorrectionView122(sample(),{garminSessions:[session]});
+ assert.match(html,/2026-12-27/);assert.match(html,/Garmin-Trainingsdaten · 1 Einheiten/);
+ assert.match(html,/Dumbbell Lateral Raise · Satz 1/);assert.match(html,/12 Wdh\. · 7 kg/);
+ assert.match(html,/One-Arm Dumbbell Row · Satz 2/);assert.match(html,/Sätze und Gewichte bearbeiten/);
+ assert.match(html,/data-action="str732-edit"/);assert.match(html,/data-id="strength\|2026-12-27T08:00:00\.000Z"/);
+});
+test('Garmin activity summaries without per-set data are shown without fabricated exercises or weights',()=>{
+ const html=guidedWeightCorrectionView122(sample(),{garminSessions:[{id:'strength-csv|2026-12-27T08:00:00',day:'2026-12-27',start:'2026-12-27T08:00:00',source:'garmin-activities-csv',summaryOnly:true,reportedSets:8,sets:[]}]});
+ assert.match(html,/Garmin hat hier nur die Aktivitätszusammenfassung gespeichert · 8 Sätze/);
+ const section=html.slice(html.indexOf('Garmin-Trainingsdaten'));
+ assert.doesNotMatch(section,/Satz 1/);assert.doesNotMatch(section,/data-action="str732-edit"/);
+});
 test('the guided workout has after-confirmation editable actual weights and persists them',()=>{
  const s=readFileSync(new URL('../client/src/strength-guided-v5775920.js',import.meta.url),'utf8');
  assert.match(s,/data-act="set-weight"/);assert.match(s,/correctGuidedSessionSetWeight122\(snapshot/);assert.match(s,/void persist\(\)\.catch/);

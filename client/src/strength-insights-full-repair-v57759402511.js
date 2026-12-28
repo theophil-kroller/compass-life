@@ -42,7 +42,7 @@ export function strengthInsightsView(state,opts={}){
  if(journalAction.split(kpiAnchor).length!==2)
   throw Error('Krafttraining-Editor: KPI-Integrationsstelle nicht eindeutig.');
  const editor=period.sessions.length?strengthEditorView(state,period.sessions,opts.editingId||''):'';
- const withEditor=journalAction.replace(kpiAnchor,editor+'\n '+guidedWeightCorrectionView122(state)+'\n '+kpiAnchor);
+ const withEditor=journalAction.replace(kpiAnchor,editor+'\n '+guidedWeightCorrectionView122(state,{garminSessions:period.sessions})+'\n '+kpiAnchor);
  // Put the large interactive muscle atlas directly after the V-Taper tab, before all stats,
  // tables and editing controls. The exercise-based load progression follows the atlas.
  const opening='<div class="str728-root" aria-label="Compass Krafttraining und Muskelkarte">';

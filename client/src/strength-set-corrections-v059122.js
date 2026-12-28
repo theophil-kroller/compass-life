@@ -37,7 +37,7 @@ export function correctGuidedSetWeight122(state,{sessionId,...rest}={}){
 /** Existing workouts can be corrected AFTER completion in Insights > Krafttraining.
  * This journal section edits the canonical confirmed sets, never Garmin imports.
  */
-export function guidedWeightCorrectionView122(state,{maxSessions=30}={}){
+export function guidedWeightCorrectionView122(state,{maxSessions=30,garminSessions=[]}={}){
  const sessions=(Array.isArray(state?.strengthGuidedSessions)?state.strengthGuidedSessions:[])
   .filter(s=>s?.source==='compass-guided-v5920'&&!s.deleted&&s.exercises?.some(e=>e.confirmedSets?.some(r=>r.confirmed===true)))
   .sort((a,b)=>String(b.finishedAt||b.startedAt||'').localeCompare(String(a.finishedAt||a.startedAt||'')))
@@ -51,5 +51,18 @@ export function guidedWeightCorrectionView122(state,{maxSessions=30}={}){
   })).join('');
   return `<details class="str122-workout"><summary>${esc(date)} · ${esc(s.planTitle||'Compass Workout')} · ${s.exercises?.reduce((n,e)=>n+(e.confirmedSets||[]).filter(r=>r.confirmed===true).length,0)||0} bestätigte Sätze</summary>${inner}</details>`;
  }).join('');
- return `<section class="work-card str122-corrections" aria-label="Tatsächliche Satzgewichte nachträglich korrigieren"><div class="work-heading"><span>✎ Tatsächliche Satzgewichte korrigieren</span><small>Auch nach Trainingsabschluss · lokal im Tresor</small></div><p>Der Coach übernimmt die <strong>bestätigten tatsächlichen Satzgewichte</strong>, nicht die früher vorgeschlagenen. Jede Korrektur wirkt nur auf den ausgewählten Satz und aktualisiert die Fortschrittsberechnung. Der Trainingstag bleibt unverändert.</p>${rows||'<p>Noch keine bestätigten Compass-Workouts vorhanden.</p>'}${rows?`<details><summary>Gespeichertes Compass-Workout auswählen</summary>${rows}</details>`:''}</section>`;
+ const imported=(Array.isArray(garminSessions)?garminSessions:[])
+  .filter(s=>s?.source==='garmin-fit-strength'||s?.source==='garmin-activities-csv')
+  .sort((a,b)=>String(b.start||'').localeCompare(String(a.start||'')))
+  .slice(0,maxSessions);
+ const importedRows=imported.map(s=>{
+  const sets=Array.isArray(s.sets)?s.sets:[];
+  const label=esc(s.summaryTitle||s.title||'Garmin-Krafttraining');
+  const detail=sets.length?`<ol class="str122-imported-sets">${sets.map((set,index)=>`<li><span>${esc(set.exercise||'Übung nicht zugeordnet')} · Satz ${index+1}</span><strong>${Number.isFinite(set.reps)?`${esc(set.reps)} Wdh.`:'Wdh. offen'} · ${Number.isFinite(set.weightKg)?`${esc(set.weightKg)} kg`:'Gewicht offen'}</strong></li>`).join('')}</ol>`:
+   `<p class="str122-imported-empty">Garmin hat hier nur die Aktivitätszusammenfassung gespeichert${Number.isInteger(s.reportedSets)?` · ${s.reportedSets} Sätze` : ''}. Einzelne Übungen und Satzgewichte sind in diesem Datensatz nicht enthalten.</p>`;
+  const edit=sets.length?`<button type="button" class="secondary-btn" data-action="str732-edit" data-id="${esc(s.id)}">Sätze und Gewichte bearbeiten</button>`:'';
+  return `<details class="str122-workout str122-garmin-workout"><summary>${esc(s.day||String(s.start||'').slice(0,10))} · ${label} · ${sets.length||s.reportedSets||'–'} Sätze <small>Garmin</small></summary>${detail}${edit}</details>`;
+ }).join('');
+ const importedSection=imported.length?`<details class="str122-imported-list"><summary>Garmin-Trainingsdaten · ${imported.length} Einheiten</summary><p>Importierte Sätze werden hier angezeigt. Bearbeitungen werden als Compass-Zuordnung gespeichert, die Garmin-Originaldaten bleiben erhalten.</p>${importedRows}</details>`:'';
+ return `<section class="work-card str122-corrections" aria-label="Tatsächliche Satzgewichte nachträglich korrigieren"><div class="work-heading"><span>✎ Tatsächliche Satzgewichte korrigieren</span><small>Auch nach Trainingsabschluss · lokal im Tresor</small></div><p>Der Coach übernimmt die <strong>bestätigten tatsächlichen Satzgewichte</strong>, nicht die früher vorgeschlagenen. Jede Korrektur wirkt nur auf den ausgewählten Satz und aktualisiert die Fortschrittsberechnung. Der Trainingstag bleibt unverändert.</p>${rows||'<p>Noch keine bestätigten Compass-Workouts vorhanden.</p>'}${rows?`<details><summary>Gespeichertes Compass-Workout auswählen</summary>${rows}</details>`:''}${importedSection}</section>`;
 }
