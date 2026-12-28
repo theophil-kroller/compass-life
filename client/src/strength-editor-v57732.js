@@ -174,7 +174,13 @@ for(const [id,aliases] of Object.entries({
  'reverse-fly':['Dumbbell Reverse Fly','Reverse Dumbbell Fly','Dumbbell Rear Delt Fly',
   'Seated Bent-Over Rear Delt Raise','Seated Bent Over Rear Delt Raise',
   'Bent Over Rear Delt Raise','Seated Reverse Fly','Bent-Over Reverse Fly',
-  'Reverse Dumbbell Delt Fly','Dumbbell Reverse Delt Fly'],
+  'Reverse Dumbbell Delt Fly','Dumbbell Reverse Delt Fly','Incline Reverse Fly'],
+ // Exact labels from Garmin per-activity CSV exports used to restore Coach
+ // sets after the corresponding local Coach entries were lost.
+ 'dumbbell-row':['Alternating Dumbbell Row'],
+ 'biceps-curl':['Alternating Dumbbell Biceps Curl'],
+ 'ab-wheel-kneeling':['Kneeling Ab Wheel'],
+ 'triceps-extension':['Overhead Dumbbell Triceps Extension'],
  'dumbbell-lateral-raise':['DB Lateral Raise','Dumbbell Side Lateral Raise'],
  'dumbbell-front-raise':['DB Front Raise','Dumbbell Front Raise'],
  'assisted-pullup':['Band Assisted Pull Up','Band Assisted Pull-Up', 'Assisted Pullup'],

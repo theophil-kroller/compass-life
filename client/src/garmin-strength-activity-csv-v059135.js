@@ -19,7 +19,7 @@ export function isGarminStrengthActivityCsv(text){
   return ['set','exercise name','reps'].every(x=>first.includes(x))&&first.includes('weight');
  }catch{return false;}
 }
-const number=x=>{const s=String(x??'').trim();if(!s||s==='--'||/^(bodyweight|körpergewicht)$/i.test(s))return null;const n=Number(s.replace(',','.'));return Number.isFinite(n)&&n>=0&&n<=10000?n:null;};
+const number=x=>{const s=String(x??'').trim();if(!s||s==='--'||/^(bodyweight|körpergewicht)$/i.test(s))return null;const n=Number(s.replace(/\s*kg\s*$/i,'').replace(',','.'));return Number.isFinite(n)&&n>=0&&n<=10000?n:null;};
 const rirValue=x=>{const s=String(x??'').trim();if(/^4\+$/i.test(s))return 4;const n=number(s);return Number.isInteger(n)&&n<=4?n:null;};
 const duration=x=>{const m=String(x??'').trim().match(/^(\d{1,3}):(\d\d)(?:\.(\d+))?$/);if(!m||Number(m[2])>59)return null;return Math.round((Number(m[1])*60+Number(m[2])+Number(`0.${m[3]||0}`))*10)/10;};
 /** Garmin strength exports use the account's configured weight unit. Compass stores the numeric load in kg for its training history. */
@@ -43,4 +43,30 @@ export function matchGarminStrengthActivityCsv(detail,sessions=[]){
  let row=rows.find(s=>String(s?.activityId||'')===id||String(s?.id||'').includes(id));
  if(!row||!row.start||!/^\d{4}-\d\d-\d\d/.test(row.day||''))return null;
  return {id:`strength|${row.start}`,activityId:id,day:row.day,start:row.start,end:row.end||null,source:'garmin-strength-activity-csv',summarySource:row.source||null,sets:detail.sets,activeSets:detail.sets.length,reportedSets:detail.sets.length,reportedReps:detail.reportedReps,complete:true};
+}
+/** Batch recovery for older stored summaries that predate Activity-ID retention.
+ * Garmin activity IDs increase with activity chronology. Use that ordering only
+ * when every remaining detail file and every unassigned strength summary forms
+ * a one-to-one set. Ambiguous or incomplete batches stay unmatched.
+ */
+export function matchGarminStrengthActivityCsvBatch(details=[],sessions=[],occupiedStrength=[]){
+ const rows=Array.isArray(sessions)?[...new Map(sessions.filter(s=>s?.id).map(s=>[s.id,s])).values()]:[];
+ const detailRows=Array.isArray(details)?details:[];
+ const matched=new Map(),usedIds=new Set(),usedSessionIds=new Set();
+ for(const item of detailRows){const row=matchGarminStrengthActivityCsv(item.detail,rows);if(row){matched.set(item,row);usedIds.add(String(item.detail.activityId));usedSessionIds.add(String(row.id));}}
+ const remainingDetails=detailRows.filter(item=>item?.detail?.activityId&&!usedIds.has(String(item.detail.activityId)));
+ const occupied=new Set((Array.isArray(occupiedStrength)?occupiedStrength:[]).map(s=>String(s?.start||'')));
+ const candidates=rows.filter(s=>!s.activityId&&!usedSessionIds.has(String(s.id||''))&&!occupied.has(String(s.start||''))&&
+  /^\d{4}-\d\d-\d\d$/.test(s.day||'')&&Number.isFinite(Date.parse(s.start||''))&&
+  (s.sport===19||/strength|krafttraining/i.test(`${s.activityType||''} ${s.title||''}`)));
+ if(remainingDetails.length&&remainingDetails.length===candidates.length){
+  const byId=[...remainingDetails].sort((a,b)=>BigInt(a.detail.activityId)<BigInt(b.detail.activityId)?-1:BigInt(a.detail.activityId)>BigInt(b.detail.activityId)?1:0);
+  const byTime=[...candidates].sort((a,b)=>Date.parse(a.start)-Date.parse(b.start));
+  for(let i=1;i<byId.length;i++)if(BigInt(byId[i-1].detail.activityId)>=BigInt(byId[i].detail.activityId))return {matched:[...matched.values()],unmatched:detailRows.filter(x=>!matched.has(x))};
+  for(let i=0;i<byTime.length;i++){
+   const item=byId[i],session=byTime[i];
+   matched.set(item,{id:`strength|${session.start}`,activityId:String(item.detail.activityId),day:session.day,start:session.start,end:session.end||null,source:'garmin-strength-activity-csv',summarySource:session.source||null,sets:item.detail.sets,activeSets:item.detail.sets.length,reportedSets:item.detail.sets.length,reportedReps:item.detail.reportedReps,complete:true,activityIdRecoveredByOrder:true});
+  }
+ }
+ return {matched:[...matched.values()],unmatched:detailRows.filter(x=>!matched.has(x))};
 }

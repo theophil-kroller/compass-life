@@ -1,7 +1,7 @@
 import {garminDailySummary198,mergeGarminFitness198} from './healthspan-activity-v059198.js';
 import {isGarminActivitiesCsv,parseGarminActivitiesCsv} from './garmin-activities-csv.js';
 import {garminStrengthSessionsFromRecords,mergeStrengthImports} from './garmin-strength-v57728.js';
-import {isGarminStrengthActivityCsv,parseGarminStrengthActivityCsv,matchGarminStrengthActivityCsv} from './garmin-strength-activity-csv-v059135.js';
+import {isGarminStrengthActivityCsv,parseGarminStrengthActivityCsv,matchGarminStrengthActivityCsvBatch} from './garmin-strength-activity-csv-v059135.js';
 import {parseFitdaysSmartTapeRows,putBodyMeasurement,measurementFingerprint} from './body-measurements-v05918.js';
 import {decodeGarminFit,garminWellnessFromRecords,garminSleepJson,garminStressEnergyFromRecords,garminMonitoringFromRecords,garminSessionsFromRecords} from './garmin-fit.js';
 
@@ -181,7 +181,7 @@ export async function parseGarminFile(bytes,name=''){
  if(!parsed.nights.length&&!parsed.hrvs.length&&!parsed.wellness.length&&!parsed.fitness.length&&!parsed.sessions.length&&!parsed.strengthSessions.length)throw Error(`Garmin-Archiv enthält keine auswertbaren Schlaf-, HRV-, Stress-, Body-Battery- oder Aktivitätsdaten (${records.length} FIT-Dateien geprüft).`);
  return {...parsed,read:records.length+historical.length,failed};
 }
-export async function inspectHealthFiles(files,{existingSessions=[]}={}){
+export async function inspectHealthFiles(files,{existingSessions=[],existingStrength=[]}={}){
  if(!files?.length)throw Error('Bitte Dateien auswählen');
  const result={fitdays:[],bodyTape:[],garminNights:[],garminHrv:[],garminWellness:[],garminFitness:[],garminSessions:[],garminStrength:[],errors:[],notices:[],processed:0,fileResults:[]};
  const strengthDetails=[];
@@ -222,7 +222,9 @@ export async function inspectHealthFiles(files,{existingSessions=[]}={}){
  result.garminSessions=unique(result.garminSessions,x=>x.id).sort((a,b)=>a.start.localeCompare(b.start));
  result.garminStrength=mergeStrengthImports([],result.garminStrength);
  const knownSessions=[...(Array.isArray(existingSessions)?existingSessions:[]),...result.garminSessions];
- for(const item of strengthDetails){const matched=matchGarminStrengthActivityCsv(item.detail,knownSessions);if(matched)result.garminStrength.push(matched);else result.notices.push(`${item.fileName}: Satzdetails erkannt, aber keine Garmin-Aktivität mit passender Activity-ID gefunden. Bitte den passenden Activity-Export mit Activity-ID ebenfalls importieren.`);}
+ const detailMatch=matchGarminStrengthActivityCsvBatch(strengthDetails,knownSessions,[...(Array.isArray(existingStrength)?existingStrength:[]),...result.garminStrength]);
+ result.garminStrength.push(...detailMatch.matched);
+ for(const item of detailMatch.unmatched)result.notices.push(`${item.fileName}: Satzdetails erkannt, aber keiner gespeicherten Garmin-Krafteinheit sicher zuzuordnen. Der Import lässt diese Details offen, statt sie einer falschen Einheit zuzuweisen.`);
  result.garminStrength=mergeStrengthImports([],result.garminStrength);
  return result;
 }

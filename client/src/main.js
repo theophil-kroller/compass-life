@@ -3219,7 +3219,7 @@ function bind() {
   if(healthUpload)healthUpload.onchange=async()=>{
     if(!healthUpload.files?.length||healthFileReading)return;
     healthFileReading=true;healthFilePreview=null;
-    try{const preview=await inspectHealthFiles([...healthUpload.files]);
+    try{const preview=await inspectHealthFiles([...healthUpload.files],{existingSessions:state?.healthImports?.garminSessions||[],existingStrength:state?.healthImports?.garminStrength||[]});
       if(!preview.processed)throw Error(preview.errors.join('\n')||'Keine unterstützten Dateien.');
       healthFilePreview=preview;toast(`Importvorschau: ${preview.fitdays.length} Fitdays, ${preview.garminNights.length} Nächte, ${(preview.garminWellness||[]).length} Stress-/Energiewerte.`);
     }catch(ex){toast('Import konnte nicht gelesen werden: '+ex.message,true);}
@@ -3957,7 +3957,7 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
           // confirmation, process every remaining archive in small, saved batches.
           const queue=planHealthQueue(group);
           const sample=queue.batches[0];
-          const preview=await inspectHealthFiles(sample.map(e=>e.file));
+          const preview=await inspectHealthFiles(sample.map(e=>e.file),{existingSessions:state?.healthImports?.garminSessions||[],existingStrength:state?.healthImports?.garminStrength||[]});
           if(!preview.processed)throw Error(`Keines der ersten ${sample.length} Archive enthält lesbare Messungen. ${preview.errors.slice(0,2).join(' · ')}`);
           const coverage=healthImportCoverage(preview);
           healthFilePreview=preview;
@@ -4568,7 +4568,7 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
           const batch=batches[index];
           let preview;
           try{
-            preview=index===0?staged:await inspectHealthFiles(batch.map(e=>e.file));
+            preview=index===0?staged:await inspectHealthFiles(batch.map(e=>e.file),{existingSessions:state?.healthImports?.garminSessions||[],existingStrength:state?.healthImports?.garminStrength||[]});
             const report=healthBatchResult(batch,preview);
             // Persist a complete batch before registering any file hash. A file
             // that fails or is partly decoded is NOT marked complete.

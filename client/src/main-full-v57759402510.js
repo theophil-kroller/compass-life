@@ -379,7 +379,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.140';
+const COMPASS_CLIENT_VERSION='0.5.92.141';
 const app=document.getElementById('app');
 let todayTrainingSnapshotOpen292=true;
 globalThis.__compassTodayTrainingSnapshotOpen292=true;
@@ -5591,7 +5591,7 @@ function bind() {
     if(smartHubBusy)return;
     if(smartHubStage?.kind==='health')smartHubStage=null;
     healthFileReading=true;healthFilePreview=null;
-    try{const preview=await inspectHealthFiles([...healthUpload.files],{existingSessions:state?.healthImports?.garminSessions||[]});
+    try{const preview=await inspectHealthFiles([...healthUpload.files],{existingSessions:state?.healthImports?.garminSessions||[],existingStrength:state?.healthImports?.garminStrength||[]});
       if(!preview.processed)throw Error(preview.errors.join('\n')||'Keine unterstützten Dateien.');
       healthFilePreview=preview;toast(`Importvorschau: ${preview.fitdays.length} Fitdays-Waagenwerte, ${(preview.bodyTape||[]).length} Smart-Tape-Umfänge, ${preview.garminNights.length} Nächte, ${(preview.garminWellness||[]).length} Stress-/Energiewerte.`);
     }catch(ex){toast('Import konnte nicht gelesen werden: '+ex.message,true);}
@@ -7013,7 +7013,7 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
             const group=archives;
             const queue=group.length?planHealthQueue(group):null;
             const sample=queue?.batches[0]||[];
-            const preview=sample.length?await inspectHealthFiles(sample.map(e=>e.file),{existingSessions:state?.healthImports?.garminSessions||[]}):{processed:0,garminNights:[]};
+            const preview=sample.length?await inspectHealthFiles(sample.map(e=>e.file),{existingSessions:state?.healthImports?.garminSessions||[],existingStrength:state?.healthImports?.garminStrength||[]}):{processed:0,garminNights:[]};
             if(sample.length&&!preview.processed)throw Error('Keine lesbaren Archive in der Vorschau. '+preview.errors.slice(0,2).join(' · '));
             if(!state||owner!==state||![...archives,...omron].every(e=>smartHubEntries.includes(e)))return;
             healthFilePreview={...preview,bp70:omron.length?{added,skipped}:null};
@@ -7778,7 +7778,7 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
             // Later batches must see sessions committed by earlier batches in
             // this same Smart Import run. A previously captured remote snapshot
             // may be stale and prevent detail CSVs joining by Activity ID.
-            preview=index===0?staged:await inspectHealthFiles(batch.map(e=>e.file),{existingSessions:state?.healthImports?.garminSessions||snapshot?.healthImports?.garminSessions||[]});
+            preview=index===0?staged:await inspectHealthFiles(batch.map(e=>e.file),{existingSessions:state?.healthImports?.garminSessions||snapshot?.healthImports?.garminSessions||[],existingStrength:state?.healthImports?.garminStrength||snapshot?.healthImports?.garminStrength||[]});
             const report=healthBatchResult(batch,preview);
             // Persist a complete batch before registering any file hash. A file
             // that fails or is partly decoded is NOT marked complete.
