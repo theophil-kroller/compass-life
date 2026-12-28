@@ -49,13 +49,10 @@ test('all new V-Taper exercises have anatomy and map with real manually mapped s
  const model={sessions:[{sets:[{exerciseId:'decline-pushup',reps:12,weightKg:null},{exerciseId:'cable-lateral-raise',reps:10,weightKg:10}]}]};
  assert.equal(detailedMuscleData(model).mapped,2);
 });
-test('each existing or new session renders its own edit pencil, not just a CSV warning',()=>{
+test('session rows no longer expose manual exercise-assignment pencils',()=>{
  const state=makeState(),before=structuredClone(state);
  const html=strengthInsightsView(state,{range:'28',today:'2026-10-29'});
- assert.match(html,/data-action="str732-edit" data-id="strength-csv\|2026-10-14T09:30:00"/);
- assert.match(html,/data-action="str732-edit" data-id="strength-csv\|2026-10-28T23:47:00"/);
- assert.equal((html.match(/class="str732-session-pencil"/g)||[]).length,2);
- assert.match(html,/aria-label="Training vom 2026-10-14 bearbeiten"/);
+ assert.doesNotMatch(html,/data-action="str732-edit"|str732-session-pencil/);
  assert.deepEqual(state,before,'read-only render');
  assert.match(mainCode,/if\(action==='str732-edit'\)\{strengthEditId732=id;refreshStrength728\(\)/);
 });

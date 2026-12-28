@@ -379,7 +379,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.138';
+const COMPASS_CLIENT_VERSION='0.5.92.139';
 const app=document.getElementById('app');
 let todayTrainingSnapshotOpen292=true;
 globalThis.__compassTodayTrainingSnapshotOpen292=true;
@@ -7775,7 +7775,10 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
           const batch=batches[index];
           let preview;
           try{
-            preview=index===0?staged:await inspectHealthFiles(batch.map(e=>e.file),{existingSessions:snapshot?.healthImports?.garminSessions||state?.healthImports?.garminSessions||[]});
+            // Later batches must see sessions committed by earlier batches in
+            // this same Smart Import run. A previously captured remote snapshot
+            // may be stale and prevent detail CSVs joining by Activity ID.
+            preview=index===0?staged:await inspectHealthFiles(batch.map(e=>e.file),{existingSessions:state?.healthImports?.garminSessions||snapshot?.healthImports?.garminSessions||[]});
             const report=healthBatchResult(batch,preview);
             // Persist a complete batch before registering any file hash. A file
             // that fails or is partly decoded is NOT marked complete.

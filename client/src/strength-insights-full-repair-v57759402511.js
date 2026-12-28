@@ -7,7 +7,6 @@ import {strengthInsightsView as strengthLegacyView,strengthPeriod} from './stren
 import {strengthPremiumMap} from './strength-premium-v57738.js';
 import './strength-hypertrophy-v059277.css';
 import {exerciseProgressionView141} from './strength-exercise-progression-v059141.js';
-import {strengthEditorView} from './strength-editor-v57732.js';
 import {guidedWeightCorrectionView122} from './strength-set-corrections-v059122.js';
 
 export function strengthInsightsView(state,opts={}){
@@ -23,32 +22,16 @@ export function strengthInsightsView(state,opts={}){
  const loadPeriod=strengthPeriod(state,{range:'all',today});
  const atlas=strengthPremiumMap(period,null,'strength',side,loadPeriod,state);
  const withoutSilhouette=html.slice(0,from)+atlas+'\n '+html.slice(to);
- // Historic CSV, Garmin/FIT and coach sessions use the SAME saved session ID.
- // A pencil is attached to every rendered row, not only the newest CSV import.
- const journalSessions=[...period.sessions].reverse().slice(0,40);
- let rowIndex=0;
- const escapedId=x=>String(x??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));
- const journalAction=withoutSilhouette.replace(/(<section class="str728-session"><header>[\s\S]*?)(<\/header>)/g,(_full,head,tail)=>{
-  const session=journalSessions[rowIndex++];
-  if(!session)throw Error('Trainingsjournal: Session-Zuordnung beim Bearbeiten inkonsistent.');
-  return head+`<button type="button" class="str732-session-pencil" data-action="str732-edit" data-id="${escapedId(session.id)}" aria-label="Training vom ${escapedId(session.day)} bearbeiten" title="Übungen und Gewichte bearbeiten">✎</button>`+tail;
- }).replaceAll('Für Muskelgruppen und Einzelgewichte die Original-FIT-Datei dieser Aktivität exportieren.',
-  'Übungen, Wiederholungen und Gewichte kannst du mit dem Stift direkt nachtragen.');
- if(rowIndex!==journalSessions.length)throw Error('Trainingsjournal: Anzahl der bearbeitbaren Sessions stimmt nicht überein.');
- // The frozen full-source entry bypassed the historical bridge that mounted
- // the existing per-set editor. Restore it *without* modifying Garmin imports.
- // Keep original edit controls and CSV recovery available below the priority charts.
- const kpiAnchor='<div class="str728-stats">';
- if(journalAction.split(kpiAnchor).length!==2)
-  throw Error('Krafttraining-Editor: KPI-Integrationsstelle nicht eindeutig.');
- const editor=period.sessions.length?strengthEditorView(state,period.sessions,opts.editingId||''):'';
- const withEditor=journalAction.replace(kpiAnchor,editor+'\n '+guidedWeightCorrectionView122(state,{garminSessions:period.sessions})+'\n '+kpiAnchor);
+ // Garmin set details are brought in by Smart Import and joined by Activity ID.
+ // Keep the Muscle Map read-only here so no separate manual assignment panel
+ // competes with the automatic import path.
+ const withJournal=withoutSilhouette.replace('<div class="str728-stats">',guidedWeightCorrectionView122(state,{garminSessions:period.sessions})+'\n <div class="str728-stats">');
  // Put the large interactive muscle atlas directly after the V-Taper tab, before all stats,
  // tables and editing controls. The exercise-based load progression follows the atlas.
  const opening='<div class="str728-root" aria-label="Compass Krafttraining und Muskelkarte">';
- if(withEditor.split(opening).length!==2||withEditor.split(atlas).length!==2)
+ if(withJournal.split(opening).length!==2||withJournal.split(atlas).length!==2)
   throw Error('Muskelkarte: Prioritäts-Insertion kann nicht eindeutig bestimmt werden.');
- const remainder=withEditor.replace(atlas,'');
+ const remainder=withJournal.replace(atlas,'');
  const ordered=remainder.replace(opening,opening+'\n'+atlas+'\n'+exerciseProgressionView141(period)+'\n');
  // Two maps are visible together: the old one-side-only toggle is misleading.
  return ordered.replace(/<div class="str728-ranges" role="group" aria-label="Körperansicht">[\s\S]*?<\/div>/,

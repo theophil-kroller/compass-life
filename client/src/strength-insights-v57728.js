@@ -159,8 +159,8 @@ export function strengthSummariesWithFit(state){
  const used=new Set(),summaries=[];
  for(const row of csv){
   const when=Date.parse(row.start||'');if(!Number.isFinite(when))continue;
-  let matched=-1,best=Infinity;
-  for(let i=0;i<fits.length;i++){
+  let matched=fits.findIndex((fit,i)=>!used.has(i)&&row.activityId&&String(fit.activityId||'')===String(row.activityId)),best=Infinity;
+  for(let i=0;matched<0&&i<fits.length;i++){
    if(used.has(i))continue;
    const start=Date.parse(fits[i].start||'');if(!Number.isFinite(start))continue;
    // The source date may have no timezone; choose the smallest plausible offset.
@@ -206,7 +206,7 @@ export function strengthPeriod(state,{range='28',today=day(new Date()),includeCo
   else if(missing)csvExtra+=missing;
   for(const set of session.sets||[]){total++;
    const manual=set.exerciseId?manualExerciseMuscles(set.exerciseId):null;
-   const category=strengthMuscles(set.category);
+   const category=set.knownMuscles&&set.primary?{name:set.exercise||'Übung',primary:set.primary,secondary:Array.isArray(set.secondary)?set.secondary:[],known:true}:strengthMuscles(set.category);
    const resolvedCategory=manual?.known?manual:category;
    const primary=resolvedCategory.primary,secondary=resolvedCategory.secondary||[];
    const item={...set,sessionId:session.id,day:session.day,exercise:set.exercise||resolvedCategory.name};

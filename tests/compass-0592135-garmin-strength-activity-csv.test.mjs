@@ -7,7 +7,7 @@ import {detectSmartImport} from '../client/src/smart-import-hub-v49.js';
 import {strengthPeriod} from '../client/src/strength-insights-v57728.js';
 import {dataSyncCenterMarkup123} from '../client/src/data-sync-center-v059123.js';
 import {mergeStrengthImports} from '../client/src/garmin-strength-v57728.js';
-import {inspectHealthFiles,commitHealthImport} from '../client/src/health-import.js';
+import {inspectHealthFiles,commitHealthImport,garminActivityIdFromFilename} from '../client/src/health-import.js';
 
 const sample='"Set","Exercise Name","Time","Rest","Reps","Weight","Volume","Reps in Reserve"\n"1","Lateral Raise","0:55.5","2:15.0","16","7","112","2"\n"2","Lateral Raise","3:48.4","0:34.8","15","7","105"\n"3","Choose an Exercise","0:06.8","0:38.3","12","--","--"\n"4","Row","1:02.9","4:25.9","12","14","168"\n"5","Push-up","0:57.5","2:45.9","12","Bodyweight","Bodyweight"\n';
 test('Garmin detail CSV reads each set, repeats, numeric load, volume, timing and activity id',()=>{
@@ -25,6 +25,11 @@ test('detailed CSV attaches only to the matching Garmin activity id',()=>{
  const matched=matchGarminStrengthActivityCsv(detail,[activity]);assert.equal(matched.day,'2026-12-27');assert.equal(matched.start,start);assert.equal(matched.sets.length,5);
  assert.equal(matchGarminStrengthActivityCsv(detail,[{...activity,activityId:'other'}]),null);
  assert.equal(matchGarminStrengthActivityCsv(detail,[]),null);
+});
+test('Garmin FIT activity ids are retained from ZIP member names for automatic detail matching',()=>{
+ assert.equal(garminActivityIdFromFilename('DI_CONNECT/activities/activity_25502525625.fit'),'25502525625');
+ assert.equal(garminActivityIdFromFilename('activity_25502525625 (1).FIT'),'25502525625');
+ assert.equal(garminActivityIdFromFilename('sleepData.json'),null);
 });
 test('a later complementary import preserves existing RIR when the new file omits it',()=>{
  const base={id:'strength|2026-12-27T09:00:00',start:'2026-12-27T09:00:00',day:'2026-12-27',sets:[{index:0,setNumber:1,exercise:'Lateral Raise',reps:16,weightKg:7,rir:2,source:'garmin-strength-activity-csv'}],activeSets:1,source:'garmin-strength-activity-csv'};
@@ -49,6 +54,12 @@ test('same-day summary and FIT activity IDs are preserved for correct date place
  const view=strengthPeriod({healthImports:{garminStrength:[imported]}},{range:'28',today:'2026-12-28'});
  assert.equal(view.trainingDays,1);assert.equal(view.activeSets,5);assert.equal(view.latest,'2026-12-27');
 });
+test('activity id takes priority over timestamp when Garmin summary and set detail are complementary',()=>{
+ const session={id:'strength|2026-12-27T09:00:00.000Z',activityId:'25502525625',day:'2026-12-27',start:'2026-12-27T09:00:00.000Z',source:'garmin-strength-activity-csv',sets:[{index:0,exercise:'Lateral Raise',identified:true,reps:16,weightKg:7,rir:2}]};
+ const summary={id:'garmin-csv|2026-12-27T15:00:00|Strength|Strength',activityId:'25502525625',day:'2026-12-27',start:'2026-12-27T15:00:00',sport:19,source:'garmin-activities-csv',durationMinutes:30,totalSets:1,totalReps:16};
+ const model=strengthPeriod({healthImports:{garminStrength:[session],garminSessions:[summary]}},{range:'28',today:'2026-12-28'});
+ assert.equal(model.sessions.length,1);assert.equal(model.sessions[0].durationMinutes,30);assert.equal(model.sessions[0].sets.length,1);assert.equal(model.sessions[0].sets[0].rir,2);
+});
 test('actual frozen health importer routes a Garmin activity CSV fixture to strength sets',async()=>{
  // Keep this test hermetic. The original user-uploaded file lives outside the
  // repository and is not available in GitHub Actions. This representative
@@ -59,6 +70,23 @@ test('actual frozen health importer routes a Garmin activity CSV fixture to stre
  const preview=await inspectHealthFiles([file],{existingSessions:[summary]});
  assert.equal(preview.processed,1);assert.deepEqual(preview.errors,[]);assert.equal(preview.fitdays.length,0);assert.equal(preview.garminStrength.length,1);assert.equal(preview.garminStrength[0].sets.length,5);
  const state={healthImports:{fitdays:[],garminNights:[],garminHrv:[],garminWellness:[],garminFitness:[],garminSessions:[],garminStrength:[]}};commitHealthImport(state,preview);assert.equal(state.healthImports.garminStrength[0].activityId,'25502525625');
+});
+test('a later Smart Import batch joins activity-detail CSV to the summary already committed in the vault',async()=>{
+ const summaryCsv='"Activity Type","Date","Title","Time","Distance","Activity ID"\n"Strength Training","2026-12-27 09:00:00","Strength","00:30:00","0","25502525625"';
+ const summary=await inspectHealthFiles([new File([summaryCsv],'Activities.csv',{type:'text/csv'})]);
+ const state={healthImports:{fitdays:[],garminNights:[],garminHrv:[],garminWellness:[],garminFitness:[],garminSessions:[],garminStrength:[]}};
+ commitHealthImport(state,summary);
+ const details=await inspectHealthFiles([new File([sample],'activity_25502525625.csv',{type:'text/csv'})],{existingSessions:state.healthImports.garminSessions});
+ commitHealthImport(state,details);
+ const model=strengthPeriod(state,{range:'28',today:'2026-12-28'});
+ assert.equal(model.sessions.length,1);assert.equal(model.sessions[0].summaryOnly,undefined);assert.equal(model.sessions[0].sets.length,5);
+ assert.equal(model.sessions[0].sets[0].reps,16);assert.equal(model.sessions[0].sets[0].weightKg,7);
+ assert.equal(model.groups.find(x=>x.id==='shoulders').primary,2,'short Garmin Lateral Raise labels map to the shoulder group without assigning a specific load-progression exercise ID');
+});
+test('Muscle Map source has no separate manual Garmin assignment card',()=>{
+ const renderer=readFileSync(new URL('../client/src/strength-insights-full-repair-v57759402511.js',import.meta.url),'utf8');
+ assert.doesNotMatch(renderer,/strengthEditorView|str732-editor|str732-session-pencil/);
+ assert.match(renderer,/guidedWeightCorrectionView122\(state,\{garminSessions:period\.sessions\}\)/);
 });
 test('Smart Import Hub classifies Garmin per-activity CSV as health data automatically',()=>{
  const result=detectSmartImport({name:'activity_25502525625 (1).csv',head:sample});
@@ -73,4 +101,8 @@ test('production bridge wires the activity detail CSV into Smart Import preview 
  const main=readFileSync(new URL('../client/src/main-full-v57759402510.js',import.meta.url),'utf8');
  assert.match(main,/sync-all-data123-setup/);
  assert.match(main,/inspectHealthFiles\(\[\.\.\.healthUpload\.files\],\{existingSessions:state\?\.healthImports\?\.garminSessions/);
+ assert.match(main,/existingSessions:state\?\.healthImports\?\.garminSessions\|\|snapshot\?\.healthImports\?\.garminSessions/);
+ const nutritionBridge=readFileSync(new URL('../client/strength-nutrition732-bridge.js',import.meta.url),'utf8');
+ const premiumBridge=readFileSync(new URL('../client/strength-premium738-bridge.js',import.meta.url),'utf8');
+ assert.doesNotMatch(nutritionBridge,/strengthEditorView\(state,m\.sessions/);assert.doesNotMatch(premiumBridge,/strengthEditorView\(state,m\.sessions/);
 });

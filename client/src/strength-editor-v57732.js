@@ -188,9 +188,20 @@ export function canonicalGarminExercise92(set){
  if(set?.identified!==true||typeof set.exercise!=='string')return null;
  return GARMIN_ALIASES_92.get(normGarminTitle92(set.exercise))||null;
 }
+// Garmin detail exports sometimes use short, generic exercise labels. These
+// can safely classify broad muscle groups, but must not be converted into a
+// specific exercise ID used for load progression or Coach matching.
+const GARMIN_MUSCLE_LABELS_92=new Map([
+ ['lateralraise',{primary:'shoulders',secondary:[]}],
+ ['row',{primary:'back',secondary:['biceps']}],
+ ['benchpress',{primary:'chest',secondary:['triceps','shoulders']}],
+ ['pushup',{primary:'chest',secondary:['triceps','shoulders','core']}]
+]);
 function withRecognizedGarminMuscles92(set){
  if(!set||set.exerciseId&&manualExerciseMuscles(set.exerciseId).known)return set;
- const id=canonicalGarminExercise92(set);if(!id)return set;
+ const id=canonicalGarminExercise92(set);
+ if(!id&&set.identified===true){const group=GARMIN_MUSCLE_LABELS_92.get(normGarminTitle92(set.exercise));if(group)return {...set,primary:group.primary,secondary:[...group.secondary],knownMuscles:true,garminTitleMatched:true};}
+ if(!id)return set;
  const x=manualExerciseMuscles(id);
  return {...set,exerciseId:id,primary:x.primary,secondary:[...x.secondary],knownMuscles:true,garminTitleMatched:true};
 }

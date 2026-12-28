@@ -9,27 +9,19 @@ const id='strength-csv|2026-10-28T23:47:00';
 const start='2026-10-28T23:47:00';
 const testState=()=>({healthImports:{garminSessions:[{source:'garmin-activities-csv',sport:19,activityType:'Strength',title:'Strength',start,day:'2026-10-28',durationMinutes:30.6,totalSets:null,totalReps:null}]}});
 
-test('CSV-only training visibly offers restore editor and one-click direct action, no further FIT export',()=>{
+test('CSV-only training stays in the automatic import flow without a manual assignment panel',()=>{
  const state=testState(),before=structuredClone(state);
  const html=strengthInsightsView(state,{range:'28',today:'2026-10-29'});
  assert.match(html,/Krafttraining erkannt/);
- assert.match(html,/str732-editor/);
- assert.match(html,/Übungen &amp; Gewichte nachtragen/);
- assert.match(html,/data-action="str732-edit" data-id="strength-csv\|2026-10-28T23:47:00"/);
- assert.match(html,/str732-pending/);
- assert.ok(html.indexOf('str740-svg')<html.indexOf('str732-editor'),'requested atlas-first layout should precede the editor');
+ assert.doesNotMatch(html,/str732-editor|Übungen &amp; Gewichte nachtragen|str732-pending|data-action="str732-edit"/);
+ assert.match(html,/str728-stats/);
  assert.doesNotMatch(html,/Original-FIT-Datei dieser Aktivität exportieren/);
  assert.deepEqual(state,before,'display must be read-only');
 });
 
-test('clicking a pending CSV session shows set editor with reps/load and add-set controls',()=>{
+test('the muscle-map page does not open a second manual set editor',()=>{
  const html=strengthInsightsView(testState(),{range:'28',today:'2026-10-29',editingId:id});
- assert.match(html,/id="str732-form"/);
- assert.match(html,/name="exercise-0"/);
- assert.match(html,/name="reps-0"/);
- assert.match(html,/name="weight-0"/);
- assert.match(html,/data-action="str732-add-set"/);
- assert.match(html,/Übungen speichern und Muskelkarte aktualisieren/);
+ assert.doesNotMatch(html,/id="str732-form"|str732-add-set|Übungen speichern und Muskelkarte aktualisieren/);
  assert.match(html,/str740-svg.*data-anatomy-view="front"/);
  assert.match(html,/str740-svg.*data-anatomy-view="back"/);
 });
@@ -45,19 +37,18 @@ test('confirmed CSV annotation updates muscle model, no duplicated workout or or
  assert.equal(x.volumeKg,600);
  assert.equal(x.sessions[0].summaryOnly,false);
  assert.deepEqual(state.healthImports,original);
- const html=strengthInsightsView(state,{range:'28',today:'2026-10-29',editingId:id});
- assert.match(html,/value="25"/);
- assert.match(html,/value="30"/);
+ const html=strengthInsightsView(state,{range:'28',today:'2026-10-29'});
+ assert.match(html,/Übungen unbekannt/);
+ assert.doesNotMatch(html,/str732-form/);
  assert.match(html,/Vorder- und Rückseite gleichzeitig/);
  putStrengthAnnotation(state,{sessionId:id,start,sets:[{exerciseId:'bench',reps:12,weightKg:27.5}]});
  assert.equal(state.strengthJournal.annotations.length,1,'repeat save updates rather than duplicates');
  assert.equal(strengthPeriod(state,{range:'28',today:'2026-10-29'}).sessions.length,1);
 });
 
-test('full-source rebinds editor form on ordinary render and partial refresh, and scrolls on direct edit',()=>{
+test('the full-source repair keeps the muscle map free of manual-editor injection',()=>{
+ const renderer=readFileSync(new URL('../client/src/strength-insights-full-repair-v57759402511.js',import.meta.url),'utf8');
  assert.match(src,/import \{strengthInsightsView\} from '\.\/strength-insights-full-repair-v57759402511\.js'/);
- assert.match(src,/function refreshStrength728\(\)[\s\S]*?old\.outerHTML=strengthInsightsView\([\s\S]*?bindStrengthEditor732\(\)/);
- assert.match(src,/function bindStrengthEditor732\(\)[\s\S]*?putStrengthAnnotation\(st,\{sessionId:strengthForm\.dataset\.sessionId/);
- assert.match(src,/if\(action==='str732-edit'\)[\s\S]*?scrollIntoView\?\.\(\{behavior:'smooth',block:'start'\}\)/);
- assert.match(src,/bindStrengthEditor732\(\);/);
+ assert.doesNotMatch(renderer,/strengthEditorView|str732-editor|str732-session-pencil/);
+ assert.match(renderer,/guidedWeightCorrectionView122\(state,\{garminSessions:period\.sessions\}\)/);
 });

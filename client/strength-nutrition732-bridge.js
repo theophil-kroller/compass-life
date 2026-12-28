@@ -63,29 +63,21 @@ function bind() {
     if(!source.includes("import {applyStrengthAnnotations,manualExerciseMuscles} from './strength-editor-v57732.js';") ||
       !source.includes('includeCoach=true') || !source.includes('const resolvedCategory=manual?.known?manual:category;'))
       throw Error('Compass .32: .59.26 already-integrated strength module is incomplete.');
-    change("import {applyStrengthAnnotations,manualExerciseMuscles} from './strength-editor-v57732.js';",
-      "import {applyStrengthAnnotations,manualExerciseMuscles,strengthEditorView} from './strength-editor-v57732.js';",'modern strength editor import');
-    change("export function strengthInsightsView(state,{range='28',side='front',today=day(new Date())}={}){",
-      "export function strengthInsightsView(state,{range='28',side='front',today=day(new Date()),editingId=''}={}){",'modern strength edit option');
-    change(" <div class=\"str728-stats\">${stat('Trainingstage'", " ${strengthEditorView(state,m.sessions,editingId)}\n <div class=\"str728-stats\">${stat('Trainingstage'",'modern editor');
     change('Für Muskelgruppen und Einzelgewichte die Original-FIT-Datei dieser Aktivität exportieren.',
-      'Für die Muskelkarte diese Einheit oben im Übungseditor zuordnen – ohne zusätzlichen FIT-Export.','modern csv');
+      'Aktivitätenexport und Satzdetails im Smart Import Hub importieren; Compass verbindet sie automatisch über die Activity-ID.','modern csv');
     // .59.26 already changed the summary note; do not require that old string.
     return {code:out,map:null};
    }
    change("import {MUSCLE_GROUPS,strengthMuscles,mergeStrengthImports} from './garmin-strength-v57728.js';",
-    "import {MUSCLE_GROUPS,strengthMuscles,mergeStrengthImports} from './garmin-strength-v57728.js';\nimport {applyStrengthAnnotations,manualExerciseMuscles,strengthEditorView} from './strength-editor-v57732.js';",'strength editor imports');
+    "import {MUSCLE_GROUPS,strengthMuscles,mergeStrengthImports} from './garmin-strength-v57728.js';\nimport {applyStrengthAnnotations,manualExerciseMuscles} from './strength-editor-v57732.js';",'strength annotation imports');
    change('return [...fits,...summaries].sort((a,b)=>a.start.localeCompare(b.start));',
     'return applyStrengthAnnotations(state,[...fits,...summaries]).sort((a,b)=>a.start.localeCompare(b.start));','annotations merge');
    change('const category=strengthMuscles(set.category);',
     'const category=set.exerciseId?manualExerciseMuscles(set.exerciseId):strengthMuscles(set.category);','manual muscle mapping');
-   change("export function strengthInsightsView(state,{range='28',side='front',today=day(new Date())}={}){",
-    "export function strengthInsightsView(state,{range='28',side='front',today=day(new Date()),editingId=''}={}){",'strength edit option');
-   change(" <div class=\"str728-stats\">${stat('Trainingstage'", " ${strengthEditorView(state,m.sessions,editingId)}\n <div class=\"str728-stats\">${stat('Trainingstage'",'edit block before map');
    change('Für Muskelgruppen und Einzelgewichte die Original-FIT-Datei dieser Aktivität exportieren.',
-    'Für die Muskelkarte diese Einheit oben im Übungseditor zuordnen – ohne zusätzlichen FIT-Export.','CSV info');
+    'Aktivitätenexport und Satzdetails im Smart Import Hub importieren; Compass verbindet sie automatisch über die Activity-ID.','CSV info');
    change('für die farbige Muskelkarte fehlt die individuelle Aktivitäts-FIT-Datei.',
-    'für die farbige Muskelkarte kannst du Übungen und Gewichte direkt in Compass ergänzen.','summary info');
+    'für die farbige Muskelkarte müssen Aktivitätenexport und Satzdetails über den Smart Import Hub automatisch verbunden werden.','summary info');
    return {code:out,map:null};
   }
   if(path.endsWith('/client/src/nutrition-fat-quality-v57731.js')){

@@ -22,8 +22,6 @@ export function strengthPremium738Bridge(){
      '<section class="work-card str738-shell"><div class="work-heading"><span>💪 Krafttraining · Muscle Map','gym dashboard class');
    s=once(s,'\n ${m.csvOnly||m.csvExtra?',
      '\n ${strengthPremiumTimeline(m,cycling,{range,today})}\n ${m.csvOnly||m.csvExtra?', 'heatmap placement');
-   s=once(s,' ${strengthEditorView(state,m.sessions,editingId)}\n <div class="str728-stats">',
-     ' <div class="str728-stats">', 'move editor below main map');
    const statsBegin='<div class="str728-stats">${stat(\'Trainingstage\'';
    const statsEnd='</div>\n <div class="str737-activity-tabs"';
    const start=s.indexOf(statsBegin),end=s.indexOf(statsEnd,start);
@@ -34,8 +32,6 @@ export function strengthPremium738Bridge(){
    const from=s.indexOf(vizStart),to=s.indexOf(vizEnd,from);
    if(from<0||to<from||s.indexOf(vizStart,from+1)!==-1)throw Error('Compass .40: veraltetes Anatomielayout gefunden; Redesign angehalten.');
    s=s.slice(0,from)+'${strengthPremiumMap(m,cycling,activity,side)}'+s.slice(to);
-   s=once(s,'\n </section>\n <section class="work-card"><div class="work-heading"><span>📈 Trainingsrhythmus',
-     '\n </section>\n ${strengthEditorView(state,m.sessions,editingId)}\n <section class="work-card"><div class="work-heading"><span>📈 Trainingsrhythmus', 'editor follows body card');
    return {code:s,map:null};
   }
   return null;
