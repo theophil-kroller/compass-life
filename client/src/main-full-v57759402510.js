@@ -361,7 +361,7 @@ import './interaction-v059267.css';
 import {annualDocument,annualSetupView} from './life-annual-v577594019.js';
 import {annualCoverage86} from './annual-coverage-v059186.js';
 import {reviewImportHub} from './review-import-hub.js';
-import {smartImportHubView,inspectSmartFiles,collectFolderFiles,committedSmartImport,recheckHealthArchiveEntries,smartImportGroups,SMART_IMPORT_KINDS,SMART_IMPORT_SOURCES} from './smart-import-hub-v49.js';
+import {smartImportHubView,inspectSmartFiles,collectFolderFiles,committedSmartImport,recheckHealthArchiveEntries,garminArchivesForStrengthDetails,smartImportGroups,SMART_IMPORT_KINDS,SMART_IMPORT_SOURCES} from './smart-import-hub-v49.js';
 import {sportsInsightsView,sportsPeriodWindow,sportsShiftAnchor,SPORTS_MODES} from './sports-insights.js';
 import {registerSW} from 'virtual:pwa-register';
 import * as vault from './vault.js';
@@ -379,7 +379,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.144';
+const COMPASS_CLIENT_VERSION='0.5.92.145';
 const app=document.getElementById('app');
 let todayTrainingSnapshotOpen292=true;
 globalThis.__compassTodayTrainingSnapshotOpen292=true;
@@ -7811,15 +7811,22 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
         // were originally spread across the queue's 8/20-file batches.
         if(!healthImportStop&&detailEntries.length){
           try{
-            const detailPreview=await inspectHealthFiles(detailEntries.map(e=>e.file),{existingSessions:state?.healthImports?.garminSessions||[],existingStrength:state?.healthImports?.garminStrength||[]});
-            const matchedIds=new Set((detailPreview.garminStrength||[]).map(s=>String(s.activityId||'')));
+            // Older imported FIT sessions may lack activityId in the Vault.
+            // Re-read just the already recognized local ZIPs that contain one
+            // of these activity IDs, so the FIT session keys and IDs can be
+            // reconstructed before processing its detail CSV. The archive is
+            // never uploaded and unrelated duplicate archives are untouched.
+            const relatedFitArchives=await garminArchivesForStrengthDetails(smartHubEntries,detailEntries);
+            const detailPreview=await inspectHealthFiles([...relatedFitArchives.map(e=>e.file),...detailEntries.map(e=>e.file)],{existingSessions:state?.healthImports?.garminSessions||[],existingStrength:state?.healthImports?.garminStrength||[]});
+            const detailSessions=(detailPreview.garminStrength||[]).filter(s=>s.source==='garmin-strength-activity-csv');
+            const matchedIds=new Set(detailSessions.map(s=>String(s.activityId||'')));
             const acceptedDetails=detailEntries.filter(e=>{const id=String(String(e.name||'').match(/(?:^|[^0-9])(\d{8,})(?=(?:\s*\(\d+\))?\.csv$)/i)?.[1]||'');return id&&matchedIds.has(id);});
             if(detailPreview.garminStrength?.length){await mutate(s=>{commitHealthImport(s,detailPreview);if(acceptedDetails.length)s.smartImportHistory=committedSmartImport(s.smartImportHistory,acceptedDetails,'health');});}
             for(const e of acceptedDetails)e.duplicate=true;
             healthImportJob.done+=detailEntries.length;healthImportJob.ok+=acceptedDetails.length;healthImportJob.failed+=detailEntries.length-acceptedDetails.length;
             if(detailPreview.errors.length)healthImportIssues.push(...detailPreview.errors.slice(0,25));
             if(detailPreview.notices.length)healthImportIssues.push(...detailPreview.notices.slice(0,25));
-            if(acceptedDetails.length)detailSummary=` Garmin-Satzdetails ergänzt: ${acceptedDetails.length} von ${detailEntries.length} Dateien · ${(detailPreview.garminStrength||[]).reduce((n,s)=>n+(s.sets?.length||0),0)} Sätze.`;
+            if(acceptedDetails.length)detailSummary=` Garmin-Satzdetails ergänzt: ${acceptedDetails.length} von ${detailEntries.length} Dateien · ${detailSessions.reduce((n,s)=>n+(s.sets?.length||0),0)} Sätze.`;
             else if(detailEntries.length)detailSummary=' Garmin-Satzdateien bleiben offen, weil keine eindeutige Zuordnung zu gespeicherten Einheiten möglich war.';
           }catch(ex){healthImportIssues.push(`Garmin-Satzdetails: ${String(ex.message||ex)}`);healthImportJob.failed+=detailEntries.length;healthImportJob.done+=detailEntries.length;detailSummary=` Garmin-Satzdateien: ${String(ex.message||ex)}`;}
         }

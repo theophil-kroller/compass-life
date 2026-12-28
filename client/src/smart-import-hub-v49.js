@@ -104,7 +104,8 @@ export async function inspectZipDirectory(file){
  const likelyTimeline=names.some(n=>/(?:semantic.?location.?history|timeline|recording.?history|records\.json|semanticSegments)/i.test(n)&&/\.json$/i.test(n));
  const layout='zip:'+ [...extCount.keys()].sort().join('|')+':'+String(containsFit)+':'+String(containsSleep)+':'+String(likelyTimeline);
  const supported=containsFit||containsSleep;
- return {kind:supported?'health':likelyTimeline?'places':'unknown',confidence:supported?'high':likelyTimeline?'medium':'low',reason:supported?`Garmin-ZIP: ${digest}`:likelyTimeline?`Standort-ZIP: ${digest}; Zielimporter prüft Struktur`:`ZIP enthält ${digest}; noch kein passender Parser nachgewiesen`,layout,members:sorted.slice(0,5),memberCount:names.length};
+ const fitActivityIds=names.map(n=>n.match(/(?:^|[/\\])activity[_-](\d{8,})(?:\s*\(\d+\))?\.fit$/i)?.[1]).filter(Boolean);
+ return {kind:supported?'health':likelyTimeline?'places':'unknown',confidence:supported?'high':likelyTimeline?'medium':'low',reason:supported?`Garmin-ZIP: ${digest}`:likelyTimeline?`Standort-ZIP: ${digest}; Zielimporter prüft Struktur`:`ZIP enthält ${digest}; noch kein passender Parser nachgewiesen`,layout,members:sorted.slice(0,5),fitActivityIds:[...new Set(fitActivityIds)],memberCount:names.length};
 }
 export function smartImportGroups(entries=[]){
  const groups=new Map();
@@ -126,6 +127,25 @@ export function recheckHealthArchiveEntries(entries=[]){
   if(digest)seen.add(digest);
   return {...e,duplicate};
  });
+}
+/** Return previously recognized local Garmin archives that contain FIT files
+ * for the given activity_<id>.csv detail exports. These archives can be
+ * re-read to recover Activity IDs that older Vault records did not retain.
+ */
+export async function garminArchivesForStrengthDetails(entries=[],detailEntries=[]){
+ const ids=new Set((Array.isArray(detailEntries)?detailEntries:[]).map(e=>String(e?.name||e?.file?.name||'').match(/(?:^|[^0-9])activity[_-](\d{8,})(?=(?:\s*\(\d+\))?\.csv$)/i)?.[1]).filter(Boolean));
+ if(!ids.size)return [];
+ const wanted=ids;
+ const output=[];
+ for(const entry of Array.isArray(entries)?entries:[]){
+  if(entry?.kind!=='health'||!entry.file||!/\.zip$/i.test(String(entry.name||entry.file.name||'')))continue;
+  let ids=Array.isArray(entry.fitActivityIds)?entry.fitActivityIds:[];
+  // `members` is intentionally only a short display sample. Re-read the ZIP
+  // central directory when older in-memory entries lack the compact ID list.
+  if(!ids.length){try{ids=(await inspectZipDirectory(entry.file)).fitActivityIds||[];}catch{ids=[];}}
+  if(ids.some(id=>wanted.has(String(id))))output.push(entry);
+ }
+ return [...new Map(output.map(e=>[e.digest||e.name,e])).values()];
 }
 export function normalizeImportHistory(value){return (Array.isArray(value)?value:[]).filter(x=>x&&/^[a-f0-9]{64}$/.test(x.digest)&&SMART_IMPORT_KINDS[x.kind]&&x.kind!=='unknown').slice(-1000);}
 export function committedSmartImport(history=[],entries=[],kind){
@@ -152,7 +172,7 @@ export async function inspectSmartFiles(files,history=[]){
   const digest=file.size<=MAX_HASH_BYTES?Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer()))).map(v=>v.toString(16).padStart(2,'0')).join(''):null;
   const duplicate=Boolean(digest&&(seen.has(digest)||known.has(digest)));
   if(digest)seen.add(digest);
-  results.push({name,size:file.size,kind:classification.kind,confidence:classification.confidence,reason:classification.reason,digest,duplicate,file,layout:details.layout||null,members:details.members||[],memberCount:details.memberCount||0});
+  results.push({name,size:file.size,kind:classification.kind,confidence:classification.confidence,reason:classification.reason,digest,duplicate,file,layout:details.layout||null,members:details.members||[],fitActivityIds:details.fitActivityIds||[],memberCount:details.memberCount||0});
  }
  return results;
 }

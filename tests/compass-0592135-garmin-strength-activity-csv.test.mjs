@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
+import {zipSync,strToU8} from 'fflate';
 import {isGarminStrengthActivityCsv,parseGarminStrengthActivityCsv,matchGarminStrengthActivityCsv,matchGarminStrengthActivityCsvBatch} from '../client/src/garmin-strength-activity-csv-v059135.js';
 import {parseGarminActivitiesCsv} from '../client/src/garmin-activities-csv.js';
-import {detectSmartImport} from '../client/src/smart-import-hub-v49.js';
+import {detectSmartImport,garminArchivesForStrengthDetails} from '../client/src/smart-import-hub-v49.js';
 import {strengthPeriod} from '../client/src/strength-insights-v57728.js';
 import {dataSyncCenterMarkup123} from '../client/src/data-sync-center-v059123.js';
 import {mergeStrengthImports} from '../client/src/garmin-strength-v57728.js';
@@ -87,6 +88,24 @@ test('the four provided Garmin detail exports enrich saved FIT sessions and appe
  assert.equal(model.sessions.find(x=>x.day==='2026-12-28').sets.length,9);
  assert.equal(model.sessions.find(x=>x.day==='2026-12-25').sets[0].weightKg,7);
  assert.deepEqual(model.sessions.map(x=>x.day),starts.map(x=>x.slice(0,10)));
+});
+test('provided Garmin files can identify legacy FIT sessions when old records lost their activity IDs',{skip:!existsSync(new URL('../../upload/activity_25480106720.csv',import.meta.url))},async()=>{
+ const root=new URL('../../upload/',import.meta.url),specs=[
+  ['activity_25480106720.csv','2026-12-22T23:48:00'],['activity_25480515239.csv','2026-12-23T08:47:00'],
+  ['activity_25502525625 (1).csv','2026-12-25T15:22:00'],['activity_25527356592.csv','2026-12-28T00:05:00']
+ ];
+ const details=specs.map(([name])=>({fileName:name,detail:parseGarminStrengthActivityCsv(readFileSync(new URL(name,root),'utf8'),name)}));
+ const fits=details.map((item,i)=>{const start=specs[i][1];return{id:`strength|${start}`,day:start.slice(0,10),start,end:start,source:'garmin-fit-strength',sets:item.detail.sets.map((set,index)=>({index,start,end:start,reps:set.reps,weightKg:set.weightKg,source:'garmin-fit-set'}))};});
+ const linked=matchGarminStrengthActivityCsvBatch(details,[],fits);
+ assert.equal(linked.unmatched.length,0);assert.equal(linked.matched.length,4);
+ assert.ok(linked.matched.every(session=>session.activityIdRecoveredBySetPattern));
+ const files=specs.map(([name])=>new File([readFileSync(new URL(name,root))],name,{type:'text/csv'}));
+ const preview=await inspectHealthFiles(files,{existingStrength:fits});
+ assert.deepEqual(preview.errors,[]);assert.deepEqual(preview.notices,[]);assert.equal(preview.garminStrength.length,4);
+ const state={healthImports:{fitdays:[],garminNights:[],garminHrv:[],garminWellness:[],garminFitness:[],garminSessions:[],garminStrength:fits}};
+ commitHealthImport(state,preview);
+ const model=strengthPeriod(state,{range:'all',today:'2026-12-28'});
+ assert.equal(model.sessions.length,4);assert.equal(model.events.length,32);
 });
 test('Garmin detail quantities retain exported kg suffixes',()=>{
  const parsed=parseGarminStrengthActivityCsv('"Set","Exercise Name","Time","Rest","Reps","Weight","Volume"\n"1","Dumbbell Lateral Raise","1:00","1:00","12","7 kg","84 kg"','activity_25480515239.csv');
@@ -172,6 +191,12 @@ test('Smart Import Hub classifies Garmin per-activity CSV as health data automat
  const result=detectSmartImport({name:'activity_25502525625 (1).csv',head:sample});
  assert.equal(result.kind,'health');assert.match(result.reason,/Garmin-Krafttraining/);
 });
+test('Smart Import reopens only recognized Garmin ZIPs containing FIT files for pending detail IDs, even beyond the display sample',async()=>{
+ const details=['activity_25480106720.csv','activity_25480515239.csv'].map(name=>({name}));
+ const makeArchive=(name,fitName)=>({name,kind:'health',duplicate:true,file:new File([zipSync(Object.fromEntries([...Array.from({length:6},(_,i)=>[`folder/other-${i}.json`,strToU8('{}')]),[fitName,strToU8('FIT')]]))],name)});
+ const entries=[makeArchive('2026-12-22.zip','DI_CONNECT/activities/activity_25480106720.fit'),makeArchive('2026-12-28.zip','DI_CONNECT/activities/activity_25527356592.fit'),makeArchive('2026-12-23.zip','DI_CONNECT/activities/activity_25480515239.fit'),makeArchive('other.zip','DI_CONNECT/activities/activity_99999999999.fit')];
+ assert.deepEqual((await garminArchivesForStrengthDetails(entries,details)).map(x=>x.name),['2026-12-22.zip','2026-12-23.zip']);
+});
 test('Fitdays CSVs never enter the Garmin set parser, even with a long quoted header',async()=>{
  const columns=['Date','Weight','Body Fat',...Array.from({length:180},(_,i)=>`Extra ${i}`)];
  const quote=x=>`"${String(x).replaceAll('"','""')}"`;
@@ -197,6 +222,7 @@ test('production bridge wires the activity detail CSV into Smart Import preview 
  assert.match(main,/inspectHealthFiles\(\[\.\.\.healthUpload\.files\],\{existingSessions:state\?\.healthImports\?\.garminSessions/);
  assert.match(main,/existingStrength:state\?\.healthImports\?\.garminStrength/);
  assert.match(main,/existingSessions:state\?\.healthImports\?\.garminSessions\|\|snapshot\?\.healthImports\?\.garminSessions/);
+ assert.match(main,/garminArchivesForStrengthDetails\(smartHubEntries,detailEntries\)/);
  const nutritionBridge=readFileSync(new URL('../client/strength-nutrition732-bridge.js',import.meta.url),'utf8');
  const premiumBridge=readFileSync(new URL('../client/strength-premium738-bridge.js',import.meta.url),'utf8');
  assert.doesNotMatch(nutritionBridge,/strengthEditorView\(state,m\.sessions/);assert.doesNotMatch(premiumBridge,/strengthEditorView\(state,m\.sessions/);
@@ -205,6 +231,6 @@ test('Smart Import collects activity detail CSVs across queue batches and matche
  const main=readFileSync(new URL('../client/src/main-full-v57759402510.js',import.meta.url),'utf8');
  assert.match(main,/const detailEntries=queue\.ordered\.filter/);
  assert.match(main,/batch\.filter\(e=>!detailEntrySet\.has\(e\)\)/);
- assert.match(main,/inspectHealthFiles\(detailEntries\.map\(e=>e\.file\)/);
+ assert.match(main,/inspectHealthFiles\(\[\.\.\.relatedFitArchives\.map\(e=>e\.file\),\.\.\.detailEntries\.map\(e=>e\.file\)\]/);
  assert.match(main,/detailPreview\.garminStrength/);
 });
