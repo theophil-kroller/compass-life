@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {zipSync,strToU8} from 'fflate';
-import {isGarminStrengthActivityCsv,parseGarminStrengthActivityCsv,matchGarminStrengthActivityCsv,matchGarminStrengthActivityCsvBatch} from '../client/src/garmin-strength-activity-csv-v059135.js';
+import {isGarminStrengthActivityCsv,parseGarminStrengthActivityCsv,matchGarminStrengthActivityCsv,matchGarminStrengthActivityCsvBatch,attachGarminStrengthActivityCsv} from '../client/src/garmin-strength-activity-csv-v059135.js';
 import {parseGarminActivitiesCsv} from '../client/src/garmin-activities-csv.js';
 import {detectSmartImport,garminArchivesForStrengthDetails} from '../client/src/smart-import-hub-v49.js';
 import {strengthPeriod} from '../client/src/strength-insights-v57728.js';
@@ -49,6 +49,20 @@ test('older summaries without saved Activity IDs recover a complete one-to-one b
  const legacyIds=summaries.map((s,i)=>({...s,activityId:`legacy-${i}`}));
  const recovered=matchGarminStrengthActivityCsvBatch(details,legacyIds);
  assert.equal(recovered.matched.length,4,'a differently formatted legacy Activity ID must not exclude an otherwise unique CSV summary batch');
+});
+test('four legacy FIT placeholders auto-match four chronological activity IDs and collapse a duplicate export',()=>{
+ const csv=(exercise,weight)=>`"Set","Exercise Name","Time","Rest","Reps","Weight","Volume"\n"1","${exercise}","0:55.5","2:15.0","12","${weight}","${weight==='--'?'--':'84 kg'}"\n"2","${exercise}","0:55.5","2:15.0","12","${weight}","${weight==='--'?'--':'84 kg'}"\n"3","${exercise}","0:55.5","2:15.0","12","${weight}","${weight==='--'?'--':'84 kg'}"\n`;
+ const ids=['25480106720','25480515239','25502525625','25527356592'];
+ const details=ids.map(id=>({fileName:`activity_${id}.csv`,detail:parseGarminStrengthActivityCsv(csv('Lateral Raise','7 kg'),`activity_${id}.csv`)}));
+ details.push({fileName:'activity_25502525625 (1).csv',detail:parseGarminStrengthActivityCsv(csv('Choose an Exercise','--'),'activity_25502525625 (1).csv')});
+ const days=['2026-12-22','2026-12-23','2026-12-25','2026-12-28'];
+ const placeholders=days.map((day,i)=>({id:`fit|${day}`,day,start:`${day}T08:00:00.000Z`,source:'garmin-fit-strength',sets:[]}));
+ const result=matchGarminStrengthActivityCsvBatch(details,[],placeholders);
+ assert.equal(result.unmatched.length,0);assert.equal(result.matched.length,5,'both source files for one activity are accepted');
+ const unique=[...new Map(result.matched.map(row=>[row.id,row])).values()].sort((a,b)=>a.start.localeCompare(b.start));
+ assert.deepEqual(unique.map(row=>row.day),days);assert.equal(unique.length,4);
+ const duplicateWorkout=unique.find(row=>row.activityId==='25502525625');
+ assert.equal(duplicateWorkout.sets.length,3);assert.equal(duplicateWorkout.sets[0].weightKg,7);assert.equal(duplicateWorkout.sets[0].exercise,'Lateral Raise');
 });
 test('four detailed Garmin CSVs fill four already-saved summary-only Coach history days automatically',async()=>{
  const ids=['25480106720','25480515239','25502525625','25527356592'];
@@ -170,6 +184,17 @@ test('actual frozen health importer routes a Garmin activity CSV fixture to stre
  assert.equal(preview.processed,1);assert.deepEqual(preview.errors,[]);assert.equal(preview.fitdays.length,0);assert.equal(preview.garminStrength.length,1);assert.equal(preview.garminStrength[0].sets.length,5);
  const state={healthImports:{fitdays:[],garminNights:[],garminHrv:[],garminWellness:[],garminFitness:[],garminSessions:[],garminStrength:[]}};commitHealthImport(state,preview);assert.equal(state.healthImports.garminStrength[0].activityId,'25502525625');
 });
+test('unmatched activity CSV detail remains available and can be manually attached to the selected saved workout',async()=>{
+ const file=new File([sample],'activity_25502525625.csv',{type:'text/csv'});
+ const preview=await inspectHealthFiles([file]);
+ assert.equal(preview.garminStrength.length,0);assert.equal(preview.garminStrengthUnmatched.length,1);
+ const target={id:'fit|2026-12-27T09:00:00.000Z',day:'2026-12-27',start:'2026-12-27T09:00:00.000Z',source:'garmin-fit'};
+ const attached=attachGarminStrengthActivityCsv(preview.garminStrengthUnmatched[0].detail,target);
+ assert.equal(attached.id,'strength|2026-12-27T09:00:00.000Z');assert.equal(attached.day,target.day);assert.equal(attached.sets.length,5);
+ const state={healthImports:{fitdays:[],garminNights:[],garminHrv:[],garminWellness:[],garminFitness:[],garminSessions:[],garminStrength:[]}};
+ commitHealthImport(state,{...preview,garminStrength:[attached],garminStrengthUnmatched:[]});
+ assert.equal(strengthPeriod(state,{range:'28',today:'2026-12-28'}).activeSets,5);
+});
 test('a later Smart Import batch joins activity-detail CSV to the summary already committed in the vault',async()=>{
  const summaryCsv='"Activity Type","Date","Title","Time","Distance","Activity ID"\n"Strength Training","2026-12-27 09:00:00","Strength","00:30:00","0","25502525625"';
  const summary=await inspectHealthFiles([new File([summaryCsv],'Activities.csv',{type:'text/csv'})]);
@@ -223,6 +248,8 @@ test('production bridge wires the activity detail CSV into Smart Import preview 
  assert.match(main,/existingStrength:state\?\.healthImports\?\.garminStrength/);
  assert.match(main,/existingSessions:state\?\.healthImports\?\.garminSessions\|\|snapshot\?\.healthImports\?\.garminSessions/);
  assert.match(main,/garminArchivesForStrengthDetails\(smartHubEntries,detailEntries\)/);
+ assert.match(main,/data-garmin-strength-file/);assert.match(main,/attachGarminStrengthActivityCsv\(item\.detail,target\)/);
+ assert.match(hub,/Garmin-Satzdetails zuordnen/);assert.match(hub,/strengthTargets\.map/);
  const nutritionBridge=readFileSync(new URL('../client/strength-nutrition732-bridge.js',import.meta.url),'utf8');
  const premiumBridge=readFileSync(new URL('../client/strength-premium738-bridge.js',import.meta.url),'utf8');
  assert.doesNotMatch(nutritionBridge,/strengthEditorView\(state,m\.sessions/);assert.doesNotMatch(premiumBridge,/strengthEditorView\(state,m\.sessions/);

@@ -77,53 +77,51 @@ export function attachGarminStrengthActivityCsv(detail,session){
 export function matchGarminStrengthActivityCsvBatch(details=[],sessions=[],occupiedStrength=[]){
  const rows=Array.isArray(sessions)?[...new Map(sessions.filter(s=>s?.id).map(s=>[s.id,s])).values()]:[];
  const occupied=Array.isArray(occupiedStrength)?occupiedStrength.filter(s=>s?.id):[];
- // FIT-derived sessions are the records the muscle map actually renders. A
- // detail CSV must therefore be allowed to target a matching session already
- // in garminStrength, even when the Activities-CSV summary list is empty or
- // has lost its Activity ID. Prefer the FIT record so the stable session key
- // and its existing set data are retained by mergeStrengthImports.
  const targets=[...new Map([...rows,...occupied].map(s=>[s.id,s])).values()];
  const detailRows=Array.isArray(details)?details:[];
- const matched=new Map(),usedIds=new Set(),usedSessionIds=new Set();
- for(const item of detailRows){const row=matchGarminStrengthActivityCsv(item.detail,targets);if(row){matched.set(item,row);usedIds.add(canonicalActivityId(item.detail.activityId));usedSessionIds.add(String(row.id));}}
- let remainingDetails=detailRows.filter(item=>item?.detail?.activityId&&!usedIds.has(canonicalActivityId(item.detail.activityId)));
- // Legacy FIT imports may have persisted the exercise sets without retaining
- // the activity ID from the ZIP member name. In that case the detail CSV can
- // still be linked safely when every rep and every known load matches the
- // same ordered set pattern in exactly one stored FIT session. Require at
- // least three sets and a one-to-one unique match. Never guess on a partial or
- // repeated pattern.
+ // A user may import the same Garmin activity twice, with one export carrying
+ // better exercise names or weights. Group by activity ID and merge by set.
+ const grouped=new Map();
+ detailRows.forEach((item,index)=>{const id=canonicalActivityId(item?.detail?.activityId),key=id||`file:${index}`;if(!grouped.has(key))grouped.set(key,[]);grouped.get(key).push(item);});
+ const quality=set=>Number(Boolean(set?.identified))*4+Number.isFinite(set?.weightKg)*5+Number.isFinite(set?.volume)*2+Number.isFinite(set?.rir)*3+Number.isInteger(set?.reps);
+ const groups=[...grouped.values()].map(items=>{
+  const setMap=new Map();
+  for(const item of items)for(const set of item.detail?.sets||[]){
+   const key=Number.isInteger(set.setNumber)?set.setNumber:set.index+1,previous=setMap.get(key);
+   if(!previous){setMap.set(key,{...set});continue;}
+   const best=quality(set)>quality(previous)?set:previous,other=best===set?previous:set,merged={...other,...best};
+   for(const field of ['exercise','reps','weightKg','weightLabel','volume','volumeLabel','timeSeconds','restSeconds','rir','category','subtype','primary','secondary','identified','knownMuscles'])if(merged[field]===null||merged[field]===undefined||merged[field]==='')merged[field]=other[field]??best[field];
+   setMap.set(key,merged);
+  }
+  const sets=[...setMap.values()].sort((a,b)=>(a.setNumber??a.index+1)-(b.setNumber??b.index+1)).map((set,index)=>({...set,index,setNumber:set.setNumber??index+1}));
+  return {items,detail:{...items[0].detail,sets,activeSets:sets.length,reportedSets:sets.length,reportedReps:sets.reduce((n,set)=>n+(set.reps||0),0)}};
+ });
+ const matched=new Map(),usedIds=new Set(),usedSessionIds=new Set(),usedStarts=new Set();
+ const attach=(group,row,marker={})=>{const merged={...row,sets:group.detail.sets,activeSets:group.detail.sets.length,reportedSets:group.detail.sets.length,reportedReps:group.detail.reportedReps,...marker};for(const item of group.items)matched.set(item,merged);usedIds.add(canonicalActivityId(group.detail.activityId));usedSessionIds.add(String(row.id||''));usedStarts.add(String(row.start||''));};
+ for(const group of groups){const row=matchGarminStrengthActivityCsv(group.detail,targets);if(row){const target=targets.find(s=>`strength|${s.start}`===row.id);attach(group,row,target?.source?{summarySource:target.source}:{})}}
+ let remaining=groups.filter(group=>!usedIds.has(canonicalActivityId(group.detail.activityId)));
+ // If stored FIT sessions include actual sets, exact set-pattern matching is
+ // stronger evidence than chronology and remains the first recovery option.
  const signatureTargets=occupied.filter(s=>!usedSessionIds.has(String(s.id||'')));
- if(remainingDetails.length){
-  const options=remainingDetails.map(item=>signatureTargets.filter(s=>sameRecordedSetPattern(item.detail,s)));
+ if(remaining.length){
+  const options=remaining.map(group=>signatureTargets.filter(s=>sameRecordedSetPattern(group.detail,s)));
   const targetCounts=new Map();for(const list of options)if(list.length===1)targetCounts.set(String(list[0].id),(targetCounts.get(String(list[0].id))||0)+1);
   const linked=new Set();
-  for(let i=0;i<remainingDetails.length;i++)if(options[i].length===1&&targetCounts.get(String(options[i][0].id))===1){
-    const item=remainingDetails[i],session=options[i][0];
-    matched.set(item,{id:`strength|${session.start}`,activityId:canonicalActivityId(item.detail.activityId),day:session.day,start:session.start,end:session.end||null,source:'garmin-strength-activity-csv',summarySource:session.source||null,sets:item.detail.sets,activeSets:item.detail.sets.length,reportedSets:item.detail.sets.length,reportedReps:item.detail.reportedReps,complete:true,activityIdRecoveredBySetPattern:true});
-    usedSessionIds.add(String(session.id||''));linked.add(item);
-  }
-  remainingDetails=remainingDetails.filter(item=>!linked.has(item));
+  for(let i=0;i<remaining.length;i++)if(options[i].length===1&&targetCounts.get(String(options[i][0].id))===1){const group=remaining[i],session=options[i][0],row={id:`strength|${session.start}`,activityId:canonicalActivityId(group.detail.activityId),day:session.day,start:session.start,end:session.end||null,source:'garmin-strength-activity-csv',summarySource:session.source||null,sets:group.detail.sets,activeSets:group.detail.sets.length,reportedSets:group.detail.sets.length,reportedReps:group.detail.reportedReps,complete:true,activityIdRecoveredBySetPattern:true};attach(group,row);linked.add(group)}
+  remaining=remaining.filter(group=>!linked.has(group));
  }
- // Exact ID matching above handles FIT-derived sessions. Keep the chronology
- // fallback limited to Activities-CSV summaries and only when its one-to-one
- // relationship with the remaining detail files is complete.
- // The Activity-ID in an older Activities CSV can be present but formatted
- // differently from the per-activity filename. Keep these unmatched
- // Activities-CSV strength summaries eligible for the constrained chronology
- // fallback. Limit candidates to that summary source so FIT sessions and
- // unrelated historical activity IDs cannot inflate the one-to-one set.
- const candidates=rows.filter(s=>s.source==='garmin-activities-csv'&&!usedSessionIds.has(String(s.id||''))&&
-  /^\d{4}-\d\d-\d\d$/.test(s.day||'')&&Number.isFinite(Date.parse(s.start||''))&&
-  (s.sport===19||/strength|krafttraining/i.test(`${s.activityType||''} ${s.title||''}`)));
- if(remainingDetails.length&&remainingDetails.length===candidates.length){
-  const byId=[...remainingDetails].sort((a,b)=>BigInt(a.detail.activityId)<BigInt(b.detail.activityId)?-1:BigInt(a.detail.activityId)>BigInt(b.detail.activityId)?1:0);
+ // Garmin Activity IDs increase with time. When the remaining IDs and empty
+ // saved strength sessions have a complete one-to-one relationship, use that
+ // order to restore legacy rows whose summaries no longer retain Activity IDs.
+ const validSession=s=>s?.id&&s?.start&&/^\d{4}-\d\d-\d\d/.test(s.day||'')&&Number.isFinite(Date.parse(s.start||''));
+ const summaryTargets=rows.filter(s=>validSession(s)&&!usedSessionIds.has(String(s.id))&&!usedStarts.has(String(s.start))&&(s.source==='garmin-activities-csv'||s.sport===19||/strength|krafttraining/i.test(`${s.activityType||''} ${s.title||''}`)));
+ const emptyStoredStrength=occupied.filter(s=>validSession(s)&&(!Array.isArray(s.sets)||s.sets.length===0)&&!usedSessionIds.has(String(s.id))&&!usedStarts.has(String(s.start)));
+ const candidates=[...new Map([...summaryTargets,...emptyStoredStrength].map(s=>[String(s.start),s])).values()];
+ const numeric=remaining.every(group=>/^\d+$/.test(canonicalActivityId(group.detail.activityId)));
+ if(numeric&&remaining.length>0&&remaining.length===candidates.length){
+  const byId=[...remaining].sort((a,b)=>{const x=BigInt(a.detail.activityId),y=BigInt(b.detail.activityId);return x<y?-1:x>y?1:0});
   const byTime=[...candidates].sort((a,b)=>Date.parse(a.start)-Date.parse(b.start));
-  for(let i=1;i<byId.length;i++)if(BigInt(byId[i-1].detail.activityId)>=BigInt(byId[i].detail.activityId))return {matched:[...matched.values()],unmatched:detailRows.filter(x=>!matched.has(x))};
-  for(let i=0;i<byTime.length;i++){
-   const item=byId[i],session=byTime[i];
-   matched.set(item,{id:`strength|${session.start}`,activityId:String(item.detail.activityId),day:session.day,start:session.start,end:session.end||null,source:'garmin-strength-activity-csv',summarySource:session.source||null,sets:item.detail.sets,activeSets:item.detail.sets.length,reportedSets:item.detail.sets.length,reportedReps:item.detail.reportedReps,complete:true,activityIdRecoveredByOrder:true});
-  }
+  for(let i=0;i<byId.length;i++){const group=byId[i],session=byTime[i],row={id:`strength|${session.start}`,activityId:canonicalActivityId(group.detail.activityId),day:session.day,start:session.start,end:session.end||null,source:'garmin-strength-activity-csv',summarySource:session.source||null,sets:group.detail.sets,activeSets:group.detail.sets.length,reportedSets:group.detail.sets.length,reportedReps:group.detail.reportedReps,complete:true,activityIdRecoveredByOrder:true};attach(group,row)}
  }
- return {matched:[...matched.values()],unmatched:detailRows.filter(x=>!matched.has(x))};
+ return {matched:[...matched.values()],unmatched:detailRows.filter(item=>!matched.has(item))};
 }
