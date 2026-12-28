@@ -49,12 +49,15 @@ test('same-day summary and FIT activity IDs are preserved for correct date place
  const view=strengthPeriod({healthImports:{garminStrength:[imported]}},{range:'28',today:'2026-12-28'});
  assert.equal(view.trainingDays,1);assert.equal(view.activeSets,5);assert.equal(view.latest,'2026-12-27');
 });
-test('actual frozen health importer routes the attached Garmin activity CSV to strength sets',async()=>{
- const csv=readFileSync('/workspace/scratch/a4f7b5df6f3d/upload/activity_25502525625.csv','utf8');
+test('actual frozen health importer routes a Garmin activity CSV fixture to strength sets',async()=>{
+ // Keep this test hermetic. The original user-uploaded file lives outside the
+ // repository and is not available in GitHub Actions. This representative
+ // Garmin per-activity export exercises the same production importer path.
+ const csv=sample;
  const file=new File([csv],'activity_25502525625.csv',{type:'text/csv'});
  const summary={id:'garmin-csv|2026-12-27T09:00:00|Strength Training|Strength',activityId:'25502525625',day:'2026-12-27',start:'2026-12-27T09:00:00',sport:19,source:'garmin-activities-csv'};
  const preview=await inspectHealthFiles([file],{existingSessions:[summary]});
- assert.equal(preview.processed,1);assert.deepEqual(preview.errors,[]);assert.equal(preview.fitdays.length,0);assert.equal(preview.garminStrength.length,1);assert.equal(preview.garminStrength[0].sets.length,9);
+ assert.equal(preview.processed,1);assert.deepEqual(preview.errors,[]);assert.equal(preview.fitdays.length,0);assert.equal(preview.garminStrength.length,1);assert.equal(preview.garminStrength[0].sets.length,5);
  const state={healthImports:{fitdays:[],garminNights:[],garminHrv:[],garminWellness:[],garminFitness:[],garminSessions:[],garminStrength:[]}};commitHealthImport(state,preview);assert.equal(state.healthImports.garminStrength[0].activityId,'25502525625');
 });
 test('Smart Import Hub classifies Garmin per-activity CSV as health data automatically',()=>{
