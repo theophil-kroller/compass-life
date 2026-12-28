@@ -5,6 +5,7 @@
  * entries into zeroes.
  */
 import {nutritionTrendsIndex} from './nutrition-trends-v57726.js';
+import {nutritionDayIncomplete132} from './nutrition-day-completeness-v0592132.js';
 import {strengthPeriod} from './strength-insights-v57728.js';
 import {healthspanModel191} from './healthspan-v059191.js';
 import {researchBalance215,researchGoal215} from './research-balance-v059215.js';
@@ -46,8 +47,8 @@ function freshnessSummary281(state,healthIndex,strength,nutritionIndex,today,now
  const researchAt=latestStamp281([...(state?.timeJournal?.entries||[]),...(state?.quickWorktime?.sessions||[])],r=>r.end||r.updatedAt||r.start);
  return {garmin:{source:'Garmin',metrics:garmin.metrics},bloodPressure:bpFreshness,nutrition:freshness281('Ernährung',nutritionAt,today,{now}),training:freshness281('Training',strengthAt,today,{now}),body:freshness281('Körpergewicht',bodyAt,today,{now}),research:freshness281('Forschung',researchAt,today,{now}),rules:{...DEFAULT_FRESHNESS_RULES_281}};
 }
-function nutritionWindow(index,start,end){
- const rows=[...index.days.entries()].filter(([d,b])=>d>=start&&d<=end&&b.summary?.entries>0).map(([day,b])=>({day,summary:b.summary}));
+function nutritionWindow(state,index,start,end){
+ const rows=[...index.days.entries()].filter(([d,b])=>d>=start&&d<=end&&b.summary?.entries>0&&!nutritionDayIncomplete132(state,d)).map(([day,b])=>({day,summary:b.summary}));
  const protein=rows.filter(x=>finite(x.summary.totals.protein)).map(x=>x.summary.totals.protein);
  const kcal=rows.filter(x=>finite(x.summary.totals.kcal)).map(x=>x.summary.totals.kcal);
  return {loggedDays:rows.length,proteinDays:protein.length,proteinMean:mean(protein),kcalDays:kcal.length,kcalMean:mean(kcal),partialDays:rows.filter(x=>Object.values(x.summary.coverage||{}).some(v=>v.unknown>0||v.partial>0||v.minimum>0)).length};
@@ -81,7 +82,7 @@ function periodBounds(today,length){return {start:shift(today,1-length),end:toda
 function monday(d){const x=dateAt(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return dayStamp(x);}
 function quarterBounds(day){const d=dateAt(day),q=Math.floor(d.getMonth()/3),year=d.getFullYear(),start=new Date(year,q*3,1,12),end=new Date(year,q*3+3,0,12);return {start:dayStamp(start),end:dayStamp(end),label:`Q${q+1} ${year}`,closed:day>dayStamp(end)};}
 function cycleBounds(today,anchor){const start=monday(anchor),elapsed=Math.max(0,Math.round((dateAt(monday(today))-dateAt(start))/DAY_MS)),index=Math.floor(elapsed/42),activeStart=shift(start,index*42);return {anchor:start,index,active:{index:index+1,start:activeStart,end:shift(activeStart,41)},completed:index?{index,start:shift(activeStart,-42),end:shift(activeStart,-1)}:null};}
-function firstObservedDay(state,health,nutrition,strength){const rows=[...Object.values(health.metricsById).flatMap(m=>(m.allRows||[]).map(r=>r.day)),...nutrition.days.keys(),...strength.events.map(r=>r.day),...(state?.timeJournal?.entries||[]).map(r=>r.start?.slice?.(0,10)),...(state?.quickWorktime?.sessions||[]).map(r=>r.start?.slice?.(0,10))].filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x||''));return rows.sort()[0]||null;}
+function firstObservedDay(state,health,nutrition,strength){const rows=[...Object.values(health.metricsById).flatMap(m=>(m.allRows||[]).map(r=>r.day)),...[...nutrition.days.keys()].filter(d=>!nutritionDayIncomplete132(state,d)),...strength.events.map(r=>r.day),...(state?.timeJournal?.entries||[]).map(r=>r.start?.slice?.(0,10)),...(state?.quickWorktime?.sessions||[]).map(r=>r.start?.slice?.(0,10))].filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x||''));return rows.sort()[0]||null;}
 function observedDomainCount(w){return Object.values(w.domains).filter(n=>n>0).length;}
 function observedRecordCount(w){return Object.values(w.domains).reduce((sum,n)=>sum+(Number(n)||0),0);}
 function enoughForCycle(w,type){return observedDomainCount(w)>=2&&observedRecordCount(w)>=(type==='quarter'?12:6);}
@@ -188,24 +189,24 @@ export function buildPersonalAnalysis280(state,{today=dayStamp(new Date()),healt
  const freshness=freshnessSummary281(state,healthIndex,rawStrength,nutritionIndex,today,new Date(computedAt));
  const personalTrends=personalTrends281(healthIndex,freshness);
  const research=state||{};
- const rolling=[7,14,28,42,90].map(days=>{const {start,end}=periodBounds(today,days),nutrition=nutritionWindow(nutritionIndex,start,end);nutrition.lastDay=[...nutritionIndex.days.keys()].filter(d=>d>=start&&d<=end).sort().at(-1)||null;return {days,...summarizeWindow({start,end,health:healthIndex,nutrition,strength:rawStrength,research})};});
+ const rolling=[7,14,28,42,90].map(days=>{const {start,end}=periodBounds(today,days),nutrition=nutritionWindow(state,nutritionIndex,start,end);nutrition.lastDay=[...nutritionIndex.days.keys()].filter(d=>d>=start&&d<=end&&!nutritionDayIncomplete132(state,d)).sort().at(-1)||null;return {days,...summarizeWindow({start,end,health:healthIndex,nutrition,strength:rawStrength,research})};});
  const completed=[];
  // Align blocks to the first observed local day and backfill supported history.
  // Keys are persisted once, so later imports cannot rewrite old summaries.
  const firstDay=firstObservedDay(state,healthIndex,nutritionIndex,rawStrength),anchor=previous?.cycleAnchor|| (firstDay?monday(firstDay):monday(today));
  const block=cycleBounds(today,anchor);
- for(let i=0;i<block.index;i++){const start=shift(block.anchor,i*42),end=shift(start,41),key=`six-week:${end}`;if((previous?.completed||[]).some(x=>x.key===key))continue;const nutrition=nutritionWindow(nutritionIndex,start,end);nutrition.lastDay=[...nutritionIndex.days.keys()].filter(d=>d>=start&&d<=end).sort().at(-1)||null;const summary=summarizeWindow({start,end,health:healthIndex,nutrition,strength:rawStrength,research});if(enoughForCycle(summary,'six-week'))completed.push({key,type:'six-week',...summary,createdAt:computedAt,interpretation:'Beobachtungszusammenfassung; kein Kausalnachweis.'});}
+ for(let i=0;i<block.index;i++){const start=shift(block.anchor,i*42),end=shift(start,41),key=`six-week:${end}`;if((previous?.completed||[]).some(x=>x.key===key))continue;const nutrition=nutritionWindow(state,nutritionIndex,start,end);nutrition.lastDay=[...nutritionIndex.days.keys()].filter(d=>d>=start&&d<=end&&!nutritionDayIncomplete132(state,d)).sort().at(-1)||null;const summary=summarizeWindow({start,end,health:healthIndex,nutrition,strength:rawStrength,research});if(enoughForCycle(summary,'six-week'))completed.push({key,type:'six-week',...summary,createdAt:computedAt,interpretation:'Beobachtungszusammenfassung; kein Kausalnachweis.'});}
  // Backfill closed quarters from the first observed data quarter; freeze each
  // sufficiently covered summary after its first local computation.
  const quarter=quarterBounds(today),firstQuarter=firstDay?quarterBounds(firstDay):quarter;let qStart=firstQuarter.start;
- while(qStart<quarter.start){const d=dateAt(qStart),q=Math.floor(d.getMonth()/3),year=d.getFullYear(),end=dayStamp(new Date(year,q*3+3,0,12)),label=`Q${q+1} ${year}`,key=`quarter:${label}`;if(!(previous?.completed||[]).some(x=>x.key===key)){const nutrition=nutritionWindow(nutritionIndex,qStart,end);nutrition.lastDay=[...nutritionIndex.days.keys()].filter(day=>day>=qStart&&day<=end).sort().at(-1)||null;const summary=summarizeWindow({start:qStart,end,health:healthIndex,nutrition,strength:rawStrength,research});if(enoughForCycle(summary,'quarter'))completed.push({key,type:'quarter',label,...summary,createdAt:computedAt,interpretation:'Quartalsrückblick aus dokumentierten Beobachtungen; Zusammenhänge sind nicht kausal.'});}const next=new Date(year,q*3+3,1,12);qStart=dayStamp(next);}
+ while(qStart<quarter.start){const d=dateAt(qStart),q=Math.floor(d.getMonth()/3),year=d.getFullYear(),end=dayStamp(new Date(year,q*3+3,0,12)),label=`Q${q+1} ${year}`,key=`quarter:${label}`;if(!(previous?.completed||[]).some(x=>x.key===key)){const nutrition=nutritionWindow(state,nutritionIndex,qStart,end);nutrition.lastDay=[...nutritionIndex.days.keys()].filter(day=>day>=qStart&&day<=end).sort().at(-1)||null;const summary=summarizeWindow({start:qStart,end,health:healthIndex,nutrition,strength:rawStrength,research});if(enoughForCycle(summary,'quarter'))completed.push({key,type:'quarter',label,...summary,createdAt:computedAt,interpretation:'Quartalsrückblick aus dokumentierten Beobachtungen; Zusammenhänge sind nicht kausal.'});}const next=new Date(year,q*3+3,1,12);qStart=dayStamp(next);}
  const history=stableCycleHistory(previous||{},completed);
- const dailyWindow=(()=>{const {start,end}=periodBounds(today,1),nutrition=nutritionWindow(nutritionIndex,start,end);nutrition.lastDay=[...nutritionIndex.days.keys()].filter(d=>d>=start&&d<=end).sort().at(-1)||null;return augmentLifeWindow282(state,summarizeWindow({start,end,health:healthIndex,nutrition,strength:rawStrength,research}),today);})();
+ const dailyWindow=(()=>{const {start,end}=periodBounds(today,1),nutrition=nutritionWindow(state,nutritionIndex,start,end);nutrition.lastDay=[...nutritionIndex.days.keys()].filter(d=>d>=start&&d<=end&&!nutritionDayIncomplete132(state,d)).sort().at(-1)||null;return augmentLifeWindow282(state,summarizeWindow({start,end,health:healthIndex,nutrition,strength:rawStrength,research}),today);})();
  const lastWeekly=(previous?.lifeTimeline||[]).filter(x=>x.type==='weekly').sort((a,b)=>String(b.end).localeCompare(String(a.end)))[0];
  const weeklyDue=!lastWeekly||dateAt(shift(today,-1))-dateAt(lastWeekly.end)>=7*DAY_MS;
  const weeklyBounds=lastWeekly?{start:lastWeekly.start,end:lastWeekly.end}:weeklyDue?{start:shift(today,-7),end:shift(today,-1)}:null;
- const weeklyWindow=weeklyBounds?(()=>{const {start,end}=weeklyBounds,nutrition=nutritionWindow(nutritionIndex,start,end);nutrition.lastDay=[...nutritionIndex.days.keys()].filter(d=>d>=start&&d<=end).sort().at(-1)||null;return augmentLifeWindow282(state,summarizeWindow({start,end,health:healthIndex,nutrition,strength:rawStrength,research}),today);})():null;
- const freshCycles=history.map(x=>{const nutrition=nutritionWindow(nutritionIndex,x.start,x.end);nutrition.lastDay=[...nutritionIndex.days.keys()].filter(d=>d>=x.start&&d<=x.end).sort().at(-1)||null;return {...augmentLifeWindow282(state,summarizeWindow({start:x.start,end:x.end,health:healthIndex,nutrition,strength:rawStrength,research}),today),key:x.key,type:x.type,label:x.label,createdAt:x.createdAt};});
+ const weeklyWindow=weeklyBounds?(()=>{const {start,end}=weeklyBounds,nutrition=nutritionWindow(state,nutritionIndex,start,end);nutrition.lastDay=[...nutritionIndex.days.keys()].filter(d=>d>=start&&d<=end&&!nutritionDayIncomplete132(state,d)).sort().at(-1)||null;return augmentLifeWindow282(state,summarizeWindow({start,end,health:healthIndex,nutrition,strength:rawStrength,research}),today);})():null;
+ const freshCycles=history.map(x=>{const nutrition=nutritionWindow(state,nutritionIndex,x.start,x.end);nutrition.lastDay=[...nutritionIndex.days.keys()].filter(d=>d>=x.start&&d<=x.end&&!nutritionDayIncomplete132(state,d)).sort().at(-1)||null;return {...augmentLifeWindow282(state,summarizeWindow({start:x.start,end:x.end,health:healthIndex,nutrition,strength:rawStrength,research}),today),key:x.key,type:x.type,label:x.label,createdAt:x.createdAt};});
  const current42=rolling.find(x=>x.days===42),goal=researchGoal215(state);
  const targetReview=trainingRecommendation([...(history.filter(x=>x.type==='six-week').slice(-2)),current42],goal);
  const lastPeriod=rolling.find(x=>x.days===7),candidates=personalTrends.filter(x=>x.material&&lastPeriod?.training.days>0).sort((a,b)=>Math.abs(b.delta)/(b.displayThreshold||1)-Math.abs(a.delta)/(a.displayThreshold||1));

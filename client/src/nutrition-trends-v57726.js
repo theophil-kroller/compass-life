@@ -8,6 +8,7 @@ import {nutrientEntry,NUTRIENT_LABELS} from './nutrition-intelligence-v57712.js'
 import {DAILY_NRV,CAFFEINE_EFSA_ADULT_ORIENTATION_MG} from './nutrition-reference-v57722.js';
 import {macroSuggestions} from './macro-goals-v57723.js';
 import {nutritionTimingPeriod,shiftNutritionTimingPeriod} from './nutrition-timing-v57725.js';
+import {nutritionDayIncomplete132} from './nutrition-day-completeness-v0592132.js';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeNum=x=>Number.isFinite(x)?x:null;
 const round=x=>Math.round(x*100)/100;
@@ -86,9 +87,8 @@ export function nutritionTrendsIndex(state){
 export function nutritionTrendsSeries(state,{mode='week',anchor=dayOf(new Date()),now=new Date(),metric='protein'}={}){
  const period=nutritionTimingPeriod(mode,anchor,now),index=nutritionTrendsIndex(state);
  const days=period.mode==='all'?[...index.days.keys()].filter(d=>d<=period.today).sort():period.days;
- const rows=days.map(day=>index.days.get(day)?.summary||summarize(day,newBucket()));
- const knownRows=rows.filter(r=>r.coverage[metric]?.known>0);
- const observed=rows.filter(r=>r.entries>0),partialDays=knownRows.filter(r=>r.coverage[metric].unknown||r.coverage[metric].partial).length;
+ const rows=days.map(day=>({...index.days.get(day)?.summary||summarize(day,newBucket()),incomplete:nutritionDayIncomplete132(state,day)}));
+ const observed=rows.filter(r=>r.entries>0&&!r.incomplete),knownRows=observed.filter(r=>r.coverage[metric]?.known>0),partialDays=knownRows.filter(r=>r.coverage[metric].unknown||r.coverage[metric].partial).length;
  const estimatedDays=knownRows.filter(r=>r.coverage[metric].estimated||r.coverage[metric].minimum).length;
  const goal=macroSuggestions(state),preferred=goal.prefs?.enabled&&goal.ready;
  const guide={protein:preferred?goal.protein:null,carbs:preferred?goal.carbs:null,fat:preferred?goal.fat:null,salt:5,caffeine:CAFFEINE_EFSA_ADULT_ORIENTATION_MG}[metric]??null;

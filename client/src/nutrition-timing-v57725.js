@@ -4,6 +4,7 @@
  */
 import {nutritionFoods,nutritionKcalEstimate} from './personal-journal-v5692.js';
 import {nutrientEntry} from './nutrition-intelligence-v57712.js';
+import {nutritionDayIncomplete132} from './nutrition-day-completeness-v0592132.js';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ISO=/^\d{4}-\d{2}-\d{2}$/;
 const localDay=x=>{const d=x instanceof Date?x:new Date(x);return Number.isFinite(+d)?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`:'';};
@@ -86,7 +87,7 @@ export function nutritionTimingSeries(state,{mode='week',anchor=localDay(new Dat
  const period=nutritionTimingPeriod(mode,anchor,now),index=nutritionTimingIndex(state),today=period.today;
  const summaryFor=day=>index.days.get(day)?.summary||summarize(day,newBucket());
  let days=period.mode==='all'?[...index.days.keys()].filter(day=>day<=today).sort():period.days;
- const rows=days.map(day=>({...summaryFor(day)}));
+ const rows=days.map(day=>({...summaryFor(day),incomplete:nutritionDayIncomplete132(state,day)}));
  for(const row of rows){
   const prev=summaryFor(shift(row.day,-1));
   // Strictly adjacent calendar dates; no invented fast from gaps.
@@ -99,9 +100,9 @@ export function nutritionTimingSeries(state,{mode='week',anchor=localDay(new Dat
   return {day,minutes:day<=today&&first!==null&&prev!==null&&first>prev?(first-prev)/60000:null};
  }).filter(r=>r.minutes!==null);
  const longest=weekly.sort((a,b)=>b.minutes-a.minutes)[0]||null;
- const observed=rows.filter(row=>row.entries>0),overnights=rows.filter(row=>row.overnightValid);
+ const observed=rows.filter(row=>row.entries>0&&!row.incomplete),overnights=rows.filter(row=>row.overnightValid&&!row.incomplete&&!nutritionDayIncomplete132(state,shift(row.day,-1)));
  const mean=values=>values.length?values.reduce((a,b)=>a+b,0)/values.length:null;
- const events=observed.flatMap(day=>day.events);
+ const events=rows.filter(row=>row.entries>0).flatMap(day=>day.events);
  return {period,rows,observed,events,longest,stats:{logged:observed.length,entries:events.length,avgFirst:mean(observed.map(r=>r.first===null?null:(new Date(r.first).getHours()*60+new Date(r.first).getMinutes())).filter(Number.isFinite)),avgLast:mean(observed.map(r=>r.last===null?null:(new Date(r.last).getHours()*60+new Date(r.last).getMinutes())).filter(Number.isFinite)),avgEating:mean(observed.filter(r=>r.entries>=2).map(r=>r.eatingMinutes).filter(Number.isFinite)),avgFasting:mean(overnights.map(r=>r.overnightMinutes)),avgKcal:mean(observed.filter(r=>r.known>0).map(r=>r.kcal)),fastingPairs:overnights.length,unknownKcal:observed.reduce((n,r)=>n+r.unknown,0)}};
 }
 export const FOOD_DAYPARTS=Object.freeze([
@@ -200,19 +201,19 @@ function eatingFastingChart(series){
 function kcalTrend(series){
  const raw=series.rows;
  const rows=series.period.mode==='all'?(()=>{
-  const months=new Map();for(const r of raw){const mon=r.day.slice(0,7);const x=months.get(mon)||{day:mon,kcal:0,known:0,logged:0,unknown:0};if(r.entries){x.logged++;x.known+=r.known?1:0;x.kcal+=r.kcal;x.unknown+=r.unknown;}months.set(mon,x);}return [...months.values()].sort((a,b)=>a.day.localeCompare(b.day)).map(x=>({...x,kcal:x.known?x.kcal/x.known:0}));})():raw;
+  const months=new Map();for(const r of raw){const mon=r.day.slice(0,7);const x=months.get(mon)||{day:mon,kcal:0,known:0,logged:0,unknown:0};if(r.entries){x.logged++;if(!r.incomplete){x.known+=r.known?1:0;x.kcal+=r.kcal;x.unknown+=r.unknown;}}months.set(mon,x);}return [...months.values()].sort((a,b)=>a.day.localeCompare(b.day)).map(x=>({...x,kcal:x.known?x.kcal/x.known:0}));})():raw;
  if(!rows.length)return '<p class="muted-line">Noch keine Daten für den Trend.</p>';
  const startX=64,endX=918,startY=25,endY=211,w=endX-startX,h=endY-startY;
  const max=Math.max(400,...rows.map(r=>r.known?r.kcal:0))*1.12;
  const x=i=>startX+(rows.length===1?.5:i/(rows.length-1))*w;
  const y=k=>endY-Math.min(max,k)/max*h;
  let paths=[],active='';for(let i=0;i<rows.length;i++){
-  if(!rows[i].known){if(active)paths.push(active);active='';continue;}
+  if(!rows[i].known||rows[i].incomplete){if(active)paths.push(active);active='';continue;}
   const point=`${x(i).toFixed(1)},${y(rows[i].kcal).toFixed(1)}`;active+=(active?' L':'M')+point;
  }if(active)paths.push(active);
  let rolling=[];if(series.period.mode!=='all'){
   for(let i=0;i<rows.length;i++){
-   const window=rows.slice(Math.max(0,i-6),i+1).filter(r=>r.known>0);
+   const window=rows.slice(Math.max(0,i-6),i+1).filter(r=>r.known>0&&!r.incomplete);
    rolling.push(window.length>=3?window.reduce((n,r)=>n+r.kcal,0)/window.length:null);
   }
  }
@@ -222,7 +223,7 @@ function kcalTrend(series){
  }if(rollingPath)rollingSegments.push(rollingPath);
  const grid=[0,.25,.5,.75,1].map(t=>`<line x1="${startX}" y1="${y(max*t)}" x2="${endX}" y2="${y(max*t)}" stroke="currentColor" opacity=".12"/><text x="${startX-7}" y="${y(max*t)+4}" text-anchor="end" class="ni725-axis">${num(max*t)}</text>`).join('');
  const ticks=rows.map((r,i)=>({r,i})).filter(({i})=>i===0||i===rows.length-1||(rows.length>12&&i%Math.ceil(rows.length/7)===0)).map(({r,i})=>`<text x="${x(i)}" y="233" text-anchor="middle" class="ni725-axis">${esc(series.period.mode==='all'?r.day:dayDate(r.day).toLocaleDateString('de-AT',{day:'2-digit',month:'2-digit'}))}</text>`).join('');
- const dots=rows.map((r,i)=>r.known?`<circle cx="${x(i)}" cy="${y(r.kcal)}" r="${rows.length>50?2.7:4.4}" fill="#4786B1"><title>${esc(r.day)} · ${num(r.kcal)} kcal${r.unknown?` · ${r.unknown} ohne kcal-Wert`:''}${series.period.mode==='all'?' je protokolliertem Tag':''}</title></circle>`:'').join('');
+ const dots=rows.map((r,i)=>r.known?`<circle cx="${x(i)}" cy="${y(r.kcal)}" r="${rows.length>50?2.7:4.4}" fill="${r.incomplete?'#9aa3a0':'#4786B1'}" ${r.incomplete?'stroke="#293b35" stroke-width="2"':''}><title>${esc(r.day)} · ${num(r.kcal)} kcal${r.incomplete?' · unvollständig markiert, nicht in Mittelwerten enthalten':''}${r.unknown?` · ${r.unknown} ohne kcal-Wert`:''}${series.period.mode==='all'?' je protokolliertem Tag':''}</title></circle>`:'').join('');
  return `<div class="ni725-trend-scroller"><svg viewBox="0 0 940 251" role="img" aria-label="Geschätzte Kalorien der dokumentierten Tage, Punkte und gleitender Siebentagesdurchschnitt">${grid}${paths.map(d=>`<path d="${d}" fill="none" stroke="#4786B1" stroke-width="2"/>`).join('')}${rollingSegments.map(d=>`<path d="${d}" fill="none" stroke="#DA8861" stroke-width="2.4" stroke-dasharray="7 5"/>`).join('')}${dots}${ticks}<text x="8" y="14" class="ni725-axis">kcal</text></svg></div><div class="ni725-legend"><span><i style="background:#4786B1"></i>Geschätzte protokollierte kcal</span>${series.period.mode!=='all'?'<span><i style="background:#DA8861"></i>7-Tage-Trend (mind. 3 erfasste Tage)</span>':'<span>Gesamt: Monatsmittel je erfasstem Tag</span>'}</div>`;
 }
 export function nutritionTimingSelectedMarkup(state,id){

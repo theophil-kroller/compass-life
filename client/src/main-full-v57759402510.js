@@ -342,6 +342,7 @@ import './habit-time-v57759402525.css';
 import {markSuccessfulImport} from './import-status-v558.js';
 import {dataSyncCenterMarkup123} from './data-sync-center-v059123.js';
 import {lifeReviewBundle131} from './life-review-export-v0592131.js';
+import {nutritionDayIncomplete132,setNutritionDayCompleteness132} from './nutrition-day-completeness-v0592132.js';
 import './data-sync-center-v059123.css';
 import {worktimeYearComparisonView} from './worktime-multiyear-v555.js';
 import {recoveryCandidates,recoveryEvidence,recoveryView} from './recovery-timeoff-v554.js';
@@ -6397,6 +6398,17 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
  }
  if(action==='ni712-profile'){nutritionProduct712=id;render();return;}
  if(action==='pj92-nutrition-period'){nutritionPeriod=Number(id)||30;render(true);return;}
+ if(action==='pj132-day-toggle'){
+  if(!state)return toast('Bitte zuerst den Tresor entsperren.',true);
+  const day=String(id||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return;
+  const incomplete=!nutritionDayIncomplete132(state,day);
+  try{
+   await mutate(s=>setNutritionDayCompleteness132(s,day,incomplete,stamp()),null,true);
+   render(true);
+   toast(incomplete?'Tag als unvollständig markiert. Er ist von Kalorienmittelwerten und Defizit-Auswertungen ausgeschlossen.':'Tag wieder als vollständig erfasst gewertet.');
+  }catch(ex){toast('Tagesstatus konnte nicht gespeichert werden: '+ex.message,true);}
+  return;
+ }
  if(action==='pj92-time-add'){timeJournalEditId='';timeJournalShowForm=true;render(true);return;}
  if(action==='pj92-time-edit'){timeJournalEditId=id;timeJournalShowForm=true;render(true);return;}
  if(action==='pj92-time-cancel'){timeJournalEditId='';timeJournalShowForm=false;render(true);return;}

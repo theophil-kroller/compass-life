@@ -3345,3 +3345,11 @@ button.sleep550-cal-dot{cursor:pointer}button.sleep550-cal-dot:focus-visible{out
 .next40-more{border:1px solid var(--line,#e2e8e4);border-radius:10px;padding:8px 10px;margin:8px 0;background:var(--surface,#fafbf9)}
 .next40-more summary{cursor:pointer;font-size:12px;font-weight:650;display:list-item}.next40-more summary span{float:right;color:#a34848;font-weight:500;font-size:11px}
 .next40-selects{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.next40-selects label{display:flex;align-items:center;gap:6px;flex:1;min-width:145px}.next40-selects select{min-width:0;flex:1}.next35-area-tag-counseling{background:#f4eadf;color:#855e3d}
+
+/* 0.5.92.132 · nutrition day completeness controls */
+.n577-completeness{display:block;width:100%;margin-top:5px;padding:4px 5px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:.68rem;line-height:1.2;cursor:pointer;opacity:.72}
+.n577-completeness:hover,.n577-completeness:focus-visible{opacity:1;border-color:#487e69;outline:2px solid color-mix(in srgb,#487e69 28%,transparent);outline-offset:1px}
+.n577-completeness.is-incomplete{background:#fff1d2;color:#684a11;border-color:#d6ad56;opacity:1}
+.n577-day.is-incomplete .n577-date::after{content:' · unvollständig';display:block;font-size:.62rem;color:#876326}
+.n577-unlogged{margin:.65rem 0;padding:.6rem;border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:10px}
+.n577-unlogged>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px}

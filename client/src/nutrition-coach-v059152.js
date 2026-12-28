@@ -12,6 +12,7 @@ import {fatEntry} from './nutrition-fat-quality-v57731.js';
 import {macroSuggestions} from './macro-goals-v57723.js';
 import {foodCategory148} from './food-menu-v059148.js';
 import {nutritionCareReport55} from './nutrition-care-report-v059155.js';
+import {nutritionDayIncomplete132} from './nutrition-day-completeness-v0592132.js';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const round=(n,p=1)=>Math.round(n*10**p)/10**p;
 const fmt=(n,p=1)=>Number.isFinite(n)?n.toLocaleString('de-AT',{maximumFractionDigits:p}):'–';
@@ -44,7 +45,7 @@ const portionAmount=text=>{
  const alias={portionen:'Portionen',portion:'Portionen',becher:'Becher',stück:'Stück',stücke:'Stück',glas:'Glas',gläser:'Glas',riegel:'Riegel',tasse:'Tassen',tassen:'Tassen'};
  const rawUnit=m[2].toLowerCase();return {value:Number(m[1].replace(',','.')),unit:alias[rawUnit]||rawUnit};
 };
-const selectEntries=(state,w)=>nutritionEntries(state).filter(e=>{const day=dateKey(e.at);return day>=w.start&&day<=w.end;});
+const selectEntries=(state,w)=>nutritionEntries(state).filter(e=>{const day=dateKey(e.at);return day>=w.start&&day<=w.end&&!nutritionDayIncomplete132(state,day);});
 /** Fast persisted-index based aggregation. Food totals are per original entry,
  * never counted twice as if a lat or primary muscle. Blank days are not zeros.
  */
