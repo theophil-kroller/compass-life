@@ -63,6 +63,12 @@ export function matchGarminStrengthActivityCsv(detail,sessions=[]){
  if(!row||!row.start||!/^\d{4}-\d\d-\d\d/.test(row.day||''))return null;
  return {id:`strength|${row.start}`,activityId:id,day:row.day,start:row.start,end:row.end||null,source:'garmin-strength-activity-csv',summarySource:row.source||null,sets:detail.sets,activeSets:detail.sets.length,reportedSets:detail.sets.length,reportedReps:detail.reportedReps,complete:true};
 }
+/** Attach a Garmin detail export to the training entry explicitly selected by the user. */
+export function attachGarminStrengthActivityCsv(detail,session){
+ if(!detail?.sets?.length||!session?.start||!/^\d{4}-\d\d-\d\d/.test(session.day||''))return null;
+ const id=canonicalActivityId(detail.activityId);
+ return {id:`strength|${session.start}`,activityId:id||session.activityId||null,day:session.day,start:session.start,end:session.end||null,source:'garmin-strength-activity-csv',summarySource:session.source||null,sets:detail.sets,activeSets:detail.sets.length,reportedSets:detail.sets.length,reportedReps:detail.reportedReps,complete:true,manualActivityMatch:true};
+}
 /** Batch recovery for older stored summaries that predate Activity-ID retention.
  * Garmin activity IDs increase with activity chronology. Use that ordering only
  * when every remaining detail file and every unassigned strength summary forms
