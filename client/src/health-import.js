@@ -1,5 +1,7 @@
 import {garminDailySummary198,mergeGarminFitness198} from './healthspan-activity-v059198.js';
 import {isGarminActivitiesCsv,parseGarminActivitiesCsv} from './garmin-activities-csv.js';
+import {garminStrengthSessionsFromRecords,mergeStrengthImports} from './garmin-strength-v57728.js';
+import {isGarminStrengthActivityCsv,parseGarminStrengthActivityCsv,matchGarminStrengthActivityCsv} from './garmin-strength-activity-csv-v059135.js';
 import {parseFitdaysSmartTapeRows,putBodyMeasurement,measurementFingerprint} from './body-measurements-v05918.js';
 import {decodeGarminFit,garminWellnessFromRecords,garminSleepJson,garminStressEnergyFromRecords,garminMonitoringFromRecords,garminSessionsFromRecords} from './garmin-fit.js';
 
@@ -142,18 +144,19 @@ export function parseGarminSleepScoreRows(rows){
 // Preserve explicitly imported nocturnal oxygen/respiration summaries even if FIT supplies more phase samples.
 export function mergeNight204(a,b){if(!a)return {...b};const preferred=(b.stages?.length||0)>=(a.stages?.length||0)?b:a;const out={...preferred};for(const k of ['sleepSpO2Mean','sleepSpO2Min','sleepRespirationMean','sleepRespirationMin','sleepHeartRateMean','sleepScore','sleepRestingHeartRate','sleepBodyBatteryChange','sleepStressAverage','sleepHrvAverageMs','sleepRestlessMoments','sleepDurationMinutes','sleepNeedMinutes','sleepDeepMinutes','sleepLightMinutes','sleepRemMinutes','sleepAwakeMinutes']){let useB=Number.isFinite(b[k]);if(k==='sleepSpO2Mean'&&Number.isFinite(a[k])&&Number.isFinite(b[k])&&Number.isFinite(a.sleepSpO2MeanPrecision)&&Number.isFinite(b.sleepSpO2MeanPrecision)&&a.sleepSpO2MeanPrecision>b.sleepSpO2MeanPrecision)useB=false;const v=useB?b[k]:a[k];if(Number.isFinite(v))out[k]=v;}if(Number.isFinite(a.sleepSpO2MeanPrecision)||Number.isFinite(b.sleepSpO2MeanPrecision))out.sleepSpO2MeanPrecision=Math.max(a.sleepSpO2MeanPrecision||0,b.sleepSpO2MeanPrecision||0);for(const k of ['sleepQuality','sleepHrvStatus','sleepBreathingVariations','sleepBedtimeLocal','sleepWakeTimeLocal','source','sourceLabel'])if(b[k]!==undefined&&b[k]!==null&&b[k]!=='')out[k]=b[k];return out;}
 function mergeGarmin(records){
- const nights=new Map(),hrvs=new Map(),wellness=new Map(),fitness=new Map(),sessions=new Map();
+ const nights=new Map(),hrvs=new Map(),wellness=new Map(),fitness=new Map(),sessions=new Map(),strength=new Map();
  for(const rows of records){const r=garminWellnessFromRecords(rows);
   if(r.night){nights.set(r.night.day,mergeNight204(nights.get(r.night.day),r.night));}
   if(r.hrv?.day){const former=hrvs.get(r.hrv.day);if(!former||r.hrv.nightAverageMs!==null)hrvs.set(r.hrv.day,r.hrv);}
   for(const d of garminMonitoringFromRecords(rows)){const prev=fitness.get(d.day);fitness.set(d.day,mergeGarminFitness198(prev,d));}
   for(const item of garminSessionsFromRecords(rows))sessions.set(item.id,item);
+  for(const item of garminStrengthSessionsFromRecords(rows))strength.set(item.id,mergeStrengthImports(strength.has(item.id)?[strength.get(item.id)]:[],[item])[0]);
   for(const item of garminStressEnergyFromRecords(rows)){
    const prev=wellness.get(item.at);
    wellness.set(item.at,prev?{at:item.at,stress:item.stress??prev.stress,bodyBattery:item.bodyBattery??prev.bodyBattery}:item);
   }
  }
- return {nights:[...nights.values()],hrvs:[...hrvs.values()],wellness:[...wellness.values()].sort((a,b)=>a.at.localeCompare(b.at)),fitness:[...fitness.values()].sort((a,b)=>a.day.localeCompare(b.day)),sessions:[...sessions.values()].sort((a,b)=>a.start.localeCompare(b.start))};
+ return {nights:[...nights.values()],hrvs:[...hrvs.values()],wellness:[...wellness.values()].sort((a,b)=>a.at.localeCompare(b.at)),fitness:[...fitness.values()].sort((a,b)=>a.day.localeCompare(b.day)),sessions:[...sessions.values()].sort((a,b)=>a.start.localeCompare(b.start)),strengthSessions:[...strength.values()].sort((a,b)=>a.start.localeCompare(b.start))};
 }
 export async function parseGarminFile(bytes,name=''){
  if(isFit(bytes))return mergeGarmin([decodeGarminFit(bytes)]);
@@ -171,19 +174,22 @@ export async function parseGarminFile(bytes,name=''){
  const parsed=mergeGarmin(records);
  const fitnessMap=new Map(parsed.fitness.map(r=>[r.day,r]));for(const row of dailySummaries)fitnessMap.set(row.day,mergeGarminFitness198(fitnessMap.get(row.day),row));parsed.fitness=[...fitnessMap.values()].sort((a,b)=>a.day.localeCompare(b.day));
  const nightMap=new Map();for(const n of [...historical,...parsed.nights])nightMap.set(n.day,mergeNight204(nightMap.get(n.day),n));parsed.nights=[...nightMap.values()];
- if(!parsed.nights.length&&!parsed.hrvs.length&&!parsed.wellness.length&&!parsed.fitness.length&&!parsed.sessions.length)throw Error(`Garmin-Archiv enthält keine auswertbaren Schlaf-, HRV-, Stress-, Body-Battery- oder Aktivitätsdaten (${records.length} FIT-Dateien geprüft).`);
+ if(!parsed.nights.length&&!parsed.hrvs.length&&!parsed.wellness.length&&!parsed.fitness.length&&!parsed.sessions.length&&!parsed.strengthSessions.length)throw Error(`Garmin-Archiv enthält keine auswertbaren Schlaf-, HRV-, Stress-, Body-Battery- oder Aktivitätsdaten (${records.length} FIT-Dateien geprüft).`);
  return {...parsed,read:records.length+historical.length,failed};
 }
-export async function inspectHealthFiles(files){
+export async function inspectHealthFiles(files,{existingSessions=[]}={}){
  if(!files?.length)throw Error('Bitte Dateien auswählen');
- const result={fitdays:[],bodyTape:[],garminNights:[],garminHrv:[],garminWellness:[],garminFitness:[],garminSessions:[],errors:[],notices:[],processed:0,fileResults:[]};
+ const result={fitdays:[],bodyTape:[],garminNights:[],garminHrv:[],garminWellness:[],garminFitness:[],garminSessions:[],garminStrength:[],errors:[],notices:[],processed:0,fileResults:[]};
+ const strengthDetails=[];
  if(files.length>75)throw Error('Bitte maximal 75 Dateien gleichzeitig wählen');
  for(const file of files){
   let partial=false;
   try{
    if(file.size>LIMIT_FILE)throw Error('Datei größer als 120 MB – Archiv bitte aufteilen');
    const bytes=new Uint8Array(await file.arrayBuffer());
-   if(/\.csv$/i.test(file.name)&&isGarminActivitiesCsv(new TextDecoder('utf-8').decode(bytes.subarray(0,2048)))){
+   if(/\.csv$/i.test(file.name)&&isGarminStrengthActivityCsv(new TextDecoder('utf-8').decode(bytes.subarray(0,2048)))){
+    strengthDetails.push({detail:parseGarminStrengthActivityCsv(new TextDecoder('utf-8').decode(bytes),file.name),fileName:file.name});
+   }else if(/\.csv$/i.test(file.name)&&isGarminActivitiesCsv(new TextDecoder('utf-8').decode(bytes.subarray(0,2048)))){
     result.garminSessions.push(...parseGarminActivitiesCsv(new TextDecoder('utf-8').decode(bytes)));
    }else if(/\.(csv|xls|xlsx)$/i.test(file.name)){
     const rows=await readFitdaysRows(bytes),sleepCsv=/\.csv$/i.test(file.name)?parseGarminSleepScoreRows(rows):null;
@@ -192,7 +198,7 @@ export async function inspectHealthFiles(files){
    }else if(isXls(bytes)||/fitdays/i.test(file.name)){
     const tabular=await parseHealthTableFile(bytes);result.fitdays.push(...tabular.fitdays);result.bodyTape.push(...tabular.bodyTape);
    }else{
-    const v=await parseGarminFile(bytes,file.name);result.garminNights.push(...v.nights);result.garminHrv.push(...v.hrvs);result.garminWellness.push(...(v.wellness||[]));result.garminFitness.push(...(v.fitness||[]));result.garminSessions.push(...(v.sessions||[]));
+    const v=await parseGarminFile(bytes,file.name);result.garminNights.push(...v.nights);result.garminHrv.push(...v.hrvs);result.garminWellness.push(...(v.wellness||[]));result.garminFitness.push(...(v.fitness||[]));result.garminSessions.push(...(v.sessions||[]));result.garminStrength.push(...(v.strengthSessions||[]));
     if(v.failed?.length){partial=true;result.errors.push(`${file.name}: ${v.failed.length} FIT-Datei(en) nicht lesbar`);}
    }
    result.processed++;
@@ -208,10 +214,14 @@ export async function inspectHealthFiles(files){
  result.garminWellness=unique(result.garminWellness,x=>x.at).sort((a,b)=>a.at.localeCompare(b.at));
  const fitnessByDay=new Map();for(const row of result.garminFitness)fitnessByDay.set(row.day,mergeGarminFitness198(fitnessByDay.get(row.day),row));result.garminFitness=[...fitnessByDay.values()].sort((a,b)=>a.day.localeCompare(b.day));
  result.garminSessions=unique(result.garminSessions,x=>x.id).sort((a,b)=>a.start.localeCompare(b.start));
+ result.garminStrength=mergeStrengthImports([],result.garminStrength);
+ const knownSessions=[...(Array.isArray(existingSessions)?existingSessions:[]),...result.garminSessions];
+ for(const item of strengthDetails){const matched=matchGarminStrengthActivityCsv(item.detail,knownSessions);if(matched)result.garminStrength.push(matched);else result.notices.push(`${item.fileName}: Satzdetails erkannt, aber keine Garmin-Aktivität mit passender Activity-ID gefunden. Bitte den passenden Activity-Export mit Activity-ID ebenfalls importieren.`);}
+ result.garminStrength=mergeStrengthImports([],result.garminStrength);
  return result;
 }
 export function commitHealthImport(s,preview){
- s.healthImports??={fitdays:[],garminNights:[],garminHrv:[],garminWellness:[],garminFitness:[],garminSessions:[],lastImportAt:null};
+ s.healthImports??={fitdays:[],garminNights:[],garminHrv:[],garminWellness:[],garminFitness:[],garminSessions:[],garminStrength:[],lastImportAt:null};
  const target=s.healthImports;const merge=(a,b,key,quality=false)=>{const map=new Map();for(const x of [...a,...b]){const old=map.get(key(x));if(!old||!quality||(x.stages?.length||0)>=(old.stages?.length||0))map.set(key(x),x);}return [...map.values()].sort((x,y)=>(x.at||x.day).localeCompare(y.at||y.day));};
  const before=[target.fitdays.length,target.garminNights.length,target.garminHrv.length];
  // Tape circumferences go to existing E2E-encrypted Coach journal, NOT the Health Connect store.
@@ -236,6 +246,7 @@ export function commitHealthImport(s,preview){
  target.garminFitness=[...dayMap.values()].sort((a,b)=>a.day.localeCompare(b.day));
  const sessionMap=new Map((target.garminSessions||[]).map(x=>[x.id,x]));for(const row of preview.garminSessions||[])sessionMap.set(row.id,row);
  target.garminSessions=[...sessionMap.values()].sort((a,b)=>a.start.localeCompare(b.start));
+ target.garminStrength=mergeStrengthImports(target.garminStrength||[],preview.garminStrength||[]);
  const importedAt=new Date().toISOString();target.lastImportAt=importedAt;target.lastImportedBySource??={};
  const stampSource=(key,rows,dayOf,extras={})=>{if(!rows?.length)return;const days=rows.map(dayOf).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d||'')).sort();target.lastImportedBySource[key]={importedAt,firstMeasurementDay:days[0]||null,lastMeasurementDay:days.at(-1)||null,records:rows.length,...extras};};
  stampSource('sleep',target.garminNights||[],r=>r.day,{spo2Nights:(target.garminNights||[]).filter(r=>Number.isFinite(r.sleepSpO2Mean)||Number.isFinite(r.sleepSpO2Min)).length,lastImportedRecords:(preview.garminNights||[]).length});
