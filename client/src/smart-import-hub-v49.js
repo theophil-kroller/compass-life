@@ -6,6 +6,7 @@ import {filePeriodMarkup,healthCoverageMarkup,importFilePeriod} from './health-d
  */
 import {detectFinanceFormat} from './finance-account-import.js';
 import {importStatusMarkup} from './import-status-v558.js';
+import {isGarminStrengthActivityCsv} from './garmin-strength-activity-csv-v059135.js';
 
 export const SMART_IMPORT_SOURCES=Object.freeze([
  {id:'health',label:'Health Daten (Garmin / Fitdays / Smart Tape / OMRON)',hint:'C:\\Users\\kroll\\Documents\\Health Daten'},
@@ -40,6 +41,7 @@ export function detectSmartImport({name='',head='',bytes=null}={}){
   const first=head.replace(/^\uFEFF/,'').trim();
   if(/^sleep score(?:\s+\d+\s+(?:day|days|week|weeks|month|months))?\s*[,;]/i.test(first)||/^date\s*[,;]\s*avg score\s*[,;].*avg duration/i.test(first))return {kind:'health',reason:'Garmin Sleep Score CSV',confidence:'high'};
   if(isOmron69(first))return {kind:'omron',reason:'OMRON · Blutdruck, Puls und TruRead',confidence:'high'};
+  if(isGarminStrengthActivityCsv(first))return {kind:'health',reason:'Garmin-Krafttraining · einzelne Sätze',confidence:'high'};
   if(/^stichtag;isin;bezeichnung;art;stueck;kurs_eur;marktwert_eur;einstand_eur/i.test(first))return {kind:'flatex',reason:'Compass-flatex-Depotspalten',confidence:'high'};
   if(/(?:activity type|aktivitätstyp).{0,150}(?:date|datum)/i.test(first.slice(0,400)))return {kind:'health',reason:'Garmin-Aktivitäten-Spalten',confidence:'high'};
   if(/\bdate\b.{0,150}\bweight\b/i.test(first.slice(0,400)))return {kind:'health',reason:'Fitdays-Spalten',confidence:'high'};

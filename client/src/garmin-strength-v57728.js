@@ -106,11 +106,20 @@ export function chooseBetterStrengthSession(oldSession,newSession){
  if(!oldSession)return newSession;if(!newSession)return oldSession;
  const a=oldSession.sets||[],b=newSession.sets||[];
  if(b.length<a.length)return oldSession;if(b.length>a.length)return newSession;
- const completeness=s=>(s.sets||[]).reduce((v,x)=>v+(x.reps!==null?1:0)+(x.weightKg!==null?1:0)+(x.knownMuscles?1:0)+(x.identified?1:0),0);
+ const completeness=s=>(s.sets||[]).reduce((v,x)=>v+(x.reps!==null?1:0)+(x.weightKg!==null?1:0)+(x.knownMuscles?1:0)+(x.identified?1:0)+(Number.isInteger(x.rir)?1:0),0);
  const qA=completeness(oldSession),qB=completeness(newSession);
- if(qB<qA)return oldSession;
- // Equal count/quality: latest import wins so corrected repetitions/weights overwrite stale snapshots.
- return newSession;
+ const winner=b.length<a.length||b.length===a.length&&qB<qA?oldSession:newSession;
+ const other=winner===oldSession?newSession:oldSession;
+ // Same activity imports can be complementary. Preserve recorded RIR and fill
+ // absent reps/load/volume by the stable Garmin set number without guessing.
+ const byNumber=new Map((other.sets||[]).map((set,i)=>[Number.isInteger(set.setNumber)?set.setNumber:Number.isInteger(set.index)?set.index+1:i+1,set]));
+ const merged=(winner.sets||[]).map((set,i)=>{const key=Number.isInteger(set.setNumber)?set.setNumber:Number.isInteger(set.index)?set.index+1:i+1,prior=byNumber.get(key);if(!prior)return set;
+  const repsAgree=!Number.isInteger(set.reps)||!Number.isInteger(prior.reps)||set.reps===prior.reps;
+  const weightsAgree=!Number.isFinite(set.weightKg)||!Number.isFinite(prior.weightKg)||Math.abs(set.weightKg-prior.weightKg)<=0.25;
+  if(!repsAgree||!weightsAgree)return set;
+  return {...prior,...set,weightKg:Number.isFinite(set.weightKg)?set.weightKg:prior.weightKg??null,reps:Number.isInteger(set.reps)?set.reps:prior.reps??null,volume:Number.isFinite(set.volume)?set.volume:prior.volume??null,rir:Number.isInteger(set.rir)?set.rir:prior.rir??null,exerciseId:set.exerciseId||prior.exerciseId||null};
+ });
+ return {...winner,sets:merged};
 }
 export function mergeStrengthImports(existing=[],incoming=[]){
  const all=new Map();for(const row of existing)if(row?.id)all.set(row.id,row);

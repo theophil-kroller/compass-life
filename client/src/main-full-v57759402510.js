@@ -379,7 +379,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.135';
+const COMPASS_CLIENT_VERSION='0.5.92.136';
 const app=document.getElementById('app');
 let todayTrainingSnapshotOpen292=true;
 globalThis.__compassTodayTrainingSnapshotOpen292=true;
@@ -3014,7 +3014,7 @@ function mensaQuickStatus(){
  return {day,offer,eaten};
 }
 function mensaTodayCompact(){return state&&selectedDay===localDateString(new Date())?mensaTodayButton(state,new Date()):'';}
-function todayDataSyncPanel123(){return dataSyncCenterMarkup123(state,{today:localDate(),busy:dataSyncBusy123,report:dataSyncReport123,online:navigator.onLine,authenticated:!!authToken,syncBusy:busy});}
+function todayDataSyncPanel123(){return dataSyncCenterMarkup123(state,{today:localDate(),busy:dataSyncBusy123,report:dataSyncReport123,online:navigator.onLine,authenticated:!!authToken,syncBusy:busy,configured:configured(),hasKey:!!state?.privateDeviceMirror?.key,mode:state?.privateDeviceMirror?.mode});}
 function todayScreen(){const coreStarted=performanceTrace.start();const workspace=feelingInviteView111(state)+compass56TodayWorkspace()+todayDataSyncPanel123();performanceTrace.end('Heute: Aufgaben und Kalender',tab,coreStarted);
    const chromeStarted=performanceTrace.start();const html=chrome(workspace,{todayMensaMarkup:mensaTodayCompact()});performanceTrace.end('Heute: Shell und Hinweise',tab,chromeStarted);return html;}
 function homeScreen(){
@@ -6427,6 +6427,7 @@ async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
  if(action==='pj92-food-edit-cancel'){dismissNutritionInspector230();render(true);return;}
  if(action==='pj92-food-delete'){if(!state||!confirm('Ernährungseintrag entfernen?'))return;try{journalSyncStatus='lokal';await mutate(s=>{ensureJournal(s);const item=s.nutritionJournal.entries.find(e=>e.id===id);if(!item||item.deleted)throw Error('Eintrag nicht mehr verfügbar.');item.deleted=true;item.updatedAt=stamp();},null,true);nutritionInspectorSaved230('Eintrag entfernt.');}catch(ex){toast(ex.message,true);}return;}
  if(action==='sync-all-data123'){await syncAllData123();return;}
+ if(action==='sync-all-data123-setup'){openSyncSetup177(!navigator.onLine?'offline':!configured()?'configured':!authToken?'login':'key');return;}
  if(action==='life-review-export131'){if(!state)return toast('Bitte zuerst den Tresor entsperren.',true);try{const bundle=lifeReviewBundle131(state,{calendarEvents,today:localDate(),now:new Date().toISOString()});const serialized=JSON.stringify(bundle,null,2);download('Compass_Lebensrueckblick_'+localDate()+'.json',bundle);try{await navigator.clipboard.writeText(serialized);toast('Lebensrückblick kopiert und JSON heruntergeladen. Du kannst den JSON-Text in einen neuen GPT-Chat einfügen.');}catch{toast('JSON heruntergeladen. Zwischenablage nicht verfügbar, bitte Datei öffnen und kopieren.',true);}}catch(ex){toast('Lebensrückblick konnte nicht erstellt werden: '+ex.message,true);}return;}
  if(action==='str742-sync-now'){
   const check=privateSyncReadiness177({unlocked:!!state,online:navigator.onLine,configured:configured(),authenticated:!!authToken,hasKey:!!state?.privateDeviceMirror?.key,mode:state?.privateDeviceMirror?.mode});

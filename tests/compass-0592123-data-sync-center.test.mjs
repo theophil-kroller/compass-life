@@ -14,7 +14,8 @@ test('sync center keeps new file imports explicit and does not auto-claim comple
 });
 test('offline and signed-out states explain why cloud synchronization is unavailable',()=>{
  assert.match(dataSyncCenterMarkup123(state,{online:false,authenticated:true}),/Offline: Daten bleiben lokal/);
- assert.match(dataSyncCenterMarkup123(state,{online:true,authenticated:false}),/Bitte zuerst Compass anmelden/);
+ const login=dataSyncCenterMarkup123(state,{online:true,authenticated:false});
+ assert.match(login,/Compass ist nicht angemeldet/);assert.match(login,/sync-all-data123-setup/);
 });
 test('one action calls existing cloud, device, nutrition journal, health and calendar sync paths',async()=>{
  const main=await readFile(new URL('../client/src/main-full-v57759402510.js',import.meta.url),'utf8');

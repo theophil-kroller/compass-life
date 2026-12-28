@@ -54,7 +54,7 @@ function coachConfirmedStrengthSets(session){
    rows.push({
     source:'compass-guided-confirmed',exerciseId:exercise.exerciseId,exercise:muscles.name,
     category:null,primary:muscles.primary,secondary:[...muscles.secondary],knownMuscles:true,
-    reps:isPositiveInt(set.reps)?set.reps:null,weightKg:normalizedWeight(set.weightKg),
+    reps:isPositiveInt(set.reps)?set.reps:null,weightKg:normalizedWeight(set.weightKg),rir:Number.isInteger(set.rir)&&set.rir>=0&&set.rir<=4?set.rir:null,
     start:set.completedAt||session.startedAt,end:set.completedAt||session.startedAt,day:guidedSetDay(session,set),
     setNumber:index,confirmed:true
    });
@@ -100,7 +100,7 @@ function mergeGuidedStrengthSessions(garminSessions,state,{today=null,start=null
   // The same Garmin row cannot be paired with two Coach confirmations.
   for(const coach of groupRows){
    let exact=target.sets.findIndex((g,i)=>!consumed.has(i)&&originalGarminSet(g)&&g?.exerciseId===coach.exerciseId&&compatibleReps(g.reps,coach.reps)&&closeLoad(normalizedWeight(g.weightKg),coach.weightKg));
-   if(exact>=0){consumed.add(exact);sources.matchedSets++;continue;}
+   if(exact>=0){const garmin=target.sets[exact];target.sets[exact]={...garmin,rir:Number.isInteger(garmin.rir)?garmin.rir:coach.rir??null};consumed.add(exact);sources.matchedSets++;continue;}
    // Repair only evidence-compatible *unassigned* Garmin sets. No index guessing.
    exact=target.sets.findIndex((g,i)=>!consumed.has(i)&&originalGarminSet(g)&&isUnknownExercise(g)&&compatibleReps(g.reps,coach.reps)&&closeLoad(normalizedWeight(g.weightKg),coach.weightKg));
    if(exact>=0){
@@ -109,7 +109,7 @@ function mergeGuidedStrengthSessions(garminSessions,state,{today=null,start=null
      primary:coach.primary,secondary:coach.secondary,knownMuscles:true,
      reps:isPositiveInt(garmin.reps)?garmin.reps:coach.reps,
      weightKg:validLoad(garmin.weightKg)?garmin.weightKg:coach.weightKg,
-     coachMatched:true};
+     rir:Number.isInteger(garmin.rir)?garmin.rir:coach.rir??null,coachMatched:true};
     consumed.add(exact);sources.pairedSets++;continue;
    }
    // Do not discard a real confirmed Coach set merely because a FIT has an
