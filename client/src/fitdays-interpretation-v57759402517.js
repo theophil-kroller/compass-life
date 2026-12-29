@@ -139,7 +139,16 @@ export function fitdaysBodyTypeZone(bmi,fat){
  if(!Number.isFinite(bmi)||!Number.isFinite(fat))return null;
  return bodyTypeRegions.find(r=>fat>=r.fat[0]&&fat<r.fat[1]&&bmi>=r.bmi[0]&&bmi<r.bmi[1])?.label||null;
 }
-function bodyMatrix(row,historyRows=[],historical=false){
+const BODY_HISTORY_PERIODS=Object.freeze([{id:'3m',label:'3 Monate',months:3},{id:'6m',label:'6 Monate',months:6},{id:'9m',label:'9 Monate',months:9},{id:'1y',label:'1 Jahr',months:12},{id:'all',label:'Gesamt',months:null}]);
+export function fitdaysBodyHistoryWindow(rows=[],period='3m'){
+ const sorted=(Array.isArray(rows)?rows:[]).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x?.day||'')).slice().sort((a,b)=>a.day.localeCompare(b.day));
+ const choice=BODY_HISTORY_PERIODS.find(x=>x.id===period)||BODY_HISTORY_PERIODS[0];
+ if(!choice.months||!sorted.length)return sorted;
+ const anchor=new Date(sorted.at(-1).day+'T12:00:00Z');anchor.setUTCMonth(anchor.getUTCMonth()-choice.months);
+ const from=anchor.toISOString().slice(0,10);
+ return sorted.filter(x=>x.day>=from);
+}
+function bodyMatrix(row,historyRows=[],historical=false,historyPeriod='3m'){
  const bmi=get(row,'bmi'),fat=get(row,'bodyFatPct');
  if(bmi===null||fat===null)return `<div class="fdi-matrix-missing">Die BMI-×-Körperfett-Grafik braucht Gewicht, Körperfett und eine dokumentierte Körpergröße bzw. einen importierten BMI. Ein fehlender BMI wird nicht aus einer angenommenen Körpergröße berechnet.</div>`;
  const P={x:77,y:28,w:514,h:492};
@@ -168,7 +177,7 @@ function bodyMatrix(row,historyRows=[],historical=false){
    <text class="fdi-axis-name" text-anchor="end" x="${P.x+P.w}" y="578">Body fat rate (%) · Körperfett</text>
    <line class="fdi-axis-rule" x1="${P.x}" x2="${P.x+P.w}" y1="${P.y+P.h}" y2="${P.y+P.h}"/>
    <line class="fdi-axis-rule" x1="${P.x}" x2="${P.x}" y1="${P.y}" y2="${P.y+P.h}"/>
-  ${historical&&points.length>1?`<polyline class="fdi-history-path" points="${points.map(p=>`${X(p.fat).toFixed(2)},${Y(p.bmi).toFixed(2)}`).join(' ')}"/>${points.map((p,i)=>`<circle class="fdi-history-point ${i===points.length-1?'latest':''}" cx="${X(p.fat).toFixed(2)}" cy="${Y(p.bmi).toFixed(2)}" r="${i===points.length-1?7:3.5}"><title>${esc(p.row.day||'')}: BMI ${esc(num(p.bmi))}, Körperfett ${esc(num(p.fat))} %</title></circle>`).join('')}`:''}
+  ${historical&&points.length?`${points.length>1?`<polyline class="fdi-history-path" points="${points.map(p=>`${X(p.fat).toFixed(2)},${Y(p.bmi).toFixed(2)}`).join(' ')}"/>`:''}${points.map((p,i)=>{const year=String(p.row.day||'').slice(0,4);return `<circle class="fdi-history-point ${historyPeriod==='all'?'fdi-history-year':''} ${i===points.length-1?'latest':''}" ${historyPeriod==='all'?`style="--fdi-history-color:${['#238b83','#8b69b0','#d08b32','#4b83b6'][Number(year)%4]}"`:''} cx="${X(p.fat).toFixed(2)}" cy="${Y(p.bmi).toFixed(2)}" r="${i===points.length-1?7:3.5}"><title>${esc(p.row.day||'')}: BMI ${esc(num(p.bmi))}, Körperfett ${esc(num(p.fat))} %</title></circle>`;}).join('')}`:''}
   ${valid?`<line class="fdi-crosshair-y" x1="${P.x}" x2="${P.x+P.w}" y1="${visibleY.toFixed(2)}" y2="${visibleY.toFixed(2)}"/><line class="fdi-crosshair-x" x1="${visibleX.toFixed(2)}" x2="${visibleX.toFixed(2)}" y1="${P.y}" y2="${P.y+P.h}"/><circle class="fdi-type-point-halo" cx="${visibleX.toFixed(2)}" cy="${visibleY.toFixed(2)}" r="12"/><circle class="fdi-type-point" cx="${visibleX.toFixed(2)}" cy="${visibleY.toFixed(2)}" r="6"/>`:''}
   </svg></div><p class="fdi-matrix-scroll-hint">↔ Matrix seitlich verschieben, um alle Bezeichnungen gut zu lesen.</p>
  <p class="fdi-matrix-values"><strong>${esc(num(fat))} % Körperfett</strong> · <strong>BMI ${esc(num(bmi))}</strong>${active?` · <strong>${esc(active)}</strong>`:''}</p>
@@ -255,13 +264,14 @@ function reportSummary(row,{targetWeightKg=null,whrReferenceSex='',whrHistory=[]
  </section>`;
 }
 
-export function fitdaysInterpretationView(fitdays=[],{today='',range='28',bodyTapeDashboard='',heightCm=null,targetWeightKg=null,smartTapeWhrSeries=[],whrReferenceSex=''}={}){
+export function fitdaysInterpretationView(fitdays=[],{today='',range='28',bodyTapeDashboard='',heightCm=null,targetWeightKg=null,smartTapeWhrSeries=[],whrReferenceSex='',bodyHistoryPeriod='3m'}={}){
  const days=range==='all'?20000:Number(range)||28;
  const until=/^\d{4}-\d{2}-\d{2}$/.test(today)?today:'9999-12-31';
  const d=new Date(until+'T12:00:00Z');const from=Number.isFinite(d.getTime())&&days<10000?(d.setUTCDate(d.getUTCDate()-(days-1)),d.toISOString().slice(0,10)):'0000-01-01';
  const selected=(Array.isArray(fitdays)?fitdays:[]).filter(x=>x?.day>=from&&x?.day<=until&&typeof x.at==='string').sort((a,b)=>a.at.localeCompare(b.at)).map(x=>resolvedBodyMetrics(x,heightCm));
  const allBodyHistory=(Array.isArray(fitdays)?fitdays:[]).filter(x=>typeof x?.at==='string').sort((a,b)=>a.at.localeCompare(b.at)).map(x=>resolvedBodyMetrics(x,heightCm));
  const bodyTypeHistory=allBodyHistory.filter(x=>get(x,'bmi')!==null&&get(x,'bodyFatPct')!==null&&get(x,'bmi')>=15&&get(x,'bmi')<=30&&get(x,'bodyFatPct')>=0&&get(x,'bodyFatPct')<=30);
+ const selectedBodyHistory=fitdaysBodyHistoryWindow(bodyTypeHistory,bodyHistoryPeriod);
  const tapeInRange=(Array.isArray(smartTapeWhrSeries)?smartTapeWhrSeries:[]).filter(x=>x?.day>=from&&x?.day<=until);
  const whrEvidence=currentWhrEvidence(selected,tapeInRange);
  const latestScale=selected.at(-1)||null;
@@ -281,7 +291,7 @@ export function fitdaysInterpretationView(fitdays=[],{today='',range='28',bodyTa
  return bodyTapeDashboard+`<section class="fdi-root" id="fitdays-interpretation" aria-label="Fitdays Referenz- und Werteinterpretation">
   <header class="fdi-head"><div><span class="fdi-eyebrow">KÖRPERANALYSE · REFERENZEN</span><h3>Deine Körperwerte – auf einen Blick</h3><p>Fitdays-artige Statusbalken und die elf beschrifteten Körperregionen; bestehende Dot-Plots und Segmentanalysen folgen darunter.</p></div><small>${esc(latest.day)} · ${selected.length} Messungen</small></header>
   <div class="fdi-personal"><strong>${esc(heightNote)}</strong><span>${measured} von ${measures.length} Werten verfügbar · Fitdays-Werte sind BIA-Schätzungen</span></div>
-  <div class="fdi-layout fdi-report-layout">${reportSummary(latest,{targetWeightKg,whrReferenceSex,whrHistory:whrEvidence.history})}<aside class="fdi-matrix-card"><h4>Body type assessment <small>· Körpertyp</small></h4>${bodyMatrix(latest)}${bodyTypeHistory.length>1?`<details class="fdi-body-history"><summary>Historische Entwicklung anzeigen · ${bodyTypeHistory.length} Messungen</summary>${bodyMatrix(latest,bodyTypeHistory,true)}<p class="fdi-history-range">${esc(bodyTypeHistory[0].day)} → ${esc(bodyTypeHistory.at(-1).day)} · Frühester und letzter Messpunkt sind im Diagramm verbunden. Einzelne Punkte zeigen die importierten BMI- und Körperfettwerte.</p></details>`:''}<details><summary>Zur Einordnung</summary><p>Die elf bezeichneten Bereiche orientieren sich an der Fitdays-Vorlage. Die genaue Hersteller-Referenztabelle ist nicht verfügbar. Farben und Felder sind eine Annäherung zur Visualisierung, keine medizinische Einstufung.</p></details></aside></div>
+  <div class="fdi-layout fdi-report-layout">${reportSummary(latest,{targetWeightKg,whrReferenceSex,whrHistory:whrEvidence.history})}<aside class="fdi-matrix-card"><h4>Body type assessment <small>· Körpertyp</small></h4>${bodyMatrix(latest)}${bodyTypeHistory.length>1?`<details class="fdi-body-history"><summary>Historische Entwicklung · ${BODY_HISTORY_PERIODS.find(x=>x.id===bodyHistoryPeriod)?.label||'3 Monate'} · ${selectedBodyHistory.length} Messungen</summary><div class="fdi-history-periods" role="group" aria-label="Zeitraum für Körpertyp-Verlauf">${BODY_HISTORY_PERIODS.map(x=>`<button type="button" data-action="fdi-body-history-period" data-id="${x.id}" class="${x.id===bodyHistoryPeriod?'selected':''}" aria-pressed="${x.id===bodyHistoryPeriod}">${x.label}</button>`).join('')}</div>${bodyMatrix(latest,selectedBodyHistory,true,bodyHistoryPeriod)}<p class="fdi-history-range">${selectedBodyHistory.length?`${esc(selectedBodyHistory[0].day)} → ${esc(selectedBodyHistory.at(-1).day)} · `:''}${bodyHistoryPeriod==='all'?`Jahresfarben zeigen den Messzeitraum; `:''}Die Verbindungslinie folgt den importierten BMI- und Körperfettmessungen.</p>${bodyHistoryPeriod==='all'?`<div class="fdi-history-legend" aria-label="Messpunkte nach Jahr einfärben">${[...new Set(selectedBodyHistory.map(x=>x.day.slice(0,4)))].map((year,i)=>`<span><i style="--fdi-history-color:${['#238b83','#8b69b0','#d08b32','#4b83b6'][Number(year)%4]}"></i>${esc(year)}</span>`).join('')}<span><i class="fdi-history-current"></i>Letzter Messpunkt</span></div>`:''}</details>`:''}<details><summary>Zur Einordnung</summary><p>Die elf bezeichneten Bereiche orientieren sich an der Fitdays-Vorlage. Die genaue Hersteller-Referenztabelle ist nicht verfügbar. Farben und Felder sind eine Annäherung zur Visualisierung, keine medizinische Einstufung.</p></details></aside></div>
   ${fatMassVisualView(selected)}
   ${fitdaysDynamicBodyView(selected,{heightCm})}
   <details class="fdi-more"><summary>Detailansichten der Messwerte · ${measured} von ${measures.length} verfügbar</summary><div class="fdi-gauges fdi-secondary">${measures.map(m=>gauge(latest,m.key==='whr'?whrEvidence.history.map(x=>({day:x.day,at:x.at,whr:x.ratio})):selected,m)).join('')}</div></details>

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {fitdaysInterpretationView,fitdaysBodyTypeZone,resolvedBodyMetrics} from '../client/src/fitdays-interpretation-v57759402517.js';
+import {fitdaysInterpretationView,fitdaysBodyTypeZone,resolvedBodyMetrics,fitdaysBodyHistoryWindow} from '../client/src/fitdays-interpretation-v57759402517.js';
 const sample={day:'2026-10-29',at:'2026-10-29T07:00:00',weightKg:87.1,bodyFatPct:24.4,visceralFat:8,bmrKcal:1791,fatFreeKg:65.9};
 const make=(r=sample,opts={})=>fitdaysInterpretationView([r],{today:'2026-10-30',range:'28',heightCm:184,...opts});
 test('Report shows eleven body type cells, Fitdays-style categorical strips, and accurate point',()=>{
@@ -41,7 +41,7 @@ test('Unexported arm and leg muscle index is omitted; body-type history is avail
  ];
  const html=fitdaysInterpretationView(records,{today:'2026-10-30',range:'28',heightCm:184});
  assert.doesNotMatch(html,/Muskelindex Arme\/Beine/);
- assert.match(html,/Historische Entwicklung anzeigen · 3 Messungen/);
+ assert.match(html,/Historische Entwicklung · 3 Monate · 3 Messungen/);
  assert.match(html,/fdi-history-path/);
  assert.match(html,/2026-09-04 → 2026-10-29/);
 });
@@ -53,7 +53,28 @@ test('Only selected body matrix visualization changes; transformation, configure
  assert.doesNotMatch(main,/heightCm:184,targetWeightKg:/);
  assert.match(main,/\+bodyTransformationView\(state,/);
  assert.match(main,/\+healthBodyView\(/);
- assert.match(release,/0\.5\.92\.148/);
+ assert.match(release,/0\.5\.92\.149/);
  const b=JSON.stringify(sample);make();assert.equal(JSON.stringify(sample),b);
  assert.equal(resolvedBodyMetrics(sample,184).bmiOrigin,'computed');
+});
+test('Body type history defaults to three months, offers longer windows, and colors total-history years',()=>{
+ const records=[
+  {...sample,day:'2024-09-04',at:'2024-09-04T07:00:00',bmi:25.2,bodyFatPct:24.8},
+  {...sample,day:'2025-12-29',at:'2025-12-29T07:00:00',bmi:25.0,bodyFatPct:23.8},
+  {...sample,day:'2026-03-29',at:'2026-03-29T07:00:00',bmi:24.9,bodyFatPct:23.1},
+  {...sample,day:'2026-09-29',at:'2026-09-29T07:00:00',bmi:24.7,bodyFatPct:22.3},
+  {...sample,day:'2026-12-29',at:'2026-12-29T07:00:00',bmi:24.5,bodyFatPct:21.2}
+ ];
+ assert.deepEqual(fitdaysBodyHistoryWindow(records,'3m').map(x=>x.day),['2026-09-29','2026-12-29']);
+ assert.equal(fitdaysBodyHistoryWindow(records,'6m').length,2);
+ assert.equal(fitdaysBodyHistoryWindow(records,'9m').length,3);
+ assert.equal(fitdaysBodyHistoryWindow(records,'1y').length,4);
+ assert.equal(fitdaysBodyHistoryWindow(records,'all').length,5);
+ const recent=fitdaysInterpretationView(records,{today:'2026-12-29',range:'all',heightCm:184});
+ assert.match(recent,/Historische Entwicklung · 3 Monate · 2 Messungen/);
+ assert.match(recent,/data-id="6m"/);assert.match(recent,/data-id="9m"/);assert.match(recent,/data-id="1y"/);assert.match(recent,/data-id="all"/);
+ const all=fitdaysInterpretationView(records,{today:'2026-12-29',range:'all',heightCm:184,bodyHistoryPeriod:'all'});
+ assert.match(all,/Historische Entwicklung · Gesamt · 5 Messungen/);
+ assert.match(all,/2024/);assert.match(all,/2025/);assert.match(all,/2026/);
+ assert.match(all,/fdi-history-year/);assert.match(all,/fdi-history-legend/);
 });

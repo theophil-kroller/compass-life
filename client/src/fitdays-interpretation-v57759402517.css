@@ -68,8 +68,16 @@
 .fdi-body-history>summary{cursor:pointer;color:#376b5d;font-weight:700;font-size:.74rem;line-height:1.45}
 .fdi-history-path{fill:none;stroke:#1d8174;stroke-width:2;stroke-dasharray:3 2;opacity:.72}
 .fdi-history-point{fill:#2f998b;stroke:#fff;stroke-width:1.2;opacity:.68}
+.fdi-history-point.fdi-history-year{fill:var(--fdi-history-color,#238b83);opacity:.88}
 .fdi-history-point.latest{fill:#e2a53a;stroke:#fff;stroke-width:2;opacity:1}
 .fdi-history-range{font-size:.68rem;color:#637a70;line-height:1.5;margin:2px 4px 8px}
+.fdi-history-periods{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0 7px}
+.fdi-history-periods button{border:1px solid #d5e0da;border-radius:999px;background:#fff;color:#36594e;padding:5px 9px;font:600 .68rem/1.2 system-ui,sans-serif;cursor:pointer}
+.fdi-history-periods button.selected{background:#1d6258;border-color:#1d6258;color:#fff}
+.fdi-history-legend{display:flex;flex-wrap:wrap;gap:7px 12px;margin:4px 4px 9px;color:#52675e;font-size:.68rem}
+.fdi-history-legend span{display:inline-flex;align-items:center;gap:5px}
+.fdi-history-legend i{width:9px;height:9px;border-radius:50%;background:var(--fdi-history-color,#238b83);display:inline-block}
+.fdi-history-legend .fdi-history-current{background:#e2a53a}
 .fdi-report-layout .fdi-matrix-values{font-size:.85rem;margin-top:5px}
 .fdi-report-layout .fdi-matrix-card .fdi-subtle{font-size:.72rem}
 .fdi-more .fdi-secondary{grid-template-columns:repeat(3,minmax(0,1fr))}
