@@ -64,6 +64,12 @@
 .fdi-matrix-svg .fdi-crosshair-y,.fdi-matrix-svg .fdi-crosshair-x{stroke:#136860;stroke-width:1.2;stroke-dasharray:5 5;opacity:.75}
 .fdi-type-point-halo{fill:#fff;stroke:#157368;stroke-width:2.4}
 .fdi-type-point{fill:#167f75}
+.fdi-body-history{margin-top:10px;padding-top:9px;border-top:1px solid #e4ebe7}
+.fdi-body-history>summary{cursor:pointer;color:#376b5d;font-weight:700;font-size:.74rem;line-height:1.45}
+.fdi-history-path{fill:none;stroke:#1d8174;stroke-width:2;stroke-dasharray:3 2;opacity:.72}
+.fdi-history-point{fill:#2f998b;stroke:#fff;stroke-width:1.2;opacity:.68}
+.fdi-history-point.latest{fill:#e2a53a;stroke:#fff;stroke-width:2;opacity:1}
+.fdi-history-range{font-size:.68rem;color:#637a70;line-height:1.5;margin:2px 4px 8px}
 .fdi-report-layout .fdi-matrix-values{font-size:.85rem;margin-top:5px}
 .fdi-report-layout .fdi-matrix-card .fdi-subtle{font-size:.72rem}
 .fdi-more .fdi-secondary{grid-template-columns:repeat(3,minmax(0,1fr))}

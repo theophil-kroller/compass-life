@@ -33,15 +33,27 @@ test('Outside diagram bounds has no fake plotted marker; missing BMI uses missin
  const missing=fitdaysInterpretationView([{...sample,bmi:null}],{today:'2026-10-30',heightCm:null});
  assert.match(missing,/BMI wird nicht aus einer angenommenen Körpergröße berechnet/);
 });
+test('Unexported arm and leg muscle index is omitted; body-type history is available on demand',()=>{
+ const records=[
+  {...sample,day:'2026-09-04',at:'2026-09-04T18:04:00',bmi:25.2,bodyFatPct:24.8},
+  {...sample,day:'2026-10-04',at:'2026-10-04T07:00:00',bmi:24.9,bodyFatPct:23.1},
+  {...sample,day:'2026-10-29',at:'2026-10-29T07:00:00',bmi:24.5,bodyFatPct:21.2}
+ ];
+ const html=fitdaysInterpretationView(records,{today:'2026-10-30',range:'28',heightCm:184});
+ assert.doesNotMatch(html,/Muskelindex Arme\/Beine/);
+ assert.match(html,/Historische Entwicklung anzeigen · 3 Messungen/);
+ assert.match(html,/fdi-history-path/);
+ assert.match(html,/2026-09-04 → 2026-10-29/);
+});
 test('Only selected body matrix visualization changes; transformation, configured height, release and original measurements remain',()=>{
  const main=readFileSync(new URL('../client/src/main-full-v57759402510.js',import.meta.url),'utf8');
  const release=readFileSync(new URL('../client/src/compass-release-v57759402519.js',import.meta.url),'utf8');
- assert.match(main,/insightTab==='body'\?fitdaysInterpretationView/);
+ assert.match(main,/fitdaysInterpretationView\(state\?\.healthImports\?\.fitdays\|\|\[\],\{today:localDate\(\),range:insightPeriod/);
  assert.match(main,/heightCm:bodyHeightCm,targetWeightKg:/);
  assert.doesNotMatch(main,/heightCm:184,targetWeightKg:/);
  assert.match(main,/\+bodyTransformationView\(state,/);
  assert.match(main,/\+healthBodyView\(/);
- assert.match(release,/0\.5\.91\.20/);
+ assert.match(release,/0\.5\.92\.148/);
  const b=JSON.stringify(sample);make();assert.equal(JSON.stringify(sample),b);
  assert.equal(resolvedBodyMetrics(sample,184).bmiOrigin,'computed');
 });
