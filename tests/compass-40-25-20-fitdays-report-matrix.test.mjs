@@ -53,7 +53,7 @@ test('Only selected body matrix visualization changes; transformation, configure
  assert.doesNotMatch(main,/heightCm:184,targetWeightKg:/);
  assert.match(main,/\+bodyTransformationView\(state,/);
  assert.match(main,/\+healthBodyView\(/);
- assert.match(release,/0\.5\.92\.151/);
+ assert.match(release,/0\.5\.92\.153/);
  const b=JSON.stringify(sample);make();assert.equal(JSON.stringify(sample),b);
  assert.equal(resolvedBodyMetrics(sample,184).bmiOrigin,'computed');
 });
