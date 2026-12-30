@@ -32,9 +32,10 @@ test('fast launch renders its lightweight screen and defers Today analytics',()=
  assert.match(main,/function warmNutrition67\(\)[\s\S]*?tab==='fast'/);
 });
 
-test('mobile Compass header places Menu and Workout buttons around the compass mark',()=>{
- assert.match(main,/class="brand">\$\{state&&compactMobileLaunch218\(\)\?`<button[^`]*brand-fast-menu218[^`]*data-id="food"/);
- assert.match(main,/premium751-brandmark[^`]*\$\{state&&compactMobileLaunch218\(\)\?`<button[^`]*brand-fast-workout218[^`]*data-id="workout"/);
+test('mobile locked and unlocked headers place Menu and Workout buttons around the compass mark',()=>{
+ assert.match(main,/class="brand">\$\{compactMobileLaunch218\(\)\?`<button[^`]*brand-fast-menu218[^`]*data-id="food"/);
+ assert.match(main,/premium751-brandmark[^`]*\$\{compactMobileLaunch218\(\)\?`<button[^`]*brand-fast-workout218[^`]*data-id="workout"/);
+ assert.match(main,/class="lock-brand-fast218">\$\{compactMobileLaunch218\(\)\?`<button[^`]*data-id="food"[\s\S]*?class="compass54-mark"[\s\S]*?data-id="workout"/);
  assert.match(css,/\.brand-fast-action218\{display:none\}/);
  assert.match(css,/@media\(max-width:700px\)\{\.brand-fast-action218\{display:inline-flex/);
 });
