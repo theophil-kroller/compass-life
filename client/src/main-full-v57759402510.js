@@ -2,6 +2,7 @@ import {feelingInviteView111,dismissFeelingInvite111} from './feeling-invitation
 import {todayBP70} from './bp-today-v059270.js';
 import {attachGarminStrengthActivityCsv} from './garmin-strength-activity-csv-v059135.js';
 import './work-focus-v0592103.css';
+import './fast-launch-v0592151.css';
 import {openOmron70} from './bp-dashboard-v059270.js';
 import {paintPriorityHints63,priorityMatrix63} from './strategic-priority-v059263.js';
 import {ordered62,ordered64,moveOrder62,priorityChange62,priority62,priorityControl62,priorityFilters62,poolRow62,mergePriority62,priorityField65,projectPriorityView65,bindPriority62,readPrioritySort64,writePrioritySort64} from './priority-control-v059262.js';
@@ -380,7 +381,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.150';
+const COMPASS_CLIENT_VERSION='0.5.92.151';
 const app=document.getElementById('app');
 let todayTrainingSnapshotOpen292=true;
 globalThis.__compassTodayTrainingSnapshotOpen292=true;
@@ -797,7 +798,7 @@ async function outlook724Fetch(auto=false){
  }catch(ex){if(epoch!==calendarEpoch218||bridgeKey!==outlook724Token)return;outlook724Connected=false;outlook724Status='Outlook nicht erreichbar: '+(ex.name==='AbortError'?'Zeitüberschreitung':ex.message)+'. Alternativ die JSON-Datei exportieren und hier auswählen.';redraw=true;}
  finally{outlook724Busy=false;paintMail224();if(state&&epoch===calendarEpoch218&&bridgeKey===outlook724Token&&tab==='inbox'&&redraw&&!document.activeElement?.closest?.('form'))render();else if(trigger?.isConnected){trigger.disabled=false;trigger.textContent='Lokal abrufen';}}
 }
-if(typeof setInterval==='function')setInterval(()=>{if(state&&outlook724Token&&['inbox','today'].includes(tab)&&Date.now()-outlook724LastAttempt>900000)outlook724Fetch(true).catch(()=>{});},30000);
+if(typeof setInterval==='function')setInterval(()=>{if(state&&!compactMobileLaunch218()&&outlook724Token&&['inbox','today'].includes(tab)&&Date.now()-outlook724LastAttempt>900000)outlook724Fetch(true).catch(()=>{});},30000);
 async function outlook61ApplySnapshot(data,guard=()=>!!state,fromBridge=false){
  if(!guard())return;
  await mutate(s=>{s.outlookCalendar61=applyOutlookSnapshot61(s.outlookCalendar61,data);},null,true);
@@ -811,9 +812,12 @@ async function restoreOutlook218(){
 function resetCalendars218(){outlookRequest219++;outlook61Busy=false;outlookDiag219=emptyDiagnostics219();calendarEpoch218++;googleAttempt218=0;googleError218=false;outlookAttempt218=0;outlookError218=false;outlook61LastScan=0;outlook61Connected=false;outlook724Token='';outlook724Connected=false;outlook724Preview=[];outlook724LastAttempt=0;outlook724Status='';outlook724Open=false;outlook61Message='';}
 function calendarStatusMarkup218(system=false,compact=false){const now=Date.now(),googleAuthorized=!!calendarToken&&now<calendarExpires;
  return calendarSyncMarkup218(calendarSource218({at:calendarUpdatedAt,connected:googleAuthorized,busy:calendarBusy,error:googleError218,now}),calendarSource218({at:state?.outlookCalendar61?.updatedAt,connected:outlook61Connected,busy:outlook61Busy,error:outlookError218,now}),{googleAuthorized,outlookConfigured:!!outlook724Token,system,compact,outlookBusy:outlook61Busy,diagnostic:bridgeStatus219(outlookDiag219,!!outlook724Token,state?.outlookCalendar61?.updatedAt)});}
-function resumeCalendars218(){if(!state||document.visibilityState!=='visible'||document.activeElement?.closest?.('form'))return;const now=Date.now();
+function compactMobileLaunch218(){return typeof window!=='undefined'&&window.matchMedia?.('(max-width: 700px)').matches===true;}
+function resumeCalendars218(){if(!state||tab==='fast'||document.visibilityState!=='visible'||document.activeElement?.closest?.('form'))return;const now=Date.now();
  if(shouldRefreshCalendar218({unlocked:!!state,visible:true,online:navigator.onLine,authorized:!!calendarToken&&now<calendarExpires,busy:calendarBusy,lastAttempt:Math.max(googleAttempt218,calendarUpdatedAt),now,interval:GOOGLE_REFRESH_MS}))void fetchCalendar().catch(()=>{});
- if(shouldRefreshCalendar218({unlocked:!!state,visible:true,authorized:!!outlook724Token,busy:outlook61Busy,lastAttempt:outlookAttempt218,now,interval:OUTLOOK_REFRESH_MS}))void outlook61Refresh(true);
+ // The desktop Outlook bridge runs on the computer, not on the phone. Keep its
+ // polling off the mobile interaction path and leave the explicit refresh available.
+ if(!compactMobileLaunch218()&&shouldRefreshCalendar218({unlocked:!!state,visible:true,authorized:!!outlook724Token,busy:outlook61Busy,lastAttempt:outlookAttempt218,now,interval:OUTLOOK_REFRESH_MS}))void outlook61Refresh(true);
 }
 function paintOutlook219(){
  const icons=app.querySelector('.cs228-icons');if(icons){const wrapper=document.createElement('div');wrapper.innerHTML=calendarStatusMarkup218(false,true);const fresh=wrapper.firstElementChild;if(fresh){icons.replaceWith(fresh);compass55BindDataActions(fresh);}}
@@ -848,6 +852,9 @@ document.addEventListener('visibilitychange',resumeCalendars218);window.addEvent
 let captureBulkOpen=false,captureBulkMode='lines',captureBulkRaw='',captureBulkPreview=null;
 const bootSearch=new URLSearchParams(location.search);
 const bootCapture=bootSearch.get('capture')==='1';
+const bootLaunch=['workout','food'].includes(bootSearch.get('launch'))?bootSearch.get('launch'):'';
+let launchWorkoutAfterUnlock=bootLaunch==='workout';
+let launchFoodAfterUnlock=bootLaunch==='food';
 const bootView=bootSearch.get('view');
 if(['today','inbox','review','forecast','overview','someday','activity','people','progress','recovery','insights','finance','projects','templates','shopping','next','flagged','hold'].includes(bootView))tab=bootView;
 if(bootView==='health'||bootView==='places')tab='insights';
@@ -1837,7 +1844,7 @@ function nutritionMenu67(){
  const html=nutritionQuickView(state);nutritionMenuCache67={owner:state,journal,rev,bucket,html};return html;
 }
 function warmNutrition67(){
- if(!state){nutritionMenuCache67=null;clearTimeout(nutritionWarmTimer67);return;}
+ if(!state||tab==='fast'){if(!state)nutritionMenuCache67=null;clearTimeout(nutritionWarmTimer67);return;}
  clearTimeout(nutritionWarmTimer67);nutritionWarmTimer67=setTimeout(()=>{if(state&&!nutritionQuickOpen&&document.visibilityState==='visible'&&Date.now()-lastActivity>=2500&&!journalSyncBusy)nutritionMenu67();},3000);
 }
 function nutritionQuickOverlay(){
@@ -2673,6 +2680,7 @@ function vaultScreen(){
  return `<main class="compass54-lock" aria-label="Compass Tresor entsperren oder wiederherstellen">
  <section class="compass54-lock-card"><img class="compass54-mark" src="${import.meta.env.BASE_URL}icon-192.png" alt="" width="68" height="68"/>
  <h1>${hasVault?'Willkommen zurück':recovering?'Tresor wiederherstellen':'Neuen Tresor einrichten'}</h1><p>${hasVault?'Dein persönlicher Arbeitsraum ist geschützt.':recovering?'Kein lokaler Tresor erkannt. Gib deine bisherige Passphrase ein. Compass sucht automatisch eine verschlüsselte Cloud-Sicherung – ohne Google-Anmeldung.':'Nur wenn du noch nie einen Compass-Tresor hattest: neue Passphrase festlegen.'}</p>
+ ${hasVault?`<div class="fast-launch-tiles" aria-label="Schnell starten"><button type="button" class="fast-launch-tile" data-action="fast-launch" data-id="workout"><span aria-hidden="true">💪</span><strong>Workout starten</strong><small>Direkt zum Coach-Workout</small></button><button type="button" class="fast-launch-tile" data-action="fast-launch" data-id="food"><span aria-hidden="true">🍽️</span><strong>Menü erfassen</strong><small>Lokal und verschlüsselt vormerken</small></button></div>`:''}
  ${notice?`<div class="alert" role="status">${h(notice)}</div>`:''}
  ${error?`<div class="alert bad" role="alert">${h(error)}</div>`:''}
  <form id="vault-form" autocomplete="on"><label class="sr-only" for="passphrase">Tresor-Passphrase</label><input id="passphrase" name="passphrase" type="password" required minlength="12" autocomplete="current-password" placeholder="Bisherige Tresor-Passphrase" />
@@ -2680,6 +2688,9 @@ function vaultScreen(){
  <button type="submit" class="primary-btn">${hasVault?'Entsperren':recovering?'Sicher aus Cloud wiederherstellen':'Neuen Tresor erstellen'}</button>
  ${!hasVault?`<button type="button" class="secondary-btn" data-action="vault-recovery-toggle">${recovering?'Ich habe keinen Tresor – neu einrichten':'Ich habe bereits einen Tresor – wiederherstellen'}</button><label class="restore-label" for="encrypted-import">Alternativ: Verschlüsseltes JSON-Backup importieren</label><input id="encrypted-import" type="file" accept="application/json"/><small>Automatisch funktioniert es, sobald ein anderes Gerät einen vollständigen Cloud-Tresor gesichert hat. Eine fehlende Sicherung verändert keine lokalen Daten.</small>`:''}
  </form><small class="compass54-lock-foot">Compass · Relaxed Control · Lokal verschlüsselt</small></section></main>`;
+}
+function fastLaunchScreen(){
+ return `<main class="fast-launch-screen"><header><img src="${import.meta.env.BASE_URL}icon-192.png" width="42" height="42" alt=""/><div><strong>Compass</strong><small>Lokaler Schnellstart</small></div></header><section><p class="capture-eyebrow">RELAXED CONTROL</p><h1>Was möchtest du jetzt tun?</h1><p>Workout und Ernährung starten direkt. Andere Compass-Bereiche bleiben geschlossen, bis du sie öffnest.</p><div class="fast-launch-tiles"><button type="button" class="fast-launch-tile" data-action="fast-launch" data-id="workout"><span aria-hidden="true">💪</span><strong>Workout starten</strong><small>Direkt zum Coach-Workout</small></button><button type="button" class="fast-launch-tile" data-action="fast-launch" data-id="food"><span aria-hidden="true">🍽️</span><strong>Menü erfassen</strong><small>Verschlüsselt lokal speichern</small></button></div><button type="button" class="secondary-btn" data-action="fast-open-today">Heute öffnen</button></section><footer>Compass · Lokal verschlüsselt</footer></main>`;
 }
 
 // Only the requested Intelligence runs. A rendered recommendation remains a snapshot.
@@ -4008,7 +4019,7 @@ function render(interactive=false){
  app.querySelectorAll('[data-prep226-group]').forEach(el=>{if(el.open)prep226Open.add(el.dataset.prep226Group);else prep226Open.delete(el.dataset.prep226Group);});
  const screenMeasurement=performanceTrace.start();
  let html;
- try{html=tab==='activity'?activityScreen():tab==='people'?peopleScreen():tab==='progress'?progressScreen():tab==='finance'?financeScreen():tab==='insights'?insightsScreen():tab==='recovery'?recoveryScreen():tab==='system'?systemScreen():tab==='inbox'?inboxScreen():tab==='overview'?homeScreen():tab==='forecast'?forecastScreen():tab==='radar'?radarScreen():tab==='someday'?somedayScreen():tab==='review'?reviewScreen():tab==='shopping'?shoppingScreen():['projects','templates'].includes(tab)?projectScreen():['next','flagged','hold'].includes(tab)?workflowScreen(tab):todayScreen();}
+ try{html=tab==='fast'?fastLaunchScreen():tab==='activity'?activityScreen():tab==='people'?peopleScreen():tab==='progress'?progressScreen():tab==='finance'?financeScreen():tab==='insights'?insightsScreen():tab==='recovery'?recoveryScreen():tab==='system'?systemScreen():tab==='inbox'?inboxScreen():tab==='overview'?homeScreen():tab==='forecast'?forecastScreen():tab==='radar'?radarScreen():tab==='someday'?somedayScreen():tab==='review'?reviewScreen():tab==='shopping'?shoppingScreen():['projects','templates'].includes(tab)?projectScreen():['next','flagged','hold'].includes(tab)?workflowScreen(tab):todayScreen();}
  catch(ex){if(tab!=='projects'&&tab!=='templates')throw ex;
    console.error('Compass Projektnavigation: Anzeige fehlgeschlagen',ex);
    // A broken older project hierarchy must never leave the sidebar inert.
@@ -4025,7 +4036,7 @@ function render(interactive=false){
  const history46=tab==='today'&&state?meetingHistoryView46(app):null;
  const weekScroll43=app.querySelector('.ww43-scroll')?.scrollLeft??0;
  const teachingDetails47=new Map([...app.querySelectorAll('[data-ti47-details]')].map(el=>[el.dataset.ti47Details,el.open]));
- preserveEarlyWarning214(app,()=>{app.innerHTML=html;});compass55BindDataActions(app);bind();if(renameDraft66!=null&&inlineEditingTaskId){const field=app.querySelector('.v559-rename-input');if(field)field.value=renameDraft66;else inlineEditingTaskId=null;}try{refreshEarlyWarningIsland214();queuePlanningNotice49();queuePriorityHints65();}catch(ex){console.warn('Compass: Hinweis-Aktualisierung fehlgeschlagen',ex);}if(deadline51Snapshot&&tab==='today')showDeadline51();if(reopen225){const dialog=app.querySelector('#rc225-dialog');dialog?.showModal();if(dialog)dialog.scrollTop=df42Scroll;}for(const el of app.querySelectorAll('[data-r49-group]'))if(researchGroups49.has(el.dataset.r49Group))el.open=true;if(df42SettingsOpen){const settings=app.querySelector('[data-df42-settings]');if(settings)settings.open=true;}if(history234)restoreUkoHistory234(app,history234);if(history46)restoreMeetingHistory46(app,history46);for(const el of app.querySelectorAll('[data-ti47-details]'))if(teachingDetails47.get(el.dataset.ti47Details)===true)el.open=true;const weekScroller43=app.querySelector('.ww43-scroll');if(weekScroller43)weekScroller43.scrollLeft=weekScroll43;if(tab==='today'&&state){ctx42BindHover();ctx39ScheduleAuto();}void mountPremiumAnatomy(app).catch(err=>console.warn('Compass Anatomiekarte konnte nicht geladen werden:',err));
+ preserveEarlyWarning214(app,()=>{app.innerHTML=html;});compass55BindDataActions(app);bind();if(renameDraft66!=null&&inlineEditingTaskId){const field=app.querySelector('.v559-rename-input');if(field)field.value=renameDraft66;else inlineEditingTaskId=null;}if(tab!=='fast')try{refreshEarlyWarningIsland214();queuePlanningNotice49();queuePriorityHints65();}catch(ex){console.warn('Compass: Hinweis-Aktualisierung fehlgeschlagen',ex);}if(deadline51Snapshot&&tab==='today')showDeadline51();if(reopen225){const dialog=app.querySelector('#rc225-dialog');dialog?.showModal();if(dialog)dialog.scrollTop=df42Scroll;}for(const el of app.querySelectorAll('[data-r49-group]'))if(researchGroups49.has(el.dataset.r49Group))el.open=true;if(df42SettingsOpen){const settings=app.querySelector('[data-prep226-settings]');if(settings)settings.open=true;}if(history234)restoreUkoHistory234(app,history234);if(history46)restoreMeetingHistory46(app,history46);for(const el of app.querySelectorAll('[data-ti47-details]'))if(teachingDetails47.get(el.dataset.ti47Details)===true)el.open=true;const weekScroller43=app.querySelector('.ww43-scroll');if(weekScroller43)weekScroller43.scrollLeft=weekScroll43;if(tab==='today'&&state){ctx42BindHover();ctx39ScheduleAuto();}if(tab!=='fast')void mountPremiumAnatomy(app).catch(err=>console.warn('Compass Anatomiekarte konnte nicht geladen werden:',err));
  performanceTrace.end('DOM + Events',tab,domMeasurement);
  editDraftGuard.afterRender(editDraftFocus);if(agendaOpen58)for(const host of app.querySelectorAll('[data-agenda58-host]')){const view=agendaOpen58.get(host.dataset.agenda58Host);if(view)restoreAgendaDetails58(host,view);}lastEditRenderSignature=editRenderSignature();restoreCaptureDraft(captureFocus);restorePeopleScroll(scrollBeforeRender);if(insightScrollBefore){const target=app.querySelector('.fw681-full-log');if(target)target.scrollTop=insightScrollBefore.log;const content=app.querySelector('.content');if(content)content.scrollTop=insightScrollBefore.content;requestAnimationFrame(()=>window.scrollTo?.({top:insightScrollBefore.page,behavior:'instant'}));}if(feelingOverlayOpen){const modal=app.querySelector('#fw65-dialog');if(modal)modal.scrollTop=feelingScrollBefore;}
  if(feelingFocused){let field=feelingFocused.id?app.querySelector('#'+feelingFocused.id):null;if(!field&&feelingFocused.name)field=app.querySelector('.fw65-emotion[data-id="'+feelingFocused.name+'"]');if(field?.focus){field.focus({preventScroll:true});if(Number.isInteger(feelingFocused.start)&&Number.isInteger(feelingFocused.end)&&typeof field.setSelectionRange==='function')try{field.setSelectionRange(feelingFocused.start,feelingFocused.end);}catch{}}}
@@ -4912,10 +4923,17 @@ function bind() {
       syncQuickPublicFromState();restoreCalendarFromVault(state);
       compass55Mode='focus';
       try{localStorage.setItem(COMPASS55_MODE_KEY,'focus');}catch{}
-      if(!captureAfterUnlock&&!bootView){tab='today';selectedDay=localDateString(new Date());calendarMonth=new Date(selectedDay+'T12:00:00');lastObservedLocalDay=selectedDay;manuallyChosenDay=false;todayInspectorOpen=false;calmNavGroup='';}
+      if(!captureAfterUnlock&&!bootView&&!bootLaunch&&!launchWorkoutAfterUnlock&&!launchFoodAfterUnlock){tab='today';selectedDay=localDateString(new Date());calendarMonth=new Date(selectedDay+'T12:00:00');lastObservedLocalDay=selectedDay;manuallyChosenDay=false;todayInspectorOpen=false;calmNavGroup='';}
+      if(bootLaunch||launchWorkoutAfterUnlock||launchFoodAfterUnlock)tab='fast';
       if(captureAfterUnlock){captureOverlayOpen=true;captureAfterUnlock=false;}lastActivity=Date.now();coreIdlePolicy.noteActivity(lastActivity);
-      healthDaysReady216=false;healthRequest216++;personalAnalysis280Snapshot=await vault.loadPersonalAnalysis280().catch(()=>null);trainingProgress292Snapshot=await vault.loadTrainingProgress292().catch(()=>null);analysisScheduler278.start();intelligence213.start({eager:false});await restoreOutlook218();
-      reportUnlockStage137('render');toast('Lokaler Tresor bereit'+recoveryMessage+'.');schedulePersonalAnalysis280(8000);scheduleTrainingProgress292(8000);void intelligence213.refreshNow();resumeSession().catch(()=>{});resumeCalendars218();}catch(ex){reportUnlockStage137('error');toast(ex.message,true);}finally{delete vaultForm.dataset.unlocking62;vaultForm.removeAttribute('aria-busy');if(submit){submit.disabled=false;submit.textContent='Entsperren';}performanceTrace.end('Tresor entsperren',tab,unlockMeasurement);}
+      const fastQuickLaunch=Boolean(bootLaunch||launchWorkoutAfterUnlock||launchFoodAfterUnlock);healthDaysReady216=false;healthRequest216++;if(fastQuickLaunch){personalAnalysis280Snapshot=null;trainingProgress292Snapshot=null;}else{personalAnalysis280Snapshot=await vault.loadPersonalAnalysis280().catch(()=>null);trainingProgress292Snapshot=await vault.loadTrainingProgress292().catch(()=>null);}analysisScheduler278.start();intelligence213.start({eager:false});await restoreOutlook218();
+      reportUnlockStage137('render');toast('Lokaler Tresor bereit'+recoveryMessage+'.');if(!fastQuickLaunch){schedulePersonalAnalysis280(8000);scheduleTrainingProgress292(8000);}if(!fastQuickLaunch||launchWorkoutAfterUnlock||bootLaunch==='workout')void intelligence213.refreshNow();resumeSession().catch(()=>{});resumeCalendars218();
+      // Android home-screen shortcuts land in the existing quick flows after
+      // the local vault opens. The menu flow can also open directly while locked
+      // once its write-only encrypted capture key has been provisioned.
+      if(launchFoodAfterUnlock){launchFoodAfterUnlock=false;history.replaceState(null,'',location.pathname);setTimeout(()=>runAction('pj92-food-open'),0);}
+      if(launchWorkoutAfterUnlock){launchWorkoutAfterUnlock=false;history.replaceState(null,'',location.pathname);setTimeout(()=>runAction('str620-guided-start'),0);}
+    }catch(ex){reportUnlockStage137('error');toast(ex.message,true);}finally{delete vaultForm.dataset.unlocking62;vaultForm.removeAttribute('aria-busy');if(submit){submit.disabled=false;submit.textContent='Entsperren';}performanceTrace.end('Tresor entsperren',tab,unlockMeasurement);}
   };
 
 
@@ -5779,6 +5797,20 @@ async function runAction(action,id,stepId=null,plannerDay=null) {
  return runActionImpl230(action,id,stepId,plannerDay);
 }
 async function runActionImpl230(action,id,stepId=null,plannerDay=null) {
+ if(action==='fast-open-today'){tab='today';selectedDay=localDateString(new Date());render(true);schedulePersonalAnalysis280(0);scheduleTrainingProgress292(0);void intelligence213.refreshNow();resumeCalendars218();return;}
+ if(action==='fast-launch'){
+  if(id==='workout'){
+   launchFoodAfterUnlock=false;launchWorkoutAfterUnlock=!state;
+   if(state){launchWorkoutAfterUnlock=false;await runActionImpl230('str620-guided-start');return;}
+   notice='Nach dem Entsperren öffnet Compass direkt dein Workout.';render(true);app.querySelector('#passphrase')?.focus({preventScroll:true});return;
+  }
+  if(id==='food'){
+   launchWorkoutAfterUnlock=false;launchFoodAfterUnlock=!state;
+   if(!state&&sealedCaptureAvailable){launchFoodAfterUnlock=false;nutritionQuickOpen=true;render(true);app.querySelector('#food113-search')?.focus({preventScroll:true});return;}
+   if(state){launchFoodAfterUnlock=false;await runActionImpl230('pj92-food-open');return;}
+   notice='Nach dem Entsperren öffnet Compass direkt die Menü-Erfassung.';render(true);app.querySelector('#passphrase')?.focus({preventScroll:true});return;
+  }
+ }
  if(action==='fdi-body-history-period'){
   if(!['3m','6m','9m','1y','all'].includes(id))return;
   bodyTypeHistoryPeriod=id;render(true);
@@ -8289,5 +8321,8 @@ setInterval(async()=>{if(state&&!idleLockInProgress210&&vaultIdleElapsed163({now
 (async()=>{
   try{config=await fetch(`${import.meta.env.BASE_URL}runtime-config.json`,{cache:'no-store'}).then(r=>r.json());}
   catch{config={};}
-  hasVault=await vault.exists();sealedCaptureAvailable=hasVault?await vault.sealedCaptureReady():false;if(bootCapture&&hasVault&&sealedCaptureAvailable){captureAfterUnlock=false;captureOverlayOpen=true;captureNeedsInitialFocus=true;}render();if(bootCapture)history.replaceState(null,'',location.pathname);
+  hasVault=await vault.exists();sealedCaptureAvailable=hasVault?await vault.sealedCaptureReady():false;
+  if(bootCapture&&hasVault&&sealedCaptureAvailable){captureAfterUnlock=false;captureOverlayOpen=true;captureNeedsInitialFocus=true;}
+  if(bootLaunch==='food'&&hasVault&&sealedCaptureAvailable){nutritionQuickOpen=true;launchFoodAfterUnlock=false;}
+  render();if(bootCapture||bootLaunch==='food')history.replaceState(null,'',location.pathname);
 })().catch(ex=>{app.innerHTML=`<div class="fatal">Lokaler Speicher nicht verfügbar: ${h(ex.message)}. Bitte einen sicheren Browserkontext verwenden.</div>`;});

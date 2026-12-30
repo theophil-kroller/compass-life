@@ -30,6 +30,8 @@ VitePWA({
       description: 'Capture, clarify, review. GTD, local-first.',
       start_url: base, scope: base, display: 'standalone',
       shortcuts: [
+        {name:'Workout starten',short_name:'Workout',description:'Compass direkt für dein Training öffnen',url:`${base}?launch=workout`,icons:[{src:`${base}icon-192.png`,sizes:'192x192',type:'image/png'}]},
+        {name:'Menü erfassen',short_name:'Menü',description:'Ernährung direkt in Compass erfassen',url:`${base}?launch=food`,icons:[{src:`${base}icon-192.png`,sizes:'192x192',type:'image/png'}]},
         {name:'Schnellerfassung',short_name:'Erfassen',description:'Neuen Gedanken in Compass erfassen',url:`${base}?capture=1`,icons:[{src:`${base}icon-192.png`,sizes:'192x192',type:'image/png'}]},
         {name:'Inbox öffnen',short_name:'Inbox',description:'Deine Compass Inbox öffnen',url:`${base}?view=inbox`,icons:[{src:`${base}icon-192.png`,sizes:'192x192',type:'image/png'}]}
       ],
