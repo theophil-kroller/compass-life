@@ -381,7 +381,7 @@ import {prepareTasks,TASK_CATEGORIES,CATEGORY_LABELS,validLocalTask,taskPlain,sa
 
 
 registerSW({immediate:true});
-const COMPASS_CLIENT_VERSION='0.5.92.154';
+const COMPASS_CLIENT_VERSION='0.5.92.155';
 const app=document.getElementById('app');
 let todayTrainingSnapshotOpen292=true;
 globalThis.__compassTodayTrainingSnapshotOpen292=true;
@@ -855,6 +855,18 @@ const bootCapture=bootSearch.get('capture')==='1';
 const bootLaunch=['workout','food'].includes(bootSearch.get('launch'))?bootSearch.get('launch'):'';
 let launchWorkoutAfterUnlock=bootLaunch==='workout';
 let launchFoodAfterUnlock=bootLaunch==='food';
+// The illustrated vault cover lives outside #app. Keep its shortcuts on the
+// same encrypted capture and guided-workout paths as the regular interface.
+document.addEventListener('compass:cover-launch',event=>{
+ const request=event.detail;if(!request||state)return;
+ if(request.kind==='cancel'){launchWorkoutAfterUnlock=false;launchFoodAfterUnlock=false;return;}
+ if(request.kind==='workout'){launchWorkoutAfterUnlock=true;launchFoodAfterUnlock=false;request.mode='unlock';return;}
+ if(request.kind==='food'){
+  launchWorkoutAfterUnlock=false;launchFoodAfterUnlock=true;
+  if(hasVault&&sealedCaptureAvailable){launchFoodAfterUnlock=false;nutritionQuickOpen=true;render(true);request.mode='food';}
+  else request.mode='unlock';
+ }
+});
 const bootView=bootSearch.get('view');
 if(['today','inbox','review','forecast','overview','someday','activity','people','progress','recovery','insights','finance','projects','templates','shopping','next','flagged','hold'].includes(bootView))tab=bootView;
 if(bootView==='health'||bootView==='places')tab='insights';

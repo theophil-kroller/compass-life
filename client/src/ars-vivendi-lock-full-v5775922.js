@@ -23,6 +23,7 @@ function init(){
   const app=document.getElementById('app');
   if(!app)return;
   let shell=null,activeForm=null,observer=null,panel=null,trigger=null,detachProgress=null;
+  let foodOpen=false,pendingLaunch='',launchFocus=null;
   let wasOpen=false;
   let onWorkStorage=null,onCoverVisible=null;
   const appPreviousInert=app.inert;
@@ -35,6 +36,7 @@ function init(){
     detachProgress?.();detachProgress=null;
     if(shell)shell.remove();
     shell=null;panel=null;trigger=null;activeForm=null;wasOpen=false;
+    foodOpen=false;pendingLaunch='';launchFocus=null;
     document.documentElement.classList.remove('ars22-locked');
     app.inert=appPreviousInert;
   }
@@ -50,6 +52,7 @@ function init(){
   }
   function dismissForm(){
     if(!shell)return;
+    if(pendingLaunch){document.dispatchEvent(new CustomEvent('compass:cover-launch',{detail:{kind:'cancel'}}));pendingLaunch='';}
     wasOpen=false;
     shell.classList.remove('ars22-open');
     panel.hidden=true;
@@ -63,11 +66,13 @@ function init(){
     shell.id=ROOT_ID;
     shell.className='ars22-cover';
     shell.innerHTML=`<div class="ars22-wash" aria-hidden="true"></div>
-     <div class="ars22-art" role="img" aria-label="Compass Life – Ars Vivendi: eine goldene Kompassrose vor nachtblauen Bergen und einem See; Die Kunst, bewusst zu leben.">
+     <div class="ars22-art" role="group" aria-label="Compass Life – Ars Vivendi Startbildschirm">
        <img class="ars22-image" src="${ASSET}" alt="" fetchpriority="high" decoding="async" />
        <span class="ars28-gold-rings" aria-hidden="true"><i></i><i></i><i></i></span>
        <div class="ars28-version">Compass Life · Build ${COMPASS_VISIBLE_RELEASE}</div><button type="button" class="ars233-update" data-ars233-update title="Nach App-Updates suchen" aria-label="Nach App-Updates suchen">↻</button><small class="ars233-update-status" data-ars233-status role="status"></small>
        <button class="ars22-tap" type="button" data-ars22-open aria-controls="ars22-unlock-dialog" aria-expanded="false" aria-label="Compass Tresor entsperren"></button>
+       <button type="button" class="ars154-launch ars154-menu" data-ars154-launch="food" aria-label="Menü erfassen">🍽 <span>Menü</span></button>
+       <button type="button" class="ars154-launch ars154-workout" data-ars154-launch="workout" aria-label="Workout starten">💪 <span>Workout</span></button>
        <button type="button" class="ars23-capture-trigger" data-ars23-capture aria-label="Gedanken ohne Tresor-Entsperren verschlüsselt in die Inbox erfassen">✎ <span>Gedanke</span></button>
        <button type="button" class="ars58-work-trigger" data-ars58-work aria-label="Arbeitszeit ohne Tresorpasswort erfassen">◷ Arbeitsbeginn</button><p class="ars58-work-feedback" data-ars58-feedback aria-live="polite"></p>
      </div>
@@ -101,6 +106,15 @@ function init(){
     const captureStatus=shell.querySelector('[data-ars23-status]');
     const workButton=shell.querySelector('[data-ars58-work]');
     const workFeedback=shell.querySelector('[data-ars58-feedback]');
+    shell.querySelectorAll('[data-ars154-launch]').forEach(button=>button.addEventListener('click',()=>{
+      const request={kind:button.dataset.ars154Launch,mode:'unlock'};
+      document.dispatchEvent(new CustomEvent('compass:cover-launch',{detail:request}));
+      launchFocus=button;
+      if(request.mode==='food'){
+        foodOpen=true;shell.hidden=true;app.inert=false;
+        requestAnimationFrame(()=>app.querySelector('#food113-search')?.focus({preventScroll:true}));
+      }else{pendingLaunch=request.kind;displayForm();}
+    }));
     const updateButton=shell.querySelector('[data-ars233-update]'),updateStatus=shell.querySelector('[data-ars233-status]');
     const safeUpdate=()=>!!shell&&shell===updateButton.closest('#ars22-lockscreen')&&!wasOpen&&captureDialog.hidden&&!workButton.disabled&&!shell.classList.contains('ars28-entering');
     const checkUpdate=async(manual=false)=>{if(!safeUpdate()||updateButton.disabled)return;updateButton.disabled=true;
@@ -184,6 +198,9 @@ function init(){
   }
 
   function sync(){
+    if(foodOpen&&!app.querySelector('.pj92-food-panel')){
+      foodOpen=false;if(shell){shell.hidden=false;app.inert=true;launchFocus?.focus({preventScroll:true});}
+    }
     // Detection is scoped to the app's actual vault screen, NOT to a timer,
     // login-looking card, sealed capture, or page text.
     const form=app.querySelector('form#vault-form');
