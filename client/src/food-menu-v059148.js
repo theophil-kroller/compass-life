@@ -10,6 +10,7 @@ export const FOOD_FILTERS_148=Object.freeze([
 ]);
 const norm=s=>String(s??'').toLocaleLowerCase('de-AT').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
 const explicit=Object.freeze({
+ 'bio-verde-sonnengetrocknete-tomaten-600g':'vegetables','porn-star-martini-iba':'drinks',
  'sekt-trocken-100ml':'drinks','pringles-hot-spicy-185g':'sweets','ritter-sport-rum-trauben-nuss-100g':'sweets',
  'back-camembert-wildpreiselbeer-2-stueck':'meals','hofer-linguine-al-peperoncino-trocken':'meals','vollkornspaghetti-trocken':'meals','hofer-tomatensugo':'meals','rote-ruebe-gedaempft':'vegetables','matcha-wasser-stevia-500ml':'drinks','bananenpudding-hausgemacht':'sweets',
  'pomelo-raw':'fruitnuts',
