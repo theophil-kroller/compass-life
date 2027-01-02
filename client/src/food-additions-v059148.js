@@ -1,3 +1,4 @@
+import {FOOD_156,FOOD_156_PROFILES,FOOD_156_IDS,food156Portion} from './food-new-menu-entries-v0592156.js';
 import {SNICKERS_PROFUEL_FOODS_150,SNICKERS_PROFUEL_PROFILES_150,snickersProfuelPortion150} from './food-snickers-profuel-v0592150.js';
 import {WOK_ID_116,WOK_FOOD_116,WOK_PROFILE_116,wokPortion116} from './food-wok-bulgur-tofu-v0592116.js';
 import {KLETZENBROT_ID_130,KLETZENBROT_FOOD_130,KLETZENBROT_PROFILE_130,kletzenbrotPortion130} from './food-kletzenbrot-v0592130.js';
@@ -30,6 +31,7 @@ import {MUMBAI_CUISINE_FOODS_129,MUMBAI_CUISINE_PROFILES_129,MUMBAI_CUISINE_CURR
 /** 0.5.91.48 · Additive food presets. Existing IDs/categories and logged entries are never rewritten.
  * Source: user photographed Milsani label + structured user-supplied recipe handoff. */
 export const FOODS_148=Object.freeze([
+  ...FOOD_156,
   ...SNICKERS_PROFUEL_FOODS_150,
   ...CHRISTMAS_TREATS_FOODS_119,
   MAGNESIUM_STICK_FOOD_125,
@@ -119,6 +121,7 @@ export const FOODS_148=Object.freeze([
   }
 ]);
 export const PROFILES_148=Object.freeze({
+  ...FOOD_156_PROFILES,
   ...SNICKERS_PROFUEL_PROFILES_150,
   ...CHRISTMAS_TREATS_PROFILES_119,
   [MAGNESIUM_STICK_ID_125]:MAGNESIUM_STICK_PROFILE_125,
@@ -639,6 +642,7 @@ export const RECIPE_EVIDENCE_148=Object.freeze({
 export const HOMEMADE_148=new Set([BEET_SALAD_ID_164,RAW_CACAO_OAT_ID_165,MILLET_BAKE_ID_166,MILLET_BAKE_PEAR_ID_166,TAKEAWAY_NOODLE_BOX_ID_167,'homemade_indian_lemon_red_cabbage_20261114','homemade_red_cabbage_beet_kimchi_20261114']);
 export const HOMEMADE_BAKING_148=new Set(['homemade-muffin-low-sugar-20261114','homemade-cake-slice-low-sugar-20261114',KLETZENBROT_ID_130]);
 export function foodPortion148(id,amount='',defaultAmount=''){
+ if(Object.hasOwn(FOOD_156_PROFILES,id))return food156Portion(id,amount,defaultAmount);
  if(Object.hasOwn(SNICKERS_PROFUEL_PROFILES_150,id))return snickersProfuelPortion150(id,amount,defaultAmount);
  if(id===MUMBAI_CUISINE_CURRY_RICE_ID_129||id===MUMBAI_CUISINE_CHAPATI_ID_129)return mumbaiCuisinePortion129(id,amount,defaultAmount);
  if(Object.hasOwn(FRESH_MENU_PROFILES_126,id))return foodMenuPortion126(id,amount,defaultAmount);
